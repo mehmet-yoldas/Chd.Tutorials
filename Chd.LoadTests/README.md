@@ -372,7 +372,7 @@ dotnet run -c Release
 - **NBomber Documentation**: https://nbomber.com/docs/overview
 - **Chd.Coordination Examples**: ../Chd.Coordination.Examples/
 - **Unit Tests**: ../Chd.UnitTest/
-- **Monitoring Setup**: ../Docs/MONITORING_SETUP.md
+- **Library tutorials**: ../Docs/README.md
 
 ## 🤝 Contributing
 

@@ -1,5 +1,4 @@
 <Solution>
-  <Project Path="Chd.LoadTests/Chd.LoadTests.csproj" DefaultStartup="true" />
   <Folder Name="/Benchmarks/">
     <Project Path="Chd.Coordination.Benchmark/Chd.Coordination.Benchmark.csproj" />
     <Project Path="Chd.Mapping.Bechmark/Chd.Mapping.Bechmark.csproj" />
@@ -24,16 +23,12 @@
     <Project Path="ChdRoslynMapping.Test/ChdRoslynMapping.Test.csproj" Id="1381cb32-a7f3-4f68-91bb-480d12927149" />
   </Folder>
   <Folder Name="/Docs/">
-    <File Path="Docs/DEVTO_ARTICLE.md" />
-    <File Path="Docs/DEVTO_ARTICLE.tr.md" />
-    <File Path="Docs/GRAFANA_GUIDE.md" />
-    <File Path="Docs/GRAFANA_METRICS_FIX.md" />
-    <File Path="Docs/IMPLEMENTATION_SUMMARY.md" />
-    <File Path="Docs/K6_VS_NBOMBER.md" />
-    <File Path="Docs/LOADTEST_README.md" />
-    <File Path="Docs/METRICS_TROUBLESHOOTING.md" />
-    <File Path="Docs/MONITORING_SETUP.md" />
-    <File Path="Docs/NBOMBER_IMPLEMENTATION.md" />
+    <File Path="Docs/Chd.Coordination.md" />
+    <File Path="Docs/Chd.Mapping.Comparison.md" />
+    <File Path="Docs/Chd.Mapping.Comparison.tr.md" />
+    <File Path="Docs/Chd.Mapping.md" />
+    <File Path="Docs/Chd.Mapping.tr.md" />
+    <File Path="Docs/Chd.Workflow.md" />
   </Folder>
   <Folder Name="/Executables/">
     <File Path="Executables/start-loadtests.bat" />
@@ -53,4 +48,5 @@
     </Project>
     <Project Path="Workflow/Chd.Workflow.Sample/Chd.Workflow.Sample.csproj" />
   </Folder>
+  <Project Path="Chd.LoadTests/Chd.LoadTests.csproj" />
 </Solution>

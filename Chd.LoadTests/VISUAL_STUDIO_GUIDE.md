@@ -369,7 +369,6 @@ Visual Studio'da:
 
 - **NBomber Docs**: https://nbomber.com/docs/overview
 - **Visual Studio Debugging**: https://learn.microsoft.com/en-us/visualstudio/debugger/
-- **k6 vs NBomber**: `../Docs/K6_VS_NBOMBER.md`
 - **Load Test README**: `./README.md`
 
 ---
