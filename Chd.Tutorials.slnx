@@ -24,11 +24,13 @@
   </Folder>
   <Folder Name="/Docs/">
     <File Path="Docs/Chd.Coordination.md" />
+    <File Path="Docs/Chd.Workflow.md" />
+  </Folder>
+  <Folder Name="/Docs/Mapping/">
     <File Path="Docs/Chd.Mapping.Comparison.md" />
     <File Path="Docs/Chd.Mapping.Comparison.tr.md" />
     <File Path="Docs/Chd.Mapping.md" />
     <File Path="Docs/Chd.Mapping.tr.md" />
-    <File Path="Docs/Chd.Workflow.md" />
   </Folder>
   <Folder Name="/Executables/">
     <File Path="Executables/start-loadtests.bat" />
