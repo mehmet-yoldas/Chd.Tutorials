@@ -15,36 +15,36 @@ namespace Chd.Pos.Api.Migrations
             migrationBuilder.Sql(
                 """
                 INSERT INTO "Suppliers" ("Name", "ContactPerson", "Email", "Phone", "Address", "TaxNumber", "CreatedAt", "IsDeleted")
-                SELECT 'Northwind Supply', 'Ada Lovelace', 'ada@northwind.example', '+1 555 0100', '12 Harbor Street', 'NW-100', TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE
-                WHERE NOT EXISTS (SELECT 1 FROM "Suppliers" WHERE "Name" = 'Northwind Supply');
+                SELECT 'Karadeniz Gıda', 'Ali Kaya', 'ali@karadenizgida.com', '0464 111 20 20', 'Rize', '1234567890', TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE
+                WHERE NOT EXISTS (SELECT 1 FROM "Suppliers" WHERE "Name" = 'Karadeniz Gıda');
 
                 INSERT INTO "Suppliers" ("Name", "ContactPerson", "Email", "Phone", "Address", "TaxNumber", "CreatedAt", "IsDeleted")
-                SELECT 'Paper Mill Co', 'Kenji Sato', 'kenji@papermill.example', '+1 555 0142', '4 Oak Avenue', 'PM-200', TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE
-                WHERE NOT EXISTS (SELECT 1 FROM "Suppliers" WHERE "Name" = 'Paper Mill Co');
+                SELECT 'Taner Kırtasiye', 'Taner Acar', 'taner@tanerkirtasiye.com', '0312 222 30 30', 'Ankara', '0987654321', TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE
+                WHERE NOT EXISTS (SELECT 1 FROM "Suppliers" WHERE "Name" = 'Taner Kırtasiye');
 
                 INSERT INTO "Categories" ("Name", "Description", "ParentCategoryId", "CreatedAt", "IsDeleted")
-                SELECT 'Store', 'Sample catalog', NULL, TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE
-                WHERE NOT EXISTS (SELECT 1 FROM "Categories" WHERE "Name" = 'Store');
+                SELECT 'Market', NULL, NULL, TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE
+                WHERE NOT EXISTS (SELECT 1 FROM "Categories" WHERE "Name" = 'Market');
 
                 INSERT INTO "Categories" ("Name", "Description", "ParentCategoryId", "CreatedAt", "IsDeleted")
-                SELECT 'Beverages', 'Drinks', parent."Id", TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE
+                SELECT 'İçecek', NULL, parent."Id", TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE
                 FROM "Categories" parent
-                WHERE parent."Name" = 'Store'
-                  AND NOT EXISTS (SELECT 1 FROM "Categories" WHERE "Name" = 'Beverages');
+                WHERE parent."Name" = 'Market'
+                  AND NOT EXISTS (SELECT 1 FROM "Categories" WHERE "Name" = 'İçecek');
 
                 INSERT INTO "Categories" ("Name", "Description", "ParentCategoryId", "CreatedAt", "IsDeleted")
-                SELECT 'Stationery', 'Notebooks and paper', parent."Id", TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE
+                SELECT 'Kırtasiye', NULL, parent."Id", TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE
                 FROM "Categories" parent
-                WHERE parent."Name" = 'Store'
-                  AND NOT EXISTS (SELECT 1 FROM "Categories" WHERE "Name" = 'Stationery');
+                WHERE parent."Name" = 'Market'
+                  AND NOT EXISTS (SELECT 1 FROM "Categories" WHERE "Name" = 'Kırtasiye');
 
                 INSERT INTO "Customers" ("FirstName", "LastName", "Email", "Phone", "Address", "TaxNumber", "CreatedAt", "IsDeleted")
-                SELECT 'Maya', 'Chen', 'maya.chen@example.com', '+1 555 0170', '18 Market Street', 'MC-170', TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE
-                WHERE NOT EXISTS (SELECT 1 FROM "Customers" WHERE "Email" = 'maya.chen@example.com');
+                SELECT 'Ayşe', 'Yılmaz', 'ayse.yilmaz@example.com', '0532 000 11 22', 'Kadıköy', '1111111111', TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE
+                WHERE NOT EXISTS (SELECT 1 FROM "Customers" WHERE "Email" = 'ayse.yilmaz@example.com');
 
                 INSERT INTO "Customers" ("FirstName", "LastName", "Email", "Phone", "Address", "TaxNumber", "CreatedAt", "IsDeleted")
-                SELECT 'Jonas', 'Berg', 'jonas.berg@example.com', '+1 555 0171', '9 River Road', 'JB-171', TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE
-                WHERE NOT EXISTS (SELECT 1 FROM "Customers" WHERE "Email" = 'jonas.berg@example.com');
+                SELECT 'Mehmet', 'Demir', 'mehmet.demir@example.com', '0533 000 33 44', 'Çankaya', '2222222222', TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE
+                WHERE NOT EXISTS (SELECT 1 FROM "Customers" WHERE "Email" = 'mehmet.demir@example.com');
 
                 INSERT INTO "Products" (
                     "Name", "Description", "Barcode", "SKU", "Price", "CostPrice", "StockQuantity", "MinStockLevel", "Unit",
@@ -53,15 +53,15 @@ namespace Chd.Pos.Api.Migrations
                     "LongDescription", "LabelTags", "GalleryImageUrl", "PromotionRange", "DisplayColor",
                     "CategoryTreeId", "ConfigurationSteps")
                 SELECT
-                    'House Blend Coffee', '250 g bag', '8690000000011', 'COF-250', 12.50, 6.40, 40, 8, 'bag',
-                    category."Id", supplier."Id", 'Active', TRUE, TRUE, 'house-blend.jpg', 'organic',
+                    'Türk Kahvesi', '100 g', '8690000000011', 'KAHVE-100', 90, 55, 40, 8, 'adet',
+                    category."Id", supplier."Id", 'Active', TRUE, TRUE, 'turk-kahvesi.jpg', NULL,
                     TIMESTAMPTZ '2027-06-01 00:00:00+00', TIMESTAMPTZ '2026-01-02 00:00:00+00', TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE,
-                    'Fresh roasted beans for the sample screen.', 'New, Featured', 'house-blend.jpg', '2026-03-01|2026-03-31', '#6F4E37',
-                    category."Id", 'Roast, Grind, Brew'
+                    NULL, 'Yeni', 'turk-kahvesi.jpg', '2026-03-01|2026-03-31', '#6F4E37',
+                    category."Id", 'Çek, demle'
                 FROM "Categories" category, "Suppliers" supplier
-                WHERE category."Name" = 'Beverages'
-                  AND supplier."Name" = 'Northwind Supply'
-                  AND NOT EXISTS (SELECT 1 FROM "Products" WHERE "Name" = 'House Blend Coffee');
+                WHERE category."Name" = 'İçecek'
+                  AND supplier."Name" = 'Karadeniz Gıda'
+                  AND NOT EXISTS (SELECT 1 FROM "Products" WHERE "Name" = 'Türk Kahvesi');
 
                 INSERT INTO "Products" (
                     "Name", "Description", "Barcode", "SKU", "Price", "CostPrice", "StockQuantity", "MinStockLevel", "Unit",
@@ -70,15 +70,15 @@ namespace Chd.Pos.Api.Migrations
                     "LongDescription", "LabelTags", "GalleryImageUrl", "PromotionRange", "DisplayColor",
                     "CategoryTreeId", "ConfigurationSteps")
                 SELECT
-                    'Orange Juice', '1 L bottle', '8690000000028', 'JUC-1L', 3.75, 1.80, 80, 12, 'bottle',
-                    category."Id", supplier."Id", 'Active', FALSE, TRUE, 'orange-juice.jpg', 'sale',
-                    TIMESTAMPTZ '2026-12-01 00:00:00+00', TIMESTAMPTZ '2026-02-01 00:00:00+00', TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE,
-                    'Chilled juice shown with its display color.', 'Sale', 'orange-juice.jpg', '2026-04-01|2026-04-15', '#FF9800',
-                    category."Id", 'Press, Bottle, Chill'
+                    'Çay', '1 kg', '8690000000028', 'CAY-1', 120, 70, 80, 12, 'adet',
+                    category."Id", supplier."Id", 'Active', FALSE, TRUE, 'cay.jpg', NULL,
+                    TIMESTAMPTZ '2027-12-01 00:00:00+00', TIMESTAMPTZ '2026-02-01 00:00:00+00', TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE,
+                    NULL, 'İndirim', 'cay.jpg', '2026-04-01|2026-04-15', '#2E7D32',
+                    category."Id", 'Demle'
                 FROM "Categories" category, "Suppliers" supplier
-                WHERE category."Name" = 'Beverages'
-                  AND supplier."Name" = 'Northwind Supply'
-                  AND NOT EXISTS (SELECT 1 FROM "Products" WHERE "Name" = 'Orange Juice');
+                WHERE category."Name" = 'İçecek'
+                  AND supplier."Name" = 'Karadeniz Gıda'
+                  AND NOT EXISTS (SELECT 1 FROM "Products" WHERE "Name" = 'Çay');
 
                 INSERT INTO "Products" (
                     "Name", "Description", "Barcode", "SKU", "Price", "CostPrice", "StockQuantity", "MinStockLevel", "Unit",
@@ -87,28 +87,28 @@ namespace Chd.Pos.Api.Migrations
                     "LongDescription", "LabelTags", "GalleryImageUrl", "PromotionRange", "DisplayColor",
                     "CategoryTreeId", "ConfigurationSteps")
                 SELECT
-                    'Field Notebook', 'A5 lined notebook', '8690000000035', 'NB-A5', 6.90, 2.10, 25, 5, 'piece',
-                    category."Id", supplier."Id", 'Active', TRUE, TRUE, 'field-notebook.jpg', 'featured',
+                    'Defter', 'A5', '8690000000035', 'DEF-A5', 25, 12, 25, 5, 'adet',
+                    category."Id", supplier."Id", 'Active', TRUE, TRUE, 'defter.jpg', NULL,
                     NULL, TIMESTAMPTZ '2026-01-10 00:00:00+00', TIMESTAMPTZ '2026-01-15 09:00:00+00', FALSE,
-                    'Sample notebook with a blue display color.', 'Featured', 'field-notebook.jpg', '2026-05-01|2026-05-31', '#1565C0',
-                    category."Id", 'Print, Bind, Pack'
+                    NULL, NULL, 'defter.jpg', '2026-05-01|2026-05-31', '#1565C0',
+                    category."Id", NULL
                 FROM "Categories" category, "Suppliers" supplier
-                WHERE category."Name" = 'Stationery'
-                  AND supplier."Name" = 'Paper Mill Co'
-                  AND NOT EXISTS (SELECT 1 FROM "Products" WHERE "Name" = 'Field Notebook');
+                WHERE category."Name" = 'Kırtasiye'
+                  AND supplier."Name" = 'Taner Kırtasiye'
+                  AND NOT EXISTS (SELECT 1 FROM "Products" WHERE "Name" = 'Defter');
 
                 UPDATE "Products" AS product
                 SET "RelatedProductId" = related."Id"
                 FROM "Products" AS related
-                WHERE product."Name" = 'House Blend Coffee'
-                  AND related."Name" = 'Orange Juice'
+                WHERE product."Name" = 'Türk Kahvesi'
+                  AND related."Name" = 'Çay'
                   AND product."RelatedProductId" IS NULL;
 
                 UPDATE "Products" AS product
                 SET "RelatedProductId" = related."Id"
                 FROM "Products" AS related
-                WHERE product."Name" = 'Orange Juice'
-                  AND related."Name" = 'House Blend Coffee'
+                WHERE product."Name" = 'Çay'
+                  AND related."Name" = 'Türk Kahvesi'
                   AND product."RelatedProductId" IS NULL;
                 """);
         }
@@ -120,33 +120,33 @@ namespace Chd.Pos.Api.Migrations
                 UPDATE "Products" SET "RelatedProductId" = NULL
                 WHERE "RelatedProductId" IN (
                     SELECT "Id" FROM "Products"
-                    WHERE "Name" IN ('House Blend Coffee', 'Orange Juice', 'Field Notebook'));
+                    WHERE "Name" IN ('House Blend Coffee', 'Orange Juice', 'Field Notebook', 'Türk Kahvesi', 'Çay', 'Defter'));
 
                 DELETE FROM "Products"
-                WHERE "Name" IN ('House Blend Coffee', 'Orange Juice', 'Field Notebook');
+                WHERE "Name" IN ('House Blend Coffee', 'Orange Juice', 'Field Notebook', 'Türk Kahvesi', 'Çay', 'Defter');
 
                 UPDATE "Products" SET "CategoryId" = NULL
                 WHERE "CategoryId" IN (
                     SELECT "Id" FROM "Categories"
-                    WHERE "Name" IN ('Beverages', 'Stationery', 'Store'));
+                    WHERE "Name" IN ('Beverages', 'Stationery', 'Store', 'İçecek', 'Kırtasiye', 'Market'));
 
                 UPDATE "Products" SET "CategoryTreeId" = NULL
                 WHERE "CategoryTreeId" IN (
                     SELECT "Id" FROM "Categories"
-                    WHERE "Name" IN ('Beverages', 'Stationery', 'Store'));
+                    WHERE "Name" IN ('Beverages', 'Stationery', 'Store', 'İçecek', 'Kırtasiye', 'Market'));
 
                 UPDATE "Products" SET "SupplierId" = NULL
                 WHERE "SupplierId" IN (
                     SELECT "Id" FROM "Suppliers"
-                    WHERE "Name" IN ('Northwind Supply', 'Paper Mill Co'));
+                    WHERE "Name" IN ('Northwind Supply', 'Paper Mill Co', 'Karadeniz Gıda', 'Taner Kırtasiye'));
 
                 UPDATE "Categories" SET "ParentCategoryId" = NULL
-                WHERE "Name" IN ('Beverages', 'Stationery');
+                WHERE "Name" IN ('Beverages', 'Stationery', 'İçecek', 'Kırtasiye');
 
-                DELETE FROM "Categories" WHERE "Name" IN ('Beverages', 'Stationery');
-                DELETE FROM "Categories" WHERE "Name" = 'Store';
-                DELETE FROM "Customers" WHERE "Email" IN ('maya.chen@example.com', 'jonas.berg@example.com');
-                DELETE FROM "Suppliers" WHERE "Name" IN ('Northwind Supply', 'Paper Mill Co');
+                DELETE FROM "Categories" WHERE "Name" IN ('Beverages', 'Stationery', 'İçecek', 'Kırtasiye');
+                DELETE FROM "Categories" WHERE "Name" IN ('Store', 'Market');
+                DELETE FROM "Customers" WHERE "Email" IN ('maya.chen@example.com', 'jonas.berg@example.com', 'ayse.yilmaz@example.com', 'mehmet.demir@example.com');
+                DELETE FROM "Suppliers" WHERE "Name" IN ('Northwind Supply', 'Paper Mill Co', 'Karadeniz Gıda', 'Taner Kırtasiye');
                 """);
         }
     }
