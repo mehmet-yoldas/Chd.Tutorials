@@ -16,15 +16,9 @@ API `builder.AddWorkflow` ile açılır. Adımlar `[WorkflowAction]` ile yazıl�
 
 ## Çalıştır
 
-```bash
-cd Workflow/chd-workflow-sample-ui
-npm install
+`Chd.Demo.Launcher` içinde Workflow’u seçin. API ve ekran birlikte açılır, adres http://localhost:5088 olur. Docker çalışıyor olmalıdır.
 
-cd ../Chd.Workflow.Sample
-dotnet run
-```
-
-SpaProxy arayüzü açar. Denenecek üç akış:
+Denenecek üç akış:
 
 - İzin: çalışan gün ve gerekçe girer, yönetici onaylar veya reddeder.
 - Satınalma: 10.000 altı yöneticiye, 10.000 ve üstü finansa gider.

@@ -4,12 +4,32 @@ Lessons for the CHD libraries. Each section shows the call, then the project tha
 
 ## Contents
 
+- [Run](#run)
 - [Libraries](#libraries)
 - [Chd.Coordination](#chdcoordination)
 - [Chd.Mapping](#chdmapping)
 - [Chd.Workflow](#chdworkflow)
-- [Load tests](#load-tests)
 - [License](#license)
+
+## Run
+
+Two projects are meant to be started. In Visual Studio, right-click one of them, choose **Set as Startup Project**, and press F5.
+
+| Startup project | What happens |
+|---|---|
+| `Chd.Demo.Launcher` | A menu lists the demos. The chosen demo starts its API and its screen, then the browser opens. |
+| `Chd.LoadTests` | A menu lists the load tests. The chosen test runs and Grafana shows that test. |
+
+`Chd.Demo.Launcher` choices:
+
+1. Workflow opens http://localhost:5088. Docker must be running. The sample starts PostgreSQL when it is missing.
+2. Point of Sale opens http://localhost:4000. The API listens on http://localhost:5218.
+
+`Chd.LoadTests` opens Grafana at http://localhost:3000. Coordination and the load tests need Redis:
+
+```bash
+docker run -d -p 6379:6379 redis:7-alpine
+```
 
 ## Libraries
 
@@ -18,12 +38,6 @@ Lessons for the CHD libraries. Each section shows the call, then the project tha
 | Chd.Coordination | A shared Redis lock, a one-time call, and a saga | [NuGet](https://www.nuget.org/packages/Chd.Coordination) |
 | Chd.Mapping.Roslyn.Advanced | A conversion written by the compiler | [NuGet](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced) |
 | Chd.Workflow | A workflow you can draw, start, and approve | [NuGet](https://www.nuget.org/packages/Chd.Workflow) |
-
-Coordination needs Redis:
-
-```bash
-docker run -d -p 6379:6379 redis:7-alpine
-```
 
 ## Chd.Coordination
 
@@ -120,35 +134,15 @@ dotnet run -c Release
 
 ## Chd.Workflow
 
-[Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) stores the definition and the running instance. The sample API is `Workflow/Chd.Workflow.Sample`. The screen is `Workflow/chd-workflow-sample-ui`.
+[Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) stores the definition and the running instance. Set `Chd.Demo.Launcher` as the startup project, press F5, and choose Workflow. The screen opens at http://localhost:5088.
 
-```bash
-cd Workflow/chd-workflow-sample-ui
-npm install
-
-cd ../Chd.Workflow.Sample
-dotnet run
-```
-
-The site opens at http://localhost:5088. Three flows are ready to click:
+Three flows are ready to click:
 
 - Leave. An employee submits days and a reason. A manager approves or rejects.
 - Purchase. Amounts under 10,000 go to a manager. 10,000 and above go to finance.
 - Support. High priority goes to a supervisor. The rest goes to operations.
 
 The lesson is [Docs/Chd.Workflow.md](./Docs/Chd.Workflow.md). Sample notes are [Workflow/Chd.Workflow.Sample/README.md](./Workflow/Chd.Workflow.Sample/README.md).
-
-## Load tests
-
-`Chd.LoadTests` runs the coordination calls under load and shows them in Grafana. Start the stack, then choose a scenario in the menu.
-
-```bash
-Executables\start-monitoring.bat
-cd Chd.LoadTests
-dotnet run
-```
-
-Grafana is http://localhost:3000.
 
 ## License
 

@@ -51,4 +51,5 @@
     <Project Path="Workflow/Chd.Workflow.Sample/Chd.Workflow.Sample.csproj" />
   </Folder>
   <Project Path="Chd.LoadTests/Chd.LoadTests.csproj" />
+  <Project Path="Chd.Demo.Launcher/Chd.Demo.Launcher.csproj" />
 </Solution>
