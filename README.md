@@ -9,6 +9,7 @@ Lessons for the CHD libraries. Each section shows the call, then the project tha
 - [Chd.Coordination](#chdcoordination)
 - [Chd.Mapping](#chdmapping)
 - [Chd.Workflow](#chdworkflow)
+- [Chd.AutoUI](#chdautoui)
 - [License](#license)
 
 ## Run
@@ -40,6 +41,7 @@ docker run -d -p 6379:6379 redis:7-alpine
 | Chd.Coordination | A shared Redis lock, a one-time call, and a saga | [NuGet](https://www.nuget.org/packages/Chd.Coordination) |
 | Chd.Mapping.Roslyn.Advanced | A conversion written by the compiler | [NuGet](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced) |
 | Chd.Workflow | A workflow you can draw, start, and approve | [NuGet](https://www.nuget.org/packages/Chd.Workflow) |
+| Chd.AutoUI | A screen written in C# | [NuGet](https://www.nuget.org/packages/Chd.AutoUI) |
 
 ## Chd.Coordination
 
@@ -145,6 +147,35 @@ Three flows are ready to click:
 - Support. High priority goes to a supervisor. The rest goes to operations.
 
 The lesson is [Docs/Chd.Workflow.md](./Docs/Chd.Workflow.md). Sample notes are [Workflow/Chd.Workflow.Sample/README.md](./Workflow/Chd.Workflow.Sample/README.md).
+
+## Chd.AutoUI
+
+The screen is written in C#. Attributes on the class say which fields are on the form and which columns are on the grid. The API publishes that description. One React package draws it. A new screen is a class, not a new page.
+
+```csharp
+[AutoCRUD(Title = "Products", Route = "/products")]
+public class ProductDto
+{
+    [GridColumn(Order = 1)]
+    [FormField(Label = "Product Name", Type = FieldType.Text, Required = true)]
+    public string Name { get; set; }
+}
+```
+
+Register the assembly that contains those classes.
+
+```csharp
+builder.UseAutoUI<UserRepoesitory>(typeof(ProductDto).Assembly);
+```
+
+The React package is [@mehmetyoldas/chd-auto-ui-react](https://www.npmjs.com/package/@mehmetyoldas/chd-auto-ui-react). The NuGet package is [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI).
+
+Set `Chd.Demo.Launcher` as the startup project, press F5, and choose Chd Auto UI. The screen opens at http://localhost:4000.
+
+The POS sample is the full write-up:
+
+- [English](./Chd.Pos.Api/README.md)
+- [Türkçe](./Chd.Pos.Api/README.tr.md)
 
 ## License
 
