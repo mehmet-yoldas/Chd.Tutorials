@@ -451,7 +451,7 @@ Most codebases use a small part of the AutoMapper surface. The common pattern is
 
 ## Summary
 
-AutoMapper solved a real problem in 2011. The same job can now be a method generated at compile time. In this measurement that method gives:
+This comparison is not about an old AutoMapper release. Profiles, `ForMember`, and `Map` are the same in the current release. The measurement uses AutoMapper 16.1.1, a current release on the 16.x line. On the Chd.Mapping side the same job is a method generated at compile time. In this measurement that method gives:
 
 - 9 times less time
 - Compile-time safety

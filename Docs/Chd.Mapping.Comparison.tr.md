@@ -451,7 +451,7 @@ public partial class OrderDto { }
 
 ## Özet
 
-AutoMapper 2011’de gerçek bir sorunu çözdü. Bugün aynı iş için derleme sırasında üretilen bir metot da var. Bu ölçümde o metot şunları verir:
+Bu karşılaştırma AutoMapper’ın eski bir sürümüne ait değildir. Profil, `ForMember` ve `Map` güncel sürümde de aynıdır. Ölçüm AutoMapper 16.1.1 ile yapılmıştır. Bu, 16.x hattının güncel bir sürümüdür. Chd.Mapping tarafında aynı iş, derleme sırasında üretilen bir metottur. Bu ölçümde o metot şunları verir:
 
 - 9 kat daha kısa süre
 - Derleme zamanı güvenliği
