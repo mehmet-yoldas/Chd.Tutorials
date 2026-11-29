@@ -373,36 +373,15 @@ After (source generator):
 - GC pauses: 8 ms, 47% reduction
 - Production bugs: 0 mapping bugs in 6 months
 
-## What a source generator does
+## What the library gives you
 
-Generation is roughly this:
+Once Chd.Mapping is referenced, the mapping is part of your project's build. What you use is this:
 
-```csharp
-[Generator]
-public class MappingGenerator : ISourceGenerator
-{
-    public void Execute(GeneratorExecutionContext context)
-    {
-        // 1. Find every class with [MapTo]
-        var dtoClasses = context.Compilation
-            .GetSymbolsWithName(name => true)
-            .OfType<INamedTypeSymbol>()
-            .Where(HasMapToAttribute);
-
-        // 2. Generate the mapping for each DTO
-        foreach (var dto in dtoClasses)
-        {
-            var targetType = GetTargetType(dto);
-            var mappingCode = GenerateMappingMethod(dto, targetType);
-
-            // 3. Add the generated code to the compilation
-            context.AddSource($"{dto.Name}_Mapping.g.cs", mappingCode);
-        }
-    }
-}
-```
-
-The result is plain C# added to the compilation. There is no reflection and no runtime cost.
+- There is no `IMapper` registration and no profile class. The call is the assignment `OrderEntity entity = dto`.
+- The formula sits on the property that receives the value. You do not keep a DTO, an entity, and a third configuration file in step.
+- A wrong property name fails the build. The mistake does not wait until the application maps that member.
+- The generated method is plain C#. F12 opens it, F11 steps into it, and code review can read it.
+- The warmed call measures shorter, and it does not allocate extra bytes per call. In the record on this page one object is 15.2 ns and 0 B, against AutoMapper at 142.8 ns and 40 B.
 
 ## Three common objections
 

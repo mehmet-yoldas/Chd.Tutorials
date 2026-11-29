@@ -373,36 +373,15 @@ Sonra (source generator):
 - GC duraksaması: 8 ms, %47 azalma
 - Production hatası: 6 ayda 0 eşleme hatası
 
-## Source generator ne yapar
+## Kütüphanenin faydası
 
-Üretim kabaca şöyledir:
+Chd.Mapping’i eklediğinizde eşleme sizin projenizin derlemesine girer. Kullandığınız taraf şudur:
 
-```csharp
-[Generator]
-public class MappingGenerator : ISourceGenerator
-{
-    public void Execute(GeneratorExecutionContext context)
-    {
-        // 1. [MapTo] attribute'u olan tüm class'ları bul
-        var dtoClasses = context.Compilation
-            .GetSymbolsWithName(name => true)
-            .OfType<INamedTypeSymbol>()
-            .Where(HasMapToAttribute);
-
-        // 2. Her DTO için mapping kodu üret
-        foreach (var dto in dtoClasses)
-        {
-            var targetType = GetTargetType(dto);
-            var mappingCode = GenerateMappingMethod(dto, targetType);
-
-            // 3. Üretilen kodu compilation'a ekle
-            context.AddSource($"{dto.Name}_Mapping.g.cs", mappingCode);
-        }
-    }
-}
-```
-
-Sonuç, derlemeye eklenen sade C#’tır. Reflection yoktur. Çalışma anı maliyeti yoktur.
+- `IMapper` kaydı ve profil sınıfı yoktur. Çağrı `OrderEntity entity = dto` atamasıdır.
+- Formül, değeri alan özelliğin üstündedir. DTO, entity ve üçüncü bir konfigürasyon dosyası birlikte bakılmaz.
+- Yanlış özellik adı derlemeyi kırar. Hata, uygulama o üyeyi eşleyene kadar beklemez.
+- Üretilen metot düz C#’tır. F12 ile açılır, F11 ile içine girilir, code review’da okunur.
+- Isınmış çağrıda ölçülen süre daha kısadır ve çağrı başına ek bayt ayrılmaz. Bu sayfadaki kayıtta tek nesne 15,2 ns ve 0 B, AutoMapper 142,8 ns ve 40 B’dir.
 
 ## Sık duyulan üç itiraz
 
