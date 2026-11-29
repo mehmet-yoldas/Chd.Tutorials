@@ -1,4 +1,7 @@
-# Source generator ile eşleme: 9 kat hız ve derleme güvenliği
+# Chd.Mapping ve AutoMapper: 9 kat hız ve derleme güvenliği
+
+[![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn.Advanced?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)
+[![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
 
 Aynı işi AutoMapper ile yaptığınızda ölçülen süre yaklaşık 9 kat uzuyor. Fark yalnız hız değil. Tip hatası derlemede görünür, üretilen metot kaynakta durur, çalışma anında sürpriz kalmaz.
 
@@ -69,9 +72,9 @@ public void AutoMapper_Configuration_Should_Be_Valid()
 // Neden bir kütüphanenin işi için test yazıyoruz?
 ```
 
-## Roslyn source generator
+## Chd.Mapping
 
-Roslyn source generator eşleme kodunu derleme sırasında üretir. Çalışma anında ek maliyet, reflection ve sürpriz yoktur.
+Chd.Mapping eşleme kodunu derleme sırasında üretir. Çalışma anında ek maliyet, reflection ve sürpriz yoktur.
 
 ### Nasıl çalışır
 
@@ -84,7 +87,7 @@ public partial class OrderDto
     public decimal Tax { get; set; }
     public decimal Discount { get; set; }
 
-    // Source generator karmaşık expression'ları halleder
+    // Chd.Mapping karmaşık expression'ları halleder
     [MapProperty("Price * (Tax + 100) / 100 - Discount")]
     public decimal NetTotal { get; set; }
 
@@ -106,7 +109,7 @@ OrderEntity entity = dto; // Implicit operator
 
 ### Üretilen kod
 
-Source generator derleme sırasında sade C# yazar:
+Chd.Mapping derleme sırasında sade C# yazar:
 
 ```csharp
 // Üretilen kod (F12 ile gidebilirsiniz)
@@ -136,25 +139,25 @@ Bundan dört şey çıkar:
 
 ## Performans rakamları
 
-CHD.Mapping ile AutoMapper’ı BenchmarkDotNet ile ölçtüm.
+Chd.Mapping ile AutoMapper’ı BenchmarkDotNet ile ölçtüm.
 
 ### Tekil nesne
 
 ```
 | Method      |    Mean | Oran  | Ayrılan |
 |------------ |--------:|------:|--------:|
-| CHD Mapping |  15.2 ns |  1.0x |     0 B |
+| Chd.Mapping |  15.2 ns |  1.0x |     0 B |
 | AutoMapper  | 142.8 ns |  9.4x |    40 B |
 ```
 
-CHD Mapping 9,4 kat daha hızlıdır ve bellek ayırmaz.
+Chd.Mapping 9,4 kat daha hızlıdır ve bellek ayırmaz.
 
 ### Koleksiyon (100 nesne)
 
 ```
 | Method      |      Mean | Oran  | Ayrılan |
 |------------ |----------:|------:|--------:|
-| CHD Mapping |   1.52 μs |  1.0x |   800 B |
+| Chd.Mapping |   1.52 μs |  1.0x |   800 B |
 | AutoMapper  |  14.86 μs |  9.8x | 4,040 B |
 ```
 
@@ -177,7 +180,7 @@ CreateMap<OrderDto, OrderEntity>()
 // Production'da o üye eşlenirken kırılır
 ```
 
-### Source generator: derleme hatası
+### Chd.Mapping: derleme hatası
 
 ```csharp
 [MapTo(typeof(OrderEntity))]
@@ -243,7 +246,7 @@ public class OrderEntity
 // Finans yanlış ciro rapor ediyor
 ```
 
-Source generator ile üçü de derleme hatasıdır. Bu halleriyle paketlenemez.
+Chd.Mapping ile üçü de derleme hatasıdır. Bu halleriyle paketlenemez.
 
 ## Görünmeyen maliyet
 
@@ -261,7 +264,7 @@ for (int i = 0; i < 10000; i++)
 }
 ```
 
-### Source generator’da sıfır ayırma
+### Chd.Mapping’de sıfır ayırma
 
 ```csharp
 // Sıfır ayırma (sonuç nesnesi hariç)
@@ -275,7 +278,7 @@ for (int i = 0; i < 10000; i++)
 
 ## Hangisini ne zaman kullanmalı
 
-Source generator (CHD.Mapping, Mapperly ve benzerleri) şu işe uyar:
+Chd.Mapping şu işe uyar:
 
 - Performans kritikse. Çoğu API bu gruptadır.
 - Derleme zamanı güvenliği isteniyorsa
@@ -294,9 +297,9 @@ AutoMapper şu işe uyar:
 
 Yeri: mevcut kod tabanı, yönetim ekranı, prototip.
 
-## Geçiş: AutoMapper’dan source generator’a
+## Geçiş: AutoMapper’dan Chd.Mapping’e
 
-### Adım 1: CHD.Mapping’i kurun
+### Adım 1: Chd.Mapping’i kurun
 
 ```bash
 dotnet add package Chd.Mapping.Roslyn.Advanced
@@ -319,7 +322,7 @@ CreateMap<OrderDto, OrderEntity>()
         o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100));
 ```
 
-Sonra (source generator):
+Sonra (Chd.Mapping):
 
 ```csharp
 [MapTo(typeof(OrderEntity))]
@@ -366,7 +369,7 @@ Bittiğinde eşleme daha hızlıdır, hata derlemede görünür ve formül üç�
 - GC duraksaması: 15 ms
 - Production hatası: çeyrekte 3 eşleme hatası
 
-Sonra (source generator):
+Sonra (Chd.Mapping):
 
 - P95 gecikme: 85 ms, %30 iyileşme
 - Bellek: 280 MB, %38 azalma
@@ -395,7 +398,7 @@ Chd.Mapping’i eklediğinizde eşleme sizin projenizin derlemesine girer. Kulla
 
 Sonuç, boşuna harcanan CPU, daha yüksek bulut faturası ve daha yavaş yanıttır.
 
-### “Source generator karmaşık”
+### “Chd.Mapping karmaşık”
 
 AutoMapper profili daha uzun durur:
 
@@ -412,22 +415,21 @@ public class OrderProfile : Profile
     }
 }
 
-// Source generator: 3 satır
+// Chd.Mapping: 3 satır
 [MapTo(typeof(OrderEntity))]
 public partial class OrderDto { }
 ```
 
 ### “AutoMapper’ın özelliklerine ihtiyacım var”
 
-Çoğu kod tabanı AutoMapper yüzeyinin küçük bir kısmını kullanır. En sık örüntü DTO ile entity eşlemesidir. Source generator bu örüntüyü doğrudan üretir.
+Çoğu kod tabanı AutoMapper yüzeyinin küçük bir kısmını kullanır. En sık örüntü DTO ile entity eşlemesidir. Chd.Mapping bu örüntüyü doğrudan üretir.
 
 ## Kaynaklar
 
-- CHD.Mapping NuGet: https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced
+- [![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn.Advanced?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)
+- [![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
 - Benchmark kaynak kodu: https://github.com/mehmet-yoldas/Chd.Examples
 - BenchmarkDotNet: https://benchmarkdotnet.org
-- Microsoft Docs, source generators: https://learn.microsoft.com/tr-tr/dotnet/csharp/roslyn-sdk/source-generators-overview
-
 ## Özet
 
 Bu karşılaştırma AutoMapper’ın eski bir sürümüne ait değildir. Profil, `ForMember` ve `Map` güncel sürümde de aynıdır. Ölçüm AutoMapper 16.1.1 ile yapılmıştır. Bu, 16.x hattının güncel bir sürümüdür. Chd.Mapping tarafında aynı iş, derleme sırasında üretilen bir metottur. Bu ölçümde o metot şunları verir:

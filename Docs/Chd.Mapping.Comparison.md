@@ -1,4 +1,7 @@
-# Source-generator mapping: 9x speed and compile-time safety
+# Chd.Mapping and AutoMapper: 9x speed and compile-time safety
+
+[![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn.Advanced?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)
+[![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
 
 The same job measured with AutoMapper takes about nine times longer. The difference is not only speed. A type error shows up at compile time, the generated method sits in source, and the runtime path has nothing left to surprise you.
 
@@ -69,9 +72,9 @@ public void AutoMapper_Configuration_Should_Be_Valid()
 // Why are we writing a test for the library's job?
 ```
 
-## Roslyn source generators
+## Chd.Mapping
 
-A Roslyn source generator writes the mapping while the project compiles. There is no extra runtime cost, no reflection, and no surprise.
+Chd.Mapping writes the mapping while the project compiles. There is no extra runtime cost, no reflection, and no surprise.
 
 ### How it works
 
@@ -84,7 +87,7 @@ public partial class OrderDto
     public decimal Tax { get; set; }
     public decimal Discount { get; set; }
 
-    // The source generator handles the expression
+    // Chd.Mapping handles the expression
     [MapProperty("Price * (Tax + 100) / 100 - Discount")]
     public decimal NetTotal { get; set; }
 
@@ -106,7 +109,7 @@ OrderEntity entity = dto; // Implicit operator
 
 ### Generated code
 
-The source generator writes plain C# at compile time:
+Chd.Mapping writes plain C# at compile time:
 
 ```csharp
 // Generated code (F12 lands here)
@@ -136,25 +139,25 @@ Four consequences:
 
 ## Performance numbers
 
-I measured CHD.Mapping against AutoMapper with BenchmarkDotNet.
+I measured Chd.Mapping against AutoMapper with BenchmarkDotNet.
 
 ### Single object
 
 ```
 | Method      |    Mean | Ratio | Allocated |
 |------------ |--------:|------:|----------:|
-| CHD Mapping |  15.2 ns |  1.0x |     0 B   |
+| Chd.Mapping |  15.2 ns |  1.0x |     0 B   |
 | AutoMapper  | 142.8 ns |  9.4x |    40 B   |
 ```
 
-CHD Mapping is 9.4 times faster and allocates nothing.
+Chd.Mapping is 9.4 times faster and allocates nothing.
 
 ### Collection (100 objects)
 
 ```
 | Method      |      Mean | Ratio | Allocated |
 |------------ |----------:|------:|----------:|
-| CHD Mapping |   1.52 μs |  1.0x |   800 B   |
+| Chd.Mapping |   1.52 μs |  1.0x |   800 B   |
 | AutoMapper  |  14.86 μs |  9.8x | 4,040 B   |
 ```
 
@@ -177,7 +180,7 @@ CreateMap<OrderDto, OrderEntity>()
 // It breaks in production when that member is mapped
 ```
 
-### Source generator: a compile error
+### Chd.Mapping: a compile error
 
 ```csharp
 [MapTo(typeof(OrderEntity))]
@@ -243,7 +246,7 @@ public class OrderEntity
 // Finance reports the wrong revenue
 ```
 
-With a source generator all three are compile errors. They cannot ship in that form.
+With Chd.Mapping all three are compile errors. They cannot ship in that form.
 
 ## The cost you do not see
 
@@ -261,7 +264,7 @@ for (int i = 0; i < 10000; i++)
 }
 ```
 
-### Zero allocation with a source generator
+### Zero allocation with Chd.Mapping
 
 ```csharp
 // Zero allocation (apart from the result object)
@@ -275,7 +278,7 @@ for (int i = 0; i < 10000; i++)
 
 ## When to use which
 
-A source generator (CHD.Mapping, Mapperly, and the like) fits when:
+Chd.Mapping fits when:
 
 - Performance matters. Most APIs are in this group.
 - Compile-time safety is required
@@ -294,9 +297,9 @@ AutoMapper fits when:
 
 Place: an existing codebase, an admin screen, a prototype.
 
-## Moving from AutoMapper to a source generator
+## Moving from AutoMapper to Chd.Mapping
 
-### Step 1: Install CHD.Mapping
+### Step 1: Install Chd.Mapping
 
 ```bash
 dotnet add package Chd.Mapping.Roslyn.Advanced
@@ -319,7 +322,7 @@ CreateMap<OrderDto, OrderEntity>()
         o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100));
 ```
 
-After (source generator):
+After (Chd.Mapping):
 
 ```csharp
 [MapTo(typeof(OrderEntity))]
@@ -366,7 +369,7 @@ Before (AutoMapper):
 - GC pauses: 15 ms
 - Production bugs: 3 mapping bugs per quarter
 
-After (source generator):
+After (Chd.Mapping):
 
 - P95 latency: 85 ms, 30% improvement
 - Memory: 280 MB, 38% reduction
@@ -395,7 +398,7 @@ Nine times can look small for a single map. Multiply it by:
 
 The result is wasted CPU, a higher cloud bill, and a slower response.
 
-### "Source generators are complicated"
+### "Chd.Mapping is complicated"
 
 The AutoMapper profile is the longer of the two:
 
@@ -412,22 +415,21 @@ public class OrderProfile : Profile
     }
 }
 
-// Source generator: 3 lines
+// Chd.Mapping: 3 lines
 [MapTo(typeof(OrderEntity))]
 public partial class OrderDto { }
 ```
 
 ### "I need AutoMapper's features"
 
-Most codebases use a small part of the AutoMapper surface. The common pattern is a DTO mapped to an entity. A source generator emits that pattern directly.
+Most codebases use a small part of the AutoMapper surface. The common pattern is a DTO mapped to an entity. Chd.Mapping emits that pattern directly.
 
 ## Resources
 
-- CHD.Mapping NuGet: https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced
+- [![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn.Advanced?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)
+- [![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
 - Benchmark source: https://github.com/mehmet-yoldas/Chd.Examples
 - BenchmarkDotNet: https://benchmarkdotnet.org
-- Microsoft Docs, source generators: https://learn.microsoft.com/en-us/dotnet/csharp/roslyn-sdk/source-generators-overview
-
 ## Summary
 
 This comparison is not about an old AutoMapper release. Profiles, `ForMember`, and `Map` are the same in the current release. The measurement uses AutoMapper 16.1.1, a current release on the 16.x line. On the Chd.Mapping side the same job is a method generated at compile time. In this measurement that method gives:
