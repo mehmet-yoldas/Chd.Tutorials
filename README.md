@@ -41,7 +41,7 @@ docker run -d -p 6379:6379 redis:7-alpine
 | Chd.Coordination | A shared Redis lock, a one-time call, and a saga | [NuGet](https://www.nuget.org/packages/Chd.Coordination) |
 | Chd.Mapping.Roslyn.Advanced | A conversion written by the compiler | [NuGet](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced) |
 | Chd.Workflow | A workflow you can draw, start, and approve | [NuGet](https://www.nuget.org/packages/Chd.Workflow) |
-| Chd.AutoUI | A screen written in C# | [NuGet](https://www.nuget.org/packages/Chd.AutoUI) |
+| Chd.AutoUI | A standard screen, so the time stays on the data | [NuGet](https://www.nuget.org/packages/Chd.AutoUI) |
 
 ## Chd.Coordination
 
@@ -150,7 +150,9 @@ The lesson is [Docs/Chd.Workflow.md](./Docs/Chd.Workflow.md). Sample notes are [
 
 ## Chd.AutoUI
 
-The screen is written in C#. Attributes on the class say which fields are on the form and which columns are on the grid. The API publishes that description. One React package draws it. A new screen is a class, not a new page.
+In a company project the first job is the process: how the work moves, and whether the data stays consistent. The small choices on a screen matter less. Chd.AutoUI is built for that. You describe the screen in C#. A plain form and grid come out, and every module gets that same screen. The time that would go into each page stays on the data and on the code around it.
+
+Attributes on the class say which fields are on the form and which columns are on the grid. The API publishes that description. One React package draws it.
 
 ```csharp
 [AutoCRUD(Title = "Products", Route = "/products")]
