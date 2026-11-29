@@ -3,7 +3,34 @@
 [![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn.Advanced?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)
 [![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
 
-Aynı işi AutoMapper ile yaptığınızda ölçülen süre yaklaşık 9 kat uzuyor. Fark yalnız hız değil. Tip hatası derlemede görünür, üretilen metot kaynakta durur, çalışma anında sürpriz kalmaz.
+Aynı işi AutoMapper ile yaptığınızda ölçülen süre yaklaşık 9 kat uzuyor. Asıl fark hızdan önce tip güvenliğidir.
+
+## İfadeyi yazarken: derleme mi, çalışma anı mı
+
+Net toplamı şöyle yazarsınız:
+
+```csharp
+[MapProperty("Price * (Tax + 100) / 100 - Discount")]
+public decimal NetTotal { get; set; }
+```
+
+Bu bir string’dir. Chd.Mapping onu yazdığınız anda derlemede okur. `Price`, `Tax` ve `Discount` karşı tipin public özelliği olmak zorundadır. `Pricee` yazarsanız derleme `MAP002` ile durur. İleti, bu adın karşı tipte olmadığını söyler. İmlek attribute’un üstündedir. Uygulama açılmaz.
+
+İfade geçerli C# değilse, örneğin parantez kapanmadıysa, derleme `MAP003` ile durur. Onu da çalıştırarak görmezsiniz.
+
+AutoMapper’da aynı formül bir lambda ise derleyici `s.Pricee` yazımını görür. Formül string olarak duruyorsa veya hedef üye adı string ise proje derlenir:
+
+```csharp
+.ForMember("NetTotall", o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100 - s.Discount))
+```
+
+Hata `Map` o üyeye geldiğinde çıkar. Testte veya production’da.
+
+| İfadeyi yazarken | AutoMapper | Chd.Mapping |
+|---|---|---|
+| `Pricee` gibi yanlış ad | Lambda ise derleme durur. String ise çalışma anında kırılır | `MAP002`, derleme durur |
+| Bozuk ifade | String ise çalışma anında | `MAP003`, derleme durur |
+| Nerede görürsünüz | Çoğu string kurulumda, çalışan uygulamada | Attribute’un üstünde, derlerken |
 
 Bu sayfa Chd.Mapping ile AutoMapper’ı aynı sipariş tipi üzerinde karşılaştırır.
 

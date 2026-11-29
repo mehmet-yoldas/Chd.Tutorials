@@ -3,7 +3,34 @@
 [![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn.Advanced?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)
 [![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
 
-The same job measured with AutoMapper takes about nine times longer. The difference is not only speed. A type error shows up at compile time, the generated method sits in source, and the runtime path has nothing left to surprise you.
+The same job measured with AutoMapper takes about nine times longer. The difference that comes first is type safety, not speed.
+
+## While you write the expression: compile time or runtime
+
+You write the net total like this:
+
+```csharp
+[MapProperty("Price * (Tax + 100) / 100 - Discount")]
+public decimal NetTotal { get; set; }
+```
+
+That argument is a string. Chd.Mapping reads it at compile time, as you write it. `Price`, `Tax`, and `Discount` must be public properties of the other type. Type `Pricee` and the build stops with `MAP002`. The message says the name is not on the other type. The caret is on the attribute. The application does not start.
+
+If the expression is not valid C#, for example an unclosed parenthesis, the build stops with `MAP003`. You do not discover that by running the program.
+
+In AutoMapper the same formula as a lambda is checked: the compiler sees `s.Pricee`. If the formula is a string, or the destination member name is a string, the project still compiles:
+
+```csharp
+.ForMember("NetTotall", o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100 - s.Discount))
+```
+
+The failure happens when `Map` reaches that member. In a test, or in production.
+
+| While writing the expression | AutoMapper | Chd.Mapping |
+|---|---|---|
+| A wrong name such as `Pricee` | A lambda stops the build. A string breaks at runtime | `MAP002`, the build stops |
+| A broken expression | A string fails at runtime | `MAP003`, the build stops |
+| Where you see it | For most string setup, in the running application | On the attribute, while compiling |
 
 This page compares Chd.Mapping and AutoMapper on the same order type.
 
