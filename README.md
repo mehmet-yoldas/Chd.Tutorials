@@ -1,309 +1,61 @@
 # Chd.Tutorials
 
-[![.NET](https://img.shields.io/badge/.NET-8.0-purple)](https://dotnet.microsoft.com/download/dotnet/8.0)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Build](https://img.shields.io/badge/build-passing-brightgreen)]()
-[![Tests](https://img.shields.io/badge/tests-42%20passing-success)]()
+Lessons for the CHD libraries. Each section shows the call, then the project that runs it. Longer pages are linked from the section.
 
-Tutorials, unit tests, and performance benchmarks for CHD .NET libraries.
+## Contents
 
----
-
-## 📑 Table of Contents
-
-- [Overview](#overview)
-- [Workflow sample](#workflow-sample)
-- [Projects](#projects)
-  - [Chd.Coordination.Examples](#1-chdcoordinationexamples)
-  - [Chd.UnitTest](#2-chdunittest)
-  - [Chd.Mapping.Benchmark](#3-chdmappingbenchmark)
-  - [Chd.LoadTests](#4-chdloadtests)
-- [Monitoring & Observability](#monitoring--observability)
-- [Quick Start](#quick-start)
-- [Key Features](#key-features)
-- [Project Statistics](#project-statistics)
-- [Documentation](#documentation)
-- [Requirements](#requirements)
-- [Contributing](#contributing)
+- [Libraries](#libraries)
+- [Chd.Coordination](#chdcoordination)
+- [Chd.Mapping](#chdmapping)
+- [Chd.Workflow](#chdworkflow)
+- [Load tests](#load-tests)
 - [License](#license)
-- [Author](#author)
 
----
+## Libraries
 
-## Overview
+| Library | Lesson | Package |
+|---|---|---|
+| Chd.Coordination | A shared Redis lock, a one-time call, and a saga | [NuGet](https://www.nuget.org/packages/Chd.Coordination) |
+| Chd.Mapping.Roslyn.Advanced | A conversion written by the compiler | [NuGet](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced) |
+| Chd.Workflow | A workflow you can draw, start, and approve | [NuGet](https://www.nuget.org/packages/Chd.Workflow) |
 
-This repository demonstrates the capabilities of CHD libraries through:
-
-- **✨ 13+ Interactive Examples** - Real-world usage scenarios
-- **🧪 42+ Unit Tests** - Comprehensive test coverage
-- **⚡ Performance Benchmarks** - CHD vs AutoMapper comparison
-- **📚 Complete Documentation** - English & Turkish
-
-### Covered Libraries
-
-| Library | Purpose | NuGet |
-|---------|---------|-------|
-| **[Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination)** | Redis-based distributed system coordination | [![NuGet](https://img.shields.io/nuget/v/Chd.Coordination.svg)](https://www.nuget.org/packages/Chd.Coordination/) |
-| **[Chd.Mapping.Roslyn.Advanced](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)** | Source generator-based compile-time mapping | [![NuGet](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn.Advanced.svg)](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced/) |
-| **[Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow)** | Tree-based workflow engine | [![NuGet](https://img.shields.io/nuget/v/Chd.Workflow.svg)](https://www.nuget.org/packages/Chd.Workflow/) |
-| **[qp-workflow-react](https://www.npmjs.com/package/qp-workflow-react)** | React designer, inbox, and runner for that engine | [![npm](https://img.shields.io/npm/v/qp-workflow-react.svg)](https://www.npmjs.com/package/qp-workflow-react) |
-
----
-
-## Workflow sample
-
-[Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) persists definitions and instances. [qp-workflow-react](https://www.npmjs.com/package/qp-workflow-react) renders the designer, inbox, and runner. This repository hosts both.
-
-Leave, purchase, and support flows are in [Workflow/Chd.Workflow.Sample](./Workflow/Chd.Workflow.Sample/README.md). The UI is [Workflow/chd-workflow-sample-ui](./Workflow/chd-workflow-sample-ui).
-
----
-
-## Projects
-
-### 1. Chd.Coordination.Examples
-
-**Interactive console application** demonstrating all features of the Chd.Coordination library.
-
-#### Features:
-- 🔒 **Distributed Lock** - Critical section management (4 examples)
-- 🔄 **Idempotency** - Retry safety (3 examples)
-- 📋 **Saga Pattern** - Long-running transactions (3 examples)
-- 🌐 **Real-World Scenarios** - Complex implementations (3 scenarios)
-
-#### Quick Run:
-```bash
-cd Chd.Coordination.Examples
-dotnet run
-```
-
-**[📖 Detailed Documentation](./Chd.Coordination.Examples/README.EN.md)**
-
----
-
-### 2. Chd.UnitTest
-
-**Comprehensive test suite** with 42+ tests covering all coordination features.
-
-#### Test Coverage:
-
-| Test Class | Tests | Coverage |
-|------------|-------|----------|
-| **DistributedLockTests** | 7 | Lock acquisition, concurrency, timeout |
-| **IdempotencyTests** | 8 | Single execution, caching, TTL |
-| **SagaTests** | 7 | Multi-step workflows, failure handling |
-| **CoordinationContextTests** | 10 | Traceability, immutability |
-| **IntegrationTests** | 6 | Feature combinations |
-| **CoordinationUnitTest** | 4 | Legacy baseline tests |
-
-#### Quick Run:
-```bash
-cd Chd.UnitTest
-dotnet test
-```
-
-**Note:** Requires Redis server (`localhost:6379`)
+Coordination needs Redis:
 
 ```bash
-docker run -d -p 6379:6379 redis:latest
+docker run -d -p 6379:6379 redis:7-alpine
 ```
 
-**[📖 Detailed Documentation](./Chd.UnitTest/README.EN.md)**
+## Chd.Coordination
 
----
+Add the package, then register it once. After that, inject `ICoordinator`.
 
-### 3. Chd.Mapping.Benchmark
-
-**Performance comparison** between CHD Mapping (source generator) and AutoMapper (runtime).
-
-#### Benchmark Results:
-
-| Method | Mean | Ratio | Allocations |
-|--------|------|-------|-------------|
-| **CHD Mapping** | ~15 ns | 1.0x | 0 B |
-| **AutoMapper** | ~135 ns | **9.0x slower** | Allocations |
-
-#### Key Differences:
-
-| Feature | CHD Mapping | AutoMapper |
-|---------|-------------|------------|
-| **Performance** | ⚡ Compile-time | 🐢 Runtime |
-| **Memory** | ✅ Zero allocation | ❌ Allocations |
-| **Type Safety** | ✅ Full | ⚠️ Partial |
-| **Reflection** | ❌ None | ✅ Yes |
-| **Configuration** | ✅ Attributes | ⚠️ Runtime setup |
-
-#### Quick Run:
-```bash
-cd Chd.Mapping.Benchmark
-dotnet run -c Release
+```csharp
+services.AddCoordination(opt =>
+{
+    opt.RedisConnectionString = "localhost:6379";
+});
 ```
 
-**[📖 Detailed Documentation](./Chd.Mapping.Bechmark/README.md)**
+**Lock.** One key has one holder. A second caller with that key waits until the first call finishes or the TTL ends. Different keys do not wait for each other.
 
----
-
-### 4. Chd.LoadTests
-
-**NBomber-based load testing** for Visual Studio with production-grade performance scenarios.
-
-#### Features:
-- 🚀 **Visual Studio Native** - Run with F5, debug with breakpoints
-- 📊 **Professional Reports** - HTML and Markdown output
-- 📈 **Grafana Integration** - Real-time metrics visualization
-- 🎯 **Multiple Scenarios** - Lock, Idempotency, Saga, Mixed workload
-
-#### Test Scenarios:
-
-| Scenario | Duration | Virtual Users | Purpose |
-|----------|----------|---------------|---------|
-| **Lock Test** | 3 min | 10 → 30 | Concurrent lock performance |
-| **Idempotency Test** | 3 min | 0 → 50 | Cache hit rate under load |
-| **Saga Test** | 2 min | 10 | Multi-step transaction speed |
-| **Mixed Workload** | 3 min | 5+8+3 | Real-world combined load |
-
-#### Quick Run:
-```bash
-# Super Easy: Just F5 in Visual Studio!
-# Everything starts automatically 🚀
-
-# Or manual:
-# Start monitoring stack
-.\start-monitoring.bat
-
-# Run load tests
-cd Chd.LoadTests
-dotnet run
-```
-
-**✨ NEW: Automatic monitoring stack startup!**
-- Press F5 in Visual Studio
-- Answer "y" to start monitoring
-- Dashboard opens automatically
-- **No manual setup needed!**
-
-**Benefits over k6:**
-- ✅ No external tools required
-- ✅ Full Visual Studio debugging
-- ✅ Breakpoint support
-- ✅ .NET native profiling
-- ✅ **Automatic Grafana integration**
-
-**[📖 Detailed Documentation](./Chd.LoadTests/README.md)**  
-**[📖 Visual Studio Only Guide](./Chd.LoadTests/VISUAL_STUDIO_ONLY.md)** ⭐
-
----
-
-## Monitoring & Observability
-
-### 📊 Grafana Dashboard
-
-Complete monitoring stack with **Docker Compose** for real-time performance insights.
-
-#### Components:
-- 🔴 **Redis** - Coordination backend (port 6379)
-- 📈 **Prometheus** - Metrics collection (port 9090)
-- 📊 **Grafana** - Visualization dashboard (port 3000)
-- 🖥️ **Node Exporter** - System metrics (port 9100)
-
-#### Quick Start:
-```bash
-# Windows
-.\start-monitoring.bat
-
-# Linux/Mac
-./start-monitoring.sh
-```
-
-#### Dashboard Panels:
-1. **Operations/sec** - Real-time throughput
-2. **P95 Latency** - Response time percentiles
-3. **Lock Statistics** - Acquisition success rate
-4. **Idempotency Stats** - Cache hit rates
-5. **Saga Statistics** - Completion rates
-6. **System Metrics** - CPU, Memory, Network
-
-#### Access:
-- **Grafana**: http://localhost:3000 (admin/admin)
-- **Prometheus**: http://localhost:9090
-- **Dashboard**: http://localhost:3000/d/chd-coordination
-
-**[📖 Library tutorials](./Docs/README.md)**  
-**[📖 Load tests](./Chd.LoadTests/README.md)**
-
----
-
-## Quick Start
-
-### Clone Repository
-```bash
-git clone https://github.com/mehmet-yoldas/Chd.Examples.git
-cd Chd.Examples
-```
-
-### Build All Projects
-```bash
-dotnet build
-```
-
-### Run Examples
-```bash
-cd Chd.Coordination.Examples
-dotnet run
-```
-
-### Run Tests
-```bash
-cd Chd.UnitTest
-dotnet test --logger "console;verbosity=detailed"
-```
-
-### Run Benchmarks
-```bash
-cd Chd.Mapping.Benchmark
-dotnet run -c Release
-```
-
-### Run Load Tests
-```bash
-# Quick start (checks Redis, starts monitoring)
-.\start-loadtests.bat
-
-# Or manual
-cd Chd.LoadTests
-dotnet run
-```
-
----
-
-## Key Features
-
-### Chd.Coordination
-
-#### 🔒 Distributed Lock
 ```csharp
 await coordinator.Lock.RunAsync(
-    key: "resource:123",
+    key: "inventory:product-123",
     ttl: TimeSpan.FromSeconds(10),
-    async ct =>
-    {
-        // Critical section - only one instance executes
-        await ProcessCriticalSection();
-    });
+    async ct => await UpdateStock(ct));
 ```
 
-#### 🔄 Idempotency
+**Idempotency.** The same key runs the body once. A retry inside the TTL returns without running the body again.
+
 ```csharp
 await coordinator.Idempotency.RunAsync(
     key: "payment:456",
     ttl: TimeSpan.FromMinutes(10),
-    async () =>
-    {
-        // Executes only once, even if called multiple times
-        await ProcessPayment();
-    });
+    async () => await ProcessPayment());
 ```
 
-#### 📋 Saga Pattern
+**Saga.** A long job is a list of named steps. The names are what you read back when the job stops halfway.
+
 ```csharp
 await coordinator.Saga.RunAsync("order:789", async saga =>
 {
@@ -313,158 +65,91 @@ await coordinator.Saga.RunAsync("order:789", async saga =>
 });
 ```
 
-### Chd.Mapping
+Open the console and pick a lesson from the menu. The choices are lock, idempotency, saga, and one scenario that uses all three.
 
-#### Basic Usage
+```bash
+cd Chd.Coordination.Examples
+dotnet run
+```
+
+The same calls are covered by `dotnet test` in `Chd.UnitTest`. The full lesson is [Docs/Chd.Coordination.md](./Docs/Chd.Coordination.md).
+
+## Chd.Mapping
+
+The package is a source generator. You mark a `partial` class with `[MapTo]`. The compiler adds the conversion. You assign one object to the other type.
+
+```bash
+dotnet add package Chd.Mapping.Roslyn.Advanced
+```
+
 ```csharp
-[MapTo(typeof(Entity))]
-public partial class Dto
-{
-    public string Name { get; set; }
+using Chd.Mapping.Abstractions;
 
-    [MapProperty("Name.ToUpper()")]
-    public string UpperName { get; set; }
+[MapTo(typeof(OrderEntity))]
+public partial class OrderDto
+{
+    public decimal Price { get; set; }
+    public decimal Tax { get; set; }
+    public decimal Discount { get; set; }
+
+    [MapProperty("Price * (Tax + 100) / 100 - Discount")]
+    public decimal NetTotal { get; set; }
 }
 
-// Implicit conversion - zero runtime overhead
-Entity entity = dto;
+OrderEntity entity = dto;
 ```
 
----
+Properties with the same name are copied. `[MapProperty]` is a C# expression for one property. With `Price = 100`, `Tax = 18`, and `Discount = 2`, that expression is `116`. After a build, open the generated file under `Generated` and read the assignment. That file is the mapping.
 
-## Project Statistics
+The lesson, with installation, lists, and compiler errors:
 
-### Test Metrics
-- **Total Tests:** 42 tests
-- **Test Classes:** 6 classes
-- **Success Rate:** 100% ✅
-- **Coverage:** 85%+
-- **Load Test Scenarios:** 4 scenarios
-- **NBomber Integration:** ✅ Visual Studio debuggable
+- [English](./Docs/Chd.Mapping.md)
+- [Türkçe](./Docs/Chd.Mapping.tr.md)
 
-### Code Metrics
-- **Test Code:** ~1,500+ lines
-- **Example Code:** ~800+ lines
-- **Load Test Code:** ~300+ lines
-- **Documentation:** ~2,000+ lines
-- **Total:** ~4,600+ lines
+The AutoMapper comparison, kept separate from the lesson:
 
-### Feature Coverage
+- [English](./Docs/Chd.Mapping.Comparison.md)
+- [Türkçe](./Docs/Chd.Mapping.Comparison.tr.md)
 
-| Feature | Examples | Tests | Integration Tests | Load Tests |
-|---------|----------|-------|-------------------|------------|
-| **Distributed Lock** | 4 | 7 | 2 | ✅ |
-| **Idempotency** | 3 | 8 | 2 | ✅ |
-| **Saga** | 3 | 7 | 2 | ✅ |
-| **Context** | - | 10 | - | - |
-| **Mixed Workload** | - | - | - | ✅ |
+Run the measured sample in Release:
 
----
-
-## Documentation
-
-Tutorials, one page per library: [Docs](./Docs/README.md).
-
-- [Chd.Coordination](./Docs/Chd.Coordination.md)
-- [Chd.Mapping](./Docs/Chd.Mapping.md) · [Türkçe](./Docs/Chd.Mapping.tr.md)
-- [Chd.Workflow](./Docs/Chd.Workflow.md)
-- [Chd.Mapping comparison](./Docs/Chd.Mapping.Comparison.md) · [Türkçe](./Docs/Chd.Mapping.Comparison.tr.md)
-
----
-
-## Requirements
-
-### Development
-- **.NET 8 SDK** or higher
-- **Visual Studio 2022** / **VS Code** / **Rider**
-- **Git**
-
-### Runtime
-- **Redis Server** (for Chd.Coordination)
-  - Default: `localhost:6379`
-  - Docker: `docker run -d -p 6379:6379 redis:7-alpine`
-  - Or use monitoring stack: `.\Executables\start-monitoring.bat`
-
-### Optional (for Monitoring)
-- **Docker & Docker Compose**
-- **Grafana** (via Docker)
-- **Prometheus** (via Docker)
-- **NBomber** (included in load tests)
-
-### NuGet Packages
-```xml
-<PackageReference Include="Chd.Coordination" Version="2.0.1" />
-<PackageReference Include="Chd.Mapping" Version="x.x.x" />
+```bash
+cd Chd.Mapping.Bechmark
+dotnet run -c Release
 ```
 
----
+## Chd.Workflow
 
-## Contributing
+[Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) stores the definition and the running instance. The sample API is `Workflow/Chd.Workflow.Sample`. The screen is `Workflow/chd-workflow-sample-ui`.
 
-Contributions are welcome! Please follow these steps:
+```bash
+cd Workflow/chd-workflow-sample-ui
+npm install
 
-1. **Fork** the repository
-2. Create a **feature branch** (`git checkout -b feature/amazing-feature`)
-3. **Commit** your changes (`git commit -m 'Add amazing feature'`)
-4. **Push** to the branch (`git push origin feature/amazing-feature`)
-5. Open a **Pull Request**
+cd ../Chd.Workflow.Sample
+dotnet run
+```
 
-### Contribution Areas
-- ✅ New usage examples
-- ✅ Additional test scenarios
-- ✅ Documentation improvements
-- ✅ Performance optimizations
-- ✅ Bug fixes
-- ✅ Translations
+The site opens at http://localhost:5088. Three flows are ready to click:
 
-### Code Guidelines
-- Follow existing code style
-- Add XML documentation comments
-- Include unit tests for new features
-- Update relevant documentation
+- Leave. An employee submits days and a reason. A manager approves or rejects.
+- Purchase. Amounts under 10,000 go to a manager. 10,000 and above go to finance.
+- Support. High priority goes to a supervisor. The rest goes to operations.
 
----
+The lesson is [Docs/Chd.Workflow.md](./Docs/Chd.Workflow.md). Sample notes are [Workflow/Chd.Workflow.Sample/README.md](./Workflow/Chd.Workflow.Sample/README.md).
+
+## Load tests
+
+`Chd.LoadTests` runs the coordination calls under load and shows them in Grafana. Start the stack, then choose a scenario in the menu.
+
+```bash
+Executables\start-monitoring.bat
+cd Chd.LoadTests
+dotnet run
+```
+
+Grafana is http://localhost:3000.
 
 ## License
 
-This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
-
----
-
-## Author
-
-**Mehmet Yoldaş**
-
-- 🌐 GitHub: [@mehmet-yoldas](https://github.com/mehmet-yoldas)
-- 📦 NuGet: [CHD Packages](https://www.nuget.org/profiles/mehmet-yoldas)
-- 🔗 Source: [Chd.Tutorials](https://github.com/mehmet-yoldas/Chd.Examples)
-
----
-
-## Acknowledgments
-
-Special thanks to the .NET community for inspiration and feedback.
-
----
-
-## Related Links
-
-- **NuGet Packages:**
-  - [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination)
-  - [Chd.Mapping](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)
-
-- **Source Code:**
-  - [Chd.Tutorials](https://github.com/mehmet-yoldas/Chd.Examples)
-
-- **Documentation:**
-  - [Chd Docs](https://github.com/mehmet-yoldas/Chd.Examples/wiki)
-
----
-
-<p align="center">
-  <strong>⭐ If you find this project useful, please give it a star! ⭐</strong>
-</p>
-
-<p align="center">
-  <sub>Built with ❤️ using .NET 8</sub>
-</p>
+MIT. See [LICENSE](LICENSE).
