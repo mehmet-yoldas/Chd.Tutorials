@@ -203,7 +203,7 @@ function App() {
 }
 
 const outsidePackages = [
-  { name: 'Chd.AutoUI', line: 'You write the UI in C#. Importing one React npm package is enough for the form and the grid.', href: 'https://www.nuget.org/packages/Chd.AutoUI', lineColor: '#1b7a43' },
+  { name: 'Chd.AutoUI', line: 'This example is built with Chd.AutoUI. You write the screen in C# and import one React package.', href: 'https://www.nuget.org/packages/Chd.AutoUI', lineColor: '#1b7a43' },
   { name: 'Chd.Mapping.Roslyn', line: 'Maps two objects. Expressions the compiler can reject become implicit operators, so you assign one object to the other directly.', href: 'https://www.nuget.org/packages/Chd.Mapping.Roslyn' },
   { name: 'Chd.Logging', line: 'A compile-time aspect logs the call to Graylog and to a file. You add one attribute, and the call does not give up speed.', href: 'https://www.nuget.org/packages/Chd.Logging' },
   { name: 'Chd.Caching', line: 'One attribute caches the method in Redis. The next call returns the stored result, and a hit stays fast.', href: 'https://www.nuget.org/packages/Chd.Caching' },
