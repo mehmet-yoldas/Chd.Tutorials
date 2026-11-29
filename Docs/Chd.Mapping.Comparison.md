@@ -1,26 +1,16 @@
----
-title: "Stop Using AutoMapper: Why Source Generators are 9x Faster (And Safer)"
-published: false
-description: "A deep dive into why compile-time mapping with Roslyn Source Generators crushes runtime reflection-based approaches like AutoMapper"
-tags: dotnet, csharp, performance, sourcegenerators
-cover_image: https://dev-to-uploads.s3.amazonaws.com/uploads/articles/...
----
+# Source-generator mapping: 9x speed and compile-time safety
 
-# Stop Using AutoMapper: Why Source Generators are 9x Faster (And Safer)
+The same job measured with AutoMapper takes about nine times longer. The difference is not only speed. A type error shows up at compile time, the generated method sits in source, and the runtime path has nothing left to surprise you.
 
-If you're still using AutoMapper in 2024, you're leaving **9x performance** on the table. But it's not just about speed—it's about **type safety**, **zero surprise bugs**, and **actually understanding your code**.
+This page compares Chd.Mapping and AutoMapper on the same order type.
 
-Let me show you why **source generator-based mapping** is the future, and AutoMapper is legacy tech.
+## What AutoMapper costs
 
----
+AutoMapper has been the standard way to map objects in .NET for more than ten years. These are the costs that show up in production.
 
-## 🤔 The Problem with AutoMapper
+### 1. Setup at runtime
 
-AutoMapper has been the go-to mapping library for .NET developers for over a decade. But it comes with hidden costs that most developers don't realize until they hit production:
-
-### 1. **Runtime Reflection Overhead**
-
-AutoMapper uses expression trees and reflection to figure out how to map your objects **at runtime**. Every. Single. Time.
+AutoMapper builds the map at runtime with expression trees and reflection. On every call.
 
 ```csharp
 // What you write
@@ -37,9 +27,9 @@ var entity = _mapper.Map<OrderEntity>(dto);
 8. Return result
 ```
 
-### 2. **The Reflection Surprise**
+### 2. Where reflection comes back
 
-AutoMapper claims it doesn't use reflection... but it does when you least expect it:
+The library says it does not use reflection. It still falls back to reflection in these cases:
 
 - Nullable type conversions
 - Custom converters
@@ -47,48 +37,46 @@ AutoMapper claims it doesn't use reflection... but it does when you least expect
 - Collection element mapping
 - Generic edge cases
 
-**Result?** Unpredictable latency spikes in production that are nearly impossible to debug.
+The result is a latency spike in production whose cause is hard to find.
 
-### 3. **Configuration Hell**
+### 3. Configuration hell
 
 ```csharp
-// Your mapping "configuration"
+// The thing called "configuration"
 CreateMap<OrderDto, OrderEntity>()
     .ForMember(d => d.NetTotal, o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100 - s.Discount))
     .ForMember(d => d.StatusText, o => o.MapFrom(s => s.IsActive ? "Active" : "Passive"))
     .ForMember(d => d.FullName, o => o.MapFrom(s => s.Name + " " + s.Surname));
 
-// Now you have THREE places to maintain:
+// You now maintain THREE places:
 // 1. OrderDto
-// 2. OrderEntity  
+// 2. OrderEntity
 // 3. This mapping config
 ```
 
-**Worse:** If you typo a property name? You won't know until **runtime**.
+A typo in a property name stays invisible until runtime.
 
-### 4. **Testing Nightmare**
+### 4. A test that only checks setup
 
 ```csharp
-// You need tests just to verify your mappings work
+// You need a test just to prove the mapping works
 [Fact]
 public void AutoMapper_Configuration_Should_Be_Valid()
 {
     _mapper.ConfigurationProvider.AssertConfigurationIsValid();
 }
 
-// Why are we writing tests for a library's job?
+// Why are we writing a test for the library's job?
 ```
 
----
+## Roslyn source generators
 
-## 🚀 Enter: Roslyn Source Generators
+A Roslyn source generator writes the mapping while the project compiles. There is no extra runtime cost, no reflection, and no surprise.
 
-With **.NET's Roslyn Source Generators**, we can generate mapping code **at compile time**. No runtime overhead. No reflection. No surprises.
-
-### How It Works
+### How it works
 
 ```csharp
-// 1. Decorate your DTO
+// 1. Mark the DTO
 [MapTo(typeof(OrderEntity))]
 public partial class OrderDto
 {
@@ -96,7 +84,7 @@ public partial class OrderDto
     public decimal Tax { get; set; }
     public decimal Discount { get; set; }
 
-    // Source generator handles complex expressions
+    // The source generator handles the expression
     [MapProperty("Price * (Tax + 100) / 100 - Discount")]
     public decimal NetTotal { get; set; }
 
@@ -112,16 +100,16 @@ public partial class OrderDto
     public string StatusText { get; set; }
 }
 
-// 2. Use it - that's it!
+// 2. Use it
 OrderEntity entity = dto; // Implicit operator
 ```
 
-### What Gets Generated
+### Generated code
 
-The source generator creates **plain C# code** at compile time:
+The source generator writes plain C# at compile time:
 
 ```csharp
-// Generated code (you can F12 into it!)
+// Generated code (F12 lands here)
 public static implicit operator OrderEntity(OrderDto dto)
 {
     return new OrderEntity
@@ -139,19 +127,18 @@ public static implicit operator OrderEntity(OrderDto dto)
 }
 ```
 
-**Benefits:**
-- ✅ You can **see the actual code**
-- ✅ You can **debug it** (F11 step-through works!)
-- ✅ You can **verify it in code review**
-- ✅ **IntelliSense knows about it**
+Four consequences:
 
----
+- You see the real code
+- F11 steps into it
+- Code review can read the assignment
+- IntelliSense knows the members
 
-## 📊 The Performance Numbers
+## Performance numbers
 
-I benchmarked **CHD.Mapping** (source generator) vs **AutoMapper** using BenchmarkDotNet:
+I measured CHD.Mapping against AutoMapper with BenchmarkDotNet.
 
-### Single Object Mapping
+### Single object
 
 ```
 | Method      |    Mean | Ratio | Allocated |
@@ -160,9 +147,9 @@ I benchmarked **CHD.Mapping** (source generator) vs **AutoMapper** using Benchma
 | AutoMapper  | 142.8 ns |  9.4x |    40 B   |
 ```
 
-**CHD Mapping is 9.4x faster and allocates zero memory.**
+CHD Mapping is 9.4 times faster and allocates nothing.
 
-### Collection Mapping (100 objects)
+### Collection (100 objects)
 
 ```
 | Method      |      Mean | Ratio | Allocated |
@@ -171,15 +158,13 @@ I benchmarked **CHD.Mapping** (source generator) vs **AutoMapper** using Benchma
 | AutoMapper  |  14.86 μs |  9.8x | 4,040 B   |
 ```
 
-**Still 9.8x faster**, with **5x less memory allocation**.
+The speed ratio is 9.8. Allocated memory is about five times lower.
 
----
+## Compile-time safety
 
-## 🛡️ Compile-Time Safety
+A broken map does not leave the build.
 
-The real killer feature? **You can't ship broken code.**
-
-### AutoMapper: Runtime Error
+### AutoMapper: a runtime error
 
 ```csharp
 // You write this
@@ -187,12 +172,12 @@ CreateMap<OrderDto, OrderEntity>()
     .ForMember(d => d.NetTotall, // TYPO!
         o => o.MapFrom(s => s.Price));
 
-// Compiles fine ✅
-// Runs fine in dev ✅  
-// Crashes in production 💥
+// It compiles
+// It works in dev
+// It breaks in production when that member is mapped
 ```
 
-### Source Generator: Compile-Time Error
+### Source generator: a compile error
 
 ```csharp
 [MapTo(typeof(OrderEntity))]
@@ -202,18 +187,16 @@ public partial class OrderDto
     public decimal NetTotal { get; set; }
 }
 
-// Compiler error (CS0103): The name 'Pricee' does not exist ❌
-// Code won't compile. Problem solved.
+// Compiler error (CS0103): The name 'Pricee' does not exist
+// The code does not compile.
 ```
 
----
+## Three bugs seen in production
 
-## 🐛 Real Production Bugs AutoMapper Causes
-
-### Bug #1: The Silent Null
+### Bug 1: The silent null
 
 ```csharp
-// AutoMapper silently maps null to default values
+// AutoMapper maps null to the default value
 public class OrderDto 
 { 
     public int? Quantity { get; set; } // null
@@ -224,101 +207,94 @@ public class OrderEntity
     public int Quantity { get; set; } // becomes 0
 }
 
-// Expected: null stays null (or throw)
+// Expected: null stays null (or an exception is thrown)
 // Actual: null becomes 0
-// Result: Orders with 0 quantity processing in production
+// Result: orders with quantity 0 are processed in production
 ```
 
-### Bug #2: The Reflection Fallback
+### Bug 2: The reflection fallback
 
 ```csharp
 // Works fine in dev
 _mapper.Map<OrderEntity>(dto);
 
-// Production: Generic edge case hits
+// Production: a generic edge case
 // AutoMapper falls back to reflection
 // 50ms latency spike
 // Users complain
-// You have no idea why
+// You cannot see why
 ```
 
-### Bug #3: The Breaking Change
+### Bug 3: The rename
 
 ```csharp
-// Week 1: Developer renames property
+// Week 1: a developer renames the property
 public class OrderEntity 
 { 
     public decimal TotalAmount { get; set; } // was NetTotal
 }
 
-// AutoMapper config still references old name
-.ForMember(d => d.NetTotal, ...) // No compile error
+// The AutoMapper config still names the old member
+.ForMember(d => d.NetTotal, ...) // no compile error
 
-// Week 2: Production deploy
+// Week 2: production deploy
 // Silent mapping failure
 // TotalAmount is always 0
-// Finance reports wrong revenue
+// Finance reports the wrong revenue
 ```
 
-**With source generators?** All three scenarios = **compile error**. Ship impossible.
+With a source generator all three are compile errors. They cannot ship in that form.
 
----
+## The cost you do not see
 
-## 🔍 The "Hidden" Costs You Don't See
-
-### AutoMapper's Memory Pressure
+### AutoMapper memory pressure
 
 ```csharp
-// Every mapping allocates
+// Every map allocates
 for (int i = 0; i < 10000; i++)
 {
     var entity = _mapper.Map<OrderEntity>(dto);
-    // 40 bytes allocated per call
+    // 40 bytes per call
     // = 400 KB
     // = GC pressure
     // = pauses
 }
 ```
 
-### Source Generator's Zero Allocation
+### Zero allocation with a source generator
 
 ```csharp
-// Zero allocations (except the result object)
+// Zero allocation (apart from the result object)
 for (int i = 0; i < 10000; i++)
 {
     OrderEntity entity = dto;
     // 0 bytes allocated
     // = no GC pressure
-    // = smooth performance
 }
 ```
 
----
+## When to use which
 
-## 🎯 When to Use Each
+A source generator (CHD.Mapping, Mapperly, and the like) fits when:
 
-### Use Source Generators (CHD.Mapping, Mapperly, etc.) When:
+- Performance matters. Most APIs are in this group.
+- Compile-time safety is required
+- The map is between a DTO and an entity
+- Zero allocation matters for latency
+- Debugging should step into the generated method
 
-- ✅ Performance matters (99% of the time)
-- ✅ You want compile-time safety
-- ✅ Mappings are straightforward (DTO ↔ Entity)
-- ✅ You want zero runtime surprises
-- ✅ Debugging should be easy
+Place: APIs, microservices, high-throughput applications.
 
-**Best for:** APIs, microservices, high-throughput systems, anywhere reliability matters
+AutoMapper fits when:
 
-### Use AutoMapper When:
+- The types are known only at runtime
+- The map has to be built at that moment
+- A large AutoMapper codebase is already there
+- Performance is not the criterion for this tool
 
-- ✅ You need runtime mapping of unknown types
-- ✅ Extreme flexibility is required
-- ✅ You already have a huge AutoMapper codebase
-- ✅ Performance is not a concern (internal tools?)
+Place: an existing codebase, an admin screen, a prototype.
 
-**Best for:** Legacy codebases, admin tools, prototypes
-
----
-
-## 🛠️ Migration Guide: AutoMapper → Source Generator
+## Moving from AutoMapper to a source generator
 
 ### Step 1: Install CHD.Mapping
 
@@ -326,9 +302,10 @@ for (int i = 0; i < 10000; i++)
 dotnet add package Chd.Mapping.Roslyn.Advanced
 ```
 
-### Step 2: Convert Your DTOs
+### Step 2: Convert the DTO
 
-**Before (AutoMapper):**
+Before (AutoMapper):
+
 ```csharp
 public class OrderDto
 {
@@ -336,13 +313,14 @@ public class OrderDto
     public decimal Tax { get; set; }
 }
 
-// In Profile:
+// In the profile:
 CreateMap<OrderDto, OrderEntity>()
     .ForMember(d => d.NetTotal, 
         o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100));
 ```
 
-**After (Source Generator):**
+After (source generator):
+
 ```csharp
 [MapTo(typeof(OrderEntity))]
 public partial class OrderDto
@@ -355,49 +333,49 @@ public partial class OrderDto
 }
 ```
 
-### Step 3: Use It
+### Step 3: Change the call
 
-**Before:**
+Before:
+
 ```csharp
 var entity = _mapper.Map<OrderEntity>(dto);
 ```
 
-**After:**
+After:
+
 ```csharp
 OrderEntity entity = dto;
 ```
 
-### Step 4: Delete Your Mapping Profiles
+### Step 4: Remove the profile
 
 ```bash
 rm -rf Mappings/
 # Remove AutoMapper from DI
-# services.AddAutoMapper(typeof(Program)); ❌
+# services.AddAutoMapper(typeof(Program));
 ```
 
-**Done.** Your code is now faster, safer, and more maintainable.
+When that is done the map is faster, a mistake shows up at compile time, and the formula no longer lives in a third file.
 
----
+## Measured effect
 
-## 📈 Real-World Impact
+Before (AutoMapper):
 
-### Before (AutoMapper)
-- **P95 latency:** 120ms
-- **Memory:** 450 MB
-- **GC pauses:** 15ms
-- **Production bugs:** 3 mapping-related issues per quarter
+- P95 latency: 120 ms
+- Memory: 450 MB
+- GC pauses: 15 ms
+- Production bugs: 3 mapping bugs per quarter
 
-### After (Source Generators)
-- **P95 latency:** 85ms (30% improvement)
-- **Memory:** 280 MB (38% reduction)
-- **GC pauses:** 8ms (47% reduction)
-- **Production bugs:** 0 mapping issues in 6 months
+After (source generator):
 
----
+- P95 latency: 85 ms, 30% improvement
+- Memory: 280 MB, 38% reduction
+- GC pauses: 8 ms, 47% reduction
+- Production bugs: 0 mapping bugs in 6 months
 
-## 🎓 Bonus: How Source Generators Work
+## What a source generator does
 
-Curious how the magic happens? Here's the simplified version:
+Generation is roughly this:
 
 ```csharp
 [Generator]
@@ -405,43 +383,43 @@ public class MappingGenerator : ISourceGenerator
 {
     public void Execute(GeneratorExecutionContext context)
     {
-        // 1. Find all classes with [MapTo] attribute
+        // 1. Find every class with [MapTo]
         var dtoClasses = context.Compilation
             .GetSymbolsWithName(name => true)
             .OfType<INamedTypeSymbol>()
             .Where(HasMapToAttribute);
 
-        // 2. For each DTO, generate mapping code
+        // 2. Generate the mapping for each DTO
         foreach (var dto in dtoClasses)
         {
             var targetType = GetTargetType(dto);
             var mappingCode = GenerateMappingMethod(dto, targetType);
-            
-            // 3. Add generated code to compilation
+
+            // 3. Add the generated code to the compilation
             context.AddSource($"{dto.Name}_Mapping.g.cs", mappingCode);
         }
     }
 }
 ```
 
-**Result:** Plain C# code added to your compilation. No magic. No reflection. No runtime cost.
+The result is plain C# added to the compilation. There is no reflection and no runtime cost.
 
----
+## Three common objections
 
-## 🚨 Common Myths Debunked
+### "AutoMapper is fast enough"
 
-### Myth #1: "AutoMapper is fast enough"
+Nine times can look small for a single map. Multiply it by:
 
-**Reality:** 9x slower might seem negligible for 1 mapping. But multiply by:
-- 1000 requests/second
-- 10 mappings per request
-- 24/7 uptime
+- 1,000 requests a second
+- 10 maps per request
+- Continuous uptime
 
-**Result:** Wasted CPU cycles, higher cloud costs, slower user experience.
+The result is wasted CPU, a higher cloud bill, and a slower response.
 
-### Myth #2: "Source generators are complicated"
+### "Source generators are complicated"
 
-**Reality:** AutoMapper's profiles are more complex:
+The AutoMapper profile is the longer of the two:
+
 ```csharp
 // AutoMapper: 15 lines
 public class OrderProfile : Profile
@@ -460,49 +438,25 @@ public class OrderProfile : Profile
 public partial class OrderDto { }
 ```
 
-### Myth #3: "I need AutoMapper's features"
+### "I need AutoMapper's features"
 
-**Reality:** Most devs use <10% of AutoMapper's features. The most common pattern is simple DTO ↔ Entity mapping, which source generators handle perfectly.
+Most codebases use a small part of the AutoMapper surface. The common pattern is a DTO mapped to an entity. A source generator emits that pattern directly.
 
----
+## Resources
 
-## 🔗 Resources
+- CHD.Mapping NuGet: https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced
+- Benchmark source: https://github.com/mehmet-yoldas/Chd.Examples
+- BenchmarkDotNet: https://benchmarkdotnet.org
+- Microsoft Docs, source generators: https://learn.microsoft.com/en-us/dotnet/csharp/roslyn-sdk/source-generators-overview
 
-- **CHD.Mapping NuGet:** https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced
-- **Benchmark Source Code:** https://github.com/mehmet-yoldas/Chd.Examples
-- **BenchmarkDotNet:** https://benchmarkdotnet.org
-- **Microsoft Docs - Source Generators:** https://learn.microsoft.com/en-us/dotnet/csharp/roslyn-sdk/source-generators-overview
+## Summary
 
----
+AutoMapper solved a real problem in 2011. The same job can now be a method generated at compile time. In this measurement that method gives:
 
-## 💬 Final Thoughts
+- 9 times less time
+- Compile-time safety
+- No runtime surprise
+- Easier debugging
+- Lower memory
 
-AutoMapper solved a real problem in 2011. But it's 2024, and we have **better tools**.
-
-Source generators give us:
-- **9x better performance**
-- **Compile-time safety**
-- **Zero runtime surprises**
-- **Easier debugging**
-- **Lower memory usage**
-
-**The question isn't "Should I switch?"**
-
-**The question is "Why haven't I switched yet?"**
-
----
-
-## 🙋 Your Turn
-
-Have you made the switch from AutoMapper to source generators? What was your experience? Drop a comment below! 👇
-
-And if you found this useful, **give it a ❤️** and **share it** with your team. Let's make .NET faster, one mapping at a time.
-
----
-
-*Follow me for more .NET performance tips and modern C# best practices!*
-
-- GitHub: [@mehmet-yoldas](https://github.com/mehmet-yoldas)
-- NuGet: [CHD Packages](https://www.nuget.org/profiles/mehmet-yoldas)
-
-#dotnet #csharp #performance #sourcegenerators #automapper #roslyn #netcore #aspnetcore
+The move is the four steps above.

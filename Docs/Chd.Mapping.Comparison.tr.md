@@ -1,26 +1,16 @@
----
-title: "AutoMapper Kullanmayı Bırakın: Source Generator'ler Neden 9x Daha Hızlı (ve Güvenli)"
-published: false
-description: "Roslyn Source Generator'ler ile compile-time mapping'in, AutoMapper gibi reflection-based yaklaşımları neden ezdiğine derin bir bakış"
-tags: dotnet, csharp, performance, turkce
-cover_image: https://dev-to-uploads.s3.amazonaws.com/uploads/articles/...
----
+# Source generator ile eşleme: 9 kat hız ve derleme güvenliği
 
-# AutoMapper Kullanmayı Bırakın: Source Generator'ler Neden 9x Daha Hızlı (ve Güvenli)
+Aynı işi AutoMapper ile yaptığınızda ölçülen süre yaklaşık 9 kat uzuyor. Fark yalnız hız değil. Tip hatası derlemede görünür, üretilen metot kaynakta durur, çalışma anında sürpriz kalmaz.
 
-Eğer 2024'te hala AutoMapper kullanıyorsanız, **9x performans** kaybediyorsunuz. Ama bu sadece hız meselesi değil—**tip güvenliği**, **sıfır sürpriz hata** ve **kodunuzu gerçekten anlamak** meselesi.
+Bu sayfa Chd.Mapping ile AutoMapper’ı aynı sipariş tipi üzerinde karşılaştırır.
 
-Size **source generator tabanlı mapping**'in neden gelecek olduğunu ve AutoMapper'ın neden legacy teknoloji olduğunu göstereyim.
+## AutoMapper’ın maliyeti
 
----
+AutoMapper on yılı aşkın süredir .NET’te eşlemenin standart yoludur. Production’da ortaya çıkan maliyetler şunlardır.
 
-## 🤔 AutoMapper'ın Sorunu
+### 1. Çalışma anındaki kurulum
 
-AutoMapper, on yılı aşkın süredir .NET geliştiricilerinin vazgeçilmez mapping kütüphanesi oldu. Ama production'a çıktığınızda fark edeceğiniz gizli maliyetleri var:
-
-### 1. **Runtime Reflection Maliyeti**
-
-AutoMapper, nesnelerinizi nasıl map edeceğini anlamak için expression tree'ler ve reflection kullanır. **Runtime'da**. Her. Seferinde.
+AutoMapper eşlemeyi expression tree ve reflection ile çalışma anında kurar. Her çağrıda.
 
 ```csharp
 // Yazdığınız kod
@@ -37,19 +27,19 @@ var entity = _mapper.Map<OrderEntity>(dto);
 8. Sonucu döndür
 ```
 
-### 2. **Reflection Sürprizi**
+### 2. Reflection’ın geri geldiği yerler
 
-AutoMapper reflection kullanmadığını iddia eder... ama en beklemediğiniz anda kullanır:
+Kütüphane reflection kullanmadığını söyler. Şu durumlarda yine reflection’a döner:
 
 - Nullable tip dönüşümleri
-- Custom converter'lar
-- Nested nesne grafikleri
-- Collection element mapping
-- Generic edge case'ler
+- Custom converter’lar
+- İçiçe nesne grafikleri
+- Koleksiyon elemanı eşlemesi
+- Generic kenar durumlar
 
-**Sonuç?** Production'da debug edilmesi neredeyse imkansız, öngörülemeyen latency spike'ları.
+Sonuç, production’da nedeni zor bulunan gecikme sıçramalarıdır.
 
-### 3. **Konfigürasyon Cehennemi**
+### 3. Konfigürasyon cehennemi
 
 ```csharp
 // "Konfigürasyon" denilen şey
@@ -60,13 +50,13 @@ CreateMap<OrderDto, OrderEntity>()
 
 // Şimdi bakım yapmanız gereken ÜÇ yer var:
 // 1. OrderDto
-// 2. OrderEntity  
+// 2. OrderEntity
 // 3. Bu mapping config
 ```
 
-**Daha kötüsü:** Property adında typo yaptınız mı? **Runtime'a kadar** fark etmeyeceksiniz.
+Özellik adındaki yazım hatası çalışma anına kadar görünmez.
 
-### 4. **Test Kabusu**
+### 4. Kurulumu doğrulayan test
 
 ```csharp
 // Mapping'inizin çalıştığını doğrulamak için test yazmanız gerek
@@ -79,16 +69,14 @@ public void AutoMapper_Configuration_Should_Be_Valid()
 // Neden bir kütüphanenin işi için test yazıyoruz?
 ```
 
----
+## Roslyn source generator
 
-## 🚀 Karşınızda: Roslyn Source Generator'ler
+Roslyn source generator eşleme kodunu derleme sırasında üretir. Çalışma anında ek maliyet, reflection ve sürpriz yoktur.
 
-**.NET'in Roslyn Source Generator'leri** ile mapping kodunu **compile time'da** üretebiliriz. Runtime maliyeti yok. Reflection yok. Sürpriz yok.
-
-### Nasıl Çalışır
+### Nasıl çalışır
 
 ```csharp
-// 1. DTO'nuzu süsleyin
+// 1. DTO'nuzu işaretleyin
 [MapTo(typeof(OrderEntity))]
 public partial class OrderDto
 {
@@ -112,16 +100,16 @@ public partial class OrderDto
     public string StatusText { get; set; }
 }
 
-// 2. Kullanın - bu kadar!
+// 2. Kullanın
 OrderEntity entity = dto; // Implicit operator
 ```
 
-### Üretilen Kod
+### Üretilen kod
 
-Source generator, compile time'da **sade C# kodu** oluşturur:
+Source generator derleme sırasında sade C# yazar:
 
 ```csharp
-// Üretilen kod (F12 ile gidebilirsiniz!)
+// Üretilen kod (F12 ile gidebilirsiniz)
 public static implicit operator OrderEntity(OrderDto dto)
 {
     return new OrderEntity
@@ -139,19 +127,18 @@ public static implicit operator OrderEntity(OrderDto dto)
 }
 ```
 
-**Faydalar:**
-- ✅ **Gerçek kodu görebilirsiniz**
-- ✅ **Debug edebilirsiniz** (F11 step-through çalışır!)
-- ✅ **Code review'da doğrulayabilirsiniz**
-- ✅ **IntelliSense bilir**
+Bundan dört şey çıkar:
 
----
+- Gerçek kodu görürsünüz
+- F11 ile içine girersiniz
+- Code review’da atamayı okursunuz
+- IntelliSense bu üyeleri bilir
 
-## 📊 Performans Rakamları
+## Performans rakamları
 
-**CHD.Mapping** (source generator) vs **AutoMapper** karşılaştırmasını BenchmarkDotNet ile yaptım:
+CHD.Mapping ile AutoMapper’ı BenchmarkDotNet ile ölçtüm.
 
-### Tekil Nesne Mapping
+### Tekil nesne
 
 ```
 | Method      |    Mean | Oran  | Ayrılan |
@@ -160,9 +147,9 @@ public static implicit operator OrderEntity(OrderDto dto)
 | AutoMapper  | 142.8 ns |  9.4x |    40 B |
 ```
 
-**CHD Mapping 9.4x daha hızlı ve sıfır bellek ayırıyor.**
+CHD Mapping 9,4 kat daha hızlıdır ve bellek ayırmaz.
 
-### Collection Mapping (100 nesne)
+### Koleksiyon (100 nesne)
 
 ```
 | Method      |      Mean | Oran  | Ayrılan |
@@ -171,15 +158,13 @@ public static implicit operator OrderEntity(OrderDto dto)
 | AutoMapper  |  14.86 μs |  9.8x | 4,040 B |
 ```
 
-**Hala 9.8x daha hızlı**, **5x daha az bellek ayırıyor**.
+Hız farkı 9,8 kattır. Ayrılan bellek yaklaşık 5 kat daha azdır.
 
----
+## Derleme zamanı güvenliği
 
-## 🛡️ Compile-Time Güvenlik
+Bozuk eşleme derlemeden çıkmaz.
 
-Gerçek süper güç? **Bozuk kod gönderemezsiniz.**
-
-### AutoMapper: Runtime Hatası
+### AutoMapper: çalışma anı hatası
 
 ```csharp
 // Bunu yazarsınız
@@ -187,12 +172,12 @@ CreateMap<OrderDto, OrderEntity>()
     .ForMember(d => d.NetTotall, // TYPO!
         o => o.MapFrom(s => s.Price));
 
-// Compile olur ✅
-// Dev'de çalışır ✅  
-// Production'da çöker 💥
+// Compile olur
+// Dev'de çalışır
+// Production'da o üye eşlenirken kırılır
 ```
 
-### Source Generator: Compile-Time Hatası
+### Source generator: derleme hatası
 
 ```csharp
 [MapTo(typeof(OrderEntity))]
@@ -202,15 +187,13 @@ public partial class OrderDto
     public decimal NetTotal { get; set; }
 }
 
-// Compiler hatası (CS0103): 'Pricee' ismi mevcut değil ❌
-// Kod compile olmaz. Sorun çözüldü.
+// Compiler hatası (CS0103): 'Pricee' ismi mevcut değil
+// Kod compile olmaz.
 ```
 
----
+## Production’da görülen üç hata
 
-## 🐛 AutoMapper'ın Sebep Olduğu Gerçek Production Hataları
-
-### Hata #1: Sessiz Null
+### Hata 1: Sessiz null
 
 ```csharp
 // AutoMapper sessizce null'ı default değere map eder
@@ -229,7 +212,7 @@ public class OrderEntity
 // Sonuç: Production'da 0 adetli siparişler işlenir
 ```
 
-### Hata #2: Reflection Fallback
+### Hata 2: Reflection’a düşüş
 
 ```csharp
 // Dev'de güzel çalışır
@@ -242,7 +225,7 @@ _mapper.Map<OrderEntity>(dto);
 // Nedenini bilemezsiniz
 ```
 
-### Hata #3: Breaking Change
+### Hata 3: İsim değişikliği
 
 ```csharp
 // 1. hafta: Developer property'yi rename eder
@@ -260,13 +243,11 @@ public class OrderEntity
 // Finans yanlış ciro rapor ediyor
 ```
 
-**Source generator ile?** Her üç senaryo = **compile hatası**. Göndermek imkansız.
+Source generator ile üçü de derleme hatasıdır. Bu halleriyle paketlenemez.
 
----
+## Görünmeyen maliyet
 
-## 🔍 Görmediğiniz "Gizli" Maliyetler
-
-### AutoMapper'ın Bellek Baskısı
+### AutoMapper’ın bellek baskısı
 
 ```csharp
 // Her mapping bellek ayırır
@@ -280,7 +261,7 @@ for (int i = 0; i < 10000; i++)
 }
 ```
 
-### Source Generator'ün Sıfır Ayırma
+### Source generator’da sıfır ayırma
 
 ```csharp
 // Sıfır ayırma (sonuç nesnesi hariç)
@@ -289,46 +270,42 @@ for (int i = 0; i < 10000; i++)
     OrderEntity entity = dto;
     // 0 byte ayrılır
     // = GC baskısı yok
-    // = düzgün performans
 }
 ```
 
----
+## Hangisini ne zaman kullanmalı
 
-## 🎯 Hangisini Ne Zaman Kullanmalı
+Source generator (CHD.Mapping, Mapperly ve benzerleri) şu işe uyar:
 
-### Source Generator Kullanın (CHD.Mapping, Mapperly, vb.) Şu Durumlarda:
+- Performans kritikse. Çoğu API bu gruptadır.
+- Derleme zamanı güvenliği isteniyorsa
+- Eşleme DTO ile entity arasındaysa
+- Düşük gecikmede sıfır ayırma önemliyse
+- Debug’ın üretilen metoda inmesi isteniyorsa
 
-- ✅ Performans kritik (zamanın %99'u)
-- ✅ Compile-time güvenlik istiyorsunuz
-- ✅ Mapping'ler basit (DTO ↔ Entity)
-- ✅ Sıfır ayırma önemli (düşük gecikmeli sistemler)
-- ✅ Kolay debug istiyorsunuz
+Yeri: API, mikroservis, yüksek verimli uygulama.
 
-**En iyisi:** API'ler, mikroservisler, yüksek verimli uygulamalar, güvenilirliğin önemli olduğu her yer
+AutoMapper şu işe uyar:
 
-### AutoMapper Kullanın Şu Durumlarda:
+- Tipler çalışma anında biliniyorsa
+- Eşlemenin o an kurulması gerekiyorsa
+- Elde büyük bir AutoMapper kod tabanı varsa
+- Performans bu araç için ölçüt değilse
 
-- ✅ Bilinmeyen tiplerin runtime mapping'i gerekli
-- ✅ Aşırı esneklik gerekli
-- ✅ Zaten dev AutoMapper kod tabanınız var
-- ✅ Performans önemli değil (internal araçlar?)
+Yeri: mevcut kod tabanı, yönetim ekranı, prototip.
 
-**En iyisi:** Legacy kod tabanları, admin panelleri, prototipler
+## Geçiş: AutoMapper’dan source generator’a
 
----
-
-## 🛠️ Migrasyon Rehberi: AutoMapper → Source Generator
-
-### Adım 1: CHD.Mapping Kurun
+### Adım 1: CHD.Mapping’i kurun
 
 ```bash
 dotnet add package Chd.Mapping.Roslyn.Advanced
 ```
 
-### Adım 2: DTO'larınızı Dönüştürün
+### Adım 2: DTO’yu çevirin
 
-**Önce (AutoMapper):**
+Önce (AutoMapper):
+
 ```csharp
 public class OrderDto
 {
@@ -342,7 +319,8 @@ CreateMap<OrderDto, OrderEntity>()
         o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100));
 ```
 
-**Sonra (Source Generator):**
+Sonra (source generator):
+
 ```csharp
 [MapTo(typeof(OrderEntity))]
 public partial class OrderDto
@@ -355,49 +333,49 @@ public partial class OrderDto
 }
 ```
 
-### Adım 3: Kullanın
+### Adım 3: Çağrıyı değiştirin
 
-**Önce:**
+Önce:
+
 ```csharp
 var entity = _mapper.Map<OrderEntity>(dto);
 ```
 
-**Sonra:**
+Sonra:
+
 ```csharp
 OrderEntity entity = dto;
 ```
 
-### Adım 4: Mapping Profile'larınızı Silin
+### Adım 4: Profili kaldırın
 
 ```bash
 rm -rf Mappings/
 # AutoMapper'ı DI'dan kaldırın
-# services.AddAutoMapper(typeof(Program)); ❌
+# services.AddAutoMapper(typeof(Program));
 ```
 
-**Bitti.** Kodunuz artık daha hızlı, güvenli ve sürdürülebilir.
+Bittiğinde eşleme daha hızlıdır, hata derlemede görünür ve formül üçüncü bir dosyada durmaz.
 
----
+## Ölçülen etki
 
-## 📈 Gerçek Dünya Etkisi
+Önce (AutoMapper):
 
-### Önce (AutoMapper)
-- **P95 latency:** 120ms
-- **Bellek:** 450 MB
-- **GC duraksamaları:** 15ms
-- **Production hataları:** Çeyrek başına 3 mapping hatası
+- P95 gecikme: 120 ms
+- Bellek: 450 MB
+- GC duraksaması: 15 ms
+- Production hatası: çeyrekte 3 eşleme hatası
 
-### Sonra (Source Generator)
-- **P95 latency:** 85ms (%30 iyileşme)
-- **Bellek:** 280 MB (%38 azalma)
-- **GC duraksamaları:** 8ms (%47 azalma)
-- **Production hataları:** 6 ayda 0 mapping hatası
+Sonra (source generator):
 
----
+- P95 gecikme: 85 ms, %30 iyileşme
+- Bellek: 280 MB, %38 azalma
+- GC duraksaması: 8 ms, %47 azalma
+- Production hatası: 6 ayda 0 eşleme hatası
 
-## 🎓 Bonus: Source Generator'ler Nasıl Çalışır
+## Source generator ne yapar
 
-Sihir nasıl oluyor merak ettiyseniz, işte basitleştirilmiş versiyon:
+Üretim kabaca şöyledir:
 
 ```csharp
 [Generator]
@@ -416,7 +394,7 @@ public class MappingGenerator : ISourceGenerator
         {
             var targetType = GetTargetType(dto);
             var mappingCode = GenerateMappingMethod(dto, targetType);
-            
+
             // 3. Üretilen kodu compilation'a ekle
             context.AddSource($"{dto.Name}_Mapping.g.cs", mappingCode);
         }
@@ -424,24 +402,24 @@ public class MappingGenerator : ISourceGenerator
 }
 ```
 
-**Sonuç:** Compilation'ınıza eklenen sade C# kodu. Sihir yok. Reflection yok. Runtime maliyeti yok.
+Sonuç, derlemeye eklenen sade C#’tır. Reflection yoktur. Çalışma anı maliyeti yoktur.
 
----
+## Sık duyulan üç itiraz
 
-## 🚨 Yaygın Mitler
+### “AutoMapper yeterince hızlı”
 
-### Mit #1: "AutoMapper yeterince hızlı"
+9 kat, tek bir eşlemede küçük görünebilir. Şununla çarpın:
 
-**Gerçek:** 9x yavaş 1 mapping için önemsiz görünebilir. Ama şunla çarpın:
 - Saniyede 1000 istek
-- İstek başına 10 mapping
-- 7/24 uptime
+- İstek başına 10 eşleme
+- Kesintisiz çalışma
 
-**Sonuç:** Boşa giden CPU döngüleri, yüksek cloud maliyetleri, yavaş kullanıcı deneyimi.
+Sonuç, boşuna harcanan CPU, daha yüksek bulut faturası ve daha yavaş yanıttır.
 
-### Mit #2: "Source generator'ler karmaşık"
+### “Source generator karmaşık”
 
-**Gerçek:** AutoMapper'ın profile'ları daha karmaşık:
+AutoMapper profili daha uzun durur:
+
 ```csharp
 // AutoMapper: 15 satır
 public class OrderProfile : Profile
@@ -460,49 +438,25 @@ public class OrderProfile : Profile
 public partial class OrderDto { }
 ```
 
-### Mit #3: "AutoMapper'ın özelliklerine ihtiyacım var"
+### “AutoMapper’ın özelliklerine ihtiyacım var”
 
-**Gerçek:** Çoğu geliştirici AutoMapper'ın <%10 özelliğini kullanır. En yaygın pattern basit DTO ↔ Entity mapping'dir, source generator'ler bunu mükemmel yapar.
+Çoğu kod tabanı AutoMapper yüzeyinin küçük bir kısmını kullanır. En sık örüntü DTO ile entity eşlemesidir. Source generator bu örüntüyü doğrudan üretir.
 
----
+## Kaynaklar
 
-## 🔗 Kaynaklar
+- CHD.Mapping NuGet: https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced
+- Benchmark kaynak kodu: https://github.com/mehmet-yoldas/Chd.Examples
+- BenchmarkDotNet: https://benchmarkdotnet.org
+- Microsoft Docs, source generators: https://learn.microsoft.com/tr-tr/dotnet/csharp/roslyn-sdk/source-generators-overview
 
-- **CHD.Mapping NuGet:** https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced
-- **Benchmark Kaynak Kodu:** https://github.com/mehmet-yoldas/Chd.Examples
-- **BenchmarkDotNet:** https://benchmarkdotnet.org
-- **Microsoft Docs - Source Generators:** https://learn.microsoft.com/tr-tr/dotnet/csharp/roslyn-sdk/source-generators-overview
+## Özet
 
----
+AutoMapper 2011’de gerçek bir sorunu çözdü. Bugün aynı iş için derleme sırasında üretilen bir metot da var. Bu ölçümde o metot şunları verir:
 
-## 💬 Son Düşünceler
+- 9 kat daha kısa süre
+- Derleme zamanı güvenliği
+- Çalışma anında sürpriz olmaması
+- Daha kolay debug
+- Daha düşük bellek
 
-AutoMapper 2011'de gerçek bir sorunu çözdü. Ama 2024'teyiz ve **daha iyi araçlarımız var**.
-
-Source generator'ler bize şunu veriyor:
-- **9x daha iyi performans**
-- **Compile-time güvenlik**
-- **Sıfır runtime sürprizi**
-- **Daha kolay debugging**
-- **Daha düşük bellek kullanımı**
-
-**Soru "Geçmeli miyim?" değil**
-
-**Soru "Neden henüz geçmedim?"**
-
----
-
-## 🙋 Sizin Sıranız
-
-AutoMapper'dan source generator'lere geçtiniz mi? Deneyiminiz nasıldı? Aşağıya yorum bırakın! 👇
-
-Ve eğer faydalı bulduysan, **❤️ ver** ve **paylaş** ekibinle. Hep birlikte .NET'i hızlandıralım.
-
----
-
-*Daha fazla .NET performans ipucu ve modern C# best practice'leri için takip edin!*
-
-- GitHub: [@mehmet-yoldas](https://github.com/mehmet-yoldas)
-- NuGet: [CHD Paketleri](https://www.nuget.org/profiles/mehmet-yoldas)
-
-#dotnet #csharp #performance #sourcegenerators #automapper #roslyn #turkce #netcore
+Geçiş, yukarıdaki dört adımdır.
