@@ -203,13 +203,13 @@ function App() {
 }
 
 const outsidePackages = [
-  { name: 'Chd.AutoUI', line: 'The UI is written in C#. Attributes on the class become the form and the grid.', href: 'https://www.nuget.org/packages/Chd.AutoUI', lineColor: '#1b7a43' },
-  { name: 'Chd.Mapping.Roslyn', line: 'The copy is written by the compiler, not by a mapper you configure. There is no reflection when the application runs.', href: 'https://www.nuget.org/packages/Chd.Mapping.Roslyn' },
-  { name: 'Chd.Logging', line: 'Logging is a compile-time aspect, not a line in every method. The call goes to Graylog and to a file, without giving up speed.', href: 'https://www.nuget.org/packages/Chd.Logging' },
-  { name: 'Chd.Caching', line: 'Caching is one attribute, not a wrapper around the call. The result stays in Redis, and a hit stays fast.', href: 'https://www.nuget.org/packages/Chd.Caching' },
-  { name: 'Chd.Migrations', line: 'The schema is versioned in C#. Up and Down run on PostgreSQL, SQL Server, Oracle, and SQLite.', href: 'https://www.nuget.org/packages/Chd.Migrations' },
-  { name: 'Chd.Workflow', line: 'The process is a flow you draw, start, and approve. The definition and the running instance stay in the database.', href: 'https://www.nuget.org/packages/Chd.Workflow' },
-  { name: 'Chd.Min.IO', line: 'A helper library that moves your files quickly over the Amazon S3 protocol.', href: 'https://www.nuget.org/packages/Chd.Min.IO' },
+  { name: 'Chd.AutoUI', line: 'You write the UI in C#. Importing one React npm package is enough for the form and the grid.', href: 'https://www.nuget.org/packages/Chd.AutoUI', lineColor: '#1b7a43' },
+  { name: 'Chd.Mapping.Roslyn', line: 'Maps two objects. Expressions the compiler can reject become implicit operators, so you assign one object to the other directly.', href: 'https://www.nuget.org/packages/Chd.Mapping.Roslyn' },
+  { name: 'Chd.Logging', line: 'A compile-time aspect logs the call to Graylog and to a file. You add one attribute, and the call does not give up speed.', href: 'https://www.nuget.org/packages/Chd.Logging' },
+  { name: 'Chd.Caching', line: 'One attribute caches the method in Redis. The next call returns the stored result, and a hit stays fast.', href: 'https://www.nuget.org/packages/Chd.Caching' },
+  { name: 'Chd.Migrations', line: 'You version the schema in C# with Up and Down. The same migration runs on PostgreSQL, SQL Server, Oracle, and SQLite.', href: 'https://www.nuget.org/packages/Chd.Migrations' },
+  { name: 'Chd.Workflow', line: 'You draw the flow, start an instance, and approve the waiting step. The definition and the running instance stay in the database.', href: 'https://www.nuget.org/packages/Chd.Workflow' },
+  { name: 'Chd.Min.IO', line: 'A helper library that transfers your files quickly over the Amazon S3 protocol.', href: 'https://www.nuget.org/packages/Chd.Min.IO' },
 ];
 
 function menuLabel(title: string): string {
