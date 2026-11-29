@@ -14,9 +14,9 @@ Net toplamı şöyle yazarsınız:
 public decimal NetTotal { get; set; }
 ```
 
-Bu bir string’dir. Chd.Mapping onu yazdığınız anda derlemede okur. `Price`, `Tax` ve `Discount` karşı tipin public özelliği olmak zorundadır. `Pricee` yazarsanız derleme `MAP002` ile durur. İleti, bu adın karşı tipte olmadığını söyler. İmlek attribute’un üstündedir. Uygulama açılmaz.
+Bu bir string’dir. Chd.Mapping onu yazdığınız anda derlemede okur. `Price`, `Tax` ve `Discount` karşı tipin özelliği olmak zorundadır. `Pricee` yazarsanız proje derlenmez. Editör o kelimeyi işaret eder ve “bu isim karşı tipte yok” der. Uygulamayı çalıştıramazsınız.
 
-İfade geçerli C# değilse, örneğin parantez kapanmadıysa, derleme `MAP003` ile durur. Onu da çalıştırarak görmezsiniz.
+Parantez kapanmadıysa ya da ifade C# değilse sonuç aynıdır. Derleme durur. Bunu görmek için programı açmanız gerekmez.
 
 AutoMapper’da aynı formül bir lambda ise derleyici `s.Pricee` yazımını görür. Formül string olarak duruyorsa veya hedef üye adı string ise proje derlenir:
 
@@ -28,8 +28,8 @@ Hata `Map` o üyeye geldiğinde çıkar. Testte veya production’da.
 
 | İfadeyi yazarken | AutoMapper | Chd.Mapping |
 |---|---|---|
-| `Pricee` gibi yanlış ad | Lambda ise derleme durur. String ise çalışma anında kırılır | `MAP002`, derleme durur |
-| Bozuk ifade | String ise çalışma anında | `MAP003`, derleme durur |
+| `Pricee` gibi yanlış ad | Lambda ise derleme durur. String ise uygulama çalışırken kırılır | Derleme durur, kelime işaretlenir |
+| Bozuk ifade | String ise uygulama çalışırken | Derleme durur |
 | Nerede görürsünüz | Çoğu string kurulumda, çalışan uygulamada | Attribute’un üstünde, derlerken |
 
 Bu sayfa Chd.Mapping ile AutoMapper’ı aynı sipariş tipi üzerinde karşılaştırır.
@@ -217,8 +217,8 @@ public partial class OrderDto
     public decimal NetTotal { get; set; }
 }
 
-// Compiler hatası (CS0103): 'Pricee' ismi mevcut değil
-// Kod compile olmaz.
+// Derleyici: 'Pricee' diye bir isim yok
+// Proje derlenmez. Çalıştıramazsınız.
 ```
 
 ## Production’da görülen üç hata

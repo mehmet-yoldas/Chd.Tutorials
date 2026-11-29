@@ -35,7 +35,7 @@ There is no service registration in `Program.cs`. There is no line that correspo
 
 ## Define the two types
 
-The source is the type that carries `[MapTo]`. The target is the type passed to that attribute. The source must be `partial`. The generator writes the implicit operator into that part. Without `partial`, the build stops with `MAP001`: the class is marked with `[MapTo]` and must be declared as partial.
+The source is the type that carries `[MapTo]`. The target is the type passed to that attribute. The source must be `partial`. The generator writes the conversion into that part. Without `partial`, the project does not build. The message says the class must be `partial`.
 
 A member that exists only on the source is not copied. A member that exists only on the target is left unset.
 
@@ -168,13 +168,13 @@ When `orders` is null, `Map` returns an empty sequence and does not throw. The r
 
 The failure happens at build time.
 
-| Code | When |
+| What you see | When |
 |---|---|
-| MAP001 | The class with `[MapTo]` is not `partial` |
-| MAP002 | A name in the `[MapProperty]` expression is not a public property of the other type |
-| MAP003 | The expression is not valid C# |
+| “Class must be `partial`” | The class with `[MapTo]` is not `partial` |
+| “This name is not on the other type” | A name in the expression is not a property of the other type |
+| “This expression is not valid C#” | A parenthesis or the spelling is broken |
 
-`MAP002` points at the attribute, not at a line inside the generated file. A typo such as `FullNam` puts the caret on that word.
+The typo is marked on the attribute, not inside the generated file. A word such as `FullNam` puts the caret on that word.
 
 ## Run the sample
 

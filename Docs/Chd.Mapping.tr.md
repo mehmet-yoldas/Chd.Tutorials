@@ -35,7 +35,7 @@ using Chd.Mapping.Abstractions;
 
 ## İki tipi tanımla
 
-Kaynak, üzerinde `[MapTo]` duran tiptir. Hedef, attribute’a verilen tiptir. Kaynak `partial` olmak zorundadır. Jeneratör implicit operator’ı bu parçanın içine yazar. `partial` yoksa derleme `MAP001` ile durur: sınıf `[MapTo]` taşıyor ve `partial` olmalı.
+Kaynak, üzerinde `[MapTo]` duran tiptir. Hedef, attribute’a verilen tiptir. Kaynak `partial` olmak zorundadır. Jeneratör dönüşümü bu parçanın içine yazar. `partial` yoksa proje derlenmez. İleti, sınıfın `partial` olması gerektiğini söyler.
 
 Hedefte olmayan, yalnızca kaynakta duran bir alan kopyalanmaz. Hedefte olup kaynakta karşılığı bulunmayan alan da boş bırakılır.
 
@@ -168,13 +168,13 @@ IEnumerable<OrderEntity> entities = orders.Map();
 
 Hata, çalışırken değil, derlerken çıkar.
 
-| Kod | Ne zaman |
+| Ne görürsünüz | Ne zaman |
 |---|---|
-| MAP001 | `[MapTo]` olan sınıf `partial` değil |
-| MAP002 | `[MapProperty]` ifadesindeki bir ad, karşı tipte public özellik değil |
-| MAP003 | İfade geçerli C# değil |
+| “Sınıf `partial` olmalı” | `[MapTo]` olan sınıf `partial` değil |
+| “Bu isim karşı tipte yok” | İfadedeki bir ad, karşı tipin özelliği değil |
+| “Bu ifade geçerli C# değil” | Parantez veya yazım bozuk |
 
-`MAP002` yazım hatasını üretilen dosyanın içinde değil, attribute’un üzerinde gösterir. `FullNam` yazdıysanız imleç o kelimededir.
+Yazım hatası üretilen dosyanın içinde değil, attribute’un üstünde görünür. `FullNam` yazdıysanız imleç o kelimededir.
 
 ## Örnek projeyi çalıştır
 

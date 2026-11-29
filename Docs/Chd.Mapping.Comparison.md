@@ -14,9 +14,9 @@ You write the net total like this:
 public decimal NetTotal { get; set; }
 ```
 
-That argument is a string. Chd.Mapping reads it at compile time, as you write it. `Price`, `Tax`, and `Discount` must be public properties of the other type. Type `Pricee` and the build stops with `MAP002`. The message says the name is not on the other type. The caret is on the attribute. The application does not start.
+That argument is a string. Chd.Mapping reads it at compile time, as you write it. `Price`, `Tax`, and `Discount` must be properties of the other type. Type `Pricee` and the project does not build. The editor marks that word and says the name does not exist on the other type. You cannot start the application.
 
-If the expression is not valid C#, for example an unclosed parenthesis, the build stops with `MAP003`. You do not discover that by running the program.
+Leave a parenthesis unclosed, or write something that is not C#, and the result is the same. The build stops. You do not have to run the program to see it.
 
 In AutoMapper the same formula as a lambda is checked: the compiler sees `s.Pricee`. If the formula is a string, or the destination member name is a string, the project still compiles:
 
@@ -28,8 +28,8 @@ The failure happens when `Map` reaches that member. In a test, or in production.
 
 | While writing the expression | AutoMapper | Chd.Mapping |
 |---|---|---|
-| A wrong name such as `Pricee` | A lambda stops the build. A string breaks at runtime | `MAP002`, the build stops |
-| A broken expression | A string fails at runtime | `MAP003`, the build stops |
+| A wrong name such as `Pricee` | A lambda stops the build. A string breaks while the application is running | The build stops and the word is marked |
+| A broken expression | A string fails while the application is running | The build stops |
 | Where you see it | For most string setup, in the running application | On the attribute, while compiling |
 
 This page compares Chd.Mapping and AutoMapper on the same order type.
@@ -217,8 +217,8 @@ public partial class OrderDto
     public decimal NetTotal { get; set; }
 }
 
-// Compiler error (CS0103): The name 'Pricee' does not exist
-// The code does not compile.
+// The compiler says the name 'Pricee' does not exist
+// The project does not build. You cannot run it.
 ```
 
 ## Three bugs seen in production
