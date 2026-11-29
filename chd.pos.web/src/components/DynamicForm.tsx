@@ -44,9 +44,13 @@ export const DynamicForm: React.FC<DynamicFormProps> = ({ metadata, endpoint, ed
     const optionsToLoad: Record<string, any[]> = {};
 
     for (const field of formFields) {
-      if ((field.form?.type === 'dropdown' || field.form?.type === 'multiselect') && field.form?.relatedEntity) {
+      const fieldType = String(field.form?.type || '').toLowerCase();
+      const related = fieldType === 'autocomplete'
+        ? 'products'
+        : (field.form?.relatedEntity || field.form?.treeEntity);
+      if ((fieldType === 'dropdown' || fieldType === 'multiselect' || fieldType === 'treeselect' || fieldType === 'autocomplete') && related) {
         try {
-          const relatedData = await crudService.getAll(field.form.relatedEntity);
+          const relatedData = await crudService.getAll(String(related).replace(/^\/api\//, ''));
           console.log(`🔽 Loaded options for ${field.name} from ${field.form.relatedEntity}:`, relatedData);
           console.log(`   Display: ${field.form.displayProperty}, Value: ${field.form.valueProperty}`);
           if (relatedData && relatedData.length > 0) {
@@ -172,7 +176,7 @@ function renderField(
     fontSize: '14px'
   };
 
-  switch (field.form?.type) {
+  switch (String(field.form?.type || '').toLowerCase()) {
     case 'textarea':
       return (
         <textarea
@@ -497,6 +501,133 @@ function renderField(
             </div>
           )}
         </div>
+      );
+
+    case 'richtexteditor':
+      return (
+        <textarea
+          value={value || ''}
+          onChange={(e) => onChange(fieldName, e.target.value)}
+          style={{ ...baseStyle, minHeight: '140px' }}
+        />
+      );
+
+    case 'taginput': {
+      const suggestions = field.form?.tagSuggestions || [];
+      return (
+        <div>
+          <input
+            type="text"
+            value={value || ''}
+            onChange={(e) => onChange(fieldName, e.target.value)}
+            placeholder="New, Featured"
+            style={baseStyle}
+          />
+          {suggestions.length > 0 && (
+            <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
+              {suggestions.map((tag: string) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => {
+                    const current = String(value || '').split(',').map((item: string) => item.trim()).filter(Boolean);
+                    if (!current.includes(tag)) current.push(tag);
+                    onChange(fieldName, current.join(', '));
+                  }}
+                  style={{ padding: '4px 8px', cursor: 'pointer' }}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    case 'imagepreview':
+      return (
+        <div>
+          <input
+            type="file"
+            accept={field.form?.accept || 'image/*'}
+            onChange={(e) => onChange(fieldName, e.target.files?.[0]?.name || '')}
+            style={{ ...baseStyle, padding: '6px' }}
+          />
+          {value && (
+            <div style={{ marginTop: '8px', fontSize: '12px', color: '#666' }}>
+              {value}
+            </div>
+          )}
+        </div>
+      );
+
+    case 'daterangepicker': {
+      const [start, end] = String(value || '').split('|');
+      return (
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <input
+            type="date"
+            value={start || ''}
+            onChange={(e) => onChange(fieldName, `${e.target.value}|${end || ''}`)}
+            style={baseStyle}
+          />
+          <input
+            type="date"
+            value={end || ''}
+            onChange={(e) => onChange(fieldName, `${start || ''}|${e.target.value}`)}
+            style={baseStyle}
+          />
+        </div>
+      );
+    }
+
+    case 'colorpicker':
+      return (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
+          <input
+            type="color"
+            value={value || '#000000'}
+            onChange={(e) => onChange(fieldName, e.target.value)}
+            style={{ width: '64px', height: '40px', padding: 0, border: '1px solid #ccc', backgroundColor: value || '#000000' }}
+          />
+          <span style={{ width: '72px', height: '40px', borderRadius: '4px', border: '1px solid #ccc', backgroundColor: value || '#000000' }} />
+          <span>{value || '#000000'}</span>
+        </span>
+      );
+
+    case 'autocomplete':
+    case 'treeselect': {
+      const choices = dropdownOptions[field.name] || [];
+      return (
+        <select
+          value={value ?? ''}
+          onChange={(e) => onChange(fieldName, e.target.value ? parseInt(e.target.value, 10) : null)}
+          style={baseStyle}
+        >
+          <option value="">-- Select --</option>
+          {choices.map((opt: any, index: number) => {
+            const optValue = opt.id ?? opt.Id;
+            const optLabel = opt.name ?? opt.Name ?? opt.label ?? opt.Label;
+            return (
+              <option key={optValue || index} value={optValue}>
+                {optLabel}
+              </option>
+            );
+          })}
+        </select>
+      );
+    }
+
+    case 'stepper':
+      return (
+        <input
+          type="text"
+          value={value || ''}
+          onChange={(e) => onChange(fieldName, e.target.value)}
+          placeholder="Step 1, Step 2"
+          style={baseStyle}
+        />
       );
 
     default:

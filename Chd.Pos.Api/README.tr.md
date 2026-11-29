@@ -80,28 +80,21 @@ Chd.Pos/
 
 Eğer Visual Studio kullanmıyorsan:
 
-#### 1. PostgreSQL'i Docker ile Başlatın
+#### 1. Demoyu çalıştırın
+
+`Chd.Demo.Launcher` içinden Chd Auto UI seçin. Docker Desktop açık olmalıdır. Demo, Workflow ile aynı PostgreSQL sunucusunu kullanır ve `chd_pos` veritabanını kendisi oluşturur.
+
+API'yi tek başına çalıştırmak için:
 
 ```bash
-cd Library.Tests/Docker-Compose/postgres
-docker-compose up -d
-```
-
-#### 2. Backend Kurulumu
-
-```bash
-# Migration'ları uygula
 cd Chd.Pos.Api
-dotnet ef database update
-
-# API'yi başlat
 dotnet run
 ```
 
 API şu adreste çalışacak: `http://localhost:5218`  
 Swagger: `http://localhost:5218/swagger`
 
-#### 3. Frontend Kurulumu
+#### 2. Frontend Kurulumu
 
 ```bash
 cd Chd.Pos.Web
@@ -279,7 +272,7 @@ public class ProductDto
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=9999;Database=chd_pos;Username=PostgresDB_user;Password=PostgresDB_2022.*!"
+    "DefaultConnection": "Host=localhost;Port=5432;Database=chd_pos;Username=postgres;Password=postgres"
   },
   "Logging": {
     "LogLevel": {

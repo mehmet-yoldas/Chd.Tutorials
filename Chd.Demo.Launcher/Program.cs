@@ -12,17 +12,20 @@ var demos = new Demo[]
         [
             new Step("dotnet", "run", Path.Combine(root, "Workflow", "Chd.Workflow.Sample"), Spa: true),
         ],
-        Path.Combine(root, "Workflow", "chd-workflow-sample-ui")),
+        Path.Combine(root, "Workflow", "chd-workflow-sample-ui"),
+        PreviousProcess: "Chd.Workflow.Sample"),
     new(
         "2",
-        "Point of Sale",
+        "Chd Auto UI",
         "Chd.AutoUI. The API and the screen start together.",
         "http://localhost:4000",
         [
-            new Step("dotnet", "run --launch-profile http", Path.Combine(root, "Chd.Pos.Api"), Spa: false),
+            new Step("dotnet", "run --urls http://localhost:5218", Path.Combine(root, "Chd.Pos.Api"), Spa: false),
             new Step("npm", "run dev", Path.Combine(root, "chd.pos.web"), Spa: false),
         ],
-        Path.Combine(root, "chd.pos.web")),
+        Path.Combine(root, "chd.pos.web"),
+        "http://localhost:5218/api/metadata",
+        "Chd.Pos.Api"),
 };
 
 Console.WriteLine("Chd.Demo.Launcher");
@@ -46,6 +49,12 @@ if (selected == null)
 if (selected.UiDirectory != null)
     EnsureNodeModules(selected.UiDirectory);
 
+if (!await EnsurePostgres(root))
+    return;
+
+if (selected.PreviousProcess != null)
+    StopPrevious(selected.PreviousProcess);
+
 var processes = new List<Process>();
 Console.CancelKeyPress += (_, eventArgs) =>
 {
@@ -60,6 +69,18 @@ try
         processes.Add(Start(step));
 
     Console.WriteLine();
+    if (selected.ApiUrl != null)
+    {
+        Console.WriteLine($"Waiting for {selected.ApiUrl}");
+        if (!await WaitUntilReady(selected.ApiUrl, TimeSpan.FromMinutes(3)))
+        {
+            Console.WriteLine("The API did not answer in 3 minutes. The processes are still running.");
+            Console.WriteLine("Read the output above. Press Enter to stop them.");
+            Console.ReadLine();
+            return;
+        }
+    }
+
     Console.WriteLine($"Waiting for {selected.Url}");
     if (!await WaitUntilReady(selected.Url, TimeSpan.FromMinutes(3)))
     {
@@ -103,9 +124,9 @@ static Process Start(Step step)
         start.Arguments = step.Arguments;
     }
 
+    start.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
     if (step.Spa)
     {
-        start.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
         start.Environment["ASPNETCORE_URLS"] = "http://localhost:5088";
         start.Environment["ASPNETCORE_HOSTINGSTARTUPASSEMBLIES"] = "Microsoft.AspNetCore.SpaProxy";
     }
@@ -130,6 +151,94 @@ static void EnsureNodeModules(string uiDirectory)
     install.WaitForExit();
     if (install.ExitCode != 0)
         throw new InvalidOperationException("npm install failed. Install Node.js and run this demo again.");
+}
+
+static async Task<bool> EnsurePostgres(string root)
+{
+    switch (await CheckDocker())
+    {
+        case DockerState.NotInstalled:
+            Console.WriteLine("Docker is not installed. Install Docker Desktop and run the demo again.");
+            Console.WriteLine("https://docs.docker.com/get-docker/");
+            return false;
+        case DockerState.NotRunning:
+            Console.WriteLine("Docker is installed, but it is not running. Start Docker Desktop and run the demo again.");
+            return false;
+    }
+
+    var composeFile = Path.Combine(root, "Workflow", "Chd.Workflow.Sample", "docker-compose.yml");
+    var composeDirectory = Path.GetDirectoryName(composeFile)!;
+    Console.WriteLine("Starting PostgreSQL...");
+    var (code, output) = await RunProcess(
+        "docker",
+        $"compose -f \"{composeFile}\" up -d",
+        composeDirectory,
+        TimeSpan.FromMinutes(5));
+    if (code != 0)
+    {
+        Console.WriteLine("Docker could not start PostgreSQL.");
+        Console.WriteLine(output);
+        return false;
+    }
+
+    return true;
+}
+
+static async Task<DockerState> CheckDocker()
+{
+    try
+    {
+        var (code, output) = await RunProcess("docker", "info", Environment.CurrentDirectory, TimeSpan.FromSeconds(20));
+        if (code == 0)
+            return DockerState.Ready;
+
+        if (output.Contains("not recognized", StringComparison.OrdinalIgnoreCase) ||
+            output.Contains("No such file", StringComparison.OrdinalIgnoreCase))
+            return DockerState.NotInstalled;
+
+        return DockerState.NotRunning;
+    }
+    catch (System.ComponentModel.Win32Exception)
+    {
+        return DockerState.NotInstalled;
+    }
+}
+
+static async Task<(int ExitCode, string Output)> RunProcess(
+    string fileName,
+    string arguments,
+    string workingDirectory,
+    TimeSpan timeout)
+{
+    using var process = new Process
+    {
+        StartInfo = new ProcessStartInfo
+        {
+            FileName = fileName,
+            Arguments = arguments,
+            WorkingDirectory = workingDirectory,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        }
+    };
+
+    process.Start();
+    var stdout = process.StandardOutput.ReadToEndAsync();
+    var stderr = process.StandardError.ReadToEndAsync();
+    using var timeoutCts = new CancellationTokenSource(timeout);
+    try
+    {
+        await process.WaitForExitAsync(timeoutCts.Token);
+    }
+    catch (OperationCanceledException)
+    {
+        try { process.Kill(entireProcessTree: true); } catch { /* already exited */ }
+        return (-1, $"'{fileName} {arguments}' timed out.");
+    }
+
+    return (process.ExitCode, ((await stdout) + (await stderr)).Trim());
 }
 
 static async Task<bool> WaitUntilReady(string url, TimeSpan timeout)
@@ -160,6 +269,29 @@ static async Task<bool> WaitUntilReady(string url, TimeSpan timeout)
 static void OpenBrowser(string url)
 {
     Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+}
+
+static void StopPrevious(string processName)
+{
+    var running = Process.GetProcessesByName(processName);
+    if (running.Length == 0)
+        return;
+
+    Console.WriteLine($"Stopping the previous {processName} so the database can be created.");
+    foreach (var process in running)
+    {
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = "taskkill",
+            Arguments = $"/PID {process.Id} /T /F",
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        })?.WaitForExit();
+    }
+
+    var deadline = DateTime.UtcNow.AddSeconds(15);
+    while (DateTime.UtcNow < deadline && Process.GetProcessesByName(processName).Length > 0)
+        Thread.Sleep(300);
 }
 
 static void Stop(List<Process> processes)
@@ -199,5 +331,12 @@ static string FindRepoRoot()
     throw new InvalidOperationException("Run Chd.Demo.Launcher from the Chd.Tutorials repository.");
 }
 
-sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory);
+sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null);
 sealed record Step(string File, string Arguments, string Directory, bool Spa);
+
+enum DockerState
+{
+    Ready,
+    NotInstalled,
+    NotRunning,
+}

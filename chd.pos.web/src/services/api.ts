@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { EntityMetadata } from '../types/metadata';
 
-const API_BASE = 'http://localhost:5218/api';
+const API_BASE = '/api';
 
 export const metadataService = {
   async getAllMetadata(): Promise<EntityMetadata[]> {

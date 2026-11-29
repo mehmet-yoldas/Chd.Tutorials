@@ -115,6 +115,12 @@ namespace Chd.Pos.Api.Migrations
                     b.Property<int?>("CategoryId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("CategoryTreeId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ConfigurationSteps")
+                        .HasColumnType("text");
+
                     b.Property<decimal?>("CostPrice")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
@@ -125,8 +131,14 @@ namespace Chd.Pos.Api.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
+                    b.Property<string>("DisplayColor")
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("GalleryImageUrl")
+                        .HasColumnType("text");
 
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
@@ -140,6 +152,12 @@ namespace Chd.Pos.Api.Migrations
                     b.Property<bool>("IsTaxable")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("LabelTags")
+                        .HasColumnType("text");
+
+                    b.Property<string>("LongDescription")
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("ManufacturingDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -151,9 +169,15 @@ namespace Chd.Pos.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("PromotionRange")
+                        .HasColumnType("text");
+
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
+
+                    b.Property<int?>("RelatedProductId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("SKU")
                         .HasColumnType("text");

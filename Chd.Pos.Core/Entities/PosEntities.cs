@@ -36,6 +36,15 @@ public class Product : BaseEntity
     // DateTime example
     public DateTime? ExpiryDate { get; set; }
     public DateTime? ManufacturingDate { get; set; }
+
+    public string? LongDescription { get; set; }
+    public string? LabelTags { get; set; }
+    public string? GalleryImageUrl { get; set; }
+    public string? PromotionRange { get; set; }
+    public string? DisplayColor { get; set; }
+    public int? RelatedProductId { get; set; }
+    public int? CategoryTreeId { get; set; }
+    public string? ConfigurationSteps { get; set; }
 }
 
 public class Category : BaseEntity

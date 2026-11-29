@@ -19,8 +19,17 @@ var logger = new LoggerConfiguration()
 builder.Logging.ClearProviders();
 builder.Logging.AddSerilog(logger);
 
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is missing.");
+
+await PosDatabaseBootstrap.EnsureAsync(connectionString, builder.Environment.ContentRootPath);
+
+var migrateOptions = new DbContextOptionsBuilder<PosDbContext>().UseNpgsql(connectionString).Options;
+await using (var migrateContext = new PosDbContext(migrateOptions))
+    await migrateContext.Database.MigrateAsync();
+
 builder.Services.AddDbContext<PosDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(connectionString));
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -30,7 +39,7 @@ builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        policy.WithOrigins("http://localhost:5218", "http://localhost:3000")
+        policy.WithOrigins("http://localhost:5218", "http://localhost:3000", "http://localhost:4000")
               .AllowAnyMethod()
               .AllowAnyHeader();
     });

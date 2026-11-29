@@ -65,8 +65,8 @@ public class CategoriesController : ControllerBase
             var category = new Category
             {
                 Name = dto.Name,
-                Description = dto.Description,
-                ParentCategoryId = dto.ParentCategoryId,
+                Description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description,
+                ParentCategoryId = dto.ParentCategoryId is > 0 ? dto.ParentCategoryId : null,
                 CreatedAt = DateTime.UtcNow,
                 IsDeleted = false
             };

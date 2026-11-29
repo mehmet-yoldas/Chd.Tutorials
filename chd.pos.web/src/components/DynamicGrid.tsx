@@ -14,7 +14,30 @@ export const DynamicGrid: React.FC<DynamicGridProps> = ({ metadata, endpoint, on
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadData();
+    let cancelled = false;
+
+    const load = async () => {
+      setLoading(true);
+      for (let attempt = 0; attempt < 30 && !cancelled; attempt++) {
+        try {
+          const result = await crudService.getAll(endpoint);
+          if (cancelled) return;
+          setData(result);
+          setLoading(false);
+          return;
+        } catch (error) {
+          console.error('Error loading data:', error);
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+      }
+
+      if (!cancelled) setLoading(false);
+    };
+
+    load();
+    return () => {
+      cancelled = true;
+    };
   }, [endpoint]);
 
   const loadData = async () => {
@@ -50,12 +73,13 @@ export const DynamicGrid: React.FC<DynamicGridProps> = ({ metadata, endpoint, on
       <h2>{metadata.title}</h2>
       <p>{metadata.description}</p>
       
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '20px' }}>
+      <div style={{ overflowX: 'auto', marginTop: '20px' }}>
+      <table style={{ width: 'max-content', minWidth: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr style={{ backgroundColor: '#f5f5f5', borderBottom: '2px solid #ddd' }}>
             {visibleColumns.map((col) => (
               <th key={col.name} style={{ padding: '12px', textAlign: 'left', width: col.grid?.width }}>
-                {col.form?.label || col.name}
+                {columnTitle(col)}
               </th>
             ))}
             <th style={{ padding: '12px', textAlign: 'right' }}>Actions</th>
@@ -64,11 +88,16 @@ export const DynamicGrid: React.FC<DynamicGridProps> = ({ metadata, endpoint, on
         <tbody>
           {data.map((row, idx) => (
             <tr key={row.id || idx} style={{ borderBottom: '1px solid #eee' }}>
-              {visibleColumns.map((col) => (
-                <td key={col.name} style={{ padding: '12px' }}>
-                  {formatValue(row[col.name.charAt(0).toLowerCase() + col.name.slice(1)], col)}
-                </td>
-              ))}
+              {visibleColumns.map((col) => {
+                const cell = row[col.name.charAt(0).toLowerCase() + col.name.slice(1)];
+                return (
+                  <td key={col.name} style={{ padding: '12px' }}>
+                    {String(col.form?.type || '').toLowerCase() === 'colorpicker'
+                      ? <ColorSwatch value={cell} />
+                      : formatValue(cell, col)}
+                  </td>
+                );
+              })}
               <td style={{ padding: '12px', textAlign: 'right' }}>
                 {onEdit && (
                   <button 
@@ -91,6 +120,7 @@ export const DynamicGrid: React.FC<DynamicGridProps> = ({ metadata, endpoint, on
           ))}
         </tbody>
       </table>
+      </div>
       
       {data.length === 0 && (
         <div style={{ padding: '20px', textAlign: 'center', color: '#888' }}>
@@ -101,11 +131,30 @@ export const DynamicGrid: React.FC<DynamicGridProps> = ({ metadata, endpoint, on
   );
 };
 
+function ColorSwatch({ value }: { value: unknown }) {
+  const color = typeof value === 'string' && value.trim() ? value : '';
+  if (!color) return <span />;
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+      <span style={{ width: '28px', height: '18px', borderRadius: '3px', border: '1px solid #ccc', backgroundColor: color }} />
+      {color}
+    </span>
+  );
+}
+
+function columnTitle(col: PropertyMetadata): string {
+  if (col.form?.label) return col.form.label;
+  const spaced = col.name
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/^./, letter => letter.toUpperCase());
+  return spaced;
+}
+
 function formatValue(value: any, col: PropertyMetadata): string {
   if (value == null) return '';
   
   if (col.grid?.format === 'currency') {
-    return `$${Number(value).toFixed(2)}`;
+    return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(Number(value));
   }
   
   if (col.type === 'date' && value) {

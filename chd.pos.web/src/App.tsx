@@ -9,22 +9,34 @@ function App() {
   const [selectedEntity, setSelectedEntity] = useState<EntityMetadata | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<number | undefined>();
+  const [waiting, setWaiting] = useState(true);
 
   useEffect(() => {
-    loadMetadata();
-  }, []);
+    let cancelled = false;
 
-  const loadMetadata = async () => {
-    try {
-      const data = await metadataService.getAllMetadata();
-      setEntities(data);
-      if (data.length > 0) {
-        setSelectedEntity(data[0]);
+    const loadMetadata = async () => {
+      for (let attempt = 0; attempt < 60 && !cancelled; attempt++) {
+        try {
+          const data = await metadataService.getAllMetadata();
+          if (cancelled) return;
+          setEntities(data);
+          setSelectedEntity(current => current ?? (data.length > 0 ? data[0] : null));
+          setWaiting(false);
+          return;
+        } catch (error) {
+          console.error('Error loading metadata:', error);
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
       }
-    } catch (error) {
-      console.error('Error loading metadata:', error);
-    }
-  };
+
+      if (!cancelled) setWaiting(false);
+    };
+
+    loadMetadata();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleEdit = (id: number) => {
     setEditId(id);
@@ -47,41 +59,106 @@ function App() {
   };
 
   return (
-    <div style={{ display: 'flex', height: '100vh', fontFamily: 'Arial, sans-serif' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', fontFamily: 'Arial, sans-serif' }}>
+      <div style={{ display: 'flex', gap: '16px', alignItems: 'stretch', backgroundColor: '#0c1e36', padding: '12px 16px', flexShrink: 0 }}>
+        <a
+          href="https://www.nuget.org/profiles/mehmetyoldas"
+          target="_blank"
+          rel="noreferrer"
+          title="Chd packages on NuGet"
+          style={{ flexShrink: 0, alignSelf: 'flex-start' }}
+        >
+          <img src="/chd_cover.gif" alt="Chd .NET Libraries on NuGet" style={{ width: '420px', height: 'auto', display: 'block', borderRadius: '8px' }} />
+        </a>
+        <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
+        <aside style={{
+          position: 'absolute',
+          inset: 0,
+          boxSizing: 'border-box',
+          backgroundColor: '#f7f4ec',
+          color: '#1c2430',
+          border: '2px solid #d7c7a3',
+          borderRadius: '10px',
+          padding: '10px 14px',
+          overflowY: 'auto'
+        }}>
+          <div style={{ fontSize: '15px', fontWeight: 650, color: '#1c2430', marginBottom: '10px', lineHeight: 1.35 }}>
+            NuGet packages that accelerate application development
+          </div>
+          {outsidePackages.map(item => (
+            <a
+              key={item.name}
+              href={item.href}
+              target="_blank"
+              rel="noreferrer"
+              style={{ display: 'block', color: '#3d4654', textDecoration: 'none', marginBottom: '8px', fontSize: '13px', lineHeight: 1.4 }}
+            >
+              <span style={{ color: '#0b57d0', fontWeight: 700 }}>{item.name}</span>
+              <span style={{ color: item.lineColor ?? '#3d4654' }}>{' — '}{item.line}</span>
+            </a>
+          ))}
+        </aside>
+        </div>
+      </div>
+      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
       {/* Sidebar */}
       <div style={{ width: '250px', backgroundColor: '#2c3e50', color: 'white', padding: '20px' }}>
         <h1 style={{ fontSize: '20px', marginBottom: '30px' }}>CHD AutoUI POS</h1>
         <nav>
-          {entities.map((entity) => (
-            <button
-              key={entity.entityName}
-              onClick={() => {
-                setSelectedEntity(entity);
-                setShowForm(false);
-              }}
-              style={{
-                display: 'block',
-                width: '100%',
-                padding: '12px',
-                marginBottom: '8px',
-                backgroundColor: selectedEntity?.entityName === entity.entityName ? '#34495e' : 'transparent',
-                color: 'white',
-                border: 'none',
-                borderRadius: '4px',
-                textAlign: 'left',
-                cursor: 'pointer',
-                fontSize: '14px'
-              }}
-            >
-              {entity.icon} {entity.title}
-            </button>
-          ))}
+          {entities.map((entity) => {
+            const label = menuLabel(entity.title);
+            const selected = selectedEntity?.entityName === entity.entityName;
+            return (
+              <button
+                key={entity.entityName}
+                onClick={() => {
+                  setSelectedEntity(entity);
+                  setShowForm(false);
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  width: '100%',
+                  padding: '10px 12px',
+                  marginBottom: '6px',
+                  backgroundColor: selected ? '#1f6f54' : 'transparent',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '8px',
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                  fontSize: '15px',
+                  fontWeight: selected ? 600 : 500
+                }}
+              >
+                <span style={{
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '6px',
+                  backgroundColor: selected ? '#2ecc71' : '#3d566e',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  flexShrink: 0
+                }}>
+                  {label.charAt(0)}
+                </span>
+                {label}
+              </button>
+            );
+          })}
         </nav>
       </div>
 
       {/* Main Content */}
       <div style={{ flex: 1, overflow: 'auto', backgroundColor: '#f5f5f5' }}>
-        {selectedEntity && (
+        {waiting && (
+          <div style={{ padding: '24px' }}>Starting the API...</div>
+        )}
+        {!waiting && selectedEntity && (
           <>
             {!showForm ? (
               <>
@@ -120,8 +197,25 @@ function App() {
           </>
         )}
       </div>
+      </div>
     </div>
   );
+}
+
+const outsidePackages = [
+  { name: 'Chd.AutoUI', line: 'The UI is written in C#. Attributes on the class become the form and the grid.', href: 'https://www.nuget.org/packages/Chd.AutoUI', lineColor: '#1b7a43' },
+  { name: 'Chd.Mapping.Roslyn', line: 'The copy is written by the compiler, not by a mapper you configure. There is no reflection when the application runs.', href: 'https://www.nuget.org/packages/Chd.Mapping.Roslyn' },
+  { name: 'Chd.Logging', line: 'Logging is a compile-time aspect, not a line in every method. The call goes to Graylog and to a file, without giving up speed.', href: 'https://www.nuget.org/packages/Chd.Logging' },
+  { name: 'Chd.Caching', line: 'Caching is one attribute, not a wrapper around the call. The result stays in Redis, and a hit stays fast.', href: 'https://www.nuget.org/packages/Chd.Caching' },
+  { name: 'Chd.Migrations', line: 'The schema is versioned in C#. Up and Down run on PostgreSQL, SQL Server, Oracle, and SQLite.', href: 'https://www.nuget.org/packages/Chd.Migrations' },
+  { name: 'Chd.Workflow', line: 'The process is a flow you draw, start, and approve. The definition and the running instance stay in the database.', href: 'https://www.nuget.org/packages/Chd.Workflow' },
+  { name: 'Chd.Min.IO', line: 'A helper library that moves your files quickly over the Amazon S3 protocol.', href: 'https://www.nuget.org/packages/Chd.Min.IO' },
+];
+
+function menuLabel(title: string): string {
+  const text = (title || '').trim();
+  if (!text) return text;
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export default App;

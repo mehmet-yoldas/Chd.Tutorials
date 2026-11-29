@@ -83,25 +83,21 @@ Chd.Pos/
 
 ## 🚀 Quick Start
 
-### 1. Start PostgreSQL
+### 1. Run the demo
 
-```powershell
-cd Library.Tests/Docker-Compose/postgres
-docker-compose up -d
-```
+Start `Chd.Demo.Launcher` and choose Chd Auto UI. Docker Desktop has to be running. The demo uses the same PostgreSQL server as the Workflow demo and creates the `chd_pos` database itself.
 
-### 2. Run the API
+To run the API on its own:
 
 ```powershell
 cd Chd.Pos.Api
-dotnet ef database update
 dotnet run
 ```
 
 - API: `http://localhost:5218`
 - Swagger: `http://localhost:5218/swagger`
 
-### 3. Start the Frontend
+### 2. Start the Frontend
 
 ```powershell
 cd Chd.Pos.Web.Local.Npm
@@ -325,7 +321,7 @@ The same pattern applies to `/api/categories`, `/api/customers`, `/api/suppliers
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=9999;Database=chd_pos;Username=your_user;Password=your_password"
+    "DefaultConnection": "Host=localhost;Port=5432;Database=chd_pos;Username=postgres;Password=postgres"
   },
   "Logging": {
     "LogLevel": {

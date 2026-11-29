@@ -55,7 +55,15 @@ public class ProductsController : ControllerBase
                 ImageUrl = p.ImageUrl,
                 Tags = p.Tags,
                 ExpiryDate = p.ExpiryDate,
-                ManufacturingDate = p.ManufacturingDate
+                ManufacturingDate = p.ManufacturingDate,
+                LongDescription = p.LongDescription,
+                LabelTags = p.LabelTags,
+                GalleryImageUrl = p.GalleryImageUrl,
+                PromotionRange = p.PromotionRange,
+                DisplayColor = p.DisplayColor,
+                RelatedProductId = p.RelatedProductId,
+                CategoryTreeId = p.CategoryTreeId,
+                ConfigurationSteps = p.ConfigurationSteps
             })
             .ToListAsync();
 
@@ -93,7 +101,15 @@ public class ProductsController : ControllerBase
                 ImageUrl = p.ImageUrl,
                 Tags = p.Tags,
                 ExpiryDate = p.ExpiryDate,
-                ManufacturingDate = p.ManufacturingDate
+                ManufacturingDate = p.ManufacturingDate,
+                LongDescription = p.LongDescription,
+                LabelTags = p.LabelTags,
+                GalleryImageUrl = p.GalleryImageUrl,
+                PromotionRange = p.PromotionRange,
+                DisplayColor = p.DisplayColor,
+                RelatedProductId = p.RelatedProductId,
+                CategoryTreeId = p.CategoryTreeId,
+                ConfigurationSteps = p.ConfigurationSteps
             })
             .FirstOrDefaultAsync();
 
@@ -137,6 +153,14 @@ public class ProductsController : ControllerBase
             Tags = dto.Tags,
             ExpiryDate = dto.ExpiryDate,
             ManufacturingDate = dto.ManufacturingDate,
+            LongDescription = dto.LongDescription,
+            LabelTags = dto.LabelTags,
+            GalleryImageUrl = dto.GalleryImageUrl,
+            PromotionRange = dto.PromotionRange,
+            DisplayColor = dto.DisplayColor,
+            RelatedProductId = dto.RelatedProductId,
+            CategoryTreeId = dto.CategoryTreeId,
+            ConfigurationSteps = dto.ConfigurationSteps,
             CreatedAt = DateTime.UtcNow,
             IsDeleted = false
         };
@@ -212,6 +236,14 @@ public class ProductsController : ControllerBase
         product.Tags = dto.Tags;
         product.ExpiryDate = dto.ExpiryDate;
         product.ManufacturingDate = dto.ManufacturingDate;
+        product.LongDescription = dto.LongDescription;
+        product.LabelTags = dto.LabelTags;
+        product.GalleryImageUrl = dto.GalleryImageUrl;
+        product.PromotionRange = dto.PromotionRange;
+        product.DisplayColor = dto.DisplayColor;
+        product.RelatedProductId = dto.RelatedProductId;
+        product.CategoryTreeId = dto.CategoryTreeId;
+        product.ConfigurationSteps = dto.ConfigurationSteps;
         product.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();

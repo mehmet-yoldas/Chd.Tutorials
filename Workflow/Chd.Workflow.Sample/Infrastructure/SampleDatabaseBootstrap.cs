@@ -147,7 +147,13 @@ public static class SampleDatabaseBootstrap
         if (!File.Exists(composeFile))
             throw new InvalidOperationException("docker-compose.yml was not found next to the sample project.");
 
-        var (code, output) = await RunProcessAsync("docker", $"compose -f \"{composeFile}\" up -d", cancellationToken, TimeSpan.FromMinutes(5));
+        var composeDirectory = Path.GetDirectoryName(composeFile)!;
+        var (code, output) = await RunProcessAsync(
+            "docker",
+            $"compose -f \"{composeFile}\" up -d",
+            cancellationToken,
+            TimeSpan.FromMinutes(5),
+            composeDirectory);
         if (code != 0)
         {
             throw new InvalidOperationException(
@@ -201,7 +207,8 @@ public static class SampleDatabaseBootstrap
         string fileName,
         string arguments,
         CancellationToken cancellationToken,
-        TimeSpan timeout)
+        TimeSpan timeout,
+        string? workingDirectory = null)
     {
         using var process = new System.Diagnostics.Process
         {
@@ -209,6 +216,7 @@ public static class SampleDatabaseBootstrap
             {
                 FileName = fileName,
                 Arguments = arguments,
+                WorkingDirectory = workingDirectory ?? Environment.CurrentDirectory,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,

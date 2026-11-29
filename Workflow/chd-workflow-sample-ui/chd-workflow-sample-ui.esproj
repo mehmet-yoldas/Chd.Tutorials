@@ -1,3 +1,4 @@
+﻿
 <Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.4338480">
   <PropertyGroup>
     <StartupCommand>npm run dev</StartupCommand>
@@ -7,3 +8,4 @@
     <BuildOutputFolder>$(MSBuildProjectDirectory)\dist</BuildOutputFolder>
   </PropertyGroup>
 </Project>
+

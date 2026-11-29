@@ -22,8 +22,10 @@ Two projects are meant to be started. In Visual Studio, right-click one of them,
 
 `Chd.Demo.Launcher` choices:
 
-1. Workflow opens http://localhost:5088. Docker must be running. The sample starts PostgreSQL when it is missing.
-2. Point of Sale opens http://localhost:4000. The API listens on http://localhost:5218.
+1. Workflow opens http://localhost:5088.
+2. Chd Auto UI opens http://localhost:4000. The API listens on http://localhost:5218.
+
+Both demos use one PostgreSQL server. Workflow keeps its data in `chd_workflow_sample`. Chd Auto UI keeps its data in `chd_pos`. The server and the missing database are created when the demo starts. Docker Desktop has to be running.
 
 `Chd.LoadTests` opens Grafana at http://localhost:3000. Coordination and the load tests need Redis:
 
