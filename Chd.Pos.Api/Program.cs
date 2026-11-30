@@ -1,35 +1,21 @@
 using Chd.AutoUI.Extensions;
 using Chd.Common.Entities;
+using Chd.Migrations.Enums;
 using Chd.Pos.Api.Data;
 using Chd.Pos.Core.DTOs;
 using Microsoft.EntityFrameworkCore;
-using Serilog;
-using Serilog.Events;
-using Serilog.Sinks.File;
-using System.Data;
 
 var builder = WebApplication.CreateBuilder(args);
-
-var logger = new LoggerConfiguration()
-    .MinimumLevel.Debug()
-    .WriteTo.Console()
-    .WriteTo.File("C:\\Temp\\logs\\application-log.txt", rollingInterval: RollingInterval.Day, shared: true)
-    .CreateLogger();
-
-builder.Logging.ClearProviders();
-builder.Logging.AddSerilog(logger);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is missing.");
 
 await PosDatabaseBootstrap.EnsureAsync(connectionString, builder.Environment.ContentRootPath);
 
-var migrateOptions = new DbContextOptionsBuilder<PosDbContext>().UseNpgsql(connectionString).Options;
-await using (var migrateContext = new PosDbContext(migrateOptions))
-    await migrateContext.Database.MigrateAsync();
-
 builder.Services.AddDbContext<PosDbContext>(options =>
     options.UseNpgsql(connectionString));
+
+builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnection");
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -53,8 +39,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 app.UseHttpsRedirection();
+Directory.CreateDirectory(@"C:\Temp\logs");
+app.UseLogger();
+app.UseRedis();
 app.MapControllers();
-
-logger.Information("Application started and logging is configured.");
 
 app.Run();

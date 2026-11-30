@@ -22,19 +22,10 @@ public class CustomersController : ControllerBase
     {
         var customers = await _context.Customers
             .Where(c => !c.IsDeleted)
-            .Select(c => new CustomerDto
-            {
-                Id = c.Id,
-                FirstName = c.FirstName,
-                LastName = c.LastName,
-                Email = c.Email,
-                Phone = c.Phone,
-                Address = c.Address,
-                TaxNumber = c.TaxNumber
-            })
+            .AsNoTracking()
             .ToListAsync();
 
-        return Ok(customers);
+        return Ok(customers.Select(c => (CustomerDto)c).ToList());
     }
 
     [HttpGet("{id}")]
@@ -45,17 +36,7 @@ public class CustomersController : ControllerBase
         if (customer == null || customer.IsDeleted)
             return NotFound();
 
-        var dto = new CustomerDto
-        {
-            Id = customer.Id,
-            FirstName = customer.FirstName,
-            LastName = customer.LastName,
-            Email = customer.Email,
-            Phone = customer.Phone,
-            Address = customer.Address,
-            TaxNumber = customer.TaxNumber
-        };
-
+        CustomerDto dto = customer;
         return Ok(dto);
     }
 
@@ -64,17 +45,10 @@ public class CustomersController : ControllerBase
     {
         try
         {
-            var customer = new Customer
-            {
-                FirstName = dto.FirstName,
-                LastName = dto.LastName,
-                Email = dto.Email,
-                Phone = dto.Phone,
-                Address = dto.Address,
-                TaxNumber = dto.TaxNumber,
-                CreatedAt = DateTime.UtcNow,
-                IsDeleted = false
-            };
+            Customer customer = dto;
+            customer.Id = 0;
+            customer.CreatedAt = DateTime.UtcNow;
+            customer.IsDeleted = false;
 
             _context.Customers.Add(customer);
             await _context.SaveChangesAsync();
@@ -95,12 +69,12 @@ public class CustomersController : ControllerBase
         if (customer == null || customer.IsDeleted)
             return NotFound();
 
-        customer.FirstName = dto.FirstName;
-        customer.LastName = dto.LastName;
-        customer.Email = dto.Email;
-        customer.Phone = dto.Phone;
-        customer.Address = dto.Address;
-        customer.TaxNumber = dto.TaxNumber;
+        Customer incoming = dto;
+        var createdAt = customer.CreatedAt;
+        _context.Entry(customer).CurrentValues.SetValues(incoming);
+        customer.Id = id;
+        customer.CreatedAt = createdAt;
+        customer.IsDeleted = false;
         customer.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();

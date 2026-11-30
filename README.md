@@ -7,7 +7,10 @@ Lessons for the CHD libraries. Each section shows the call, then the project tha
 - [Run](#run)
 - [Libraries](#libraries)
 - [Chd.Coordination](#chdcoordination)
-- [Chd.Mapping](#chdmapping)
+- [Chd.Mapping.Roslyn](#chdmappingroslyn)
+- [Chd.Logging](#chdlogging)
+- [Chd.Caching](#chdcaching)
+- [Chd.Migrations](#chdmigrations)
 - [Chd.Workflow](#chdworkflow)
 - [Chd.AutoUI](#chdautoui)
 - [License](#license)
@@ -26,7 +29,7 @@ Two projects are meant to be started. In Visual Studio, right-click one of them,
 1. Workflow opens http://localhost:5088.
 2. Chd Auto UI opens http://localhost:4000. The API listens on http://localhost:5218.
 
-Both demos use one PostgreSQL server. Workflow keeps its data in `chd_workflow_sample`. Chd Auto UI keeps its data in `chd_pos`. The server and the missing database are created when the demo starts. Docker Desktop has to be running.
+Both demos use one PostgreSQL server on port 3333. Workflow keeps its data in `chd_workflow_sample`. Chd Auto UI keeps its data in `chd_pos`. The server and the missing database are created when the demo starts. Docker Desktop has to be running. The POS demo starts Redis on port 3334 and sends Graylog events to port 3335.
 
 `Chd.LoadTests` opens Grafana at http://localhost:3000. Coordination and the load tests need Redis:
 
@@ -39,7 +42,10 @@ docker run -d -p 6379:6379 redis:7-alpine
 | Library | Lesson | Package |
 |---|---|---|
 | Chd.Coordination | A shared Redis lock, a one-time call, and a saga | [NuGet](https://www.nuget.org/packages/Chd.Coordination) |
-| Chd.Mapping.Roslyn.Advanced | A conversion written by the compiler | [NuGet](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced) |
+| Chd.Mapping.Roslyn | A conversion written by the compiler | [NuGet](https://www.nuget.org/packages/Chd.Mapping.Roslyn) |
+| Chd.Logging | One attribute writes the call to a file and to Graylog | [NuGet](https://www.nuget.org/packages/Chd.Logging) |
+| Chd.Caching | One attribute stores the result in Redis | [NuGet](https://www.nuget.org/packages/Chd.Caching) |
+| Chd.Migrations | Schema and data versions in C#, with Up and Down | [NuGet](https://www.nuget.org/packages/Chd.Migrations) |
 | Chd.Workflow | A workflow you can draw, start, and approve | [NuGet](https://www.nuget.org/packages/Chd.Workflow) |
 | Chd.AutoUI | A standard screen, so the time stays on the data | [NuGet](https://www.nuget.org/packages/Chd.AutoUI) |
 
@@ -92,32 +98,61 @@ dotnet run
 
 The same calls are covered by `dotnet test` in `Chd.UnitTest`. The full lesson is [Docs/Chd.Coordination.md](./Docs/Chd.Coordination.md).
 
-## Chd.Mapping
+## Chd.Mapping.Roslyn
 
-The package is a source generator. You mark a `partial` class with `[MapTo]`. The compiler adds the conversion. You assign one object to the other type.
+[Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) maps two objects. You mark the DTO with `[MapTo]`. Both classes are `partial`. The build writes an implicit operator each way, so one object is assigned to the other.
 
 ```bash
-dotnet add package Chd.Mapping.Roslyn.Advanced
+dotnet add package Chd.Mapping.Roslyn
 ```
+
+The copy used to be a list of properties.
+
+```csharp
+var product = new Product
+{
+    Name = dto.Name,
+    Price = dto.Price,
+    Barcode = dto.Barcode
+};
+
+var back = new ProductDto
+{
+    Name = product.Name,
+    Price = product.Price,
+    Barcode = product.Barcode
+};
+```
+
+The same copy is the assignment. Same-named properties move. A name that does not exist fails the build.
 
 ```csharp
 using Chd.Mapping.Abstractions;
 
-[MapTo(typeof(OrderEntity))]
-public partial class OrderDto
+[MapTo(typeof(Product))]
+public partial class ProductDto
 {
+    public string Name { get; set; }
     public decimal Price { get; set; }
-    public decimal Tax { get; set; }
-    public decimal Discount { get; set; }
-
-    [MapProperty("Price * (Tax + 100) / 100 - Discount")]
-    public decimal NetTotal { get; set; }
+    public string? Barcode { get; set; }
 }
 
-OrderEntity entity = dto;
+public partial class Product
+{
+    public string Name { get; set; }
+    public decimal Price { get; set; }
+    public string? Barcode { get; set; }
+}
+
+Product product = dto;
+ProductDto back = product;
 ```
 
-Properties with the same name are copied. `[MapProperty]` is a C# expression for one property. With `Price = 100`, `Tax = 18`, and `Discount = 2`, that expression is `116`. After a build, open the generated file under `Generated` and read the assignment. That file is the mapping.
+The POS sample does this in `Chd.Pos.Api`. `Product product = dto` creates the row. `ProductDto dto = product` fills the screen. A field that exists only on the DTO, such as `CategoryName`, is set on the next line.
+
+The operator is those assignments, written at build time. The running program calls that operator. The time is the time of the assignments you would have written. There is no speed difference.
+
+A calculated field is one expression. `[MapProperty("Price * (Tax + 100) / 100 - Discount")]` with `Price = 100`, `Tax = 18`, and `Discount = 2` is `116`.
 
 The lesson, with installation, lists, and compiler errors:
 
@@ -135,6 +170,99 @@ Run the measured sample in Release:
 cd Chd.Mapping.Bechmark
 dotnet run -c Release
 ```
+
+## Chd.Logging
+
+[Chd.Logging](https://www.nuget.org/packages/Chd.Logging) writes a method call to a file and to Graylog. You mark the method with `[Logged]`. The build adds the log. One attribute is the whole call.
+
+```bash
+dotnet add package Chd.Logging
+```
+
+```csharp
+[Logged]
+public async Task<ActionResult<List<ProductDto>>> GetAll()
+{
+    var products = await _context.Products.ToListAsync();
+    return Ok(products);
+}
+```
+
+Call `app.UseLogger()` once after the app is built. `LogConfig` names the application, the file, and the Graylog address. In this sample the file is `C:\Temp\logs\chd-pos.txt` and Graylog is `localhost:3335`.
+
+The log contains the method, the arguments, the result, and the elapsed time. Those lines are written at build time. The running method is the same call. There is no speed difference.
+
+The POS sample puts `[Logged]` on the product actions.
+
+## Chd.Caching
+
+[Chd.Caching](https://www.nuget.org/packages/Chd.Caching) stores a method result in Redis. The next call with the same key returns the stored result.
+
+```bash
+dotnet add package Chd.Caching
+```
+
+```csharp
+[Cache(30, "products")]
+public async Task<List<ProductDto>> GetAll()
+
+[UnCache("products")]
+public async Task<IActionResult> Update(int id, ProductDto dto)
+```
+
+Call `app.UseRedis()` once. This sample uses Redis at `localhost:3334`. A miss runs the method and stores the result for 30 seconds. A hit returns that result. Create, update, and delete clear the `products` key.
+
+The POS sample caches the product list this way.
+
+## Chd.Migrations
+
+[Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) versions the database in C#. `Up` applies a change. `Down` removes it. The same classes run on PostgreSQL, SQL Server, Oracle, and SQLite.
+
+Schema changes start at 1. Data changes start at 1000000.
+
+```bash
+dotnet add package Chd.Migrations
+```
+
+```csharp
+[Migration(1, "Mehmet Yoldaş")]
+public class SchemaChanges1 : Migration
+{
+    public override void Up()
+    {
+        Create.Table("Products")
+            .WithColumn("Id").AsInt32().PrimaryKey().Identity()
+            .WithColumn("Name").AsString(100).NotNullable();
+    }
+
+    public override void Down()
+    {
+        Delete.Table("Products");
+    }
+}
+
+[Migration(1000000, "Mehmet Yoldaş")]
+public class DataChanges1 : Migration
+{
+    public override void Up()
+    {
+        Insert.IntoTable("Products").Row(new { Name = "Türk Kahvesi" });
+    }
+
+    public override void Down()
+    {
+        Delete.FromTable("Products").Row(new { Name = "Türk Kahvesi" });
+    }
+}
+```
+
+Register the assembly once.
+
+```csharp
+builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnection");
+```
+
+This sample's PostgreSQL listens on port 3333. `SchemaChanges1` creates the tables. `DataChanges1` inserts Türk Kahvesi, Çay, and Defter. Its version is 1000000.
 
 ## Chd.Workflow
 

@@ -1,4 +1,6 @@
 using Chd.AutoUI.Attributes;
+using Chd.Mapping.Abstractions;
+using Chd.Pos.Core.Entities;
 
 namespace Chd.Pos.Core.DTOs;
 
@@ -6,7 +8,8 @@ namespace Chd.Pos.Core.DTOs;
 [CreatePermission("Admin", "Manager")]
 [UpdatePermission("Admin", "Editor")]
 [DeletePermission("Admin")]
-public class ProductDto
+[MapTo(typeof(Product))]
+public partial class ProductDto
 {
     [GridColumn(Order = 1, Width = 80, Sortable = false)]
     [FormField(ReadOnly = true)]
@@ -116,7 +119,8 @@ public class ProductDto
 }
 
 [AutoCRUD(Title = "Categories", Icon = "folder", Route = "/categories")]
-public class CategoryDto
+[MapTo(typeof(Category))]
+public partial class CategoryDto
 {
     [GridColumn(Order = 1, Width = 80)]
     [FormField(ReadOnly = true)]
@@ -139,7 +143,8 @@ public class CategoryDto
 }
 
 [AutoCRUD(Title = "Customers", Icon = "users", Route = "/customers")]
-public class CustomerDto
+[MapTo(typeof(Customer))]
+public partial class CustomerDto
 {
     [GridColumn(Order = 1, Width = 80)]
     [FormField(ReadOnly = true)]
@@ -171,7 +176,8 @@ public class CustomerDto
 }
 
 [AutoCRUD(Title = "Suppliers", Icon = "truck", Route = "/suppliers")]
-public class SupplierDto
+[MapTo(typeof(Supplier))]
+public partial class SupplierDto
 {
     [GridColumn(Order = 1, Width = 80)]
     [FormField(ReadOnly = true)]

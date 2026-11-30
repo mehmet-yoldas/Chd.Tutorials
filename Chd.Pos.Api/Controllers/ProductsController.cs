@@ -8,6 +8,7 @@ using System.Text;
 using System.IO;
 using System.Linq;
 using Chd.AutoUI.Attributes;
+using Chd.Caching;
 using Microsoft.Extensions.Logging;
 
 namespace Chd.Pos.Api.Controllers;
@@ -27,91 +28,39 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<ProductDto>>> GetAll()
+    [Logged]
+    [Cache(30, "products")]
+    public async Task<List<ProductDto>> GetAll()
     {
         _logger.LogInformation("Fetching all products.");
         var products = await _context.Products
             .Include(p => p.Category)
             .Include(p => p.Supplier)
-            .Select(p => new ProductDto
-            {
-                Id = p.Id,
-                Name = p.Name,
-                Description = p.Description,
-                Barcode = p.Barcode,
-                SKU = p.SKU,
-                Price = p.Price,
-                CostPrice = p.CostPrice,
-                StockQuantity = p.StockQuantity,
-                MinStockLevel = p.MinStockLevel,
-                Unit = p.Unit,
-                CategoryId = p.CategoryId,
-                CategoryName = p.Category != null ? p.Category.Name : null,
-                SupplierId = p.SupplierId,
-                SupplierName = p.Supplier != null ? p.Supplier.Name : null,
-                Status = p.Status,
-                IsFeatured = p.IsFeatured,
-                IsTaxable = p.IsTaxable,
-                ImageUrl = p.ImageUrl,
-                Tags = p.Tags,
-                ExpiryDate = p.ExpiryDate,
-                ManufacturingDate = p.ManufacturingDate,
-                LongDescription = p.LongDescription,
-                LabelTags = p.LabelTags,
-                GalleryImageUrl = p.GalleryImageUrl,
-                PromotionRange = p.PromotionRange,
-                DisplayColor = p.DisplayColor,
-                RelatedProductId = p.RelatedProductId,
-                CategoryTreeId = p.CategoryTreeId,
-                ConfigurationSteps = p.ConfigurationSteps
-            })
+            .AsNoTracking()
             .ToListAsync();
 
-        _logger.LogInformation("Fetched {Count} products.", products.Count);
-        return Ok(products);
+        var result = products.Select(p =>
+        {
+            ProductDto dto = p;
+            dto.CategoryName = p.Category?.Name;
+            dto.SupplierName = p.Supplier?.Name;
+            return dto;
+        }).ToList();
+
+        _logger.LogInformation("Fetched {Count} products.", result.Count);
+        return result;
     }
 
     [HttpGet("{id}")]
+    [Logged]
     public async Task<ActionResult<ProductDto>> GetById(int id)
     {
         _logger.LogInformation("Fetching product with ID {Id}.", id);
         var product = await _context.Products
             .Include(p => p.Category)
             .Include(p => p.Supplier)
-            .Where(p => p.Id == id)
-            .Select(p => new ProductDto
-            {
-                Id = p.Id,
-                Name = p.Name,
-                Description = p.Description,
-                Barcode = p.Barcode,
-                SKU = p.SKU,
-                Price = p.Price,
-                CostPrice = p.CostPrice,
-                StockQuantity = p.StockQuantity,
-                MinStockLevel = p.MinStockLevel,
-                Unit = p.Unit,
-                CategoryId = p.CategoryId,
-                CategoryName = p.Category != null ? p.Category.Name : null,
-                SupplierId = p.SupplierId,
-                SupplierName = p.Supplier != null ? p.Supplier.Name : null,
-                Status = p.Status,
-                IsFeatured = p.IsFeatured,
-                IsTaxable = p.IsTaxable,
-                ImageUrl = p.ImageUrl,
-                Tags = p.Tags,
-                ExpiryDate = p.ExpiryDate,
-                ManufacturingDate = p.ManufacturingDate,
-                LongDescription = p.LongDescription,
-                LabelTags = p.LabelTags,
-                GalleryImageUrl = p.GalleryImageUrl,
-                PromotionRange = p.PromotionRange,
-                DisplayColor = p.DisplayColor,
-                RelatedProductId = p.RelatedProductId,
-                CategoryTreeId = p.CategoryTreeId,
-                ConfigurationSteps = p.ConfigurationSteps
-            })
-            .FirstOrDefaultAsync();
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == id);
 
         if (product == null)
         {
@@ -119,11 +68,16 @@ public class ProductsController : ControllerBase
             return NotFound();
         }
 
+        ProductDto dto = product;
+        dto.CategoryName = product.Category?.Name;
+        dto.SupplierName = product.Supplier?.Name;
         _logger.LogInformation("Fetched product with ID {Id}.", id);
-        return Ok(product);
+        return Ok(dto);
     }
 
     [HttpPost]
+    [Logged]
+    [UnCache("products")]
     public async Task<ActionResult<ProductDto>> Create([FromBody] ProductDto dto)
     {
         _logger.LogInformation("Creating a new product.");
@@ -133,37 +87,12 @@ public class ProductsController : ControllerBase
             return BadRequest(ModelState);
         }
 
-        var product = new Product
-        {
-            Name = dto.Name,
-            Description = dto.Description,
-            Barcode = dto.Barcode,
-            SKU = dto.SKU,
-            Price = dto.Price,
-            CostPrice = dto.CostPrice,
-            StockQuantity = dto.StockQuantity,
-            MinStockLevel = dto.MinStockLevel,
-            Unit = dto.Unit,
-            CategoryId = dto.CategoryId,
-            SupplierId = dto.SupplierId,
-            Status = dto.Status ?? "Active",
-            IsFeatured = dto.IsFeatured,
-            IsTaxable = dto.IsTaxable,
-            ImageUrl = dto.ImageUrl,
-            Tags = dto.Tags,
-            ExpiryDate = dto.ExpiryDate,
-            ManufacturingDate = dto.ManufacturingDate,
-            LongDescription = dto.LongDescription,
-            LabelTags = dto.LabelTags,
-            GalleryImageUrl = dto.GalleryImageUrl,
-            PromotionRange = dto.PromotionRange,
-            DisplayColor = dto.DisplayColor,
-            RelatedProductId = dto.RelatedProductId,
-            CategoryTreeId = dto.CategoryTreeId,
-            ConfigurationSteps = dto.ConfigurationSteps,
-            CreatedAt = DateTime.UtcNow,
-            IsDeleted = false
-        };
+        Product product = dto;
+        product.Id = 0;
+        product.CreatedAt = DateTime.UtcNow;
+        product.IsDeleted = false;
+        if (string.IsNullOrWhiteSpace(product.Status))
+            product.Status = "Active";
 
         _context.Products.Add(product);
         await _context.SaveChangesAsync();
@@ -174,6 +103,8 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Logged]
+    [UnCache("products")]
     // [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin,Manager")] // Temporarily disabled for testing
     public async Task<IActionResult> Update(int id, [FromBody] System.Text.Json.JsonElement body)
     {
@@ -218,33 +149,14 @@ public class ProductsController : ControllerBase
 
         var dto = System.Text.Json.JsonSerializer.Deserialize<ProductDto>(node.ToJsonString(), jsonOptions) ?? new ProductDto();
 
-        product.Name = dto.Name;
-        product.Description = dto.Description;
-        product.Barcode = dto.Barcode;
-        product.SKU = dto.SKU;
-        product.Price = dto.Price;
-        product.CostPrice = dto.CostPrice;
-        product.StockQuantity = dto.StockQuantity;
-        product.MinStockLevel = dto.MinStockLevel;
-        product.Unit = dto.Unit;
-        product.CategoryId = dto.CategoryId;
-        product.SupplierId = dto.SupplierId;
-        product.Status = dto.Status ?? "Active";
-        product.IsFeatured = dto.IsFeatured;
-        product.IsTaxable = dto.IsTaxable;
-        product.ImageUrl = dto.ImageUrl;
-        product.Tags = dto.Tags;
-        product.ExpiryDate = dto.ExpiryDate;
-        product.ManufacturingDate = dto.ManufacturingDate;
-        product.LongDescription = dto.LongDescription;
-        product.LabelTags = dto.LabelTags;
-        product.GalleryImageUrl = dto.GalleryImageUrl;
-        product.PromotionRange = dto.PromotionRange;
-        product.DisplayColor = dto.DisplayColor;
-        product.RelatedProductId = dto.RelatedProductId;
-        product.CategoryTreeId = dto.CategoryTreeId;
-        product.ConfigurationSteps = dto.ConfigurationSteps;
+        Product incoming = dto;
+        var createdAt = product.CreatedAt;
+        _context.Entry(product).CurrentValues.SetValues(incoming);
+        product.Id = id;
+        product.CreatedAt = createdAt;
         product.UpdatedAt = DateTime.UtcNow;
+        if (string.IsNullOrWhiteSpace(product.Status))
+            product.Status = "Active";
 
         await _context.SaveChangesAsync();
         _logger.LogInformation("Product with ID {Id} updated successfully.", id);
@@ -252,6 +164,8 @@ public class ProductsController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Logged]
+    [UnCache("products")]
     // [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")] // Temporarily disabled for testing
     public async Task<IActionResult> Delete(int id)
     {

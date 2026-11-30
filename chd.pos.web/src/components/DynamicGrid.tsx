@@ -18,6 +18,7 @@ export const DynamicGrid: React.FC<DynamicGridProps> = ({ metadata, endpoint, on
 
     const load = async () => {
       setLoading(true);
+      let httpFailures = 0;
       for (let attempt = 0; attempt < 30 && !cancelled; attempt++) {
         try {
           const result = await crudService.getAll(endpoint);
@@ -27,6 +28,8 @@ export const DynamicGrid: React.FC<DynamicGridProps> = ({ metadata, endpoint, on
           return;
         } catch (error) {
           console.error('Error loading data:', error);
+          const status = (error as { response?: { status?: number } }).response?.status;
+          if (status && ++httpFailures >= 3) break;
           await new Promise(resolve => setTimeout(resolve, 1000));
         }
       }

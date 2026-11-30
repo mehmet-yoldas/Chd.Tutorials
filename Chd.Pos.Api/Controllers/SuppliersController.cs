@@ -22,42 +22,24 @@ public class SuppliersController : ControllerBase
     {
         var suppliers = await _context.Set<Supplier>()
             .Where(s => !s.IsDeleted)
-            .Select(s => new SupplierDto
-            {
-                Id = s.Id,
-                Name = s.Name,
-                ContactPerson = s.ContactPerson,
-                Email = s.Email,
-                Phone = s.Phone,
-                Address = s.Address,
-                TaxNumber = s.TaxNumber
-            })
+            .AsNoTracking()
             .ToListAsync();
 
-        return Ok(suppliers);
+        return Ok(suppliers.Select(s => (SupplierDto)s).ToList());
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<SupplierDto>> GetById(int id)
     {
         var supplier = await _context.Set<Supplier>()
-            .Where(s => s.Id == id && !s.IsDeleted)
-            .Select(s => new SupplierDto
-            {
-                Id = s.Id,
-                Name = s.Name,
-                ContactPerson = s.ContactPerson,
-                Email = s.Email,
-                Phone = s.Phone,
-                Address = s.Address,
-                TaxNumber = s.TaxNumber
-            })
-            .FirstOrDefaultAsync();
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Id == id && !s.IsDeleted);
 
         if (supplier == null)
             return NotFound();
 
-        return Ok(supplier);
+        SupplierDto dto = supplier;
+        return Ok(dto);
     }
 
     [HttpPost]
@@ -65,17 +47,10 @@ public class SuppliersController : ControllerBase
     {
         try
         {
-            var supplier = new Supplier
-            {
-                Name = dto.Name,
-                ContactPerson = dto.ContactPerson,
-                Email = dto.Email,
-                Phone = dto.Phone,
-                Address = dto.Address,
-                TaxNumber = dto.TaxNumber,
-                CreatedAt = DateTime.UtcNow,
-                IsDeleted = false
-            };
+            Supplier supplier = dto;
+            supplier.Id = 0;
+            supplier.CreatedAt = DateTime.UtcNow;
+            supplier.IsDeleted = false;
 
             _context.Set<Supplier>().Add(supplier);
             await _context.SaveChangesAsync();
@@ -100,12 +75,12 @@ public class SuppliersController : ControllerBase
             if (supplier == null)
                 return NotFound();
 
-            supplier.Name = dto.Name;
-            supplier.ContactPerson = dto.ContactPerson;
-            supplier.Email = dto.Email;
-            supplier.Phone = dto.Phone;
-            supplier.Address = dto.Address;
-            supplier.TaxNumber = dto.TaxNumber;
+            Supplier incoming = dto;
+            var createdAt = supplier.CreatedAt;
+            _context.Entry(supplier).CurrentValues.SetValues(incoming);
+            supplier.Id = id;
+            supplier.CreatedAt = createdAt;
+            supplier.IsDeleted = false;
             supplier.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();

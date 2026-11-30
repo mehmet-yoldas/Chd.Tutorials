@@ -22,17 +22,15 @@ public class CategoriesController : ControllerBase
     {
         var categories = await _context.Categories
             .Include(c => c.ParentCategory)
-            .Select(c => new CategoryDto
-            {
-                Id = c.Id,
-                Name = c.Name,
-                Description = c.Description,
-                ParentCategoryId = c.ParentCategoryId,
-                ParentCategoryName = c.ParentCategory != null ? c.ParentCategory.Name : null
-            })
+            .AsNoTracking()
             .ToListAsync();
 
-        return Ok(categories);
+        return Ok(categories.Select(c =>
+        {
+            CategoryDto dto = c;
+            dto.ParentCategoryName = c.ParentCategory?.Name;
+            return dto;
+        }).ToList());
     }
 
     [HttpGet("{id}")]
@@ -45,15 +43,8 @@ public class CategoriesController : ControllerBase
         if (category == null)
             return NotFound();
 
-        var dto = new CategoryDto
-        {
-            Id = category.Id,
-            Name = category.Name,
-            Description = category.Description,
-            ParentCategoryId = category.ParentCategoryId,
-            ParentCategoryName = category.ParentCategory?.Name
-        };
-
+        CategoryDto dto = category;
+        dto.ParentCategoryName = category.ParentCategory?.Name;
         return Ok(dto);
     }
 
@@ -62,14 +53,12 @@ public class CategoriesController : ControllerBase
     {
         try
         {
-            var category = new Category
-            {
-                Name = dto.Name,
-                Description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description,
-                ParentCategoryId = dto.ParentCategoryId is > 0 ? dto.ParentCategoryId : null,
-                CreatedAt = DateTime.UtcNow,
-                IsDeleted = false
-            };
+            Category category = dto;
+            category.Id = 0;
+            category.Description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description;
+            category.ParentCategoryId = dto.ParentCategoryId is > 0 ? dto.ParentCategoryId : null;
+            category.CreatedAt = DateTime.UtcNow;
+            category.IsDeleted = false;
 
             _context.Categories.Add(category);
             await _context.SaveChangesAsync();
@@ -90,9 +79,12 @@ public class CategoriesController : ControllerBase
         if (category == null)
             return NotFound();
 
-        category.Name = dto.Name;
-        category.Description = dto.Description;
-        category.ParentCategoryId = dto.ParentCategoryId;
+        Category incoming = dto;
+        var createdAt = category.CreatedAt;
+        _context.Entry(category).CurrentValues.SetValues(incoming);
+        category.Id = id;
+        category.CreatedAt = createdAt;
+        category.ParentCategoryId = dto.ParentCategoryId is > 0 ? dto.ParentCategoryId : null;
         category.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();

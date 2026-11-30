@@ -1,6 +1,6 @@
 namespace Chd.Pos.Core.Entities;
 
-public class Product : BaseEntity
+public partial class Product : BaseEntity
 {
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
@@ -47,7 +47,7 @@ public class Product : BaseEntity
     public string? ConfigurationSteps { get; set; }
 }
 
-public class Category : BaseEntity
+public partial class Category : BaseEntity
 {
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
@@ -56,7 +56,7 @@ public class Category : BaseEntity
     public ICollection<Product> Products { get; set; } = new List<Product>();
 }
 
-public class Customer : BaseEntity
+public partial class Customer : BaseEntity
 {
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
@@ -93,7 +93,7 @@ public class SaleItem : BaseEntity
     public decimal TotalPrice { get; set; }
 }
 
-public class Supplier : BaseEntity
+public partial class Supplier : BaseEntity
 {
     public string Name { get; set; } = string.Empty;
     public string? ContactPerson { get; set; }

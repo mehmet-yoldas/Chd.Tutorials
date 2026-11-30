@@ -44,6 +44,50 @@ public static class PosDatabaseBootstrap
 
         await CreateDatabaseAsync(admin.ConnectionString, target.Database!, cancellationToken);
         Console.WriteLine($"PostgreSQL database '{target.Database}' is ready.");
+        await EnsureRedisAsync(cancellationToken);
+    }
+
+    private static async Task EnsureRedisAsync(CancellationToken cancellationToken)
+    {
+        const int redisPort = 3334;
+        if (await PortOpenAsync(redisPort, cancellationToken))
+            return;
+
+        Console.WriteLine("Redis is not running. Starting chd-redis...");
+        await RunProcessAsync("docker", "rm -f chd-redis", Environment.CurrentDirectory, cancellationToken, TimeSpan.FromSeconds(30));
+        var (runCode, output) = await RunProcessAsync(
+            "docker",
+            "run -d --name chd-redis -p 3334:6379 redis:7-alpine",
+            Environment.CurrentDirectory,
+            cancellationToken,
+            TimeSpan.FromMinutes(3));
+        if (runCode != 0)
+            throw new InvalidOperationException("Docker could not start Redis." + Environment.NewLine + output);
+
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        while (DateTime.UtcNow < deadline)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (await PortOpenAsync(redisPort, cancellationToken))
+                return;
+            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+        }
+
+        throw new InvalidOperationException("Redis did not accept connections on port 3334.");
+    }
+
+    private static async Task<bool> PortOpenAsync(int port, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var client = new System.Net.Sockets.TcpClient();
+            await client.ConnectAsync("127.0.0.1", port, cancellationToken);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private static async Task CreateDatabaseAsync(string adminConnectionString, string database, CancellationToken cancellationToken)
