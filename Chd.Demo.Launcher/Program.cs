@@ -26,6 +26,31 @@ var demos = new Demo[]
         Path.Combine(root, "chd.pos.web"),
         "http://localhost:5218/api/metadata",
         "Chd.Pos.Api"),
+    new(
+        "3",
+        "Workflow Before Implementing Demo",
+        "Purchase requests. The next approver is chosen by if-else in the API. Workflow is not connected.",
+        "http://localhost:3337",
+        [
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3336", Path.Combine(root, "Workflow", "Chd.Purchasing"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "Workflow", "chd.purchasing.web"), Spa: false),
+        ],
+        Path.Combine(root, "Workflow", "chd.purchasing.web"),
+        "http://localhost:3336/api/requests",
+        "Chd.Purchasing",
+        false),
+    new(
+        "4",
+        "Workflow After Implementing Demo",
+        "Purchase requests. The next approver comes from the workflow stored in the database.",
+        "http://localhost:3339",
+        [
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3338", Path.Combine(root, "Workflow", "Chd.Purchasing.Workflow"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "Workflow", "chd.purchasing.workflow.web"), Spa: false),
+        ],
+        Path.Combine(root, "Workflow", "chd.purchasing.workflow.web"),
+        "http://localhost:3338/api/requests",
+        "Chd.Purchasing.Workflow"),
 };
 
 Console.WriteLine("Chd.Demo.Launcher");
@@ -49,7 +74,7 @@ if (selected == null)
 if (selected.UiDirectory != null)
     EnsureNodeModules(selected.UiDirectory);
 
-if (!await EnsurePostgres(root))
+if (selected.NeedsPostgres && !await EnsurePostgres(root))
     return;
 
 if (selected.PreviousProcess != null)
@@ -331,7 +356,7 @@ static string FindRepoRoot()
     throw new InvalidOperationException("Run Chd.Demo.Launcher from the Chd.Tutorials repository.");
 }
 
-sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null);
+sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null, bool NeedsPostgres = true);
 sealed record Step(string File, string Arguments, string Directory, bool Spa);
 
 enum DockerState

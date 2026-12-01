@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Chd.Purchasing": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:3336",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

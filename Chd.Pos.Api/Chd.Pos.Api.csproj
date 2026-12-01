@@ -21,7 +21,7 @@
 	  <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
 	  <PackageReference Include="Chd.Logging" Version="10.0.5" />
 	  <PackageReference Include="Chd.Caching" Version="10.0.6" />
-	  <PackageReference Include="Chd.Migrations" Version="10.0.2" />
+	  <PackageReference Include="Chd.Migrations" Version="10.0.3" />
 	  <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
 	  <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.11" />
   </ItemGroup>

@@ -28,6 +28,8 @@ Two projects are meant to be started. In Visual Studio, right-click one of them,
 
 1. Workflow opens http://localhost:5088.
 2. Chd Auto UI opens http://localhost:4000. The API listens on http://localhost:5218.
+3. Workflow Before Implementing Demo opens http://localhost:3337. The API listens on http://localhost:3336 and keeps its own SQLite file. It does not use Docker.
+4. Workflow After Implementing Demo opens http://localhost:3339. The API listens on http://localhost:3338 and stores the purchase workflow in `chd_purchasing_workflow` on the same PostgreSQL server.
 
 Both demos use one PostgreSQL server on port 3333. Workflow keeps its data in `chd_workflow_sample`. Chd Auto UI keeps its data in `chd_pos`. The server and the missing database are created when the demo starts. Docker Desktop has to be running. The POS demo starts Redis on port 3334 and sends Graylog events to port 3335.
 
@@ -266,15 +268,16 @@ This sample's PostgreSQL listens on port 3333. `SchemaChanges1` creates the tabl
 
 ## Chd.Workflow
 
-[Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) stores the definition and the running instance. Set `Chd.Demo.Launcher` as the startup project, press F5, and choose Workflow. The screen opens at http://localhost:5088.
+[Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) stores the drawn tree and, on each running request, the copy of that tree from the moment the request opened. The service names an action. The engine takes the matching transition, runs the guard, and runs the handler. The general manager changes the path in Designer. Save writes the database. A request already on the path keeps its own copy.
 
-Three flows are ready to click:
+The lesson, including when to use it and what a later change costs:
 
-- Leave. An employee submits days and a reason. A manager approves or rejects.
-- Purchase. Amounts under 10,000 go to a manager. 10,000 and above go to finance.
-- Support. High priority goes to a supervisor. The rest goes to operations.
+- [Türkçe](./Docs/Chd.Workflow.md)
+- [English](./Docs/Chd.Workflow.Purchasing.md)
 
-The lesson is [Docs/Chd.Workflow.md](./Docs/Chd.Workflow.md). Sample notes are [Workflow/Chd.Workflow.Sample/README.md](./Workflow/Chd.Workflow.Sample/README.md).
+The purchase code before and after is [Türkçe](./Docs/Chd.Workflow.Purchasing.tr.md). Menu 3 is `Chd.Purchasing`: `Route` chooses the next status. Menu 4 is `Chd.Purchasing.Workflow`: the same screens, and the stored tree chooses the step. Choose General Manager and open Designer.
+
+Set `Chd.Demo.Launcher` as the startup project, press F5, and choose Workflow. The screen opens at http://localhost:5088. Sample notes are [Workflow/Chd.Workflow.Sample/README.md](./Workflow/Chd.Workflow.Sample/README.md).
 
 ## Chd.AutoUI
 
