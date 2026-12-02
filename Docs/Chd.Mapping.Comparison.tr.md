@@ -7,6 +7,21 @@ DTO'dan entity'ye (ve gerektiğinde geri) alanları elle kopyalamak kolay görü
 
 Burada BenchmarkDotNet'in tek nesne ve 20 nesnelik kopyalama ölçümleri ile `Chd.LoadTests` menüsündeki 6. seçenek anlatılıyor. İki benchmark'ta da `OrderDto`'dan `OrderEntity`'ye aynı adlı alanlar aktarılır. Yük testi aynı dönüşümü 1.000 DTO'luk toplu işlemlerle ve farklı eşzamanlılık seviyelerinde gözlemler; bu ölçüm BenchmarkDotNet sonucuyla aynı şekilde yorumlanmamalıdır.
 
+## İçindekiler
+
+- [Eşleme kuralı derlemede denetlenir](#eşleme-kuralı-derlemede-denetlenir)
+- [Aynı kuralı iki yaklaşımda nasıl tutarsınız?](#aynı-kuralı-iki-yaklaşımda-nasıl-tutarsınız)
+- [Chd.Mapping'de hesaplama DTO'da kalır](#chdmappingde-hesaplama-dtoda-kalır)
+- [Ölçüm neyi karşılaştırıyor?](#ölçüm-neyi-karşılaştırıyor)
+- [Ölçümü kendiniz çalıştırın](#ölçümü-kendiniz-çalıştırın)
+- [1.000 öğelik yük testini çalıştırın](#1000-öğelik-yük-testini-çalıştırın)
+- [Ölçüm sonucu](#ölçüm-sonucu)
+- [Derleme zamanı güvenliği](#derleme-zamanı-güvenliği)
+- [Chd.Mapping size ne kazandırır?](#chdmapping-size-ne-kazandırır)
+- [Geçiş: AutoMapper’dan Chd.Mapping’e](#geçiş-automapperdan-chdmappinge)
+- [Ne zaman hangisi?](#ne-zaman-hangisi)
+- [Kaynaklar](#kaynaklar)
+
 ## Eşleme kuralı derlemede denetlenir
 
 Net toplamı DTO'da hesaplatmak için `[MapProperty]` ifadesini değeri alacak DTO özelliğine yazarsınız. İfadede kullanılan `Price`, `Tax` ve `Discount` alanları diğer tipten, yani `OrderEntity`'den gelir. Bu kural `OrderEntity`'den `OrderDto`'ya dönüşümde çalışır:
@@ -125,11 +140,17 @@ dotnet run --project .\Chd.Mapping.Bechmark\Chd.Mapping.Bechmark.csproj -c Relea
 
 İlk çalıştırmada NuGet paketleri otomatik geri yüklenir. BenchmarkDotNet hem tek nesne eşlemesini hem de 20 öğeli koleksiyonu çalıştırır. Sonuçları konsolda ve `Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results` klasöründe görürsünüz. Kaynak kodda DTO'lar ve AutoMapper eşleyicisi `GlobalSetup` içinde hazırlanır; DI ve profil kurma süreleri ölçüme dahil değildir. Ölçülen, hazır nesneleri eşleme çağrısıdır. İşlemci ve .NET sürümüne göre süre değişebileceği için kendi bilgisayarınızda da çalıştırın.
 
-## Yük testi: Chd.LoadTests menüsündeki 6. seçenek
+## 1.000 öğelik yük testini çalıştırın
 
-Bu test aynı 1.000 `OrderDto` nesnesini önce Chd.Mapping, sonra AutoMapper ile `OrderEntity`'ye dönüştürür. `NetTotal` ve `StatusText` değerleri DTO'larda önceden hazırlanmıştır; eşleme sırasında hesaplanmaz, diğer alanlarla birlikte hedefe aktarılır. İlk dönüşümün sonuçları karşılaştırılır, AutoMapper profili test başlamadan hazırlanır.
+Test aynı 1.000 `OrderDto` nesnesini önce Chd.Mapping, sonra AutoMapper ile `OrderEntity`'ye dönüştürür. `NetTotal` ve `StatusText` değerleri DTO'larda önceden hazırlanmıştır; eşleme sırasında hesaplanmaz, diğer alanlarla birlikte hedefe aktarılır. İlk dönüşümün sonuçları karşılaştırılır, AutoMapper profili test başlamadan hazırlanır.
 
-Visual Studio'da `Chd.LoadTests` projesini başlangıç projesi yapıp F5'e basın ve menüden **6**'yı seçin. Test 1, 2 ve 4 eşzamanlı kopya seviyelerinde 20'şer saniye çalışır. Grafana'da [Mapping panosunu](http://localhost:3000/d/chd-mapping) açın. **p95 slowdown (AutoMapper / CHD)** paneli iki dakikalık pencere üzerinden oranı gösterir.
+1. Docker Desktop'ı başlatın. Metrik ve Grafana panosu için izleme servisleri gerekir; `Chd.LoadTests` başlarken izleme yığını kapalıysa başlatmayı dener.
+2. Visual Studio'da `Chd.LoadTests` projesine sağ tıklayıp **Set as Startup Project** (Türkçe arayüzde **Başlangıç Projesi Olarak Ayarla**) seçin.
+3. Araç çubuğundan **Release** yapılandırmasını seçip F5'e basın.
+4. Konsol menüsünde **6**'yı seçin. Senaryo 1, 2 ve 4 eşzamanlı kopya seviyelerinde 20'şer saniye çalışır.
+5. [Grafana Mapping panosunu](http://localhost:3000/d/chd-mapping) açıp **p95 slowdown (AutoMapper / CHD)** panelini izleyin. NBomber raporları depo kökündeki `reports` klasörüne yazılır.
+
+Docker kullanılamıyorsa testin metrikleri ve Grafana panosu çalışmaz. Paneldeki p95 oranının neyi ölçtüğü ve sınırları bir sonraki bölümde açıklanmıştır.
 
 Bu senaryoda her ölçüm 1.000 dönüşümün toplam süresini alır ve 1.000'e bölerek öğe başına ortalama süre histogramına yazar; panel bu gözlemlerin p95 oranını hesaplar. Dolayısıyla grafikteki p95, tek tek 1.000 nesnenin dönüşüm sürelerinin p95'i değildir. Ayrıca aynı senaryo adımı her seferinde önce Chd.Mapping'i, sonra AutoMapper'ı ölçer ve dashboard iki dakikalık pencerede 1, 2, 4 kopya aşamalarını birlikte toplar. Bu düzen yük altındaki davranışı gözlemlemeye yarar; tek başına hassas ve dengeli bir mapper benchmark'ı değildir, pencere değiştikçe oran da değişebilir.
 

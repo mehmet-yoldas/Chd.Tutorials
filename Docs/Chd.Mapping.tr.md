@@ -16,6 +16,7 @@ Bu sayfa kütüphaneyi kurmayı ve bir sipariş nesnesini uçtan uca eşlemeyi a
 - [Üretilen kodu aç](#üretilen-kodu-aç)
 - [Liste](#liste)
 - [Derleyicinin yakaladığı hatalar](#derleyicinin-yakaladığı-hatalar)
+- [1.000 öğelik yük testini çalıştır](#1000-öğelik-yük-testini-çalıştır)
 - [Örnek projeyi çalıştır](#örnek-projeyi-çalıştır)
 
 ## Kurulum
@@ -205,6 +206,18 @@ Jeneratör `OrderEntity` üzerinde `Pricee` özelliğini bulamaz ve derleme hata
 
 Bu denetim, iş kuralının doğru sonucu verdiğini kanıtlamaz; hesaplamanın beklenen değeri ürettiğini yine test etmelisiniz.
 
+## 1.000 öğelik yük testini çalıştır
+
+`Chd.LoadTests` projesi, aynı 1.000 DTO'yu Chd.Mapping ve AutoMapper ile entity'ye dönüştürür. Bu senaryo kütüphaneyi uygulamanızda kullanmak için gerekli değildir; ölçümü ve Grafana panosunu incelemek isteyenler içindir.
+
+1. Docker Desktop'ı başlatın. Yük testi metrikleri ve Grafana panosu için Docker'daki izleme servisleri gerekir; proje çalışırken izleme yığını kapalıysa başlatmayı dener.
+2. Visual Studio'da `Chd.LoadTests` projesine sağ tıklayıp **Set as Startup Project** (Türkçe arayüzde **Başlangıç Projesi Olarak Ayarla**) seçin.
+3. Araç çubuğundan **Release** yapılandırmasını seçip F5'e basın.
+4. Konsol menüsünde **6**'yı seçin. Test 1, 2 ve 4 eşzamanlı kopya seviyelerinde 20'şer saniye çalışır.
+5. Sonuçları [Grafana Mapping panosunda](http://localhost:3000/d/chd-mapping) izleyin. Test NBomber raporlarını `reports` klasörüne yazar.
+
+İzleme yığını başlamazsa Docker Desktop'ın çalıştığını kontrol edin. Bu yük testi ölçümünün nasıl yorumlanacağı ve benchmark değerleri için [Karşılaştırma](./Chd.Mapping.Comparison.tr.md) sayfasına bakın.
+
 ## Örnek projeyi çalıştır
 
 Hazır tipler ve BenchmarkDotNet ölçümü `Chd.Mapping.Bechmark` projesindedir. `OrderDto` bu sayfadaki attribute’larla yazılıdır.
@@ -214,7 +227,7 @@ cd Chd.Mapping.Bechmark
 dotnet run -c Release
 ```
 
-Release şarttır. Debug ölçümü jeneratörün süresini göstermez. Program `MappingBenchmark` sınıfını çalıştırır. Koleksiyon ölçümü aynı projedeki `CollectionBenchmark` sınıfındadır. Onu da çalıştırmak için `Program.Main` içine `BenchmarkRunner.Run<CollectionBenchmark>()` eklersiniz.
+Release yapılandırmasında çalıştırın; BenchmarkDotNet hem `MappingBenchmark` sınıfındaki tek nesne ölçümünü hem de `CollectionBenchmark` sınıfındaki 20 öğelik ölçümü çalıştırır. Sonuçları konsolda ve `Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results` klasöründe görebilirsiniz.
 
 Ölçülen iki yol şudur. CHD tarafı implicit dönüşümdür. AutoMapper tarafı profildeki `ForMember` ile aynı hesabı çalışırken yapar.
 

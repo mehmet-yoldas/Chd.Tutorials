@@ -7,6 +7,21 @@ Copying fields between a DTO and an entity by hand is easy at first. As the DTO 
 
 This page covers the single-object and 20-object copy benchmarks in BenchmarkDotNet, plus option 6 in `Chd.LoadTests`. Both benchmarks copy the same-named properties from `OrderDto` to `OrderEntity`. The load test observes the same conversion in batches of 1,000 at different concurrency levels; it is a separate measurement and should not be read as the same benchmark.
 
+## Contents
+
+- [Where is a mapping rule checked?](#where-is-a-mapping-rule-checked-at-build-time-or-at-runtime)
+- [Where mapping rules live](#where-mapping-rules-live)
+- [Keep the calculation on the DTO](#keep-the-calculation-on-the-dto)
+- [What is being measured?](#what-is-being-measured)
+- [Reproduce the benchmark](#reproduce-the-benchmark)
+- [Run the 1,000-item load test](#run-the-1000-item-load-test)
+- [Benchmark results](#benchmark-results)
+- [Compile-time checks](#compile-time-checks)
+- [What changes in day-to-day development?](#what-changes-in-day-to-day-development)
+- [Move an existing mapping](#move-an-existing-mapping)
+- [When to choose each approach](#when-to-choose-each-approach)
+- [Resources](#resources)
+
 ## Where is a mapping rule checked: at build time or at runtime?
 
 You write the net total like this:
@@ -124,11 +139,17 @@ dotnet run --project .\Chd.Mapping.Bechmark\Chd.Mapping.Bechmark.csproj -c Relea
 
 The first run restores NuGet packages automatically. BenchmarkDotNet builds and runs both the single-object and 20-item collection benchmarks. Results are printed in the console and written under `Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results`. The source prepares DTOs and the AutoMapper instance in `GlobalSetup`, outside the timed methods; dependency-injection and profile-construction costs are not included. The timed operation is mapping already-prepared objects. Re-run on the target machine; timings vary with CPU, runtime, power mode, and background load.
 
-## Load test: option 6 in Chd.LoadTests
+## Run the 1,000-item load test
 
 Each iteration maps the same 1,000 `OrderDto` objects to `OrderEntity`, first with Chd.Mapping and then with AutoMapper. `NetTotal` and `StatusText` are populated in the DTOs before measurement and copied as ordinary properties; neither mapper calculates them during conversion. The test compares the first conversion results, and the AutoMapper profile is prepared before the timed run.
 
-In Visual Studio, set `Chd.LoadTests` as the startup project, press F5, and select **6**. The test runs for 20 seconds each at 1, 2, and 4 concurrent copies. Open the [Mapping dashboard](http://localhost:3000/d/chd-mapping) in Grafana. The **p95 slowdown (AutoMapper / CHD)** panel shows a ratio over a rolling two-minute window.
+1. Start Docker Desktop. The metrics and Grafana dashboard need the monitoring services; `Chd.LoadTests` tries to start the monitoring stack if it is not already running.
+2. In Visual Studio, right-click `Chd.LoadTests` and select **Set as Startup Project**.
+3. Select the **Release** configuration in the toolbar and press F5.
+4. Select **6** from the console menu. The scenario runs for 20 seconds at each concurrency level: 1, 2, and 4 copies.
+5. Open the [Grafana Mapping dashboard](http://localhost:3000/d/chd-mapping) and view **p95 slowdown (AutoMapper / CHD)**. NBomber writes its reports to the repository-root `reports` folder.
+
+Without Docker, the test's metrics and Grafana dashboard are unavailable. The next section explains what the panel's p95 ratio measures and its limitations.
 
 For each observation, the test measures the total time for 1,000 conversions and divides by 1,000 before recording the per-item average in a histogram. The panel calculates the p95 ratio of those observations; it is not the p95 of 1,000 individual mapping calls. The scenario also always measures Chd.Mapping first and AutoMapper second, while the two-minute dashboard window combines the 1-, 2-, and 4-copy stages. This is useful for observing behavior under load, but it is not by itself a tightly controlled mapper benchmark; the displayed ratio can change as the window changes.
 

@@ -16,6 +16,7 @@ This page installs the library and maps one order from end to end. The speed and
 - [Open the generated code](#open-the-generated-code)
 - [Lists](#lists)
 - [Errors the compiler catches](#errors-the-compiler-catches)
+- [Run the 1,000-item load test](#run-the-1000-item-load-test)
 - [Run the sample](#run-the-sample)
 
 ## Installation
@@ -207,6 +208,18 @@ The analyzer reports that `Pricee` is not a property of `OrderEntity` and marks 
 
 This validation does not prove that the business rule produces the intended result; test the calculation as well.
 
+## Run the 1,000-item load test
+
+`Chd.LoadTests` maps the same 1,000 DTOs to entities with Chd.Mapping and AutoMapper. This scenario is not required to use the library; use it to inspect the load-test run and Grafana dashboard.
+
+1. Start Docker Desktop. The load-test metrics and Grafana dashboard rely on the monitoring services in Docker; if the stack is not running, the project tries to start it.
+2. In Visual Studio, right-click the `Chd.LoadTests` project and select **Set as Startup Project**.
+3. Select the **Release** configuration in the toolbar and press F5.
+4. Choose **6** from the console menu. The test runs for 20 seconds at each concurrency level: 1, 2, and 4 copies.
+5. Follow the results in the [Grafana Mapping dashboard](http://localhost:3000/d/chd-mapping). NBomber writes reports under the `reports` folder.
+
+If the monitoring stack does not start, check that Docker Desktop is running. See the [Comparison](./Chd.Mapping.Comparison.md) page for measurement details and how to interpret the results.
+
 ## Run the sample
 
 The ready types and the BenchmarkDotNet run live in `Chd.Mapping.Bechmark`. `OrderDto` there uses the attributes on this page.
@@ -216,7 +229,7 @@ cd Chd.Mapping.Bechmark
 dotnet run -c Release
 ```
 
-Release is required. A Debug run does not show the generator's cost. The program runs `MappingBenchmark`. The collection measurement is `CollectionBenchmark` in the same project. To run that one, add `BenchmarkRunner.Run<CollectionBenchmark>()` in `Program.Main`.
+Run in the Release configuration; BenchmarkDotNet runs both the single-object `MappingBenchmark` and the 20-item `CollectionBenchmark`. Results appear in the console and under `Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results`.
 
 The two measured paths are the CHD implicit conversion and the AutoMapper profile that computes the same values with `ForMember` at runtime.
 
