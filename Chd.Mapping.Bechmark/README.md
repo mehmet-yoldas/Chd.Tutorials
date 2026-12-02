@@ -1,8 +1,8 @@
 # CHD Mapping vs AutoMapper – Performance Benchmark
 
-> **[🇬🇧 English](README.md) | [🇹🇷 Türkçe](README.tr.md)**
+> **[🇹🇷 Türkçe karşılaştırma](../Docs/Chd.Mapping.Comparison.tr.md)**
 
-This benchmark provides an objective comparison between **CHD Mapping** (source-generated, compile-time) and **AutoMapper** (runtime reflection-based) approaches to object mapping in .NET.
+This project compares **CHD Mapping** (source-generated, compile-time) and **AutoMapper** (runtime-configured) object mapping for the sample types and mapping rules included here.
 
 The goal isn't to declare a winner, but to provide **concrete performance data** so you can make informed decisions for your specific use case.
 
@@ -17,8 +17,7 @@ CHD Mapping uses .NET source generators to create mapping code at compile time.
 **How it works:**
 - Decorate DTOs with attributes
 - Mapping code is generated during compilation
-- Zero runtime overhead
-- No reflection, no expression trees, no runtime configuration
+- No runtime mapping profile lookup or property matching through reflection
 
 **Example:**
 
@@ -52,7 +51,7 @@ AutoMapper is the most popular runtime mapping library for .NET.
 - Configure mappings at application startup
 - Uses expression trees compiled to delegates
 - Mapping happens at runtime
-- May fall back to reflection in edge cases
+- Uses its configured mapping plan at runtime; behavior depends on the mapping configuration
 
 **Example:**
 
@@ -89,35 +88,35 @@ We're measuring **pure mapping performance**, nothing else.
 ### Single Object Mapping
 
 ```
-BenchmarkDotNet v0.13.12, Windows 11
-Intel Core i7-10750H CPU 2.60GHz, 1 CPU, 12 logical and 6 physical cores
-.NET SDK 8.0.403
+BenchmarkDotNet 0.15.8, Windows 11
+AMD Ryzen AI 9 HX 370 w/ Radeon 890M 2.00GHz, 1 CPU, 24 logical and 12 physical cores
+.NET SDK 11.0.100; benchmark host .NET 8.0.34
 
 | Method      |    Mean | Ratio | Allocated |
 |------------ |--------:|------:|----------:|
-| CHD Mapping |  15.2 ns |  1.0x |     0 B   |
-| AutoMapper  | 142.8 ns |  9.4x |    40 B   |
+| CHD Mapping | 14.02 ns | 1.00x | 112 B |
+| AutoMapper  | 75.70 ns | 5.69x | 112 B |
 ```
 
 **Key Findings:**
-- CHD Mapping is **~9x faster** for single object mapping
-- CHD Mapping has **zero allocations**
-- Performance gap **doesn't narrow** with complex mappings
+- In this recorded run, the single-object mapping call averaged 14.02 ns for CHD Mapping and 75.70 ns for AutoMapper.
+- Both methods allocated 112 B, primarily for the destination object.
+- These numbers are one machine's result, not a universal ratio or a measurement of a complete application.
 
 ### Collection Mapping (20 objects)
 
 ```
 | Method      |      Mean | Ratio | Allocated |
 |------------ |----------:|------:|----------:|
-| CHD Mapping |   304 ns  |  1.0x |   800 B   |
-| AutoMapper  | 2,912 ns  |  9.6x | 1,680 B   |
+| CHD Mapping | 261.9 ns | 1.00x | 2.4 KB |
+| AutoMapper  | 1,527.8 ns | 5.85x | 2.4 KB |
 ```
 
-**Still 9.6x faster**, with **~2x less memory allocation**.
+The collection benchmark maps 20 objects. In this run, both implementations allocated 2.4 KB; the timing and allocation values depend on the machine and runtime.
 
 ---
 
-## 🛡️ Why the Performance Difference?
+## 🛡️ How the Mapping Approaches Differ
 
 **CHD Mapping generates code like this:**
 ```csharp
@@ -134,32 +133,7 @@ public static implicit operator OrderEntity(OrderDto dto)
 }
 ```
 
-**AutoMapper does this at runtime:**
-1. Look up mapping configuration (dictionary lookup)
-2. Execute expression tree
-3. Invoke compiled delegate
-4. Handle type conversions
-5. Check for null values
-6. Apply custom converters (if any)
-
----
-
-## ⚠️ The Hidden Cost: Reflection Fallbacks
-
-While AutoMapper primarily uses expression trees, it can fall back to reflection in certain scenarios:
-
-- Complex nested mappings
-- Nullable type conversions
-- Custom converters
-- Generic edge cases
-- Collection element mapping
-
-These fallbacks can cause:
-- **Unpredictable latency spikes**
-- **Increased GC pressure**
-- **Difficult-to-debug performance issues**
-
-With CHD Mapping, **reflection is impossible** - any code that would require reflection simply won't compile.
+AutoMapper uses its configured mapping plan at runtime. The configuration is prepared before the timed benchmark call; this benchmark does not claim AutoMapper rebuilds the plan on each call or falls back to reflection in the listed scenarios. Chd.Mapping's conversion code is generated during compilation.
 
 ---
 
@@ -168,13 +142,14 @@ With CHD Mapping, **reflection is impossible** - any code that would require ref
 ### Prerequisites
 
 - .NET 8 SDK
-- BenchmarkDotNet 0.13+
+- Dependencies are restored from the project file when you run the benchmark.
 
 ### Run
 
-```bash
-cd Chd.Mapping.Bechmark
-dotnet run -c Release
+```powershell
+git clone https://github.com/mehmet-yoldas/Chd.Tutorials.git
+Set-Location .\Chd.Tutorials
+dotnet run --project .\Chd.Mapping.Bechmark\Chd.Mapping.Bechmark.csproj -c Release
 ```
 
 ### Output
@@ -182,16 +157,14 @@ dotnet run -c Release
 ```
 // * Summary *
 
-BenchmarkDotNet=v0.13.12, OS=Windows 11
-Intel Core i7-10750H CPU 2.60GHz, 1 CPU, 12 logical and 6 physical cores
-.NET SDK=8.0.403
-  [Host]     : .NET 8.0.10, X64 RyuJIT AVX2
-  DefaultJob : .NET 8.0.10, X64 RyuJIT AVX2
+BenchmarkDotNet 0.15.8, OS=Windows 11
+AMD Ryzen AI 9 HX 370 w/ Radeon 890M 2.00GHz, 1 CPU, 24 logical and 12 physical cores
+.NET SDK 11.0.100; benchmark host .NET 8.0.34
 
 | Method                    |      Mean | Ratio | Allocated |
 |-------------------------- |----------:|------:|----------:|
-| ChdCollectionMap          |   304.0 ns |  1.00 |     800 B |
-| AutoMapperCollectionMap   | 2,911.8 ns |  9.58 |    1680 B |
+| ChdCollectionMap          | 261.9 ns   | 1.00x | 2.4 KB |
+| AutoMapperCollectionMap   | 1,527.8 ns | 5.85x | 2.4 KB |
 ```
 
 ---
@@ -200,23 +173,18 @@ Intel Core i7-10750H CPU 2.60GHz, 1 CPU, 12 logical and 6 physical cores
 
 ### Use CHD Mapping (or similar source generators) When:
 
-- ✅ **Performance is critical** (high-throughput APIs, hot paths)
-- ✅ **You want compile-time safety** (catch errors early)
-- ✅ **Mappings are straightforward** (DTO ↔ Entity)
-- ✅ **Zero allocation is important** (low-latency systems)
-- ✅ **You prefer explicit code** (easy debugging)
-
-**Best for:** APIs, microservices, high-performance applications
+- ✅ **You want compile-time checks** for generated mappings
+- ✅ **Mappings are between known types** (DTO ↔ Entity)
+- ✅ **You prefer explicit code** that is easy to inspect and debug
+- ✅ **Avoiding runtime mapping profile lookup** fits the design
 
 ### Use AutoMapper When:
 
-- ✅ **Maximum flexibility is needed** (dynamic mappings)
-- ✅ **Complex conditional mapping** (many custom rules)
-- ✅ **You're already invested** (existing codebase)
-- ✅ **Mapping unknown types at runtime**
-- ✅ **Rich ecosystem is valuable** (many extensions)
+- ✅ **Mapping types or rules must be selected dynamically at runtime**
+- ✅ **You're already invested** in an existing codebase
+- ✅ **Its configuration model or ecosystem** fits your application's requirements
 
-**Best for:** Internal tools, admin panels, complex domain models with frequent changes
+Measure your own application workload before making performance decisions.
 
 ---
 
@@ -297,11 +265,11 @@ public class CollectionBenchmark
 
 ## 💡 Key Takeaways
 
-1. **Source generators are consistently 9-10x faster** than AutoMapper
-2. **Zero allocations** (except the result object itself) vs AutoMapper's per-call allocations
-3. **Compile-time safety** - errors caught before deployment
-4. **No reflection surprises** - behavior is 100% predictable
-5. **Better debugging** - you can F12 into generated code
+1. **The recorded single-object run** measured 14.02 ns for CHD Mapping and 75.70 ns for AutoMapper; both allocated 112 B.
+2. **The 20-object collection run** measured 261.9 ns and 1,527.8 ns respectively; both allocated 2.4 KB.
+3. **Compile-time checks** catch generator-detectable mapping errors during the build.
+4. **Generated C# code** can be inspected and debugged.
+5. **Results depend on the machine and runtime**; benchmark your own workload before drawing application-level conclusions.
 
 ---
 

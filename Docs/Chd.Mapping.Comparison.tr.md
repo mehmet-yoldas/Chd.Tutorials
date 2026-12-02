@@ -1,9 +1,9 @@
-# Chd.Mapping ve AutoMapper: 9 kat hız ve derleme güvenliği
+# Chd.Mapping ve AutoMapper: derleme güvenliği ve tekrarlanabilir ölçüm
 
 [![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn.Advanced?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)
 [![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
 
-Aynı işi AutoMapper ile yaptığınızda ölçülen süre yaklaşık 9 kat uzuyor. Asıl fark hızdan önce tip güvenliğidir.
+Bu sayfa, CHD Tutorials deposundaki benchmark projesiyle Chd.Mapping'in ürettiği eşleme kodunu AutoMapper ile karşılaştırır. Kod ve ölçüm sonuçları bu örneğe aittir; hız oranı çalıştırdığınız ortama göre değişebilir.
 
 ## İfadeyi yazarken: derleme mi, çalışma anı mı
 
@@ -24,52 +24,23 @@ AutoMapper’da aynı formül bir lambda ise derleyici `s.Pricee` yazımını g�
 .ForMember("NetTotall", o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100 - s.Discount))
 ```
 
-Hata `Map` o üyeye geldiğinde çıkar. Testte veya production’da.
+String tabanlı bir hatanın ne zaman görüleceği konfigürasyon doğrulamasının ne zaman çalıştırıldığına bağlıdır.
 
 | İfadeyi yazarken | AutoMapper | Chd.Mapping |
 |---|---|---|
-| `Pricee` gibi yanlış ad | Lambda ise derleme durur. String ise uygulama çalışırken kırılır | Derleme durur, kelime işaretlenir |
-| Bozuk ifade | String ise uygulama çalışırken | Derleme durur |
-| Nerede görürsünüz | Çoğu string kurulumda, çalışan uygulamada | Attribute’un üstünde, derlerken |
+| `Pricee` gibi yanlış ad | Lambda derlemede denetlenir; string için konfigürasyon doğrulaması gerekir | Derleme durur, kelime işaretlenir |
+| Bozuk ifade | String derleyici tarafından denetlenmez; konfigürasyonu doğrulayın | Derleme durur |
+| Nerede görürsünüz | Lambda'da derlerken, string'de doğrulama sırasında | Attribute’un üstünde, derlerken |
 
 Bu sayfa Chd.Mapping ile AutoMapper’ı aynı sipariş tipi üzerinde karşılaştırır.
 
-## AutoMapper’ın maliyeti
+## İki farklı eşleme modeli
 
-AutoMapper on yılı aşkın süredir .NET’te eşlemenin standart yoludur. Production’da ortaya çıkan maliyetler şunlardır.
+AutoMapper eşleme konfigürasyonunu kullanır ve `IMapper.Map` çağrısında eşlemeyi çalışma anında çözer. Konfigürasyon ve eşleme planları hazırlanıp tekrar kullanılır; bu benchmark AutoMapper'ın her çağrıda expression tree oluşturduğunu veya reflection kullandığını iddia etmez.
 
-### 1. Çalışma anındaki kurulum
+Chd.Mapping ise derleme sırasında sıradan C# dönüşüm kodu üretir. Çağrı tür güvenli bir atamadır; jeneratörün saptayabildiği hatalar derlemede görünür. Benchmark bu iki yaklaşımın ısınmış eşleme çağrılarını karşılaştırır; her uygulamanın her senaryodaki davranışı hakkında sonuç çıkarmaz.
 
-AutoMapper eşlemeyi expression tree ve reflection ile çalışma anında kurar. Her çağrıda.
-
-```csharp
-// Yazdığınız kod
-var entity = _mapper.Map<OrderEntity>(dto);
-
-// Gerçekte olan (basitleştirilmiş)
-1. Cache'lenmiş mapping konfigürasyonunu bul
-2. Expression tree oluştur
-3. Delegate'e compile et
-4. Delegate'i invoke et
-5. Tip dönüşümlerini yap
-6. Null kontrolü yap
-7. Custom converter'ları uygula
-8. Sonucu döndür
-```
-
-### 2. Reflection’ın geri geldiği yerler
-
-Kütüphane reflection kullanmadığını söyler. Şu durumlarda yine reflection’a döner:
-
-- Nullable tip dönüşümleri
-- Custom converter’lar
-- İçiçe nesne grafikleri
-- Koleksiyon elemanı eşlemesi
-- Generic kenar durumlar
-
-Sonuç, production’da nedeni zor bulunan gecikme sıçramalarıdır.
-
-### 3. Konfigürasyon cehennemi
+### Ayrı bir eşleme profili
 
 ```csharp
 // "Konfigürasyon" denilen şey
@@ -84,7 +55,7 @@ CreateMap<OrderDto, OrderEntity>()
 // 3. Bu mapping config
 ```
 
-Özellik adındaki yazım hatası çalışma anına kadar görünmez.
+String olarak yazılan özellik adını derleyici hedef sınıftaki üyelerle karşılaştıramaz; AutoMapper konfigürasyon doğrulamasını testlerde çalıştırın.
 
 ### 4. Kurulumu doğrulayan test
 
@@ -101,7 +72,7 @@ public void AutoMapper_Configuration_Should_Be_Valid()
 
 ## Chd.Mapping
 
-Chd.Mapping eşleme kodunu derleme sırasında üretir. Çalışma anında ek maliyet, reflection ve sürpriz yoktur.
+Chd.Mapping eşleme kodunu derleme sırasında üretir. Eşleme çağrısı, projede derlenen tür güvenli bir C# dönüşümüdür; çalışma anında profil aramaz veya özellikleri reflection ile eşlemez.
 
 ### Nasıl çalışır
 
@@ -164,47 +135,63 @@ Bundan dört şey çıkar:
 - Code review’da atamayı okursunuz
 - IntelliSense bu üyeleri bilir
 
+## Benchmark kapsamı
+
+Bu karşılaştırmadaki kod örnekleri ve performans ölçümleri CHD Tutorials deposundaki `Chd.Mapping.Bechmark` projesinden alınmıştır. Rakamlar tam bir API'nin veya üretim uygulamasının gecikmesini değil, aynı `OrderDto` → `OrderEntity` eşlemesini ölçer. AutoMapper profili zaman ölçümü başlamadan hazırlanır; ölçülen çağrı ısınmış eşlemedir. Başlangıç, veritabanı, ağ ve uçtan uca istek süresi bu ölçüme dahil değildir.
+
+## Ölçümü kendiniz çalıştırın
+
+Benchmark projesi [CHD Tutorials deposundadır](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Chd.Mapping.Bechmark). Proje .NET 8 hedefler; BenchmarkDotNet, AutoMapper ve Chd.Mapping paket sürümleri `Chd.Mapping.Bechmark.csproj` içinde sabitlenmiştir.
+
+Git ve .NET 8 SDK'yı kurduktan sonra PowerShell'de:
+
+```powershell
+git clone https://github.com/mehmet-yoldas/Chd.Tutorials.git
+Set-Location .\Chd.Tutorials
+dotnet run --project .\Chd.Mapping.Bechmark\Chd.Mapping.Bechmark.csproj -c Release
+```
+
+İlk çalıştırmada NuGet paketleri otomatik geri yüklenir. BenchmarkDotNet hem tek nesne hem de 20 elemanlı koleksiyon ölçümünü çalıştırır. Sonuç konsola yazılır ve `Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results` altında saklanır. CPU, .NET çalışma zamanı, güç profili ve arka plan yükü süreleri etkiler; kendi makinenizde yeniden çalıştırıp sonucu o ortam için değerlendirin.
+
 ## Performans rakamları
 
-Chd.Mapping ile AutoMapper’ı BenchmarkDotNet ile ölçtüm.
+Aşağıdaki sonuçlar Windows 11, .NET SDK 11.0.100, .NET 8.0.34 çalışma zamanı ve AMD Ryzen AI 9 HX 370 kullanan bir makinede alınan tek bir çalıştırmadır; başka makineler için garanti değildir.
 
 ### Tekil nesne
 
 ```
-| Method      |    Mean | Oran  | Ayrılan |
-|------------ |--------:|------:|--------:|
-| Chd.Mapping |  15.2 ns |  1.0x |     0 B |
-| AutoMapper  | 142.8 ns |  9.4x |    40 B |
+| Yöntem      | Ortalama | Oran  | Ayrılan |
+|------------ |---------:|------:|--------:|
+| Chd.Mapping | 14,02 ns | 1,00x | 112 B   |
+| AutoMapper  | 75,70 ns | 5,69x | 112 B   |
 ```
 
-Chd.Mapping 9,4 kat daha hızlıdır ve bellek ayırmaz.
+Tekil eşlemede iki yöntem de 112 B, 20 elemanlı koleksiyon eşlemesinde ise 2,4 KB ayırdı. Bu benchmark sıfır bellek ayırma iddiasını desteklemiyor.
 
-### Koleksiyon (100 nesne)
+### Koleksiyon (20 nesne)
 
 ```
-| Method      |      Mean | Oran  | Ayrılan |
-|------------ |----------:|------:|--------:|
-| Chd.Mapping |   1.52 μs |  1.0x |   800 B |
-| AutoMapper  |  14.86 μs |  9.8x | 4,040 B |
+| Yöntem      | Ortalama | Oran  | Ayrılan |
+|------------ |---------:|------:|--------:|
+| Chd.Mapping | 261,9 ns   | 1,00x | 2,4 KB   |
+| AutoMapper  | 1.527,8 ns | 5,85x | 2,4 KB   |
 ```
 
-Hız farkı 9,8 kattır. Ayrılan bellek yaklaşık 5 kat daha azdır.
+Koleksiyon tablosu aynı komutla üretilmiştir. Sonuçlar bu makinedeki ölçümdür; başka donanımda ve çalışma zamanı sürümünde değişebilir.
 
 ## Derleme zamanı güvenliği
 
 Bozuk eşleme derlemeden çıkmaz.
 
-### AutoMapper: çalışma anı hatası
+### AutoMapper: string üye adı derleyici tarafından doğrulanmaz
 
 ```csharp
-// Bunu yazarsınız
 CreateMap<OrderDto, OrderEntity>()
-    .ForMember(d => d.NetTotall, // TYPO!
+    .ForMember("NetTotall", // String içindeki yazım hatası
         o => o.MapFrom(s => s.Price));
 
-// Compile olur
-// Dev'de çalışır
-// Production'da o üye eşlenirken kırılır
+// Derleyici bu adı OrderEntity üyeleriyle karşılaştıramaz.
+// Hatalı adı yakalamak için AutoMapper konfigürasyonunu doğrulayın.
 ```
 
 ### Chd.Mapping: derleme hatası
@@ -221,108 +208,38 @@ public partial class OrderDto
 // Proje derlenmez. Çalıştıramazsınız.
 ```
 
-## Production’da görülen üç hata
+## Kendi projenizde doğrulayabileceğiniz eşleme durumları
 
-### Hata 1: Sessiz null
+Aşağıdaki örnekler, eşleme yaklaşımını değiştirirken sınamaya değer durumları gösterir. Bu depoda yaşanmış üretim hataları değildir ve benchmark ölçümüne dahil edilmemiştir.
 
-```csharp
-// AutoMapper sessizce null'ı default değere map eder
-public class OrderDto 
-{ 
-    public int? Quantity { get; set; } // null
-}
+### Örnek 1: Nullable kaynak ve nullable olmayan hedef
 
-public class OrderEntity 
-{ 
-    public int Quantity { get; set; } // 0 olur
-}
+`int?` değerini `int` alanına eşlerken kaynak null ise uygulamanın ne yapması gerektiğini belirleyin; örneğin işlemi reddetmek veya hedef tipin varsayılan değerini kullanmak. Eşleme kütüphanesini değiştirmeden önce bu davranışı test edin.
 
-// Beklenen: null null kalır (veya exception fırlatır)
-// Gerçekte: null 0 olur
-// Sonuç: Production'da 0 adetli siparişler işlenir
-```
+### Örnek 2: Çalışma anında belirlenen eşleme
 
-### Hata 2: Reflection’a düşüş
+Kaynak veya hedef tipi çalışma anında seçmeniz gerekiyorsa sabit DTO/entity çifti için üretilen eşleme uygun olmayabilir. Bu bir esneklik tercihidir; benchmark ölçümü değildir.
 
-```csharp
-// Dev'de güzel çalışır
-_mapper.Map<OrderEntity>(dto);
+## Bu benchmark'ta bellek ayırma
 
-// Production: Generic edge case'e takılır
-// AutoMapper reflection'a fallback yapar
-// 50ms latency spike
-// Kullanıcılar şikayet eder
-// Nedenini bilemezsiniz
-```
-
-### Hata 3: İsim değişikliği
-
-```csharp
-// 1. hafta: Developer property'yi rename eder
-public class OrderEntity 
-{ 
-    public decimal TotalAmount { get; set; } // eski adı NetTotal'dı
-}
-
-// AutoMapper config hala eski adı referans ediyor
-.ForMember(d => d.NetTotal, ...) // Compile hatası yok
-
-// 2. hafta: Production deploy
-// Sessiz mapping hatası
-// TotalAmount hep 0
-// Finans yanlış ciro rapor ediyor
-```
-
-Chd.Mapping ile üçü de derleme hatasıdır. Bu halleriyle paketlenemez.
-
-## Görünmeyen maliyet
-
-### AutoMapper’ın bellek baskısı
-
-```csharp
-// Her mapping bellek ayırır
-for (int i = 0; i < 10000; i++)
-{
-    var entity = _mapper.Map<OrderEntity>(dto);
-    // Çağrı başına 40 byte ayrılır
-    // = 400 KB
-    // = GC baskısı
-    // = duraksamalar
-}
-```
-
-### Chd.Mapping’de sıfır ayırma
-
-```csharp
-// Sıfır ayırma (sonuç nesnesi hariç)
-for (int i = 0; i < 10000; i++)
-{
-    OrderEntity entity = dto;
-    // 0 byte ayrılır
-    // = GC baskısı yok
-}
-```
+Her iki yöntem de hedef `OrderEntity` nesnesini oluşturur; sonuç nesnesinin bellek ayırması beklenir. Kaydedilen tekil nesne ölçümünde BenchmarkDotNet iki yöntem için de 112 B raporladı. Üretilen eşleme kodu, eşlenen nesnenin hiç bellek ayırmadığı anlamına gelmez.
 
 ## Hangisini ne zaman kullanmalı
 
-Chd.Mapping şu işe uyar:
+Chd.Mapping şu durumlarda tercih edilebilir:
 
-- Performans kritikse. Çoğu API bu gruptadır.
-- Derleme zamanı güvenliği isteniyorsa
-- Eşleme DTO ile entity arasındaysa
-- Düşük gecikmede sıfır ayırma önemliyse
-- Debug’ın üretilen metoda inmesi isteniyorsa
+- Eşleme derlemede denetlensin istiyorsanız
+- DTO ve entity tipleri önceden belliyse
+- Üretilen C# kodunu incelemek ve hata ayıklamak istiyorsanız
+- Çalışma anında eşleme profili çözümlemesinden kaçınmak tasarımınıza uyuyorsa
 
-Yeri: API, mikroservis, yüksek verimli uygulama.
+AutoMapper şu durumlarda mevcut ihtiyaca daha uygun olabilir:
 
-AutoMapper şu işe uyar:
+- Eşleme tiplerini veya kurallarını çalışma anında seçmeniz gerekiyorsa
+- Uygulama zaten geniş bir AutoMapper kullanımına dayanıyorsa
+- Konfigürasyon modeli veya ekosistemi uygulamanızın gereksinimlerini karşılıyorsa
 
-- Tipler çalışma anında biliniyorsa
-- Eşlemenin o an kurulması gerekiyorsa
-- Elde büyük bir AutoMapper kod tabanı varsa
-- Performans bu araç için ölçüt değilse
-
-Yeri: mevcut kod tabanı, yönetim ekranı, prototip.
+Performans kararını benchmark örneğine değil, uygulamanızın kendi iş yüküne göre verin.
 
 ## Geçiş: AutoMapper’dan Chd.Mapping’e
 
@@ -387,21 +304,9 @@ rm -rf Mappings/
 
 Bittiğinde eşleme daha hızlıdır, hata derlemede görünür ve formül üçüncü bir dosyada durmaz.
 
-## Ölçülen etki
+## Bu ölçüm neyi kapsamaz?
 
-Önce (AutoMapper):
-
-- P95 gecikme: 120 ms
-- Bellek: 450 MB
-- GC duraksaması: 15 ms
-- Production hatası: çeyrekte 3 eşleme hatası
-
-Sonra (Chd.Mapping):
-
-- P95 gecikme: 85 ms, %30 iyileşme
-- Bellek: 280 MB, %38 azalma
-- GC duraksaması: 8 ms, %47 azalma
-- Production hatası: 6 ayda 0 eşleme hatası
+Depodaki benchmark yalnızca eşleme metotlarını ölçer. Uygulama P95 gecikmesini, toplam süreç belleğini, çalışan servisteki GC duraksamalarını veya üretim hatası oranını ölçmez. Bu sonuçlar uygulamanın tamamına ve kendi iş yüküne bağlıdır; ayrıca ölçülmelidir.
 
 ## Kütüphanenin faydası
 
@@ -410,20 +315,14 @@ Chd.Mapping’i eklediğinizde eşleme sizin projenizin derlemesine girer. Kulla
 - `IMapper` kaydı ve profil sınıfı yoktur. Çağrı `OrderEntity entity = dto` atamasıdır.
 - Formül, değeri alan özelliğin üstündedir. DTO, entity ve üçüncü bir konfigürasyon dosyası birlikte bakılmaz.
 - Yanlış özellik adı derlemeyi kırar. Hata, uygulama o üyeyi eşleyene kadar beklemez.
-- Üretilen metot düz C#’tır. F12 ile açılır, F11 ile içine girilir, code review’da okunur.
-- Isınmış çağrıda ölçülen süre daha kısadır ve çağrı başına ek bayt ayrılmaz. Bu sayfadaki kayıtta tek nesne 15,2 ns ve 0 B, AutoMapper 142,8 ns ve 40 B’dir.
+- Üretilen metot düz C#’tır. F12 ile açılır, F11 ile içine girilir ve kod incelemesinde okunur.
+- Kaydedilen çalıştırmada Chd.Mapping'in ısınmış tekil eşlemesi daha kısa sürdü. Bu örnekte iki yöntem de sonuç nesnesi için 112 B ayırdı; benchmark sıfır bellek ayırma sonucu göstermiyor.
 
 ## Sık duyulan üç itiraz
 
 ### “AutoMapper yeterince hızlı”
 
-9 kat, tek bir eşlemede küçük görünebilir. Şununla çarpın:
-
-- Saniyede 1000 istek
-- İstek başına 10 eşleme
-- Kesintisiz çalışma
-
-Sonuç, boşuna harcanan CPU, daha yüksek bulut faturası ve daha yavaş yanıttır.
+AutoMapper uygulamanız için yeterince hızlı olabilir. Bu benchmark yalnızca eşleme çağrılarını karşılaştırır; kütüphane değişikliğinin uçtan uca yanıt süresini veya işletim maliyetini düşüreceğini kanıtlamaz. Kararı vermeden önce gerçek iş yükünüzün sıcak yolunu ölçün.
 
 ### “Chd.Mapping karmaşık”
 
@@ -455,16 +354,17 @@ public partial class OrderDto { }
 
 - [![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn.Advanced?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)
 - [![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
-- Benchmark kaynak kodu: https://github.com/mehmet-yoldas/Chd.Examples
-- BenchmarkDotNet: https://benchmarkdotnet.org
+- [CHD Tutorials içindeki benchmark kaynak kodu](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Chd.Mapping.Bechmark)
+- [BenchmarkDotNet](https://benchmarkdotnet.org)
+
 ## Özet
 
-Bu karşılaştırma AutoMapper’ın eski bir sürümüne ait değildir. Profil, `ForMember` ve `Map` güncel sürümde de aynıdır. Ölçüm AutoMapper 16.1.1 ile yapılmıştır. Bu, 16.x hattının güncel bir sürümüdür. Chd.Mapping tarafında aynı iş, derleme sırasında üretilen bir metottur. Bu ölçümde o metot şunları verir:
+Bu sayfadaki kod karşılaştırması ve ölçümler CHD Tutorials deposundaki `Chd.Mapping.Bechmark` projesinden alınmıştır. Proje şu anda AutoMapper 16.3.0, Chd.Mapping.Roslyn.Advanced 8.1.1 ve BenchmarkDotNet 0.15.8 kullanıyor. Aşağıdaki sonuçlar Windows 11, .NET SDK 11.0.100, .NET 8.0.34 çalışma zamanı ve AMD Ryzen AI 9 HX 370 kullanan bir makinedeki tek çalıştırmadan alınmıştır; başka donanım ve uygulama iş yükleri için garanti değildir.
 
-- 9 kat daha kısa süre
-- Derleme zamanı güvenliği
-- Çalışma anında sürpriz olmaması
-- Daha kolay debug
-- Daha düşük bellek
+- Tekil nesne: Chd.Mapping 14,02 ns, AutoMapper 75,70 ns; ikisi de 112 B ayırdı
+- 20 nesneli koleksiyon: sırasıyla 261,9 ns ve 1.527,8 ns; ikisi de 2,4 KB ayırdı
+- Üretilen eşlemelerde derleme zamanı denetimi
+- Çağrı yerinde doğrudan ve incelenebilir C# ataması
+- Ölçüm projesini kendi makinenizde çalıştırabilme
 
 Geçiş, yukarıdaki dört adımdır.
