@@ -54,8 +54,8 @@ public static class MappingComparisonTest
         var mapper = CreateMapper();
 
         // Warm both mappers and verify they produce the same mapped values.
-        var chdResult = (OrderEntity)orders[0];
-        var autoMapperResult = mapper.Map<OrderEntity>(orders[0]);
+        var chdResult = (OrderDto)orders[0];
+        var autoMapperResult = mapper.Map<OrderDto>(orders[0]);
         if (chdResult.Price != autoMapperResult.Price
             || chdResult.Tax != autoMapperResult.Tax
             || chdResult.Discount != autoMapperResult.Discount
@@ -118,39 +118,37 @@ public static class MappingComparisonTest
         }
     }
 
-    private static void MapWithChd(OrderDto[] orders)
+    private static void MapWithChd(OrderEntity[] orders)
     {
-        OrderEntity entity = null!;
+        OrderDto dto = null!;
         for (var i = 0; i < orders.Length; i++)
-            entity = orders[i];
+            dto = orders[i];
 
-        GC.KeepAlive(entity);
+        GC.KeepAlive(dto);
     }
 
-    private static void MapWithAutoMapper(IMapper mapper, OrderDto[] orders)
+    private static void MapWithAutoMapper(IMapper mapper, OrderEntity[] orders)
     {
-        OrderEntity entity = null!;
+        OrderDto dto = null!;
         for (var i = 0; i < orders.Length; i++)
-            entity = mapper.Map<OrderEntity>(orders[i]);
+            dto = mapper.Map<OrderDto>(orders[i]);
 
-        GC.KeepAlive(entity);
+        GC.KeepAlive(dto);
     }
 
-    private static OrderDto[] CreateOrders()
+    private static OrderEntity[] CreateOrders()
     {
-        var orders = new OrderDto[BatchSize];
+        var orders = new OrderEntity[BatchSize];
         for (var i = 0; i < orders.Length; i++)
         {
-            orders[i] = new OrderDto
+            orders[i] = new OrderEntity
             {
                 Price = 100 + i,
                 Tax = 18,
                 Discount = 2,
-                NetTotal = (100 + i) * (18 + 100) / 100m - 2,
                 IsActive = i % 2 == 0,
                 Name = "Mehmet",
-                Surname = "Yoldas",
-                StatusText = i % 2 == 0 ? "Active" : "Passive"
+                Surname = "Yoldas"
             };
         }
 
@@ -161,7 +159,11 @@ public static class MappingComparisonTest
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddAutoMapper(cfg => cfg.CreateMap<OrderDto, OrderEntity>());
+        services.AddAutoMapper(cfg => cfg.CreateMap<OrderEntity, OrderDto>()
+            .ForMember(d => d.NetTotal,
+                o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100 - s.Discount))
+            .ForMember(d => d.StatusText,
+                o => o.MapFrom(s => s.IsActive ? "Active" : "Passive")));
 
         return services.BuildServiceProvider().GetRequiredService<IMapper>();
     }

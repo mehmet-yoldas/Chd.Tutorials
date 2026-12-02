@@ -5,7 +5,7 @@
 
 DTO'dan entity'ye (ve gerektiğinde geri) alanları elle kopyalamak kolay görünür. Fakat DTO değiştikçe iki yöndeki atamaları, hesaplanan alanları ve bunların kullanıldığı profili birlikte güncel tutmanız gerekir. Chd.Mapping bu kopyalama kodunu derlemede üretir; kullanım yerinde `OrderEntity entity = dto` yazarsınız. Üretilen C# uygulamanın parçasıdır: bu dönüşüm için çalışma anında profil bulma veya reflection ile özellik arama yoktur. Jeneratörün denetleyebildiği eşleme hataları build sırasında görünür; kodu F12 ile açıp inceleyebilirsiniz.
 
-Burada iki ayrı test anlatılıyor: BenchmarkDotNet'in kısa özellik kopyalama testi ve `Chd.LoadTests` içindeki 6. seçeneğin 1.000 nesnelik toplu testi. Aynı işi ölçmedikleri için sonuçlarını ayrı değerlendirin.
+Burada iki ayrı test var: BenchmarkDotNet'in kısa, aynı adlı alanları kopyalama testi ve `Chd.LoadTests` menüsündeki 6. seçeneğin 1.000 nesnelik toplu testi. İkinci testte aynı hesaplamalar iki eşleyicide de çalışır.
 
 ## Eşleme kuralı derlemede denetlenir
 
@@ -21,7 +21,14 @@ public partial class OrderDto
 
 Jeneratör, ifadede kaynak tipte bulunmayan `Pricee` gibi bir alanı saptarsa build'i durdurur. Parantez kapanmadıysa veya ifade geçerli C# değilse yine derleme hatası alırsınız.
 
-AutoMapper'da lambda içindeki `s.Pricee` gibi bir alan adı da C# derleyicisi tarafından denetlenir. Hedef özelliği string ile belirtirseniz derleyici bu adı `OrderDto` üzerinde doğrulayamaz:
+AutoMapper'da bu eşleme tek bir alan için şöyle yazılır:
+
+```csharp
+CreateMap<OrderEntity, OrderDto>()
+    .ForMember(d => d.NetTotal, o => o.MapFrom(s => s.Price));
+```
+
+Burada `NetTotal`, `Price` değerini alır. İhtiyaç formülse `MapFrom` içindeki lambda'yı formülle değiştirirsiniz; iki yöntemi hız açısından karşılaştırırken de aynı dönüşümü kurmak gerekir. Lambda içindeki `s.Pricee` gibi bir alan adı C# derleyicisi tarafından denetlenir. Hedef özelliği string ile belirtirseniz derleyici bu adı `OrderDto` üzerinde doğrulayamaz:
 
 ```csharp
 CreateMap<OrderEntity, OrderDto>()
@@ -36,7 +43,7 @@ AutoMapper profilini `AssertConfigurationIsValid()` ile test ederek hatalı hede
 | Bozuk ifade | Lambda derlemede denetlenir; string tabanlı kural ayrıca doğrulanmalıdır | Derleme durur |
 | Nerede görürsünüz | Lambda'da derlerken, string adında profil doğrulanırken | Hedef özelliğin attribute'unda, derlerken |
 
-Karşılaştırmada aynı sipariş tipleri ve aynı adlı alanlar kullanılır. Hesaplanan alanların sonuçları eşleme başlamadan önce giriş nesnesine konur.
+Yukarıdaki kısa BenchmarkDotNet testinde aynı sipariş tipleri ve aynı adlı alanlar kopyalanır; hesaplanan alanlar bu ölçüme dahil değildir. 6. yük testinde ise `NetTotal` ve `StatusText` iki eşleyicide de hesaplanır.
 
 ## Aynı kuralı iki yaklaşımda nasıl tutarsınız?
 
@@ -107,7 +114,7 @@ public static implicit operator OrderDto(OrderEntity entity)
 
 ## Ölçüm neyi karşılaştırıyor?
 
-BenchmarkDotNet ölçümleri CHD Tutorials deposundaki `Chd.Mapping.Bechmark` projesindendir; aşağıdaki 6. seçenek ise ayrı `Chd.LoadTests` senaryosudur. Kısa benchmark'ta iki yöntem de `OrderDto` içindeki aynı adlı özellikleri `OrderEntity` üzerine kopyalar. Hesaplanan alanlar süreye dahil değildir; değerler giriş nesnesinde önceden hazırdır. AutoMapper profili ölçüm başlamadan oluşturulur. Bu testler API'nin, veritabanının veya ağın toplam yanıt süresini ölçmez.
+BenchmarkDotNet ölçümleri CHD Tutorials deposundaki `Chd.Mapping.Bechmark` projesindendir; 6. seçenek ayrı `Chd.LoadTests` senaryosudur. Kısa benchmark'ta iki yöntem de aynı adlı alanları kopyalar; hesaplanan alanlar bu ölçüme dahil değildir. Yük testinde ise aynı hesaplamalar iki tarafta da çalışır. Hiçbiri API'nin, veritabanının veya ağın toplam yanıt süresini ölçmez.
 
 ## Ölçümü kendiniz çalıştırın
 
@@ -125,11 +132,11 @@ dotnet run --project .\Chd.Mapping.Bechmark\Chd.Mapping.Bechmark.csproj -c Relea
 
 ## Yük testi: Chd.LoadTests menüsündeki 6. seçenek
 
-Bu test her turda aynı 1.000 DTO'yu önce Chd.Mapping, sonra AutoMapper ile dönüştürür. İki taraf da aynı alanları kopyalar; `NetTotal` ve `StatusText` giriş verisinde önceden hesaplanmıştır ve süreye dahil değildir. Test başlamadan önce iki eşlemenin çıktılarının eşit olduğu doğrulanır. AutoMapper profili de ölçüm başlamadan hazırlanır.
+Bu test aynı 1.000 `OrderEntity` nesnesini önce Chd.Mapping, sonra AutoMapper ile `OrderDto`'ya dönüştürür. İki tarafta da `NetTotal` aynı formülle, `StatusText` aynı koşulla hesaplanır. Test başlamadan önce üretilen değerlerin eşit olduğu doğrulanır; AutoMapper profili ve ilk eşlemeler de ölçüm başlamadan hazırlanır.
 
-Visual Studio'da `Chd.LoadTests` projesini başlangıç projesi yapıp F5'e basın ve menüden **6**'yı seçin. Test 1, 2 ve 4 eşzamanlı kopya seviyelerinde 20'şer saniye çalışır. Grafana'da [Mapping panosunu](http://localhost:3000/d/chd-mapping) açın. **p95 slowdown (AutoMapper / CHD)** paneli iki dakikalık pencere üzerinden p95 süre oranını gösterir; test kısa olduğundan sonucu görmek için pencerenin dolmasını ve grafiğin güncellenmesini bekleyin.
+Visual Studio'da `Chd.LoadTests` projesini başlangıç projesi yapıp F5'e basın ve menüden **6**'yı seçin. Test 1, 2 ve 4 eşzamanlı kopya seviyelerinde 20'şer saniye çalışır. Grafana'da [Mapping panosunu](http://localhost:3000/d/chd-mapping) açın. **p95 slowdown (AutoMapper / CHD)** paneli iki dakikalık pencere üzerinden p95 süre oranını gösterir; kısa testte grafiğin güncellenmesi için pencerenin dolmasını bekleyin.
 
-Önceki yük testi iki eşleyicide aynı işi ölçmüyordu: AutoMapper iki alanı hesaplarken Chd.Mapping girişteki değerleri kopyalıyordu. Şimdi bu alanlar test verisinde önceden hazırlanıyor ve her iki eşleyici aynı değerleri kopyalıyor. Senaryoyu yeniden çalıştırıp güncel sonucu kendi makinenizde görün; sonuç CPU'ya ve eşzamanlılık seviyesine göre değişir. BenchmarkDotNet'teki 4,7 kat ise ayrı, tek nesneli kopyalama testinin sonucudur.
+Daha önce gördüğünüz yaklaşık 9 kat farkın nedeni, o sürümde AutoMapper'ın iki alanı hesaplaması; Chd.Mapping'in ise DTO'dan entity'ye dönüşümde bu alanları yalnızca kopyalamasıydı. Bu, o iki yapılandırmanın toplam farkını gösteren gerçek bir ölçümdü; fakat aynı işi yapan eşleyicilerin hız farkını göstermiyordu. Şimdiki test iki tarafta da hesaplamayı çalıştırır. Yeni oranı ancak bu sürümü çalıştırdıktan sonra raporlayabiliriz. BenchmarkDotNet'teki 4,7 ve 4,5 kat değerleri ise yalnızca aynı adlı özellik kopyalama testlerine aittir.
 
 ## Ölçüm sonucu
 

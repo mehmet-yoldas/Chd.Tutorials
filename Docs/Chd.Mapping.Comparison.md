@@ -5,7 +5,7 @@
 
 Copying fields between a DTO and an entity by hand is easy at first. As the DTO changes, however, you must keep both directions, calculated values, and any separate mapping profile in sync. Chd.Mapping generates the copy during compilation; at the call site you write `OrderEntity entity = dto`. The generated C# is part of the application: this conversion does not look up a runtime profile or search for properties through reflection. Mapping issues the generator can detect appear during the build, and you can inspect the generated code with F12.
 
-This page contains two measurements: a short BenchmarkDotNet test that copies same-named properties, and option 6 in `Chd.LoadTests`, which processes batches of 1,000 objects. They measure different work, so their timings and ratios should not be compared as if they were the same test.
+This page covers two different tests: a short BenchmarkDotNet test that copies same-named properties, and option 6 in `Chd.LoadTests`, which maps batches of 1,000 objects. In the load test, both implementations also calculate the same two destination fields.
 
 ## Where is a mapping rule checked: at build time or at runtime?
 
@@ -20,14 +20,21 @@ public decimal NetTotal { get; set; }
 
 Leave a parenthesis unclosed, or write something that is not C#, and the result is the same. The build stops. You do not have to run the program to see it.
 
-In AutoMapper the same formula as a lambda is checked: the compiler sees `s.Pricee`. If the destination member name is a string, the project still compiles:
+In AutoMapper, a one-property mapping can be written directly:
+
+```csharp
+CreateMap<OrderEntity, OrderDto>()
+    .ForMember(d => d.NetTotal, o => o.MapFrom(s => s.Price));
+```
+
+Here `NetTotal` receives `Price`. If the intended value is calculated, put the same formula in the lambda; a fair performance comparison must perform the same conversion on both sides. A typed lambda such as `s => s.Pricee` is checked by the C# compiler. If you give the destination member name as a string, the compiler cannot validate it against `OrderDto`:
 
 ```csharp
 CreateMap<OrderEntity, OrderDto>()
     .ForMember("NetTotall", o => o.MapFrom(s => s.Price));
 ```
 
-The C# compiler cannot check that string against `OrderDto`. AutoMapper's `AssertConfigurationIsValid()` can validate the profile in a test before release.
+AutoMapper's `AssertConfigurationIsValid()` can validate the profile in a test before release.
 
 | While writing the expression | AutoMapper | Chd.Mapping |
 |---|---|---|
@@ -39,7 +46,7 @@ The short benchmark figures come from `Chd.Mapping.Bechmark` in CHD Tutorials; t
 
 ## What is being measured?
 
-Both methods map same-named properties from `OrderDto` to `OrderEntity`. Values such as `NetTotal` are set before the timed call; calculated expressions are not part of this benchmark. AutoMapper's profile is prepared before timing. The measured result is a warmed mapping call, not application, database, network, or end-to-end request latency.
+In the short BenchmarkDotNet test, both methods copy the same-named properties from `OrderDto` to `OrderEntity`; calculated expressions are not part of that measurement. In load-test option 6, both methods map `OrderEntity` to `OrderDto` and calculate `NetTotal` and `StatusText`. Neither test measures full application, database, network, or end-to-end request latency.
 
 ## Where mapping rules live
 
@@ -124,11 +131,11 @@ The first run restores NuGet packages automatically. BenchmarkDotNet builds and 
 
 ## Load test: option 6 in Chd.LoadTests
 
-Each iteration maps the same 1,000 DTOs first with Chd.Mapping and then with AutoMapper. Both copy the same properties; `NetTotal` and `StatusText` are precomputed in the input data and are not part of the timed mapping. Before timing starts, the test verifies that both implementations produce identical values. The AutoMapper profile is also prepared before timing.
+Each iteration maps the same 1,000 `OrderEntity` objects to `OrderDto`, first with Chd.Mapping and then with AutoMapper. Both calculate `NetTotal` with the same formula and `StatusText` with the same condition. Before the timed run, the test verifies that the mapped values match; the AutoMapper profile and first mappings are also prepared outside the measured interval.
 
-In Visual Studio, set `Chd.LoadTests` as the startup project, press F5, and select **6**. The test runs for 20 seconds each at 1, 2, and 4 concurrent copies. Open the [Mapping dashboard](http://localhost:3000/d/chd-mapping) in Grafana. The **p95 slowdown (AutoMapper / CHD)** panel shows the p95 duration ratio over a rolling two-minute window; allow the window to fill and the dashboard to refresh before reading it.
+In Visual Studio, set `Chd.LoadTests` as the startup project, press F5, and select **6**. The test runs for 20 seconds each at 1, 2, and 4 concurrent copies. Open the [Mapping dashboard](http://localhost:3000/d/chd-mapping) in Grafana. The **p95 slowdown (AutoMapper / CHD)** panel shows the p95 duration ratio over a rolling two-minute window; allow the dashboard to refresh before reading it.
 
-The earlier load test did not measure the same work in both implementations: AutoMapper calculated two fields while Chd.Mapping copied the input values. The test now precomputes those fields and both mappers copy the same values. Rerun it on your machine for a current result, which varies with CPU and concurrency. The 4.7x figure in the BenchmarkDotNet section is from its separate single-object copy sample.
+The roughly 9x difference you previously saw came from the earlier test configuration: AutoMapper calculated two fields, while Chd.Mapping copied them in the DTO-to-entity direction. That was a real measurement of those two configurations, but it did not isolate the mapper speed for equivalent work. This version calculates both fields in both implementations. We should report its ratio only after running this version. The 4.7x and 4.5x figures in the BenchmarkDotNet section are from separate same-named-property copy tests.
 
 ## Benchmark results
 
