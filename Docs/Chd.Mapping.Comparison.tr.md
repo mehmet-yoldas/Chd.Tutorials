@@ -5,7 +5,7 @@
 
 DTO'dan entity'ye (ve gerektiğinde geri) alanları elle kopyalamak kolay görünür. Fakat DTO değiştikçe iki yöndeki atamaları, hesaplanan alanları ve bunların kullanıldığı profili birlikte güncel tutmanız gerekir. Chd.Mapping bu kopyalama kodunu derlemede üretir; kullanım yerinde `OrderEntity entity = dto` yazarsınız. Üretilen C# uygulamanın parçasıdır: bu dönüşüm için çalışma anında profil bulma veya reflection ile özellik arama yoktur. Jeneratörün denetleyebildiği eşleme hataları build sırasında görünür; kodu F12 ile açıp inceleyebilirsiniz.
 
-Burada iki ayrı test var: BenchmarkDotNet'in kısa, aynı adlı alanları kopyalama testi ve `Chd.LoadTests` menüsündeki 6. seçeneğin 1.000 nesnelik toplu testi. İkinci testte aynı hesaplamalar iki eşleyicide de çalışır.
+Burada BenchmarkDotNet'in tek nesne ve 20 nesnelik kopyalama ölçümleri ile `Chd.LoadTests` menüsündeki 6. seçenek anlatılıyor. İki benchmark'ta da `OrderDto`'dan `OrderEntity`'ye aynı adlı alanlar aktarılır. Yük testi aynı dönüşümü 1.000 DTO'luk toplu işlemlerle ve farklı eşzamanlılık seviyelerinde gözlemler; bu ölçüm BenchmarkDotNet sonucuyla aynı şekilde yorumlanmamalıdır.
 
 ## Eşleme kuralı derlemede denetlenir
 
@@ -28,7 +28,7 @@ CreateMap<OrderEntity, OrderDto>()
     .ForMember(d => d.NetTotal, o => o.MapFrom(s => s.Price));
 ```
 
-Burada `NetTotal`, `Price` değerini alır. İhtiyaç formülse `MapFrom` içindeki lambda'yı formülle değiştirirsiniz; iki yöntemi hız açısından karşılaştırırken de aynı dönüşümü kurmak gerekir. Lambda içindeki kaynak ve hedef üyeler C# tarafından denetlenir. AutoMapper profilini `AssertConfigurationIsValid()` ile doğrulayarak eksik hedef eşlemelerini de testte yakalayabilirsiniz.
+Burada `NetTotal`, `Price` değerini alır. İhtiyaç formülse `MapFrom` içindeki lambda'yı formülle değiştirirsiniz; bu tipli lambda'da kaynak ve hedef üyeleri C# derleyicisi denetler. AutoMapper profilini `AssertConfigurationIsValid()` ile doğrulayarak eksik hedef eşlemelerini de testte yakalayabilirsiniz.
 
 | İfadeyi yazarken | AutoMapper | Chd.Mapping |
 |---|---|---|
@@ -36,7 +36,9 @@ Burada `NetTotal`, `Price` değerini alır. İhtiyaç formülse `MapFrom` içind
 | Bozuk ifade | C# derleme hatası verir | Jeneratörün tanıdığı hatalarda derleme durur |
 | Hedef üye eksik eşlenmişse | `AssertConfigurationIsValid()` ile testte yakalanabilir | Jeneratörün denetlediği eşleme hataları derlemede görünür |
 
-Yukarıdaki kısa BenchmarkDotNet testinde aynı sipariş tipleri ve aynı adlı alanlar kopyalanır; hesaplanan alanlar bu ölçüme dahil değildir. 6. yük testinde ise `NetTotal` ve `StatusText` iki eşleyicide de hesaplanır.
+Chd.Mapping'deki `[MapProperty]` değeri metin olarak yazılır; jeneratör desteklediği ifadeyi derleme sırasında çözümler ve denetler. Bu, AutoMapper'ın tipli `MapFrom` lambda'sından farklı bir yazım biçimidir; lambda da C# derleyicisi tarafından denetlenir. Karşılaştırma benchmark'ında AutoMapper'ın tipli eşlemesi kullanılır, string tabanlı üye seçimi kullanılmaz; iki tarafta da aynı adlı alanlar kopyalanır, hesaplanan alan eşlemesi yoktur.
+
+6. yük testinde de `OrderDto`'daki hazır değerler `OrderEntity`'ye aktarılır. `NetTotal` ve `StatusText` DTO'da ölçümden önce doldurulur; dönüşüm sırasında hesaplanmaz.
 
 ## Aynı kuralı iki yaklaşımda nasıl tutarsınız?
 
@@ -107,7 +109,7 @@ public static implicit operator OrderDto(OrderEntity entity)
 
 ## Ölçüm neyi karşılaştırıyor?
 
-BenchmarkDotNet ölçümleri CHD Tutorials deposundaki `Chd.Mapping.Bechmark` projesindendir; 6. seçenek ayrı `Chd.LoadTests` senaryosudur. Kısa benchmark'ta iki yöntem de aynı adlı alanları kopyalar; hesaplanan alanlar bu ölçüme dahil değildir. Yük testinde ise aynı hesaplamalar iki tarafta da çalışır. Hiçbiri API'nin, veritabanının veya ağın toplam yanıt süresini ölçmez.
+BenchmarkDotNet ölçümleri CHD Tutorials deposundaki `Chd.Mapping.Bechmark` projesindendir; 6. seçenek ayrı `Chd.LoadTests` senaryosudur. İki testte de `OrderDto`'daki hazır değerler `OrderEntity`'ye aktarılır. BenchmarkDotNet tek nesne ve 20 öğelik koleksiyonu; yük testi ise 1.000 DTO'yu eşzamanlılık seviyelerinde işler. `NetTotal` ve `StatusText` ölçülen dönüşüm sırasında hesaplanmaz. Hiçbiri API'nin, veritabanının veya ağın toplam yanıt süresini ölçmez.
 
 ## Ölçümü kendiniz çalıştırın
 
@@ -121,15 +123,17 @@ Set-Location .\Chd.Tutorials
 dotnet run --project .\Chd.Mapping.Bechmark\Chd.Mapping.Bechmark.csproj -c Release
 ```
 
-İlk çalıştırmada NuGet paketleri otomatik geri yüklenir. BenchmarkDotNet hem tek nesne eşlemesini hem de 20 öğeli koleksiyonu çalıştırır. Sonuçları konsolda ve `Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results` klasöründe görürsünüz. İşlemci ve .NET sürümüne göre süre değişebileceği için kendi bilgisayarınızda da çalıştırın.
+İlk çalıştırmada NuGet paketleri otomatik geri yüklenir. BenchmarkDotNet hem tek nesne eşlemesini hem de 20 öğeli koleksiyonu çalıştırır. Sonuçları konsolda ve `Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results` klasöründe görürsünüz. Kaynak kodda DTO'lar ve AutoMapper eşleyicisi `GlobalSetup` içinde hazırlanır; DI ve profil kurma süreleri ölçüme dahil değildir. Ölçülen, hazır nesneleri eşleme çağrısıdır. İşlemci ve .NET sürümüne göre süre değişebileceği için kendi bilgisayarınızda da çalıştırın.
 
 ## Yük testi: Chd.LoadTests menüsündeki 6. seçenek
 
-Bu test aynı 1.000 `OrderEntity` nesnesini önce Chd.Mapping, sonra AutoMapper ile `OrderDto`'ya dönüştürür. İki tarafta da `NetTotal` aynı formülle, `StatusText` aynı koşulla hesaplanır. Test başlamadan önce üretilen değerlerin eşit olduğu doğrulanır; AutoMapper profili ve ilk eşlemeler de ölçüm başlamadan hazırlanır.
+Bu test aynı 1.000 `OrderDto` nesnesini önce Chd.Mapping, sonra AutoMapper ile `OrderEntity`'ye dönüştürür. `NetTotal` ve `StatusText` değerleri DTO'larda önceden hazırlanmıştır; eşleme sırasında hesaplanmaz, diğer alanlarla birlikte hedefe aktarılır. İlk dönüşümün sonuçları karşılaştırılır, AutoMapper profili test başlamadan hazırlanır.
 
-Visual Studio'da `Chd.LoadTests` projesini başlangıç projesi yapıp F5'e basın ve menüden **6**'yı seçin. Test 1, 2 ve 4 eşzamanlı kopya seviyelerinde 20'şer saniye çalışır. Grafana'da [Mapping panosunu](http://localhost:3000/d/chd-mapping) açın. **p95 slowdown (AutoMapper / CHD)** paneli iki dakikalık pencere üzerinden p95 süre oranını gösterir; kısa testte grafiğin güncellenmesi için pencerenin dolmasını bekleyin.
+Visual Studio'da `Chd.LoadTests` projesini başlangıç projesi yapıp F5'e basın ve menüden **6**'yı seçin. Test 1, 2 ve 4 eşzamanlı kopya seviyelerinde 20'şer saniye çalışır. Grafana'da [Mapping panosunu](http://localhost:3000/d/chd-mapping) açın. **p95 slowdown (AutoMapper / CHD)** paneli iki dakikalık pencere üzerinden oranı gösterir.
 
-Bu yük testi ile BenchmarkDotNet sonuçları farklı iş yüklerini ölçer; oranları doğrudan karşılaştırmayın. BenchmarkDotNet testi aynı adlı özellikleri kopyalarken, bu senaryo 1.000 nesneyi `Entity → DTO` yönünde eşler ve iki hesaplanmış alanı da üretir. Yük testi sonuçları eşzamanlılık düzeyine ve ölçüm ortamına bağlıdır; Grafana'daki p95 değeri bu senaryonun çalışma süresini gösterir.
+Bu senaryoda her ölçüm 1.000 dönüşümün toplam süresini alır ve 1.000'e bölerek öğe başına ortalama süre histogramına yazar; panel bu gözlemlerin p95 oranını hesaplar. Dolayısıyla grafikteki p95, tek tek 1.000 nesnenin dönüşüm sürelerinin p95'i değildir. Ayrıca aynı senaryo adımı her seferinde önce Chd.Mapping'i, sonra AutoMapper'ı ölçer ve dashboard iki dakikalık pencerede 1, 2, 4 kopya aşamalarını birlikte toplar. Bu düzen yük altındaki davranışı gözlemlemeye yarar; tek başına hassas ve dengeli bir mapper benchmark'ı değildir, pencere değiştikçe oran da değişebilir.
+
+İki Release koşusu `Chd.LoadTests` ile .NET 10, Chd.Mapping.Roslyn.Advanced 10.0.0 ve AutoMapper 16.3.0 kullanılarak alındı. Panelin p95 oranı sırasıyla **5,97×** ve **6,53×** çıktı (iki koşunun ortalaması **6,25×**, yaklaşık **6,3×**). BenchmarkDotNet sonuçları ise .NET 8 ve Chd.Mapping.Roslyn.Advanced 8.1.1 ile alınmıştır; farklı çalışma zamanı ve paket sürümlerindeki sonuçları tek ortalamada birleştirmeyin. Yük testi değerlerini genel performans vaadi değil, bu ortamdan sınırlı bir gözlem olarak değerlendirin.
 
 ## Ölçüm sonucu
 
@@ -144,7 +148,7 @@ Aşağıdaki değerler Windows 11, .NET SDK 11.0.100, .NET 8.0.34 ve AMD Ryzen A
 | AutoMapper  | 55,54 ns | 112 B   |
 ```
 
-Tek nesne ölçümü aşağıda. Bu sonuç belirtilen test ve makineye aittir; uygulamanızdaki toplam performans farkını göstermez.
+Bu çalıştırmada tek nesne için AutoMapper'ın ortalama süresi Chd.Mapping'in yaklaşık **4,7 katıydı**. Her iki yöntem de 112 B ayırdı. Sonuç yalnızca bu testteki eşleme çağrısını ve belirtilen makineyi kapsar; uygulamanın toplam performansını göstermez.
 
 ### Koleksiyon (20 nesne)
 
@@ -155,7 +159,7 @@ Tek nesne ölçümü aşağıda. Bu sonuç belirtilen test ve makineye aittir; u
 | AutoMapper  | 1.190,2 ns | 2,4 KB  |
 ```
 
-Bu değerler 20 nesnenin tamamını tek çağrıda eşlemenin süresidir. Kendi makinenizde aynı komutla çalıştırıp sonucu karşılaştırabilirsiniz.
+Bu değerler 20 nesnenin tamamını tek çağrıda eşlemenin süresidir; AutoMapper'ın ortalama süresi bu çalıştırmada yaklaşık **4,5 kat daha uzundu**. İki yöntem de 2,4 KB ayırdı. Bu 20 nesnelik sonuç 1.000 öğeli yük testiyle karıştırılmamalıdır; kendi makinenizde aynı komutla çalıştırıp karşılaştırabilirsiniz.
 
 ## Derleme zamanı güvenliği
 
@@ -187,7 +191,7 @@ public partial class OrderEntity
 ## Chd.Mapping size ne kazandırır?
 
 - **Elle yazılan kopyalama kodu ortadan kalkar:** her alanı iki yön için ayrı ayrı atamak yerine `OrderEntity entity = dto` kullanırsınız; aynı adlı alanlar kendiliğinden eşlenir.
-- **Çalışırken mapper kurulumu yok:** bu dönüşüm için `IMapper` kaydı, profil taraması/çözümlemesi veya reflection ile alan arama eklemezsiniz. Daha az yapılandırma, başlangıçta ve ilk eşlemede karşılaşılabilecek bir hata sınıfını da ortadan kaldırır.
+- **Bu dönüşüm için çalışma zamanı mapper kurulumu yok:** Chd.Mapping çağrı noktasında `IMapper` veya profil çözümlemesi istemez; üretilen C# atamaları çalıştırır. AutoMapper'da eşleme `IMapper` ve profil üzerinden yürür. Tipli lambda'lar C# tarafından denetlenir; eksik veya geçersiz profil eşlemelerini yakalamak için `AssertConfigurationIsValid()` testini çalıştırabilirsiniz.
 - **Kural DTO'da görünür:** hesaplanan alanın ifadesi değeri alacak DTO özelliğinde durur; ayrı profildeki karşılığını arayıp güncellemeniz gerekmez.
 - **Desteklenen eşleme hataları build'de çıkar:** yanlış kaynak alanı veya geçersiz ifade derlemeyi durdurur. İş kuralının doğru sonucu verdiğini yine test etmek gerekir.
 - **Üretilen C# görünür ve hata ayıklanabilir:** F12 ile atamaları inceleyip F11 ile içinden geçebilirsiniz.

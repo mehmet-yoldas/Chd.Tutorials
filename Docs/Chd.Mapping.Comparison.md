@@ -5,7 +5,7 @@
 
 Copying fields between a DTO and an entity by hand is easy at first. As the DTO changes, however, you must keep both directions, calculated values, and any separate mapping profile in sync. Chd.Mapping generates the copy during compilation; at the call site you write `OrderEntity entity = dto`. The generated C# is part of the application: this conversion does not look up a runtime profile or search for properties through reflection. Mapping issues the generator can detect appear during the build, and you can inspect the generated code with F12.
 
-This page covers two different tests: a short BenchmarkDotNet test that copies same-named properties, and option 6 in `Chd.LoadTests`, which maps batches of 1,000 objects. In the load test, both implementations also calculate the same two destination fields.
+This page covers the single-object and 20-object copy benchmarks in BenchmarkDotNet, plus option 6 in `Chd.LoadTests`. Both benchmarks copy the same-named properties from `OrderDto` to `OrderEntity`. The load test observes the same conversion in batches of 1,000 at different concurrency levels; it is a separate measurement and should not be read as the same benchmark.
 
 ## Where is a mapping rule checked: at build time or at runtime?
 
@@ -27,7 +27,7 @@ CreateMap<OrderEntity, OrderDto>()
     .ForMember(d => d.NetTotal, o => o.MapFrom(s => s.Price));
 ```
 
-Here `NetTotal` receives `Price`. If the intended value is calculated, put the same formula in the lambda; a fair performance comparison must perform the same conversion on both sides. The typed lambda lets the C# compiler check source and destination members. You can also validate the AutoMapper profile in a test with `AssertConfigurationIsValid()` to catch unmapped or invalid destination members.
+Here `NetTotal` receives `Price`. If the intended value is calculated, put the same formula in the lambda. The typed lambda lets the C# compiler check source and destination members. You can also validate the AutoMapper profile in a test with `AssertConfigurationIsValid()` to catch unmapped or invalid destination members.
 
 | While writing the expression | AutoMapper | Chd.Mapping |
 |---|---|---|
@@ -35,11 +35,13 @@ Here `NetTotal` receives `Price`. If the intended value is calculated, put the s
 | Invalid expression | The C# compiler reports an error | The generator stops the build for errors it recognizes |
 | A destination member is left unmapped | Can be caught in tests with `AssertConfigurationIsValid()` | Mapping errors checked by the generator appear during the build |
 
+`[MapProperty]` takes a text expression; the generator parses and validates the expressions it supports during compilation. This is a different authoring model from AutoMapper's typed `MapFrom` lambda, which is checked by the C# compiler. For same-named properties, the benchmark uses AutoMapper's `CreateMap<OrderDto, OrderEntity>()` convention mapping; it does not use a string-based member selector or a calculated-property mapping.
+
 The short benchmark figures come from `Chd.Mapping.Bechmark` in CHD Tutorials; the separate load-test section describes option 6 in `Chd.LoadTests`. Neither measures a complete production API. The BenchmarkDotNet results describe that sample and machine; run the commands below to measure your own environment.
 
 ## What is being measured?
 
-In the short BenchmarkDotNet test, both methods copy the same-named properties from `OrderDto` to `OrderEntity`; calculated expressions are not part of that measurement. In load-test option 6, both methods map `OrderEntity` to `OrderDto` and calculate `NetTotal` and `StatusText`. Neither test measures full application, database, network, or end-to-end request latency.
+Both the short BenchmarkDotNet test and load-test option 6 copy same-named properties from `OrderDto` to `OrderEntity`. The load-test DTOs are prepared before measurement; `NetTotal` and `StatusText` are copied as existing values, not calculated during mapping. Neither test measures full application, database, network, or end-to-end request latency.
 
 ## Where mapping rules live
 
@@ -120,15 +122,17 @@ Set-Location .\Chd.Tutorials
 dotnet run --project .\Chd.Mapping.Bechmark\Chd.Mapping.Bechmark.csproj -c Release
 ```
 
-The first run restores NuGet packages automatically. BenchmarkDotNet builds and runs both the single-object and 20-item collection benchmarks. Results are printed in the console and written under `Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results`. Re-run on the target machine; timings vary with CPU, runtime, power mode, and background load.
+The first run restores NuGet packages automatically. BenchmarkDotNet builds and runs both the single-object and 20-item collection benchmarks. Results are printed in the console and written under `Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results`. The source prepares DTOs and the AutoMapper instance in `GlobalSetup`, outside the timed methods; dependency-injection and profile-construction costs are not included. The timed operation is mapping already-prepared objects. Re-run on the target machine; timings vary with CPU, runtime, power mode, and background load.
 
 ## Load test: option 6 in Chd.LoadTests
 
-Each iteration maps the same 1,000 `OrderEntity` objects to `OrderDto`, first with Chd.Mapping and then with AutoMapper. Both calculate `NetTotal` with the same formula and `StatusText` with the same condition. Before the timed run, the test verifies that the mapped values match; the AutoMapper profile and first mappings are also prepared outside the measured interval.
+Each iteration maps the same 1,000 `OrderDto` objects to `OrderEntity`, first with Chd.Mapping and then with AutoMapper. `NetTotal` and `StatusText` are populated in the DTOs before measurement and copied as ordinary properties; neither mapper calculates them during conversion. The test compares the first conversion results, and the AutoMapper profile is prepared before the timed run.
 
-In Visual Studio, set `Chd.LoadTests` as the startup project, press F5, and select **6**. The test runs for 20 seconds each at 1, 2, and 4 concurrent copies. Open the [Mapping dashboard](http://localhost:3000/d/chd-mapping) in Grafana. The **p95 slowdown (AutoMapper / CHD)** panel shows the p95 duration ratio over a rolling two-minute window; allow the dashboard to refresh before reading it.
+In Visual Studio, set `Chd.LoadTests` as the startup project, press F5, and select **6**. The test runs for 20 seconds each at 1, 2, and 4 concurrent copies. Open the [Mapping dashboard](http://localhost:3000/d/chd-mapping) in Grafana. The **p95 slowdown (AutoMapper / CHD)** panel shows a ratio over a rolling two-minute window.
 
-The BenchmarkDotNet figures and this load test represent different workloads and should not be compared directly. BenchmarkDotNet copies same-named properties; this scenario maps 1,000 objects from `Entity` to `DTO` and calculates both derived fields. Load-test results depend on concurrency and the measurement environment; the Grafana p95 value describes this scenario's latency.
+For each observation, the test measures the total time for 1,000 conversions and divides by 1,000 before recording the per-item average in a histogram. The panel calculates the p95 ratio of those observations; it is not the p95 of 1,000 individual mapping calls. The scenario also always measures Chd.Mapping first and AutoMapper second, while the two-minute dashboard window combines the 1-, 2-, and 4-copy stages. This is useful for observing behavior under load, but it is not by itself a tightly controlled mapper benchmark; the displayed ratio can change as the window changes.
+
+The two Release runs used `Chd.LoadTests` on .NET 10 with Chd.Mapping.Roslyn.Advanced 10.0.0 and AutoMapper 16.3.0. The panel's p95 ratio was **5.97x** and **6.53x** (a **6.25x**, approximately **6.3x**, mean across those two runs). Do not combine this with the single-object or 20-object BenchmarkDotNet results, which use .NET 8 and Chd.Mapping.Roslyn.Advanced 8.1.1; these are different measurement setups and package versions. Treat the load-test figures as a limited observation from this environment, not a general performance claim.
 
 ## Benchmark results
 
@@ -143,7 +147,7 @@ These results are from one BenchmarkDotNet run on Windows 11, .NET SDK 11.0.100,
 | AutoMapper  | 55.54 ns | 112 B |
 ```
 
-In this run, the single-object mapping call took about 4.7x less time with Chd.Mapping. This is a result from this sample and machine, not a performance promise for an entire application.
+In this run, AutoMapper's mean time for one object was about **4.7x** Chd.Mapping's. Both methods allocated 112 B. This describes the mapping call in this sample and on this machine, not total application performance.
 
 ### Collection (20 objects)
 
@@ -154,7 +158,7 @@ In this run, the single-object mapping call took about 4.7x less time with Chd.M
 | AutoMapper  | 1,190.2 ns  | 2.4 KB |
 ```
 
-The collection row measures mapping all 20 objects in one call. Chd.Mapping took about 4.5x less time in this run. Run the command above to see results for your own machine.
+The collection row measures mapping all 20 objects in one call. AutoMapper's mean time was about **4.5x** Chd.Mapping's in this run; both allocated 2.4 KB. This 20-object result is not the 1,000-item load test. Run the command above to compare on your own machine.
 
 ## Compile-time checks
 
@@ -193,7 +197,7 @@ The call site is a normal assignment instead of a separate service call:
 OrderEntity entity = dto;
 ```
 
-For this conversion, you do not add `IMapper` registration or runtime profile lookup. The generated assignments are visible C# you can open with F12 and step through in the debugger. Mapping problems the generator recognizes, such as a missing source member in an expression, stop the build instead of waiting for a request to exercise that path. You still need tests to verify that the business rule itself is correct.
+For this conversion, Chd.Mapping does not require an `IMapper` registration or runtime profile lookup; the generated assignments are ordinary C# you can open with F12 and step through in the debugger. AutoMapper uses its configured profile through `IMapper`; its typed lambdas are compiler-checked, and `AssertConfigurationIsValid()` can be run in tests to catch configuration issues. Chd.Mapping reports supported mapping-expression issues during the build. With either approach, tests must verify that the business rule produces the intended result.
 
 Chd.Mapping fits when both types and their mapping rules are known at compile time. AutoMapper may be a better fit when types or rules must be selected dynamically, or an application already relies on its profiles and ecosystem.
 
