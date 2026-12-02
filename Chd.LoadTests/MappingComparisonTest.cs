@@ -53,9 +53,20 @@ public static class MappingComparisonTest
         var orders = CreateOrders();
         var mapper = CreateMapper();
 
-        // Warm both mappers so the first measured batch is not a cold start.
-        _ = (OrderEntity)orders[0];
-        _ = mapper.Map<OrderEntity>(orders[0]);
+        // Warm both mappers and verify they produce the same mapped values.
+        var chdResult = (OrderEntity)orders[0];
+        var autoMapperResult = mapper.Map<OrderEntity>(orders[0]);
+        if (chdResult.Price != autoMapperResult.Price
+            || chdResult.Tax != autoMapperResult.Tax
+            || chdResult.Discount != autoMapperResult.Discount
+            || chdResult.NetTotal != autoMapperResult.NetTotal
+            || chdResult.Name != autoMapperResult.Name
+            || chdResult.Surname != autoMapperResult.Surname
+            || chdResult.StatusText != autoMapperResult.StatusText
+            || chdResult.IsActive != autoMapperResult.IsActive)
+        {
+            throw new InvalidOperationException("The mapping implementations produced different results.");
+        }
 
         var scenario = Scenario.Create("mapping_comparison", async context =>
         {
@@ -135,9 +146,11 @@ public static class MappingComparisonTest
                 Price = 100 + i,
                 Tax = 18,
                 Discount = 2,
+                NetTotal = (100 + i) * (18 + 100) / 100m - 2,
                 IsActive = i % 2 == 0,
                 Name = "Mehmet",
-                Surname = "Yoldas"
+                Surname = "Yoldas",
+                StatusText = i % 2 == 0 ? "Active" : "Passive"
             };
         }
 
@@ -148,11 +161,7 @@ public static class MappingComparisonTest
     {
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddAutoMapper(cfg => cfg.CreateMap<OrderDto, OrderEntity>()
-            .ForMember(d => d.NetTotal,
-                o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100 - s.Discount))
-            .ForMember(d => d.StatusText,
-                o => o.MapFrom(s => s.IsActive ? "Active" : "Passive")));
+        services.AddAutoMapper(cfg => cfg.CreateMap<OrderDto, OrderEntity>());
 
         return services.BuildServiceProvider().GetRequiredService<IMapper>();
     }

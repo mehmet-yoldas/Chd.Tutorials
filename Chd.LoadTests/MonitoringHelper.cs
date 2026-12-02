@@ -76,6 +76,8 @@ public static class MonitoringHelper
                 return false;
             }
 
+            RemoveStoppedStackContainers();
+
             var process = new Process
             {
                 StartInfo = new ProcessStartInfo
@@ -121,6 +123,63 @@ public static class MonitoringHelper
         {
             Console.WriteLine($"[ERROR] Exception while starting monitoring stack: {ex.Message}");
             return false;
+        }
+    }
+
+    private static readonly string[] StackContainers = ["chd-redis", "chd-prometheus", "chd-grafana", "chd-node-exporter"];
+
+    /// <summary>
+    /// A stopped container keeps its name. Compose then refuses to create the Grafana stack, and the dashboard is never opened.
+    /// </summary>
+    private static void RemoveStoppedStackContainers()
+    {
+        foreach (var name in StackContainers)
+        {
+            var status = ContainerStatus(name);
+            if (status is not ("exited" or "created" or "dead"))
+                continue;
+
+            var remove = new Process
+            {
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = "docker",
+                    Arguments = $"rm {name}",
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                }
+            };
+            remove.Start();
+            remove.WaitForExit();
+        }
+    }
+
+    private static string? ContainerStatus(string name)
+    {
+        try
+        {
+            var process = new Process
+            {
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = "docker",
+                    Arguments = $"inspect --format {{{{.State.Status}}}} {name}",
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                }
+            };
+            process.Start();
+            var output = process.StandardOutput.ReadToEnd();
+            process.WaitForExit();
+            return process.ExitCode == 0 ? output.Trim() : null;
+        }
+        catch
+        {
+            return null;
         }
     }
 
@@ -273,6 +332,8 @@ public static class MonitoringHelper
             Console.WriteLine();
 
             var composeFile = Path.Combine(solutionDirectory, "docker-compose.monitoring.yml");
+
+            RemoveStoppedStackContainers();
 
             var process = new Process
             {

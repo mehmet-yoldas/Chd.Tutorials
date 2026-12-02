@@ -50,7 +50,7 @@ Workflow karşılaştırması için menüdeki iki satın alma demosunu açın:
 ## Örneklerde nasıl ilerlemeli?
 
 - **Coordination:** Aynı ödemenin iki kez işlenmesi veya iki sunucunun aynı stoğu güncellemesi senaryosuyla başlayın. Kilit, idempotency ve saga örneklerini `Chd.Coordination.Examples` içinde ayrı ayrı deneyin.
-- **Mapping:** Ölçüm projesini çalıştırın; ardından `Chd.Mapping.Bechmark` içindeki DTO'yu ve derlemenin ürettiği kodu açın.
+- **Mapping:** `Chd.LoadTests` menüsünde 6'yı seçip 1.000 öğelik yük karşılaştırmasını Grafana'da izleyin; ardından `Chd.Mapping.Bechmark` içindeki DTO'yu ve derlemenin ürettiği kodu açın.
 - **POS:** AutoUI demosunda ürün ekleyip düzenleyin. C# modelindeki alan tanımlarının API üzerinden React formu ve tablosuna nasıl ulaştığını takip edin.
 - **Workflow:** Menü 3 ve 4'ü karşılaştırın. Birinde sırayı `Route`, diğerinde veritabanındaki workflow tanımı belirler.
 
@@ -84,7 +84,7 @@ docker run -d -p 6379:6379 redis:7-alpine
 | Kütüphane | Ne kazandırır? | Depodaki örnek |
 |---|---|---|
 | [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) | Dağıtık kilit ve idempotency ile eşzamanlı/tekrarlı işleri yönetir; Saga adımlarını izler | Sipariş, stok ve ödeme |
-| [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) | DTO/entity atamalarını derlemede üretir; çalışma anında eşleme profili aramaz, reflection kullanmaz | POS API ve ölçüm projesi |
+| [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) | DTO/entity kopyalama kodunu derlemede üretir; doğrudan atama, build'de görünen desteklenen hatalar, bu dönüşüm için IMapper/profil kurulumu yok | POS API ve 1.000 öğelik eşleme yük testi |
 | [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) | `[Logged]` ile ortak metot kayıtlarını uygular; logları dosyaya ve Graylog'a yönlendirir | POS ürün işlemleri |
 | [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) | Redis önbelleği ve geçersiz kılmayı attribute'larla tanımlar; elle get/set kodunu azaltır | 30 saniyelik ürün listesi önbelleği |
 | [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Şema ve veri değişikliklerini sürümlü, tekrarlanabilir C# adımlarıyla yönetir | POS PostgreSQL kurulumu |
@@ -166,7 +166,7 @@ var back = new ProductDto
 };
 ```
 
-Üretilen eşlemede aynı adlı özellikler otomatik aktarılır. Eşleme ifadesinde bulunmayan bir özellik derleme hatası verir.
+Üretilen eşlemede aynı adlı özellikler otomatik aktarılır. `[MapProperty]` ifadesi kaynakta bulunmayan bir üyeye başvurursa jeneratör hatayı derleme sırasında bildirir.
 
 ```csharp
 using Chd.Mapping.Abstractions;
@@ -192,7 +192,7 @@ ProductDto back = product;
 
 Bu kullanım `Chd.Pos.Api` içindeki ürün akışında yer alır: `Product product = dto` veritabanına yazılacak entity'yi, `ProductDto dto = product` ise ekrana dönecek modeli oluşturur. Yalnızca DTO'da bulunan `CategoryName` gibi alanlar dönüşümden sonra ayrıca doldurulur.
 
-Bu dönüşüm operatörleri derlemede üretilir ve uygulama çalışırken doğrudan çağrılır. DTO'dan entity'ye ve geri dönüş, normal atama gibi görünür; her alan için kopyalama kodu yazıp güncel tutmanız gerekmez. Profil kaydı veya çalışma anında özellik eşlemesi yoktur. Bu benchmark'ın tekil eşleme ortalamaları bir milyon çağrıya uygulandığında yaklaşık 12 ms (Chd.Mapping) ve 56 ms (AutoMapper) eder; bu, tek çağrı ölçümünden hesaplanmış bir örnektir. Ölçümün ayrıntıları ve Release kipinde yeniden çalıştırma adımları [karşılaştırma yazısında](./Docs/Chd.Mapping.Comparison.tr.md) bulunuyor.
+Bu dönüşüm operatörleri derlemede üretilir ve uygulamada sıradan C# olarak doğrudan çağrılır. DTO'dan entity'ye dönüşüm `Product product = dto` kadar kısadır; alanları elle kopyalayıp iki yön için ayrı kod tutmazsınız. Bu dönüşüm için çalışma anında mapper profili veya reflection gerekmez. Jeneratörün yakalayabildiği eşleme hataları uygulama çalışırken değil build sırasında çıkar; üretilen atamaları açıp inceleyebilir, hata ayıklayabilirsiniz. 1.000 öğelik toplu karşılaştırmayı `Chd.LoadTests` menüsündeki 6. seçenekle Grafana'da deneyin. Kısa BenchmarkDotNet testi ile yük testi farklı işleri ölçer; ayrıntıları [karşılaştırma yazısında](./Docs/Chd.Mapping.Comparison.tr.md) anlattım.
 
 Hesaplanan alan için `[MapProperty("Price * (Tax + 100) / 100 - Discount")]` ifadesi kullanılabilir. `Price = 100`, `Tax = 18`, `Discount = 2` olduğunda sonuç `116` olur.
 

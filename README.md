@@ -44,7 +44,7 @@ Keep Docker Desktop running, set `Chd.Demo.Launcher` as the startup project in V
 ## Recommended learning path
 
 1. Run **Coordination** and observe the practical difference between a distributed lock and idempotency.
-2. Open **Mapping** and inspect the generated conversion code instead of manually copying properties.
+2. Run option **6** in `Chd.LoadTests` to compare 1,000-item mapping batches; then inspect the generated conversion code instead of manually copying properties.
 3. Explore the **POS demo** to see caching, logging, migrations, and AutoUI working together.
 4. Compare **Purchasing Before/After** to understand the maintenance cost of changing a workflow.
 
@@ -79,7 +79,7 @@ docker run -d -p 6379:6379 redis:7-alpine
 | Library | Primary benefit | Working scenario |
 |---|---|---|
 | [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) | Prevent duplicate or concurrent work in distributed systems | Orders, stock, and payments |
-| [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) | Turn DTO/entity mappings into compile-time generated C# code | POS API and screen models |
+| [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) | Generate DTO/entity assignments at compile time; no IMapper/profile setup for the generated conversion | POS API and mapping load test |
 | [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) | Record method inputs, results, and duration with one attribute | POS product operations |
 | [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) | Cache method results in Redis and invalidate them through named keys | Product lists |
 | [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Version database schemas and seed data in C# | POS PostgreSQL setup |
@@ -137,7 +137,7 @@ The same calls are covered by `dotnet test` in `Chd.UnitTest`. Run the [English 
 
 ## Chd.Mapping.Roslyn
 
-[Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) maps two objects. You mark the DTO with `[MapTo]`. Both classes are `partial`. The build writes an implicit operator each way, so one object is assigned to the other.
+[Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) maps two objects. Mark the DTO with `[MapTo]` and declare that DTO as `partial`; the target entity does not have to be `partial`. The build generates an implicit conversion in each direction, so you can assign one object to the other.
 
 ```bash
 dotnet add package Chd.Mapping.Roslyn
@@ -161,7 +161,7 @@ var back = new ProductDto
 };
 ```
 
-The same copy is the assignment. Same-named properties move. A name that does not exist fails the build.
+The generated assignment copies same-named properties. If a `[MapProperty]` expression refers to a source member that does not exist, the generator reports the error during the build.
 
 ```csharp
 using Chd.Mapping.Abstractions;
@@ -187,7 +187,7 @@ ProductDto back = product;
 
 The POS sample does this in `Chd.Pos.Api`. `Product product = dto` creates the row. `ProductDto dto = product` fills the screen. A field that exists only on the DTO, such as `CategoryName`, is set on the next line.
 
-These operators are generated during the build and invoked directly at runtime, without reflection or a separate mapping layer. They replace property assignments that would otherwise be maintained by hand. Applying the benchmark's single-call averages to one million mappings gives about 12 ms for Chd.Mapping and 56 ms for AutoMapper; this is a scale estimate, not an end-to-end application result. See the [comparison and benchmark steps](./Docs/Chd.Mapping.Comparison.md) and measure your own workload.
+The build generates these operators as ordinary C#; the application calls them directly. You maintain neither a second set of property assignments nor a runtime mapper profile for this conversion. Generator-detectable mapping mistakes stop the build, and the generated assignments are available to inspect and debug. For a realistic batch comparison, run option 6 in `Chd.LoadTests`; it maps 1,000 objects with both libraries and reports latency in Grafana. The small BenchmarkDotNet copy test and the load test measure different work, so use the [comparison guide](./Docs/Chd.Mapping.Comparison.md) to choose and interpret them.
 
 A calculated field is one expression. `[MapProperty("Price * (Tax + 100) / 100 - Discount")]` with `Price = 100`, `Tax = 18`, and `Discount = 2` is `116`.
 

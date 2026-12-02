@@ -3,9 +3,9 @@
 [![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn.Advanced?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)
 [![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
 
-Instead of copying every DTO and entity field by hand or maintaining a separate profile, Chd.Mapping generates the conversion during compilation. At the call site you write `OrderEntity entity = dto`. Generator-detectable mapping errors appear during the build, and you can inspect the resulting C# code.
+Copying fields between a DTO and an entity by hand is easy at first. As the DTO changes, however, you must keep both directions, calculated values, and any separate mapping profile in sync. Chd.Mapping generates the copy during compilation; at the call site you write `OrderEntity entity = dto`. The generated C# is part of the application: this conversion does not look up a runtime profile or search for properties through reflection. Mapping issues the generator can detect appear during the build, and you can inspect the generated code with F12.
 
-In the CHD Tutorials benchmark, a single-object mapping call took about 4.7x less time with Chd.Mapping; mapping a collection of 20 took about 4.5x less time. The benchmark setup and reproduction steps are below.
+This page contains two measurements: a short BenchmarkDotNet test that copies same-named properties, and option 6 in `Chd.LoadTests`, which processes batches of 1,000 objects. They measure different work, so their timings and ratios should not be compared as if they were the same test.
 
 ## Where is a mapping rule checked: at build time or at runtime?
 
@@ -16,17 +16,18 @@ You write the net total like this:
 public decimal NetTotal { get; set; }
 ```
 
-This is a C# expression checked during compilation. `[MapProperty]` is placed on the destination property; on this `OrderDto`, it is used when mapping from the entity back to the DTO. A name such as `Pricee` that does not exist on the source type causes a build error.
+`[MapProperty]` stays on the DTO property that receives the value; the expression uses members from the source entity. The generator reports a build error if it detects an unknown source member such as `Pricee`.
 
 Leave a parenthesis unclosed, or write something that is not C#, and the result is the same. The build stops. You do not have to run the program to see it.
 
-In AutoMapper the same formula as a lambda is checked: the compiler sees `s.Pricee`. If the formula is a string, or the destination member name is a string, the project still compiles:
+In AutoMapper the same formula as a lambda is checked: the compiler sees `s.Pricee`. If the destination member name is a string, the project still compiles:
 
 ```csharp
-.ForMember("NetTotall", o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100 - s.Discount))
+CreateMap<OrderEntity, OrderDto>()
+    .ForMember("NetTotall", o => o.MapFrom(s => s.Price));
 ```
 
-The C# compiler cannot check that string against `OrderEntity`. AutoMapper's `AssertConfigurationIsValid()` can validate the profile in a test before release.
+The C# compiler cannot check that string against `OrderDto`. AutoMapper's `AssertConfigurationIsValid()` can validate the profile in a test before release.
 
 | While writing the expression | AutoMapper | Chd.Mapping |
 |---|---|---|
@@ -34,55 +35,33 @@ The C# compiler cannot check that string against `OrderEntity`. AutoMapper's `As
 | A broken expression | A string is not compiler-checked; validate the configuration | The build stops |
 | Where you see it | In typed expressions at compile time, or in string configuration validation | On the attribute, while compiling |
 
-This comparison uses the mapping types and benchmark code in the CHD Tutorials repository's `Chd.Mapping.Bechmark` project. Performance figures below are outputs from that BenchmarkDotNet project, not estimates or measurements of a complete production API. They describe this sample and machine; run the commands below to measure your own environment.
+The short benchmark figures come from `Chd.Mapping.Bechmark` in CHD Tutorials; the separate load-test section describes option 6 in `Chd.LoadTests`. Neither measures a complete production API. The BenchmarkDotNet results describe that sample and machine; run the commands below to measure your own environment.
 
 ## What is being measured?
 
 Both methods map same-named properties from `OrderDto` to `OrderEntity`. Values such as `NetTotal` are set before the timed call; calculated expressions are not part of this benchmark. AutoMapper's profile is prepared before timing. The measured result is a warmed mapping call, not application, database, network, or end-to-end request latency.
 
-## Two mapping models
+## Where mapping rules live
 
-AutoMapper defines mappings in a profile and applies them through `IMapper.Map` at runtime. The profile is prepared in advance and reused.
-
-Chd.Mapping generates ordinary C# conversion code during compilation. The call site is a typed assignment, and generator-detectable errors are reported during the build. The benchmark compares copying same-named properties; calculated-property rules are not part of the timing.
-
-### AutoMapper keeps the mapping profile separate
-
-The profile below illustrates the configuration style; the benchmark itself measures copying same-named properties.
+AutoMapper defines mappings in a profile and applies them through `IMapper.Map`. If a DTO field, destination member, or calculation changes, review the profile alongside the type definitions. `AssertConfigurationIsValid()` can catch invalid AutoMapper configuration in tests before release; it is a useful safeguard, not something to skip.
 
 ```csharp
-// AutoMapper mapping profile
-CreateMap<OrderDto, OrderEntity>()
-    .ForMember(d => d.NetTotal, o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100 - s.Discount))
-    .ForMember(d => d.StatusText, o => o.MapFrom(s => s.IsActive ? "Active" : "Passive"));
-
-// You now maintain THREE places:
-// 1. OrderDto
-// 2. OrderEntity
-// 3. This mapping config
+CreateMap<OrderEntity, OrderDto>()
+    .ForMember(d => d.NetTotal,
+        o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100 - s.Discount))
+    .ForMember(d => d.StatusText,
+        o => o.MapFrom(s => s.IsActive ? "Active" : "Passive"));
 ```
 
-String-based member names are not checked against the destination type by the C# compiler; configuration validation can catch an invalid name.
+With Chd.Mapping, same-named members need no extra rules. When a value is calculated, put its expression on the property receiving that value. You can see the rule where the value is defined instead of looking it up in a separate profile. With either library, tests should verify that business rules produce the intended values.
 
-### Validate the AutoMapper profile
+## Keep the calculation on the DTO
 
-Use `AssertConfigurationIsValid()` in tests to catch invalid AutoMapper configuration before release. Chd.Mapping reports mapping errors it can identify as build errors. Tests for business-rule correctness remain important with either approach.
-
-## Chd.Mapping: the mapping is generated C#
-
-Mark the source DTO with `[MapTo]`. Same-named fields need no extra rules. For a calculated destination field, put `[MapProperty]` on the property that receives the value.
+Put `[MapProperty]` on the property that receives the calculated value. In this example the properties and expressions stay on the DTO; they run when converting an `OrderEntity` to an `OrderDto`. Converting the DTO to the entity copies same-named values directly.
 
 ```csharp
 [MapTo(typeof(OrderEntity))]
 public partial class OrderDto
-{
-    public decimal Price { get; set; }
-    public decimal Tax { get; set; }
-    public decimal Discount { get; set; }
-    public bool IsActive { get; set; }
-}
-
-public partial class OrderEntity
 {
     public decimal Price { get; set; }
     public decimal Tax { get; set; }
@@ -94,30 +73,40 @@ public partial class OrderEntity
     public bool IsActive { get; set; }
 
     [MapProperty("IsActive ? 'Active' : 'Passive'")]
-    public string StatusText { get; set; }
+    public string StatusText { get; set; } = string.Empty;
 }
 
-OrderEntity entity = dto;
+public partial class OrderEntity
+{
+    public decimal Price { get; set; }
+    public decimal Tax { get; set; }
+    public decimal Discount { get; set; }
+    public decimal NetTotal { get; set; }
+    public bool IsActive { get; set; }
+    public string StatusText { get; set; } = string.Empty;
+}
+
+OrderDto dto = entity;
 ```
 
-At compilation, Chd.Mapping generates ordinary C# like this:
+The expressions remain on the DTO; you do not need to move them to the entity. The generator produces ordinary C# that runs in the application:
 
 ```csharp
-public static implicit operator OrderEntity(OrderDto dto)
+public static implicit operator OrderDto(OrderEntity entity)
 {
-    return new OrderEntity
+    return new OrderDto
     {
-        Price = dto.Price,
-        Tax = dto.Tax,
-        Discount = dto.Discount,
-        NetTotal = dto.Price * (dto.Tax + 100) / 100 - dto.Discount,
-        IsActive = dto.IsActive,
-        StatusText = dto.IsActive ? "Active" : "Passive"
+        Price = entity.Price,
+        Tax = entity.Tax,
+        Discount = entity.Discount,
+        NetTotal = entity.Price * (entity.Tax + 100) / 100 - entity.Discount,
+        IsActive = entity.IsActive,
+        StatusText = entity.IsActive ? "Active" : "Passive"
     };
 }
 ```
 
-This is the mapping that runs. Open it with F12 or step through it with F11; there is no separate mapper call or profile lookup for the conversion.
+Use F12 on `OrderDto dto = entity` to open the generated code, or step into it with F11. The conversion does not need a separate mapper call or profile lookup.
 
 ## Reproduce the benchmark
 
@@ -133,6 +122,14 @@ dotnet run --project .\Chd.Mapping.Bechmark\Chd.Mapping.Bechmark.csproj -c Relea
 
 The first run restores NuGet packages automatically. BenchmarkDotNet builds and runs both the single-object and 20-item collection benchmarks. Results are printed in the console and written under `Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results`. Re-run on the target machine; timings vary with CPU, runtime, power mode, and background load.
 
+## Load test: option 6 in Chd.LoadTests
+
+Each iteration maps the same 1,000 DTOs first with Chd.Mapping and then with AutoMapper. Both copy the same properties; `NetTotal` and `StatusText` are precomputed in the input data and are not part of the timed mapping. Before timing starts, the test verifies that both implementations produce identical values. The AutoMapper profile is also prepared before timing.
+
+In Visual Studio, set `Chd.LoadTests` as the startup project, press F5, and select **6**. The test runs for 20 seconds each at 1, 2, and 4 concurrent copies. Open the [Mapping dashboard](http://localhost:3000/d/chd-mapping) in Grafana. The **p95 slowdown (AutoMapper / CHD)** panel shows the p95 duration ratio over a rolling two-minute window; allow the window to fill and the dashboard to refresh before reading it.
+
+The earlier load test did not measure the same work in both implementations: AutoMapper calculated two fields while Chd.Mapping copied the input values. The test now precomputes those fields and both mappers copy the same values. Rerun it on your machine for a current result, which varies with CPU and concurrency. The 4.7x figure in the BenchmarkDotNet section is from its separate single-object copy sample.
+
 ## Benchmark results
 
 These results are from one BenchmarkDotNet run on Windows 11, .NET SDK 11.0.100, .NET 8.0.34, and AMD Ryzen AI 9 HX 370. Benchmark your own environment to compare its results.
@@ -146,7 +143,7 @@ These results are from one BenchmarkDotNet run on Windows 11, .NET SDK 11.0.100,
 | AutoMapper  | 55.54 ns | 112 B |
 ```
 
-Chd.Mapping's single-object call took about 4.7x less time in this run. The one-million-call equivalent, expressed in milliseconds, is shown below.
+In this run, the single-object mapping call took about 4.7x less time with Chd.Mapping. This is a result from this sample and machine, not a performance promise for an entire application.
 
 ### Collection (20 objects)
 
@@ -159,18 +156,18 @@ Chd.Mapping's single-object call took about 4.7x less time in this run. The one-
 
 The collection row measures mapping all 20 objects in one call. Chd.Mapping took about 4.5x less time in this run. Run the command above to see results for your own machine.
 
-## Compile-time safety
+## Compile-time checks
 
-A broken map does not leave the build.
+The generator reports mapping errors it can recognize during the build.
 
 ### AutoMapper: string-based member names are not compiler-checked
 
 ```csharp
-CreateMap<OrderDto, OrderEntity>()
+CreateMap<OrderEntity, OrderDto>()
     .ForMember("NetTotall", // Typo in a string
         o => o.MapFrom(s => s.Price));
 
-// The C# compiler cannot compare this string with OrderEntity members.
+// The C# compiler cannot compare this string with OrderDto members.
 // Validate the AutoMapper configuration to catch invalid member names.
 ```
 
@@ -180,88 +177,56 @@ CreateMap<OrderDto, OrderEntity>()
 [MapTo(typeof(OrderEntity))]
 public partial class OrderDto
 {
-    public decimal Price { get; set; }
+    [MapProperty("Pricee * 100")] // The source has Price, not Pricee
+    public decimal NetTotal { get; set; }
 }
 
 public partial class OrderEntity
 {
-    [MapProperty("Pricee * 100")] // The source has Price, not Pricee
-    public decimal NetTotal { get; set; }
+    public decimal Price { get; set; }
 }
 
 // The generator cannot find Pricee on the source type.
 // The build fails.
 ```
 
-## When to choose Chd.Mapping
+## What changes in day-to-day development?
 
-Chd.Mapping is a direct fit when DTO and entity types are known at compile time and you want a short call site, generated and inspectable C# assignments, and mapping errors reported during the build. It also avoids profile setup and lookup at runtime.
+When a DTO gains a property or a name changes, hand-written mapping code can leave one direction or one profile out of date. Chd.Mapping generates same-named assignments. A calculated rule stays on the property receiving the value.
 
-AutoMapper can be a better fit when source or destination types must be selected dynamically, or an existing application already relies on its profiles and ecosystem.
-
-## Moving from AutoMapper to Chd.Mapping
-
-### Step 1: Install Chd.Mapping
-
-```bash
-dotnet add package Chd.Mapping.Roslyn.Advanced
-```
-
-### Step 2: Mark the DTO
-
-For same-named properties, you do not need to configure every member separately:
-
-```csharp
-[MapTo(typeof(OrderEntity))]
-public partial class OrderDto
-{
-    public decimal Price { get; set; }
-    public decimal Tax { get; set; }
-}
-
-public class OrderEntity
-{
-    public decimal Price { get; set; }
-    public decimal Tax { get; set; }
-}
-```
-
-### Step 3: Change the call
-
-Before:
-
-```csharp
-var entity = _mapper.Map<OrderEntity>(dto);
-```
-
-After:
+The call site is a normal assignment instead of a separate service call:
 
 ```csharp
 OrderEntity entity = dto;
 ```
 
-### Step 4: Remove unused setup
+For this conversion, you do not add `IMapper` registration or runtime profile lookup. The generated assignments are visible C# you can open with F12 and step through in the debugger. Mapping problems the generator recognizes, such as a missing source member in an expression, stop the build instead of waiting for a request to exercise that path. You still need tests to verify that the business rule itself is correct.
 
-After replacing the call sites, remove the AutoMapper profile and DI registration only if nothing else in the application uses them. Keep unrelated mappings in place.
+Chd.Mapping fits when both types and their mapping rules are known at compile time. AutoMapper may be a better fit when types or rules must be selected dynamically, or an application already relies on its profiles and ecosystem.
 
-The call is now a direct assignment, a calculated rule sits beside its destination property, and generator-detectable errors are reported during the build.
+## Move an existing mapping
 
-## What Chd.Mapping changes in day-to-day code
+Install the package, mark the DTO with `[MapTo]`, then replace the mapper call for that pair with an assignment:
 
-- **One assignment instead of a mapper call:** use `OrderEntity entity = dto`; the reverse conversion can be written just as directly.
-- **Less mapping setup:** no `IMapper` registration, profile class, or runtime profile lookup for generated mappings.
-- **Keep a rule beside its destination property:** calculated expressions are written where the value is received instead of being maintained in a separate profile.
-- **Catch supported mistakes during the build:** when the generator identifies an invalid member or expression, the build fails before a runtime path reaches the mapping.
-- **Inspect the generated code:** open it with F12 or step through it in the debugger.
-- **Shorter mapping time in this sample:** see the benchmark results above; the gain in a complete application depends on the workload.
+```bash
+dotnet add package Chd.Mapping.Roslyn.Advanced
+```
 
-## One million mappings, in familiar units
+```csharp
+// Before
+var entity = _mapper.Map<OrderEntity>(dto);
 
-Applying the measured single-call averages linearly to one million mappings gives about **12 ms** for Chd.Mapping and **56 ms** for AutoMapper. That is about **4.7x less mapping time** in this sample. These values are an extrapolation, not a separately measured million-call run or an end-to-end API result.
+// After
+OrderEntity entity = dto;
+```
 
-## When AutoMapper may be a better fit
+Same-named properties are generated automatically. Keep the AutoMapper profile and DI registration if other mappings still use them; remove only setup that has become unused. Put any `[MapProperty]` rule on the type and property that receive the calculated value, preserving the intended conversion direction.
 
-If mapping types must be selected dynamically or an application already depends on AutoMapper profiles, its flexibility may matter more than a shorter call site. For known DTO/entity pairs, Chd.Mapping offers a direct assignment, compile-time checks, and generated code you can inspect.
+## When to choose each approach
+
+Choose Chd.Mapping when both types and their mapping rules are known at compile time and you want generated assignments, code you can inspect, and supported errors reported during the build. It avoids runtime mapper setup for that conversion.
+
+AutoMapper may suit you better when mapping types or rules must be selected dynamically, or an application already depends on its profiles and ecosystem.
 
 ## Resources
 
@@ -270,6 +235,4 @@ If mapping types must be selected dynamically or an application already depends 
 - [Benchmark source in CHD Tutorials](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Chd.Mapping.Bechmark)
 - [BenchmarkDotNet](https://benchmarkdotnet.org)
 
-## Summary
-
-The benchmark project is `Chd.Mapping.Bechmark` in CHD Tutorials. It uses AutoMapper 16.3.0, Chd.Mapping.Roslyn.Advanced 8.1.1, and BenchmarkDotNet 0.15.8. The results above come from Windows 11, .NET 8.0.34, and AMD Ryzen AI 9 HX 370. Use the command above to reproduce the run on your own machine.
+Measurement environment: Windows 11, .NET 8.0.34, AMD Ryzen AI 9 HX 370; AutoMapper 16.3.0, Chd.Mapping.Roslyn.Advanced 8.1.1, and BenchmarkDotNet 0.15.8. The benchmark tables above contain the measured values; use the commands on this page to reproduce them on your own machine.
