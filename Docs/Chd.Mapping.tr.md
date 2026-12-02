@@ -40,7 +40,8 @@ Eşlemenin iki tipi ve kuralları derleme sırasında belliyse, Chd.Mapping gün
 
 - Aynı adlı özellikler için kural yazmazsınız; `[MapTo]` yeterlidir.
 - Dönüşüm çağrısı doğrudan atamadır: `OrderEntity entity = dto;`. Ayrı bir `Map()` çağrısı veya `IMapper` bağımlılığı gerekmez.
-- `[MapProperty]` ile yazılan desteklenen ifade ve kaynak özellik adları derleme sırasında denetlenir. Örneğin `Price` yerine `Pricee` yazılırsa uygulamayı çalıştırmayı beklemeden derleme hatası alırsınız.
+- `[MapProperty]` ifadesini yazarken `Ctrl+Space` ile karşı tipteki özellikler için IntelliSense önerileri alırsınız; özellik adlarını ezberleyip elle tamamlamanız gerekmez.
+- Yanlış bir özellik adı yazarsanız IDE, hatayı derlemeden önce ifadede işaretler; jeneratör de desteklediği eşleme hatalarını build aşamasında bildirir.
 - Jeneratörün oluşturduğu atamalar normal C# kodudur; F12 ile açıp inceleyebilir, hata ayıklarken içine girebilirsiniz.
 
 Yani amaç yalnızca daha kısa bir eşleme satırı değil: profil kaydı ve çalışma anındaki mapper çözümlemesi olmadan, görünür C# atamalarıyla dönüşüm yapmak ve desteklenen eşleme hatalarını build aşamasında görmek. İfadelerin desteklenen kapsamı ve örnek hata aşağıda gösterilmiştir.
@@ -123,7 +124,7 @@ OrderDto back = entity;
 
 `[MapProperty]` bir C# ifadesidir. İfade, özelliğin durduğu tipin üstüne yazılır. Bu örnekte üç ifade `OrderDto` üstündedir. Jeneratör o ifadeyi, hedefi `OrderDto` olan dönüşte kullanır. Yani `OrderDto back = entity` satırında.
 
-İfadedeki kelimeler karşı tipin özellikleridir. Tek tırnak, üretilecek kodda çift tırnağa çevrilir. `Name + ' ' + Surname` bu yüzden `" "` olur.
+İfadedeki kelimeler karşı tipin özellikleridir. İmleci tırnakların içine getirip `Ctrl+Space` tuşlarına bastığınızda IDE karşı tipteki public instance özelliklerini önerir; seçim yaptıkça ifadeyi tamamlamanıza yardım eder. Tek tırnak, üretilecek kodda çift tırnağa çevrilir. `Name + ' ' + Surname` bu yüzden `" "` olur.
 
 | Girdi | İfade | Sonuç |
 |---|---|---|
@@ -178,9 +179,7 @@ IEnumerable<OrderEntity> entities = orders.Map();
 
 ## Derleyicinin yakaladığı hatalar
 
-`[MapProperty]` içindeki ifade ve kaynak özellik adları jeneratör tarafından derleme sırasında işlenir. Jeneratörün desteklediği bir ifadede özellik adını yanlış yazarsanız hata uygulama çalışırken değil, build sırasında çıkar.
-
-Örneğin kaynakta `Price` varken ifadede `Pricee` yazılırsa:
+`[MapProperty]` içindeki ifade için IntelliSense önerileri yazarken kullanılabilir. Buna ek olarak Roslyn analyzer, bilinen hataları editörde anında işaretler; build de jeneratörün desteklediği ifade ve kaynak özellik adlarını derleme sırasında denetler. Örneğin kaynakta `Price` varken ifadede `Pricee` yazılırsa:
 
 ```csharp
 [MapTo(typeof(OrderEntity))]

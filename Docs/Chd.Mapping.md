@@ -9,6 +9,7 @@ This page installs the library and maps one order from end to end. The speed and
 ## Contents
 
 - [Installation](#installation)
+- [Why Chd.Mapping?](#why-chdmapping)
 - [Define the two types](#define-the-two-types)
 - [Properties with the same name](#properties-with-the-same-name)
 - [A calculated property](#a-calculated-property)
@@ -32,6 +33,18 @@ using Chd.Mapping.Abstractions;
 ```
 
 There is no service registration in `Program.cs`. There is no line that corresponds to `AddAutoMapper`.
+
+## Why Chd.Mapping?
+
+When both types and mapping rules are known at compile time, Chd.Mapping keeps the everyday mapping path direct:
+
+- Same-named properties need no rules; `[MapTo]` is enough.
+- The conversion is an assignment: `OrderEntity entity = dto;`. No separate `Map()` call or `IMapper` dependency is needed.
+- While editing a `[MapProperty]` expression, press `Ctrl+Space` for IntelliSense suggestions from the counterpart type. You do not need to memorize or manually complete every property name.
+- If you enter an invalid property name, the IDE marks it in the expression before the build; the generator also reports supported mapping errors during compilation.
+- Generated assignments are ordinary C#; open them with F12 and step through them while debugging.
+
+The benefit is not just a shorter mapping call: this conversion needs no profile registration or runtime mapper lookup, and supported expression mistakes are visible while editing and at build time. The sections below show the expression syntax and an example diagnostic.
 
 ## Define the two types
 
@@ -111,7 +124,7 @@ When `dto` is null, the generated operator returns null. You do not add another 
 
 `[MapProperty]` is a C# expression. The expression sits on the property that receives the value. In this sample the three expressions sit on `OrderDto`. The generator uses them on the conversion whose destination is `OrderDto`, which is `OrderDto back = entity`.
 
-The words in the expression are properties of the other type. A single quote becomes a double quote in the generated code, so `Name + ' ' + Surname` becomes `" "`.
+The words in the expression are properties of the other type. Put the caret inside the quotes and press `Ctrl+Space` to get IntelliSense suggestions for public instance properties on that counterpart type; the editor helps complete the expression as you type. A single quote becomes a double quote in the generated code, so `Name + ' ' + Surname` becomes `" "`.
 
 | Input | Expression | Result |
 |---|---|---|
@@ -166,15 +179,33 @@ When `orders` is null, `Map` returns an empty sequence and does not throw. The r
 
 ## Errors the compiler catches
 
-The failure happens at build time.
+IntelliSense suggestions are available while editing a `[MapProperty]` expression. The Roslyn analyzer also marks known errors in the editor, and the generator checks supported expressions and source property names during compilation.
 
-| What you see | When |
+For example, if the counterpart type has `Price` but the expression says `Pricee`:
+
+```csharp
+[MapTo(typeof(OrderEntity))]
+public partial class OrderDto
+{
+    [MapProperty("Pricee * 100")]
+    public decimal NetTotal { get; set; }
+}
+
+public partial class OrderEntity
+{
+    public decimal Price { get; set; }
+}
+```
+
+The analyzer reports that `Pricee` is not a property of `OrderEntity` and marks the typo in the attribute expression, rather than pointing into generated code. The build also reports supported expression errors.
+
+| Error | When it appears |
 |---|---|
-| “Class must be `partial`” | The class with `[MapTo]` is not `partial` |
-| “This name is not on the other type” | A name in the expression is not a property of the other type |
-| “This expression is not valid C#” | A parenthesis or the spelling is broken |
+| The class with `[MapTo]` is not `partial` | During compilation |
+| An expression refers to a property missing from the counterpart type | In the editor and during compilation |
+| An expression uses syntax the generator does not support | During compilation |
 
-The typo is marked on the attribute, not inside the generated file. A word such as `FullNam` puts the caret on that word.
+This validation does not prove that the business rule produces the intended result; test the calculation as well.
 
 ## Run the sample
 
