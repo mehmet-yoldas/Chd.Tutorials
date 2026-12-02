@@ -129,7 +129,7 @@ Bu test aynı 1.000 `OrderEntity` nesnesini önce Chd.Mapping, sonra AutoMapper 
 
 Visual Studio'da `Chd.LoadTests` projesini başlangıç projesi yapıp F5'e basın ve menüden **6**'yı seçin. Test 1, 2 ve 4 eşzamanlı kopya seviyelerinde 20'şer saniye çalışır. Grafana'da [Mapping panosunu](http://localhost:3000/d/chd-mapping) açın. **p95 slowdown (AutoMapper / CHD)** paneli iki dakikalık pencere üzerinden p95 süre oranını gösterir; kısa testte grafiğin güncellenmesi için pencerenin dolmasını bekleyin.
 
-Daha önce gördüğünüz yaklaşık 9 kat farkın nedeni, o sürümde AutoMapper'ın iki alanı hesaplaması; Chd.Mapping'in ise DTO'dan entity'ye dönüşümde bu alanları yalnızca kopyalamasıydı. Bu, o iki yapılandırmanın toplam farkını gösteren gerçek bir ölçümdü; fakat aynı işi yapan eşleyicilerin hız farkını göstermiyordu. Şimdiki test iki tarafta da hesaplamayı çalıştırır. Yeni oranı ancak bu sürümü çalıştırdıktan sonra raporlayabiliriz. BenchmarkDotNet'teki 4,7 ve 4,5 kat değerleri ise yalnızca aynı adlı özellik kopyalama testlerine aittir.
+Bu yük testi ile BenchmarkDotNet sonuçları farklı iş yüklerini ölçer; oranları doğrudan karşılaştırmayın. BenchmarkDotNet testi aynı adlı özellikleri kopyalarken, bu senaryo 1.000 nesneyi `Entity → DTO` yönünde eşler ve iki hesaplanmış alanı da üretir. Yük testi sonuçları eşzamanlılık düzeyine ve ölçüm ortamına bağlıdır; Grafana'daki p95 değeri bu senaryonun çalışma süresini gösterir.
 
 ## Ölçüm sonucu
 

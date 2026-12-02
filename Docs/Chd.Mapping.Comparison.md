@@ -128,7 +128,7 @@ Each iteration maps the same 1,000 `OrderEntity` objects to `OrderDto`, first wi
 
 In Visual Studio, set `Chd.LoadTests` as the startup project, press F5, and select **6**. The test runs for 20 seconds each at 1, 2, and 4 concurrent copies. Open the [Mapping dashboard](http://localhost:3000/d/chd-mapping) in Grafana. The **p95 slowdown (AutoMapper / CHD)** panel shows the p95 duration ratio over a rolling two-minute window; allow the dashboard to refresh before reading it.
 
-The roughly 9x difference you previously saw came from the earlier test configuration: AutoMapper calculated two fields, while Chd.Mapping copied them in the DTO-to-entity direction. That was a real measurement of those two configurations, but it did not isolate the mapper speed for equivalent work. This version calculates both fields in both implementations. We should report its ratio only after running this version. The 4.7x and 4.5x figures in the BenchmarkDotNet section are from separate same-named-property copy tests.
+The BenchmarkDotNet figures and this load test represent different workloads and should not be compared directly. BenchmarkDotNet copies same-named properties; this scenario maps 1,000 objects from `Entity` to `DTO` and calculates both derived fields. Load-test results depend on concurrency and the measurement environment; the Grafana p95 value describes this scenario's latency.
 
 ## Benchmark results
 
