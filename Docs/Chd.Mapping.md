@@ -21,7 +21,11 @@ This page installs the library and maps one order from end to end. The speed and
 
 ## Installation
 
-The package is enough. You do not add a separate Fody or analyzer reference. The generator ships inside the package.
+1. Start Docker Desktop. The load-test metrics and Grafana dashboard rely on the monitoring services in Docker; if the stack is not running, the project tries to start it.
+2. In Visual Studio, right-click the `Chd.LoadTests` project and select **Set as Startup Project**.
+3. Select the **Release** configuration in the toolbar and press F5.
+4. Choose **6** from the console menu. The test runs for 20 seconds at each concurrency level: 1, 2, and 4 copies.
+5. Follow the results in the [Grafana Mapping dashboard](http://localhost:3000/d/chd-mapping). NBomber writes reports under the `reports` folder.
 
 ```bash
 dotnet add package Chd.Mapping.Roslyn
