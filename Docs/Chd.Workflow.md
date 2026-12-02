@@ -1,6 +1,10 @@
-# Chd.Workflow
+# Chd.Workflow: Move changing process rules out of application code
 
-This document explains when to use [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow), what problem it solves in the purchase-approval demo, and how to run the example.
+In a business application, a few `if` statements often decide who acts next. As a process grows, those decisions get repeated in routing services, history explanations, and screen state. A rule change then means tracing the code, updating each copy, testing the affected paths, and shipping another application version.
+
+[Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) stores the process definition separately from the application code. Developers keep data validation, persistence, and business side effects in the application; the order of steps and conditional routing live in an editable workflow definition. A process owner can see and change those routes in Designer instead of asking a developer to read hundreds of lines and translate a policy into another code release.
+
+To see the difference, start `Chd.Demo.Launcher` and choose **4. Workflow After Implementing Demo**. The purchase application opens at `http://localhost:3339/`; its API is at `http://localhost:3338/`. Select **General Manager**, then open **Designer**.
 
 Related documents:
 
@@ -29,15 +33,13 @@ Submitted
 
 A node represents a step, a transition represents an action, and the condition on a transition decides which node comes next. Actions such as `submit`, `approve`, `reject`, and `revise` are names passed to the workflow engine.
 
-## What problem does it solve?
+## The benefit is bigger than this purchase example
 
-A purchase process often branches on amount, department, category, urgency, and international status. A hard-coded implementation repeats those branches across routing methods, history notes, screen lists, reports, and tests.
+The purchase demo is a concrete starting point, not the limit of the library. The general benefit is keeping changing process policy out of repeated application branches. Menu 3 chooses the next status in `Route`; `Explain` repeats much of the same decision to write history, while the screen also needs its own view of status and roles. A developer changing the process must understand how these pieces fit together. In a larger application that trace can mean hundreds of lines across several services and screens.
 
-Changing a threshold or moving a branch may require a code change, compilation, deployment, and scenario testing. There is no compiler error when a branch is reordered incorrectly. The application team must reconstruct which request should have gone where.
+In menu 4, the application records the request and submits an action; the workflow engine selects the next node from the stored definition. The process owner can edit a condition or route in Designer and save it. For that kind of policy change, there is no need to read through the routing code, duplicate the updated condition in history text, rebuild, and redeploy the application.
 
-Workflow moves that routing policy into a saved visual definition. The business owner can review the nodes and conditions in Designer, while developers retain responsibility for handlers, data fields, integrations, and persistence.
-
-Chd.Workflow is not a replacement for every status property. A simple record with one permanent status may be better represented by an enum.
+Workflow does not move all business logic into the UI. Payments, persistence, validation, and new business data remain application responsibilities. What changes location is the **order of steps and conditional routing policy**. A fixed process with one unchanging status may still be better represented by an enum.
 
 ## How does a transition run?
 
@@ -86,25 +88,17 @@ Changing 15,000 to 20,000 means changing the transition condition and saving the
 
 Chd.Workflow is responsible for definitions and engine state. The React package renders the interface and calls the API.
 
-## Run the demo
+## Run the Before / After comparison
 
-Set `Chd.Demo.Launcher` as the startup project, press F5, and choose **Workflow**.
+Set `Chd.Demo.Launcher` as the startup project, press F5, and compare the two purchase menus:
 
-| Piece | Path | Address |
-|---|---|---|
-| API | `Workflow/Chd.Workflow.Sample` | http://localhost:5088 |
-| Swagger | same process | http://localhost:5088/swagger |
-| UI | `Workflow/chd-workflow-sample-ui` | http://localhost:5174 |
+| Menu | Screen | API | Routing decision |
+|---|---|---|---|
+| **3. Workflow Before Implementing Demo** | http://localhost:3337/ | http://localhost:3336/ | C# conditions in `Route` |
+| **4. Workflow After Implementing Demo** | http://localhost:3339/ | http://localhost:3338/ | Workflow definition stored in PostgreSQL |
 
-Docker Desktop must be running. PostgreSQL and the `chd_workflow_sample` database are prepared automatically when needed.
+Menu 3 uses SQLite. Menu 4 requires Docker Desktop; PostgreSQL and `chd_purchasing_workflow` are prepared for it. In menu 4, select **General Manager**, open **Designer**, and edit a transition from the purchase node. Try the saved condition with a new request.
 
-Try the three built-in flows:
+The separate general Workflow playground is menu 1 at `http://localhost:5088/`; it is not the purchase Before/After comparison.
 
-- Leave: an employee submits dates and a reason; a manager approves or rejects.
-- Purchase: amounts below 10,000 go to a manager; 10,000 and above go to finance.
-- Support: high-priority tickets go to a supervisor; remaining tickets go to operations.
-
-The purchase Before/After comparison is available as:
-
-- [Menu 3 - hard-coded purchase flow](./Chd.Workflow.Purchasing.md)
-- [Menu 4 - workflow purchase flow](./Chd.Workflow.Purchasing.md)
+See the [purchase code comparison](./Chd.Workflow.Purchasing.md) and its [Turkish version](./Chd.Workflow.Purchasing.tr.md).

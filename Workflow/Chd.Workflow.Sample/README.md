@@ -1,43 +1,64 @@
-# Chd.Workflow sample
+# Chd.Workflow çalışma örneği
 
-Host application for [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) and [qp-workflow-react](https://www.npmjs.com/package/qp-workflow-react).
+Bir iş sürecindeki adımlar ve onay kuralları koda yayıldığında küçük bir değişiklik bile servisleri, durum ekranlarını ve geçmiş açıklamalarını birlikte güncellemeyi gerektirebilir. Bu örnek, izin, satın alma ve destek akışlarında **sonraki adımı seçme kararını** kayıtlı workflow tanımına alır; yetkili kullanıcı bu tanımı Designer'dan düzenler.
 
-## Architecture
+Ekranlar işin farklı taraflarını gösterir:
 
-| Piece | Role | Start here |
+- **Designer:** adımları ve aralarındaki koşullu geçişleri düzenler.
+- **Inbox:** kullanıcının işlem yapabileceği bekleyen talepleri listeler.
+- **Runner:** seçilen talebin formunu ve izin verilen eylemleri gösterir.
+
+[Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) süreç tanımını ve çalışan talepleri yönetir; [qp-workflow-react](https://www.npmjs.com/package/qp-workflow-react) bu akış için React arayüz bileşenlerini sağlar.
+
+Bu, launcher'daki **Workflow** seçeneğiyle açılan ayrı örnek uygulamadır; satın alma Before/After karşılaştırması değildir. API'nin Swagger sayfasına uygulama açıldıktan sonra `/swagger` yolundan ulaşılır. Satın alma karşılaştırmasında yalnızca [Workflow Before](../../Docs/Chd.Workflow.tr.md) ve [Workflow After](../../Docs/Chd.Workflow.Purchasing.tr.md) uygulamalarını kullanın.
+
+## Bu örnekte neyi görebilirsiniz?
+
+Üç akışta da uygulama eylemi ve talep verisini motora gönderir. Hangi adımın sırada olduğu Designer'da kaydedilen kurallardan belirlenir; servislerde ikinci bir yönlendirme ağacı tutulmaz.
+
+- `X-Workflow-Roles`, kullanıcının mevcut adımda hangi işlemleri yapabileceğini sınırlar.
+- Motor, kaydedilmiş geçişler arasından koşulu sağlayanı seçer.
+- Talep açılırken workflow tanımının kopyası alınır; açık talepler bu tanımla devam eder.
+- Handler, motorun seçtiği adımı ve işlem geçmişini kaydeder.
+
+Bu ayrım önemlidir: Designer mevcut adımlar ve kurallar arasındaki yönlendirmeyi değiştirir; kayıt, doğrulama ve diğer uygulama işleri API kodunda kalır. Workflow motoru durumu ve geçişleri yönetir, React bileşenleri de bunları kullanıcıya sunar.
+
+## Bileşenler nasıl birleşiyor?
+
+| Bileşen | Görevi | Kaynak |
 |---|---|---|
-| [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | .NET engine. Definitions, instances, actions, guards, and the REST API. | [NuGet](https://www.nuget.org/packages/Chd.Workflow) · [source](https://github.com/mehmet-yoldas/library-core) |
-| [qp-workflow-react](https://www.npmjs.com/package/qp-workflow-react) | React designer, inbox, and runner. It does not store workflow state. | [npm](https://www.npmjs.com/package/qp-workflow-react) · [source](https://github.com/mehmet-yoldas/library-core) |
-| [Chd.Tutorials](https://github.com/mehmet-yoldas/Chd.Examples) | This repository. The host that wires the engine to the React UI. | [API](https://github.com/mehmet-yoldas/Chd.Examples/tree/master/Workflow/Chd.Workflow.Sample) · [UI](https://github.com/mehmet-yoldas/Chd.Examples/tree/master/Workflow/chd-workflow-sample-ui) |
+| [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | .NET tarafında tanımları, çalışan talepleri, eylemleri ve geçişleri yönetir. | [NuGet](https://www.nuget.org/packages/Chd.Workflow) · [Kaynak kod](https://github.com/mehmet-yoldas/library-core) |
+| [qp-workflow-react](https://www.npmjs.com/package/qp-workflow-react) | Designer, Inbox ve Runner arayüzlerini sağlar; iş akışının durumunu kendisi saklamaz. | [npm](https://www.npmjs.com/package/qp-workflow-react) · [Kaynak kod](https://github.com/mehmet-yoldas/library-core) |
+| [CHD Tutorials](https://github.com/mehmet-yoldas/Chd.Tutorials) | Motoru, API'yi ve React arayüzünü bir araya getiren örnek uygulama. | [API](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Workflow/Chd.Workflow.Sample) · [Arayüz](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Workflow/chd-workflow-sample-ui) |
 
-Chd.Workflow persists definitions and instances. The React package renders the designer, inbox, and runner. This sample hosts both.
+Örnek uygulama bu bileşenleri API, veritabanı ve arayüzle birleştirir.
 
-## Contents
+## İçindekiler
 
-- [What you can click through](#what-you-can-click-through)
-- [Projects](#projects)
-- [Run](#run)
-- [Try a flow](#try-a-flow)
+- [Örnek akışlar](#ornek-akislar)
+- [Projeler ve adresler](#projeler-ve-adresler)
+- [Çalıştırma](#calistirma)
+- [Bir akışı deneyin](#bir-akisi-deneyin)
 
-## What you can click through
+## Örnek akışlar
 
-- Leave request: an employee submits days and a reason. A manager approves or rejects.
-- Purchase request: amounts under 10,000 go to a manager. 10,000 and above go to finance.
-- Support ticket: high priority goes to a supervisor. Everything else goes to operations.
+- **İzin talebi:** Çalışan tarih ve gerekçe girer; yönetici onaylar veya reddeder.
+- **Satın alma talebi:** 10.000'in altındaki talepler yöneticiye, 10.000 ve üzerindekiler finans ekibine gider.
+- **Destek kaydı:** Yüksek öncelikli kayıtlar süpervizöre, diğerleri operasyon ekibine yönlenir.
 
-The UI uses `TreeDesigner`, `WorkflowInbox`, and `WorkflowRunner`. The API uses `builder.AddWorkflow`, PostgreSQL, `[WorkflowAction]` handlers, and `Node.AllowedRoles`. Identity in this demo is `X-Workflow-User` and `X-Workflow-Roles`. A real host should read the user from JWT claims.
+Arayüzde `TreeDesigner`, `WorkflowInbox` ve `WorkflowRunner` bileşenleri kullanılır. API tarafında `builder.AddWorkflow`, PostgreSQL, `[WorkflowAction]` işleyicileri ve `Node.AllowedRoles` devrededir. Bu örnekte kullanıcı ve roller `X-Workflow-User` ile `X-Workflow-Roles` başlıklarından okunur. Gerçek uygulamada kimlik doğrulanmış kullanıcı JWT claim'lerinden alınmalıdır.
 
-On startup the API connects to PostgreSQL. If that server is down, it starts `postgres:16` with Docker and creates `chd_workflow_sample` when the database is missing. Chd.Workflow then creates tables that are not there yet. If Docker is not installed, or Docker Desktop is not running, the process stops and tells you to install or start it.
+Uygulama açılırken PostgreSQL'e bağlanır. Veritabanı yoksa Docker ile `postgres:16` başlatılır ve `chd_workflow_sample` oluşturulur. Tabloları Workflow hazırlar. Docker kurulu değilse veya Docker Desktop çalışmıyorsa uygulama bunu hata olarak bildirir.
 
-## Projects
+## Projeler ve adresler
 
-| Piece | Path | URL |
+| Bileşen | Proje | Adres |
 |---|---|---|
-| API | [Workflow/Chd.Workflow.Sample](https://github.com/mehmet-yoldas/Chd.Examples/tree/master/Workflow/Chd.Workflow.Sample) | http://localhost:5088 |
-| Swagger | same host | http://localhost:5088/swagger |
-| UI | [Workflow/chd-workflow-sample-ui](https://github.com/mehmet-yoldas/Chd.Examples/tree/master/Workflow/chd-workflow-sample-ui) | http://localhost:5174 |
+| API ve birlikte barındırılan ekran | [Workflow/Chd.Workflow.Sample](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Workflow/Chd.Workflow.Sample) | Launcher üzerinden açılır |
+| Swagger | API ile aynı sunucu | `/swagger` |
+| Ayrı React geliştirme sunucusu | [Workflow/chd-workflow-sample-ui](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Workflow/chd-workflow-sample-ui) | http://localhost:5174 |
 
-The UI depends on `qp-workflow-react` from npm. If a local `library-core/chd-workflow-react` checkout sits next to this repo, Vite uses that source instead. A GitHub clone uses the published npm package.
+Arayüz npm'den `qp-workflow-react` paketini kullanır. Bu deponun yanında yerel `library-core/chd-workflow-react` çalışma kopyası varsa Vite onu tercih eder; normal GitHub klonunda npm paketi kullanılır.
 
 ```bash
 npm install qp-workflow-react
@@ -47,24 +68,30 @@ npm install qp-workflow-react
 import { TreeDesigner, WorkflowInbox, WorkflowRunner } from 'qp-workflow-react'
 ```
 
-## Run
+## Çalıştırma
 
-```bash
-cd Workflow/chd-workflow-sample-ui
+Launcher üzerinden açmak için `Chd.Demo.Launcher`'ı başlangıç projesi seçin, F5'e basın ve **Workflow** menüsünü açın. Launcher API'yi ve birlikte barındırılan ekranı başlatıp tarayıcıda açar. Swagger sayfasına `/swagger` yolundan ulaşabilirsiniz.
+
+İki projeyi ayrı terminallerde çalıştırmak isterseniz:
+
+```powershell
+cd Workflow\chd-workflow-sample-ui
 npm install
+npm run dev
+```
 
-cd ../Chd.Workflow.Sample
+```powershell
+cd Workflow\Chd.Workflow.Sample
 dotnet run
 ```
 
-SpaProxy starts the UI and opens http://localhost:5088. Swagger is at http://localhost:5088/swagger.
+## Bir akışı deneyin
 
-You can also run the API and the UI in two terminals: `dotnet run` in `Workflow/Chd.Workflow.Sample`, and `npm run dev` in `Workflow/chd-workflow-sample-ui`.
+1. **Employee** rolüyle giriş yapıp izin, satın alma veya destek talebinden birini başlatın.
+2. Rolü **Manager** ya da **Admin / Finance** olarak değiştirin ve bekleyen işi gelen kutusunda açın.
+3. Talebi onaylayın veya reddedin; motorun hangi adıma geçirdiğini izleyin.
+4. **Designer**'ı açıp bir geçiş koşulunu değiştirin. Kaydedilen tanımın yeni taleplere uygulandığını, açık talebin ise başladığı tanımla devam ettiğini gözlemleyin.
 
-## Try a flow
+Bu örnekte görebileceğiniz temel fark, sıradaki onay adımının servisteki `if` dallarından değil, kaydedilmiş workflow tanımından seçilmesidir.
 
-1. Open the UI as **Employee**. Pick a workflow and start it.
-2. Switch to **Manager** or **Admin / Finance**. Open the inbox item and approve or reject.
-3. Open **Designer** to edit the same definition on the canvas.
-
-Back to [Architecture](#architecture).
+[Bileşenlere dön](#bilesenler-nasil-birlesiyor)

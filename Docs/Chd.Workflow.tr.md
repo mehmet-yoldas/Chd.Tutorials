@@ -1,20 +1,21 @@
-# Chd.Workflow
+# Chd.Workflow: yönlendirme kuralını koddan çıkarın
 
-Bu belge, [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) paketinin **neden kullanılacağını**, satın alma senaryosu üzerinden **hangi sorunu çözdüğünü** ve örneğin **nasıl çalıştırılacağını** anlatır.
+Satın alma onayının ilk halinde birkaç koşul yeterli olabilir. Sürece tutar eşikleri, departmanlar, ürün kategorileri ve istisnalar eklendikçe sıradaki onaycıyı belirleyen kararlar servis kodunda büyür. Aynı kararlar geçmiş notlarında ve ekranda da tekrarlandığında, tek bir kural değişikliği birden fazla yeri güncellemeyi, yolları yeniden sınamayı ve yeni sürüm yayımlamayı gerektirir.
 
-İlgili sürüm karşılaştırmaları:
+[Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow), **talebin hangi adımda devam edeceğini belirleyen geçişleri ve koşulları** saklanan bir iş akışı tanımında toplar. Yetkili kullanıcı mevcut akışı Designer'da görür ve koşullarını değiştirebilir. Uygulama talep verisini, doğrulamaları ve işi gerçekten yapan kodu çalıştırmaya devam eder. Böylece süreçteki yönlendirme kuralı değiştiğinde C# dallarını ve aynı kararın kopyalarını tek tek düzenlemek gerekmez.
 
-- [Satın alma: Before / After](./Chd.Workflow.Purchasing.tr.md)
-- [English purchasing comparison](./Chd.Workflow.Purchasing.md)
+Farkı görmek için `Chd.Demo.Launcher`'ı başlatın. Menüde **3. Workflow Before Implementing Demo** kod içindeki `Route` kararlarını, **4. Workflow After Implementing Demo** ise veritabanındaki iş akışı tanımını kullanır. After uygulamasında **General Manager** rolünü seçip **Designer** sekmesinde bir geçiş koşulunu değiştirin. Adresler ve veritabanı gereksinimleri aşağıdaki tabloda.
+
+Aynı senaryonun kod farkı [satın alma Before/After incelemesinde](./Chd.Workflow.Purchasing.tr.md) gösterilmiştir.
 
 ## Paket neyi yönetir?
 
 Chd.Workflow iki ayrı şeyi saklar:
 
-- **Tanım:** Designer’da çizilen düğümler, geçişler, koşullar ve rollerden oluşur.
-- **Instance:** Bir talep oluşturulduğunda tanımın o anki kopyasını taşır.
+- **İş akışı tanımı:** Designer'da belirlenen adımları, geçişleri, koşulları ve rolleri içerir.
+- **Talep örneği:** Talep açıldığı sıradaki tanımın bir kopyasını taşır.
 
-Bu ayrım sonucu: Designer’da düğüm veya koşul değiştirilirse, zaten yürürlükte olan talepler eski tanım üzerinde devam eder. Yeni talepler güncel tanımı kullanır.
+Bu nedenle Designer'da yapılan değişiklikler yeni taleplere uygulanır; devam eden talepler başladıkları tanım kopyasıyla ilerler.
 
 Bir süreç örneği şöyledir:
 
@@ -28,129 +29,56 @@ Başvurulan talep
   -> Tamamlandı
 ```
 
-Düğüm bir adımı, geçiş bir eylemi, transition’a bağlanan okun koşulu da o adımın hangi sıradaki düğüme geçeceğini belirler. `submit`, `approve`, `reject` ve `revise` gibi adlar motorun taşıdığı işlem adlarıdır.
+Düğüm sürecin bir adımını, geçiş ise bir eylemi temsil eder. Geçiş koşulu, talebin hangi adıma ilerleyeceğini belirler. `submit`, `approve`, `reject` ve `revise` motorun tanıdığı eylem adlarıdır.
 
-## Gerçek bir problemde ne değişir?
+## Neden yalnızca kodu kısaltmak değil?
 
-Gelir, tutar, departman ve yurt dışı bayrağı işin yürüdüğü sırayı belirliyorsa çok sayıda `if` bloğu oluşur. Her yeni eşiğin kodu, geçmiş kaydı, ekran yolu ve raporu ayrıca güncellemesi gerekir.
+Satın alma Before uygulamasında `Route`, talebin mevcut durumuna ve alanlarına bakarak sonraki durumu seçer. `Explain` benzer koşulları geçmiş notu için yeniden kurar. Ekran da durum ve rolleri yorumlar. Eşik ya da öncelik değiştiğinde geliştirici kararın geçtiği her yeri bulmalı, aynı kuralı tutarlı biçimde güncellemeli ve etkilenen yolları sınamalıdır.
 
-Bir `if` yeniden sıralandığında veya tutar değiştiğinde derleyici hata vermez. Yanlış sıranın çalışıp çalışmadığını ancak ilgili talep senaryosunu izleyerek anlayabiliriz. Workflow’da politika ağaca taşınır; işin sürecinden sorumlu kişi Designer üzerinden koşulu, rolü veya sıralamayı görünür hale getirir.
+After uygulamasında servis eylemi ve talep verisini `TransitionAsync` metoduna verir; hedef durumu C# içinde hesaplamaz. Workflow motoru kaydedilmiş tanımdaki geçişleri değerlendirir ve uygun adımı seçer. Böylece yönlendirme kararı tek bir tanımda tutulur; yetkili kullanıcı var olan adımları ve koşulları Designer'dan değiştirebilir. Değişiklik yalnızca bu tanımlı yönlendirmeyle sınırlıysa kodu derleyip yeni uygulama sürümü yayımlamak gerekmez.
 
-Chd.Workflow, basit bir `orderStatus` alanının yerine geçmez. Durum üç-beş sabit değerden ibaretse ve değişmeyecekse daha fazla otomasyon gerektirmeyebilir.
+Bu, iş katmanının tamamını arayüze taşımak değildir. Talep doğrulama, veritabanına yazma, ödeme ve diğer yan etkiler uygulama kodunda kalır. Designer, uygulamanın tanıttığı alan ve eylemler arasında **hangi adımın hangi koşulda izleneceğini** düzenler; yeni bir iş yeteneği veya entegrasyon eklemez. Süreç sabit ve dallanmıyorsa enum daha yalın olabilir.
 
-## Motor akış sırasında ne yapar?
+## Uygulama ile iş akışının görev paylaşımı
 
-Bir talep üzerinde `TransitionAsync` çağrıldığında motor sırayla:
-
-1. Kullanıcının `AllowedRoles` içinde olup olmadığını kontrol eder.
-2. Aynı action’ın çıkışlarını `Order` sırasına göre değerlendirir.
-3. Koşulu boş olan veya geçerli olan ilk geçişi seçer.
-4. Geçişe bağlı guard’ları çalıştırır.
-5. Kayıt/handler içinde motorun hedef düğümünü `WorkflowActionContext.TargetNode` üzerinden okur.
-6. Instance’ı yeni düğüme taşır ve geçmişe bir satır ekler.
-
-Her geçiş işlem için tek action olmalıdır. “Onayla” düğmenin sonucunu yönetir; hangi düğüme gideceği ağacın geçiş koşullarıyla belirlenir.
-
-Çalışan her talep bir instance’tır. Instance açıldığı andaki tanımın kopyasını taşır. Bu kopya `DefinitionSnapshot`’tır. Üzerinde bulunulan düğüm, form verisi ve geçmiş durur. Designer’da sonradan basılan Save, yoldaki talebi değiştirmez. Yeni talep yeni çizimle açılır.
-
-Ekran [qp-workflow-react](https://www.npmjs.com/package/qp-workflow-react) paketindedir. `TreeDesigner` ağacı çizer. `WorkflowInbox` role düşen işi listeler. `WorkflowRunner` bulunulan düğümün formunu ve eylemlerini açar.
-
-Aynı satın alma ekranının önceki ve sonraki kodu [Türkçe](./Chd.Workflow.Purchasing.tr.md) sayfasındadır.
-
-## Uygulamanın sorumluluğu nerede?
-
-Application katmanı **eylemin ne olduğunu**, motor **eylemin hangi düğüme çıkacağını** ve handler **varılan düğümde neyin kaydedileceğini** bilir.
+Uygulama `submit`, `approve` veya `reject` gibi eylemleri ve karar için gereken talep alanlarını motora gönderir. Motor rol yetkisini kontrol eder, kayıtlı koşulları değerlendirir ve hedef adımı seçer. Handler talebi ve işlem geçmişini veritabanına yazar. Designer ise sürecin adımlarını ve bu adımlar arasındaki mevcut geçişleri düzenler.
 
 ```text
-İş uygulaması: "approve" eylemini çağır
-Workflow motoru: geçiş koşulunu değerlendir ve hedef düğümü seç
-Handler: talep kaydını hedef düğüme göre güncelle
-UI: mevcut düğümün formunu ve izin verilen eylemleri göster
+Uygulama  -> eylemi ve talep verisini gönderir
+İş akışı  -> koşula göre sıradaki adımı seçer
+Handler   -> talebi ve işlem geçmişini kaydeder
+Designer  -> adımları ve geçiş koşullarını düzenler
 ```
 
-Bu ayrım sayesinde bir onay kaydı ayrı bir `if` ile yeniden yazılmaz. `[WorkflowAction]` yeni bir iş adımı için, `[WorkflowLegacyAction]` mevcut metodu tasarımcının action listesine bağlamak için kullanılabilir.
+`[WorkflowAction]`, iş akışı için yazılan eylemleri; `[WorkflowLegacyAction]` ise var olan bir metodu Designer'da seçilebilir hale getirmeyi sağlar. Her iki durumda da kayıt, ödeme ve benzeri yan etkiler uygulama kodundadır. Motorun seçtiği hedefi servis içinde ikinci bir koşul ağacıyla yeniden hesaplamazsınız.
 
-Aynı satın alma eylemi 10.000 TL ve 40.000 TL için farklı düğümlere çıkabilir. Uygulama sadece `approve` adını gönderir; alttaki düğüm tanımdaki okun koşulundan belirlenir.
+Talep açıldığı anda iş akışı tanımının kopyası (`DefinitionSnapshot`) oluşturulur. Sonradan Designer'da yapılan değişiklik yeni taleplere uygulanır; açık talepler başladıkları tanım kopyasıyla ilerler. Arayüzde akış tasarımcısı, gelen kutusu ve işlem ekranı için [qp-workflow-react](https://www.npmjs.com/package/qp-workflow-react) bileşenleri kullanılabilir.
 
-## Ne zaman kullanılmalı?
+Bu yaklaşım; sonraki adımın tutara, departmana, role, kategoriye veya istisnaya bağlı olduğu ve süreç kurallarının iş tarafınca da takip edilmesi gerektiği durumlarda yararlıdır. Akışın sabit ve dallanmayan birkaç durumdan ibaret olduğu yerde enum daha basit bir seçimdir.
 
-Workflow, aşağıdaki dört sorudan biri evet dediğinde önem kazanır:
+## Akışı arayüzden değiştirmek
 
-- Bir sonraki adım tutar, departman, rol, aciliyet veya yurt dışı durumuna göre değişiyor mu?
-- Aynı talepte birden fazla kişi veya departman sırayla işlem yapıyor mu?
-- Süreç kuralını operasyon veya yönetim sahibi değiştiriyor mu?
-- Halihazırdaki talepler eski süreci, yeni talepler yeni süreci kullanmalı mı?
+Menü 4'te **General Manager** rolüyle **Designer**'ı açın ve satın alma adımından çıkan geçişlerden birini seçin. Örneğin IT kategorisi için 15.000 TL olan eşiği 20.000 TL yapıp `Save` düğmesine basın. Değişiklik veritabanındaki iş akışı tanımına kaydedilir ve yeni talepler bu kuralı kullanır. Açık talepler başladıkları `DefinitionSnapshot` ile devam eder.
 
-Basit bir üç durumlu kayıt için statik bir enum yeterli olabilir: `Yeni`, `Gönderildi`, `Tamamlandı`. Buna rağmen role göre farklı onaycıların, koşullu dalların veya geçmişe dönük tanım gereksinimlerinin olması durumunda Workflow daha uygun bir araçtır.
+Bu düzenleme yeni bir iş alanı eklemez, ödeme veya veri doğrulaması gibi yan etkileri değiştirmez. Sadece Designer'da tanımlanmış olan adım sırasını ve geçiş koşulunu değiştirir. Uygulama tarafında yeni bir alan, entegrasyon veya handler davranışı gerekiyorsa geliştirici kodu yine günceller.
 
-## Ne zaman kullanılır
+## Bir eylem nasıl ilerler?
 
-Sonraki adım role, tutara, departmana, kategoriye, aciliyete veya bir istisnaya göre değişiyorsa. Birden fazla kişi onaylıyorsa. Kuralın sahibi kodu okumuyorsa. Yıl içinde yeni bir adım girecekse, bir rol atlanacaksa, bir eşiğin yeri değişecekse.
+`TransitionAsync` çağrısında motor, mevcut düğümün `AllowedRoles` değerini kontrol eder; istenen action için `Order` sırasındaki geçiş koşullarını değerlendirir ve uygun ilk geçişi seçer. Guard ve action handler çalıştıktan sonra instance hedef düğüme taşınır ve geçmiş kaydı oluşur. Hiçbir koşul karşılanmıyorsa geçiş reddedilir.
 
-Tek kişinin elindeki, sapmayan ve sonradan değişmeyecek bir kayıt bir durum alanıyla durur. Chd.Workflow, sıranın kendisinin değişeceği iş içindir. Satın alma, izin ve destek bu iştir.
+## Önce ve sonra: kod farkı
 
-## Designer’da kararın görünürlüğü
+Önceki uygulamada sıradaki adımı `Route` belirler; `Explain` benzer koşulları geçmiş notu için yeniden kurar. Sonraki uygulamada servis eylemi motora gönderir, `Record` ise motorun seçtiği `context.TargetNode` değerini kaydeder. İş kuralları ortadan kalkmaz; yönlendirme, uygulama kodu yerine düzenlenebilir iş akışı tanımında tutulur.
 
-Hard-coded yaklaşımda “IT ve 15.000 TL’nin üstü güvenlikten geçsin” bir `if`’tir. Yönetici satırı okuyamaz; geliştirici koşulu farklı bir commit’e taşır. Sınama, publish ve veritabanı migration’ları beklenir.
+Kodun Before/After farkı: [Satın alma akışının karşılaştırması](./Chd.Workflow.Purchasing.tr.md).
 
-Workflow’da aynı karar Designer’daki bir ok üzerinde koşul olarak görünür:
+## Before / After demolarını çalıştırın
 
-```text
-Satın alma -> IT güvenlik
-Koşul: category = IT AND (amount >= 15000 OR isInternational)
-```
+Visual Studio'da `Chd.Demo.Launcher`'ı başlangıç projesi yapıp F5'e basın. Aynı satın alma uygulamasının iki sürümü menüde ayrı seçeneklerdir:
 
-Eşik 15.000’den 20.000’e değişmek için bir `if` açıp derleme yapmak yerine okun koşulu değiştirilir ve `Save` ile kaydedilir. Yeni talepler yeni tanımı kullanır. Save’den önce açılmış talepler kendi `DefinitionSnapshot` kopyasında kalır.
-
-Bu ayrım iki fayda sağlar:
-
-- Politika sahibi süreci teknisyenden bağımsız olarak okuyabilir ve değiştirebilir.
-- Mevcut talep hangi sürümde başlamışsa o sürümün kurallarını izler.
-
-Geliştiricinin yine gereken işleri vardır: yeni bir veri alanı eklemek, handler davranışı yazmak, migration veya entegrasyonları sürdürmek. Workflow, tüm koddan kurtulmayı vaat etmez; değişmesi gereken iş kurallarını koddan operasyonel bir tanıma taşır.
-
-## Bir adım
-
-`TransitionAsync` şunları yapar:
-
-1. Bulunulan düğümün `AllowedRoles` listesi kullanıcıya izin vermiyorsa çağrıyı reddeder.
-2. O eylemin oklarını `Order` ile sıralar. Koşulu boş olan veya koşulu tutan ilk oku seçer. Boş koşul kalan durumdur, sonda durur. Hiçbiri tutmazsa eylem reddedilir.
-3. Seçilen okun `GuardHandlers` listesi çalışır. Çıktı `instance.Data` içine guard’ın adıyla yazılır. Guard geçişi kesebilir veya başka bir hedef düğüm söyleyebilir.
-4. `RuleHandler`, `ActionCondition` ve `RuleMappings` hedefi bir kez daha değiştirebilir. Tasarımcı okun koşulunu düzenler, çizgiye ikinci bir koşul kutusu koymaz.
-5. `ActionHandler` çalışır. Satın alma demosunda bu, `[WorkflowLegacyAction]` ile işaretlenmiş kayıt metodudur.
-6. Bulunulan düğüm hedefe geçer, geçmişe bir satır düşer.
-
-## Satın alma
-
-Menü 3’te `PurchaseApprovalService.Route` sonraki durumu döndürür. `Explain` aynı dalları not için tekrarlar. Detay sayfası yolu sabit bir dizi olarak sayar.
-
-Menü 4’te submit, approve, reject ve revise motordan bir adım ister. Kayıt metotları durur ve tasarımcının listesine çıkar. `Record`, `context.TargetNode` düğümünü kaydeder. İki kod: [Türkçe](./Chd.Workflow.Purchasing.tr.md) · [English](./Chd.Workflow.Purchasing.md).
-
-## Çalıştır
-
-`Chd.Demo.Launcher` başlangıç projesidir. F5’ten sonra menüden Workflow seçilir. API ve ekran birlikte açılır: http://localhost:5088. Docker çalışıyor olmalıdır. PostgreSQL yoksa örnek, `postgres:16` ile `chd_workflow_sample` veritabanını oluşturur.
-
-| Parça | Yol | Adres |
-|---|---|---|
-| API | `Workflow/Chd.Workflow.Sample` | http://localhost:5088 |
-| Swagger | aynı süreç | http://localhost:5088/swagger |
-| Arayüz | `Workflow/chd-workflow-sample-ui` | http://localhost:5174 |
-
-API `builder.AddWorkflow` ile açılır. Örnek kimliği `X-Workflow-User` ve `X-Workflow-Roles` başlıklarından okur.
-
-Üç akış tıklanabilir:
-
-- İzin. Çalışan gün ve gerekçe girer, yönetici onaylar veya reddeder.
-- Satınalma. 10.000 altı yöneticiye, 10.000 ve üstü finansa gider.
-- Destek. Yüksek öncelik süpervizöre, geri kalanı operasyona gider.
-
-Örnek notları: [Workflow/Chd.Workflow.Sample/README.md](../Workflow/Chd.Workflow.Sample/README.md).
-
-Satın alma ekranının workflow öncesi ve sonrası ayrı menülerdedir. Menü 4 için Docker açık olmalıdır.
-
-| Menü | Ekran | API | Ne gösterir |
+| Menü | Ekran | API | Akış kararı |
 |---|---|---|---|
-| 3. Workflow Before Implementing Demo | http://localhost:3337 | http://localhost:3336 | `Chd.Purchasing`. SQLite. Sonraki durumu `Route` seçer. |
-| 4. Workflow After Implementing Demo | http://localhost:3339 | http://localhost:3338 | `Chd.Purchasing.Workflow`. PostgreSQL veritabanı `chd_purchasing_workflow`. Aynı ekranlar. Sırayı kayıtlı ağaç seçer. |
+| **3. Workflow Before Implementing Demo** | http://localhost:3337/ | http://localhost:3336/ | `Route` içindeki C# koşulları |
+| **4. Workflow After Implementing Demo** | http://localhost:3339/ | http://localhost:3338/ | PostgreSQL'de saklanan workflow tanımı |
 
-Menü 4’te rol listesinden General Manager seçilir. Designer, Request ve Inbox’un yanında durur. Ağaç, başlığın altındaki alanı doldurur.
+Before SQLite kullanır ve Docker gerektirmez. After için Docker Desktop gerekir; launcher PostgreSQL'i ve `chd_purchasing_workflow` veritabanını hazırlar. After'da **General Manager** rolünü seçin, **Designer** sekmesini açıp satın alma düğümünden çıkan bir okun koşulunu değiştirin. Kaydettikten sonra değişikliği yeni bir taleple deneyin.

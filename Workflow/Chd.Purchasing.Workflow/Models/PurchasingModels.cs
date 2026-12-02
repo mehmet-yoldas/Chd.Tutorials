@@ -93,6 +93,7 @@ public record RequestRow(
     string CreatedBy,
     DateTime CreatedAt,
     DateTime UpdatedAt,
+    string? WorkflowInstanceId,
     IReadOnlyList<string> Actions);
 
 public record FlowNode(string Id, string Title, bool Current, bool Visited, IReadOnlyList<FlowNode> Next);

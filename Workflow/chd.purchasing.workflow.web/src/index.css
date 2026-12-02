@@ -62,6 +62,9 @@ th { background: #f7f4ec; }
 .tree { list-style: none; }
 .tree .done { color: #1b7a43; }
 .tree .current { font-weight: 700; color: #0c1e36; }
+.runner { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.runner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 800px) { .runner { grid-template-columns: 1fr; } }
 .designer { flex: 1; min-height: 0; height: 100%; background: #1a1a2e; color: #f4f4f8; overflow: hidden; color-scheme: dark; }
 .designer select, .designer option { color-scheme: dark; }
 [data-chd-wf-context-menu] { color: #e2e8f0; color-scheme: dark; }

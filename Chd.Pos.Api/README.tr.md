@@ -1,123 +1,85 @@
-# Chd.Pos - Satış Noktası Sistemi
+# Chd.Pos — AutoUI ile çalışan satış uygulaması
 
-**Metadata-Tabanlı POS Demo Uygulaması**
+Bu demo, bir form veya grid'i React tarafında elle çoğaltmak yerine, C# modelindeki metadata'nın API ve ekrana dönüştürülmesini gösterir.
 
-Chd.Pos, Chd.AutoUI framework'ünün gücünü gösteren örnek bir Point of Sale (POS) uygulamasıdır. Sadece C# attribute'ları kullanarak tam fonksiyonel bir CRUD arayüzü oluşturur.
+Ürün eklemesi yapmak, kategoriyi seçmek, tabloyu filtrelemek veya kaydı düzenlemek; `Chd.AutoUI` için ayrı bir demo ekranı değil, normal iş akışının kendisidir. Aynı DTO hem Swagger'daki alan kaynağı hem form alanları hem de grid sütunları için kullanılır.
 
-## 🎯 Özellikler
+## Bu uygulamada neyi kazanırız?
 
-- ✅ **Ürün Yönetimi**: Stok takibi, fiyatlandırma, kategorilendirme
-- ✅ **Kategori Yönetimi**: Ürün kategorileri
-- ✅ **Müşteri Yönetimi**: Müşteri bilgileri ve bakiye takibi
-- ✅ **Satış İşlemleri**: Faturalama ve satış kalemleri
-- ✅ **Tedarikçi Yönetimi**: Tedarikçi bilgileri
-- ✅ **Stok Hareketleri**: Giriş/çıkış kayıtları
-- ✅ **Otomatik UI**: Metadata-tabanlı React frontend
-- ✅ **REST API**: Swagger ile dokümante edilmiş
-- ✅ **PostgreSQL**: Docker ile kolay kurulum
+- Ürün, kategori, müşteri ve tedarikçi ekranlarını ayrı React bileşenleri olarak değil, tek metadata modelinden açar.
+- Form ve tablo kurallarının C# tarafında tutulmasını sağlar: etiket, zorunlu alan, sütun sırası ve veri tipi.
+- Giriş, JWT, kullanıcı ve rol yönetimini `IUserTokenProvider` üzerinden örnekler.
+- PostgreSQL, EF Core migration'ları ve örnek verileri Docker ile birlikte çalıştırır.
+- Önbellekleme, loglama ve eşleme gibi CHD özelliklerini bir POS uygulamasında bir araya getirir.
 
-## 🏗️ Proje Yapısı
+## Ekrandan veritabanına
 
-```
-Chd.Pos/
-├── Chd.Pos.Core/              # Domain Katmanı
-│   ├── Entities/              # Entity sınıfları
-│   │   └── PosEntities.cs     # Product, Category, Sale, Customer...
-│   └── DTOs/                  # Data Transfer Objects
-│       └── PosDTOs.cs         # ProductDto, CategoryDto... (attribute'larla)
-├── Chd.Pos.Api/               # API Katmanı
-│   ├── Controllers/           # REST Controllers
-│   │   ├── MetadataController.cs
-│   │   ├── ProductsController.cs
-│   │   ├── CategoriesController.cs
-│   │   └── ...
-│   ├── Data/                  # Veritabanı Context
-│   │   └── PosDbContext.cs
-│   ├── Migrations/            # EF Core Migrations
-│   └── Program.cs             # API Yapılandırması
-└── Chd.Pos.Web/               # Frontend Katmanı
-    ├── src/
-    │   ├── components/        # React Componentleri
-    │   │   ├── DynamicGrid.tsx
-    │   │   └── DynamicForm.tsx
-    │   ├── services/          # API Servisleri
-    │   └── types/             # TypeScript Tipleri
-    └── package.json
+Bir örnek üzerinde izlenebilecek çağrı yolu:
+
+```text
+Ürün sayfasındaki form
+  -> React metadata bileşeni
+  -> /api/metadata ve CRUD endpointleri
+  -> GenericRepository
+  -> PostgreSQL
 ```
 
-## 📦 Kurulum
+Ürün DTO'sunda bir alan eklemek API'yi ve grid/form tanımını tek uygulama için değiştirmelidir. Bu demo bunun aksine çalışan bir örnektir: metadata API tarafından yayınlanır ve React paketi bunu form/grid'e dönüştürür.
 
-### Gereksinimler
+## Demo girişleri
 
-- .NET 8.0 SDK
-- Node.js 18+
-- Docker Desktop (PostgreSQL için)
-- Visual Studio 2022+ (önerilir)
+Visual Studio'da `Chd.Demo.Launcher`'ı başlangıç projesi yapın ve **Chd Auto UI** seçeneğini açın.
 
-### ⚡ Hızlı Başlatma (Visual Studio)
+| Kullanıcı | Şifre | Ne görecek? |
+|---|---|---|
+| Admin | test | Tam yetkili yönetim ekranları |
+| Manager | test | Yönetici yetkileri |
+| User | test | Kullanıcı yetkileri |
 
-**EN KOLAY YÖ NTEM - Sadece Yeşil Buton! 🚀**
+Ekran: `http://localhost:4000`
+API: `http://localhost:5218`
+Swagger: `http://localhost:5218/swagger`
 
-1. **Visual Studio'da `Library.sln`'i aç**
+Docker Desktop açık değilse demo veritabanı ve Redis hazırlayamaz.
 
-2. **Solution → Properties → Startup Project**
-   - **Multiple startup projects** seç
-   - ✅ **Chd.Pos.Api** → Start
-   - ✅ **Chd.StockTracking.Api** → Start
-
-3. **F5** veya **Yeşil Butona** bas! 
-
-**TAMAM!** 🎉 Otomatik olarak başlayacak:
-- ✅ PostgreSQL (Docker - otomatik kontrol ve başlatma)
-- ✅ Chd.Pos.Api (Port 5218)
-- ✅ Chd.StockTracking.Api (Port 5057)
-- ✅ **Chd.Pos.Web** (Port 3000) - **OTOMATİK!** 🌐
-- ✅ **Chd.StockTracking.Web** (Port 3001) - **OTOMATİK!** 🌐
-
-> 💡 **Not**: React serverlar arka planda otomatik başlatılır. İlk seferde `node_modules` yoksa otomatik `npm install` çalışır!
-
-### Manuel Başlatma (Opsiyonel)
-
-Eğer Visual Studio kullanmıyorsan:
-
-#### 1. Demoyu çalıştırın
-
-`Chd.Demo.Launcher` içinden Chd Auto UI seçin. Docker Desktop açık olmalıdır. Demo, Workflow ile aynı PostgreSQL sunucusunu kullanır ve `chd_pos` veritabanını kendisi oluşturur.
+## Elle başlatma
 
 API'yi tek başına çalıştırmak için:
 
-```bash
+```powershell
 cd Chd.Pos.Api
 dotnet run
 ```
 
-API şu adreste çalışacak: `http://localhost:5218`  
-Swagger: `http://localhost:5218/swagger`
+React uygulamasını yerel çalışan pakete bağlamak için:
 
-#### 2. Frontend Kurulumu
-
-```bash
-cd Chd.Pos.Web
+```powershell
+cd chd.pos.web
 npm install
 npm run dev
 ```
 
-Frontend şu adreste çalışacak: `http://localhost:3000`
+## Proje yapısı
 
-## 🚀 Kullanım
+- `Chd.Pos.Api`: API, metadata ve CRUD uç noktaları.
+- `chd.pos.web`: React arayüzü; form ve tabloları API'den gelen metadata'ya göre oluşturur.
+- `Chd.Pos.Core`: iş modelleri ve DTO'lar.
 
-### 1. Web Arayüzü
+## Geliştirme ortamı
 
-Tarayıcıda `http://localhost:3000` adresine gidin:
+- .NET 8 SDK
+- Node.js 18 veya üzeri
+- PostgreSQL ve Redis için Docker Desktop
 
-1. **Products**: Ürün ekleme, düzenleme, silme
-2. **Categories**: Kategori yönetimi
-3. **Customers**: Müşteri bilgileri
-4. **Suppliers**: Tedarikçi yönetimi
+Günlük kullanımda `Chd.Demo.Launcher` projesini başlatıp **Chd Auto UI** seçeneğini açın. Elle başlatma adımları yukarıdaki [Elle başlatma](#elle-başlatma) bölümündedir.
 
-### 2. API Kullanımı
+## Kullanım
 
-#### Metadata Endpoint
+Arayüzü `http://localhost:4000` adresinde açın. Ürün, kategori, müşteri ve tedarikçi kayıtlarını ekleyip düzenleyebilir, silebilir ve listelerde arama yapabilirsiniz. Form alanları ve tablo sütunları API'nin yayımladığı metadata'ya göre oluşur.
+
+## API uç noktaları
+
+### Metadata uç noktası
 
 ```bash
 # Tüm entity metadata'larını getir
@@ -127,7 +89,7 @@ curl http://localhost:5218/api/metadata
 curl http://localhost:5218/api/metadata/ProductDto
 ```
 
-#### Products CRUD
+### Ürün uç noktaları
 
 ```bash
 # Tüm ürünleri getir
@@ -163,7 +125,7 @@ curl -X PUT http://localhost:5218/api/products/1 \
 curl -X DELETE http://localhost:5218/api/products/1
 ```
 
-## 📊 Veritabanı Şeması
+## Veritabanı şeması
 
 ```sql
 -- Products (Ürünler)
@@ -224,7 +186,7 @@ CREATE TABLE "SaleItems" (
 );
 ```
 
-## 🎨 DTO Örnekleri
+## DTO örnekleri
 
 ### ProductDto
 
@@ -265,7 +227,7 @@ public class ProductDto
 }
 ```
 
-## 🔧 Yapılandırma
+## Yapılandırma
 
 ### appsettings.json
 
@@ -326,7 +288,7 @@ app.MapControllers();
 app.Run();
 ```
 
-## 🧪 Test Senaryoları
+## Örnek kullanım senaryoları
 
 ### 1. Ürün Ekleme
 
@@ -370,44 +332,35 @@ curl -X POST http://localhost:5218/api/sales \
   }'
 ```
 
-## 📈 Performans
+## Performans
 
-- **API Yanıt Süresi**: < 100ms (ortalama)
-- **Veritabanı Sorguları**: EF Core ile optimize edilmiş
-- **Frontend Rendering**: Büyük veri setleri için virtual scrolling
-- **Eşzamanlı Kullanıcılar**: 100+ (test edildi)
+Bu README'de sabit yanıt süresi veya eşzamanlı kullanıcı sayısı iddiasında bulunmuyoruz. Sonuçlar kullanılan donanıma, veri miktarına ve çalışma ortamına bağlıdır; yük testi için depodaki `Chd.LoadTests` projesini kullanın.
 
-## 🛠️ Teknolojiler
+## Kullanılan teknolojiler
 
-### Backend
+### Sunucu tarafı
 - .NET 8.0
 - ASP.NET Core Web API
 - Entity Framework Core 8.0.11
 - PostgreSQL (Npgsql 8.0.11)
-- Chd.AutoUI Framework
-- Chd.AutoUI.EF (Generic Repository)
+- Chd.AutoUI ve Chd.AutoUI.EF
 
-### Frontend
+### Arayüz
 - React 18.2.0
 - TypeScript 5.3.3
 - Vite 5.1.5
 - Axios 1.6.7
 - React Router 6.22.0
 
-### DevOps
+### Dağıtım ve izleme
 - Docker (PostgreSQL container)
 - Swagger/OpenAPI
 
-## 🐛 Sorun Giderme
+## Sorun giderme
 
-### Migration Hatası
+### Veritabanı güncelleme hatası
 
-```bash
-dotnet ef database drop -f
-dotnet ef migrations remove
-dotnet ef migrations add InitialCreate
-dotnet ef database update
-```
+Önce API'nin kullandığı bağlantı dizesini ve veritabanı sunucusunun durumunu doğrulayın. Ardından hata iletisindeki migration adımını inceleyin. Veritabanını silip yeniden oluşturmak mevcut verileri kaybettirebilir; bu işlemi yalnızca geliştirme veritabanında ve yedek aldıktan sonra yapın.
 
 ### Port Çakışması
 
@@ -426,11 +379,11 @@ Program.cs'de CORS yapılandırmasını kontrol edin:
 app.UseCors();
 ```
 
-## 📝 Lisans
+## Lisans
 
 MIT License
 
-## 🤝 Katkıda Bulunma
+## Katkıda bulunma
 
 1. Fork yapın
 2. Feature branch oluşturun
@@ -438,16 +391,6 @@ MIT License
 4. Push edin
 5. Pull Request açın
 
-## 🔗 İlgili Projeler
+## İngilizce sürüm
 
-- [Chd.AutoUI](../Chd.AutoUI) - Metadata Framework
-- [Chd.AutoUI.EF](../Chd.AutoUI.EF) - Generic Repository
-- [Chd.StockTracking](../Chd.StockTracking.Api) - Stok Takip Demo
-
-## 📞 İletişim
-
-**CHD Framework Team**
-
----
-
-**English version:** [README.md](README.md)
+Uygulamanın İngilizce açıklaması için [README.md](README.md) dosyasına bakın.

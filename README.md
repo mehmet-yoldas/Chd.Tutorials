@@ -1,4 +1,6 @@
-# CHD Examples
+# CHD Tutorials
+
+[Read this page in Turkish](README.tr.md)
 
 **Working examples for reducing infrastructure code and shipping safer, faster .NET business applications with CHD libraries.**
 
@@ -131,7 +133,7 @@ cd Chd.Coordination.Examples
 dotnet run
 ```
 
-The same calls are covered by `dotnet test` in `Chd.UnitTest`. The full lesson is [Docs/Chd.Coordination.md](./Docs/Chd.Coordination.md).
+The same calls are covered by `dotnet test` in `Chd.UnitTest`. Run the [English coordination examples](./Chd.Coordination.Examples/README.md) to try the library.
 
 ## Chd.Mapping.Roslyn
 
@@ -189,15 +191,7 @@ These operators are generated during the build and invoked directly at runtime, 
 
 A calculated field is one expression. `[MapProperty("Price * (Tax + 100) / 100 - Discount")]` with `Price = 100`, `Tax = 18`, and `Discount = 2` is `116`.
 
-The lesson, with installation, lists, and compiler errors:
-
-- [English](./Docs/Chd.Mapping.md)
-- [Türkçe](./Docs/Chd.Mapping.tr.md)
-
-The AutoMapper comparison, kept separate from the lesson:
-
-- [English](./Docs/Chd.Mapping.Comparison.md)
-- [Türkçe](./Docs/Chd.Mapping.Comparison.tr.md)
+For installation, collection mapping, and compiler diagnostics, see the [Chd.Mapping guide](./Docs/Chd.Mapping.md). The AutoMapper measurements and comparison are covered separately in the [English comparison](./Docs/Chd.Mapping.Comparison.md).
 
 Run the measured sample in Release:
 
@@ -303,14 +297,9 @@ This sample's PostgreSQL listens on port 3333. `SchemaChanges1` creates the tabl
 
 [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) stores the drawn tree and, on each running request, the copy of that tree from the moment the request opened. The service names an action. The engine takes the matching transition, runs the guard, and runs the handler. The general manager changes the path in Designer. Save writes the database. A request already on the path keeps its own copy.
 
-The lesson, including when to use it and what a later change costs:
+For the general benefits and operating model, read the [Chd.Workflow guide](./Docs/Chd.Workflow.md). For the code-level comparison of the same purchase flow, see the [English Before/After comparison](./Docs/Chd.Workflow.Purchasing.md). Menu 3 is `Chd.Purchasing`: `Route` chooses the next status. Menu 4 is `Chd.Purchasing.Workflow`: the same screens, and the stored tree chooses the step. Choose General Manager and open Designer.
 
-- [Türkçe](./Docs/Chd.Workflow.tr.md)
-- [English](./Docs/Chd.Workflow.md)
-
-The purchase code before and after is [Türkçe](./Docs/Chd.Workflow.Purchasing.tr.md). Menu 3 is `Chd.Purchasing`: `Route` chooses the next status. Menu 4 is `Chd.Purchasing.Workflow`: the same screens, and the stored tree chooses the step. Choose General Manager and open Designer.
-
-Set `Chd.Demo.Launcher` as the startup project, press F5, and choose Workflow. The screen opens at http://localhost:5088. Sample notes are [Workflow/Chd.Workflow.Sample/README.md](./Workflow/Chd.Workflow.Sample/README.md).
+Set `Chd.Demo.Launcher` as the startup project, press F5, and choose Workflow. The separate playground opens at http://localhost:5088; setup and workflow concepts are covered in the [English Chd.Workflow guide](./Docs/Chd.Workflow.md).
 
 ## Chd.AutoUI
 
@@ -338,10 +327,7 @@ The React package is [@mehmetyoldas/chd-auto-ui-react](https://www.npmjs.com/pac
 
 Set `Chd.Demo.Launcher` as the startup project, press F5, and choose Chd Auto UI. The screen opens at http://localhost:4000.
 
-The POS sample is the full write-up:
-
-- [English](./Chd.Pos.Api/README.md)
-- [Türkçe](./Chd.Pos.Api/README.tr.md)
+For the full POS sample, see the [English guide](./Chd.Pos.Api/README.md).
 
 ## License
 

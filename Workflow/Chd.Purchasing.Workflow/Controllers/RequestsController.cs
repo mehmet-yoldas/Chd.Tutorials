@@ -160,5 +160,6 @@ public class RequestsController : ControllerBase
         request.CreatedBy,
         request.CreatedAt,
         request.UpdatedAt,
+        request.WorkflowInstanceId,
         PurchaseApprovalService.ActionsFor(role, request.Status));
 }

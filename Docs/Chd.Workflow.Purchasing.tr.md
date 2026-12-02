@@ -1,67 +1,45 @@
-# Satın alma: yönetici sorar, kod cevap vermez
+# Satın alma onayı: kural kodda mı, düzenlenebilir akışta mı?
 
-[Kütüphane](./Chd.Workflow.md) · [English](./Chd.Workflow.Purchasing.md)
+Bu karşılaştırmada aynı satın alma sürecinin iki sürümü var. **Workflow Before** uygulamasında `Route`, talep alanlarına ve mevcut duruma bakarak sonraki onay adımını C# koşullarıyla seçer. **Workflow After** uygulamasında servis eylemi ve talep verisini Chd.Workflow motoruna gönderir; motor hedef adımı veritabanında saklanan tanımdan belirler.
 
-Aynı ekranın iki kodu var. Menü 3’te sırayı `Route` seçer. Menü 4’te submit, approve, reject ve revise motordan bir adım ister. Kayıt metodu, motorun vardığı düğümü yazar. Bu sayfa o farkın neden önemli olduğunu anlatır.
+Bu ayrım, kural değiştiğinde önem kazanır. Kodda tutulan yönlendirme büyüdükçe koşulların kopyalarını ve bu karara bağlı geçmiş/ekran davranışlarını birlikte güncellemek gerekir. Workflow sürümünde mevcut adımlar ve geçiş koşulları Designer'dan düzenlenebilir. Yönlendirme kuralı değişikliği için C# kodunu düzenleyip yeni uygulama sürümü yayımlamak gerekmez.
 
-## Toplantı
+Arayüze taşınan bütün iş mantığı değildir: talep doğrulama, veritabanı güncelleme ve diğer yan etkiler uygulama kodunda kalır. Designer, uygulamanın sağladığı alan ve eylemler arasındaki **adım sırasını ve koşullu yönlendirmeyi** değiştirir.
 
-Genel müdür şunu söyler: “IT ve 15.000’in üstü güvenliğe gitsin. Yurt dışıysa tutar küçük olsa da finans görsün. Satışın küçük ve acil olmayan işi müdürde bitsin. 40.000 ve yurt dışı uyuma uğrasın.”
+After uygulamasında **General Manager** rolünü seçin, **Designer**'ı açın ve bir geçiş koşulunu değiştirin. Her iki uygulamanın arayüz ve API adresleri aşağıdaki çalıştırma tablosunda.
 
-Siz `Route` metodunu açarsınız. Yönetici yanınızdadır. İkiniz de aynı ekrana bakarsınız. O, cümlelerini görür. Siz, iç içe `if` görürsünüz. İlk uyan dal kazanır. Altta duran doğru cümle, üstteki başka bir dal yüzünden hiç çalışmayabilir. Bunu anlatmak için metodu baştan, tutarı ve bayrakları aklınızda tutarak okursunuz.
+[Kütüphane ve çalışma modeli](./Chd.Workflow.tr.md)
 
-Toplantı bittiğinde ikiniz de emin olmazsınız. Yönetici kuralı söylemiştir. Siz hangi satırın kazandığını henüz kuramamışsınızdır. Değişiklik bir cümleydi. İş, bir okuma oldu.
+## Before: karar ağacı uygulama kodunda
 
-## Kod sizi neye zorlar
+Satın alma talebi IT kategorisindeyse ve tutarı eşik değeri aşıyorsa güvenlik onayına gidebilir; departman, uluslararası alım veya acil olma durumu da sonraki adımı etkileyebilir. Before sürümünde bu kararlar `Route` metodundaki sıralı koşullarla verilir. Hangi koşulun önce geldiği sonucu değiştirebildiğinden kuralı düzenlemek yalnızca bir eşiği bulup değiştirmek değildir.
 
-`Route` bir sonraki sandalyeyi seçer. Tutar, departman, kategori, aciliyet, yurt dışı ve revizyon her biri yeni bir dal açar. Satırların sırası politikadır. 15.000 ile 25.000 yer değiştirirse alttaki dallar başka talebi alır. Derleyici bunu hata saymaz.
+`Explain` benzer koşulları geçmiş notunu oluşturmak için tekrarlar; arayüz de durum ve rolleri kendi mantığıyla yorumlar. Aynı karar farklı yerlerde tutulduğunda bir yerde güncellenip diğerinde unutulabilir. Böyle bir durumda talep doğru adımda olsa bile geçmiş açıklaması veya ekran yanlış bilgi verebilir.
 
-Aynı karar geçmiş notu için bir kez daha yazılır. “Revize ve 10.000 üstü finansa döner” cümlesi, yukarıdaki bir `if` ile aynı koşuldur. Biri değişip diğeri kalırsa not, talebin gitmediği yeri anlatır.
+Bu yapıda yönlendirme kuralını değiştirmek için:
 
-Ekran yolu kendi listesinde tutar. Yeni bir sandalye (uyum) enum değeri, etiket, gelen kutusu süzgeci ve rapor kolonu demektir. Üç yer anlaşana kadar süreç yarım değişmiştir.
+- İlgili `Route` koşullarını bulup doğru öncelikle düzenlemek,
+- Geçmiş açıklamasında veya ekranda yinelenen kararları eşitlemek,
+- Etkilenen senaryoları sınamak,
+- Değişikliği yeni uygulama sürümüyle yayımlamak gerekir.
 
-Bu demoda dağılma henüz bir servisin içindedir. `Route` altmış satırı geçer. Notu üreten metot aynı kararı bir kez daha kurar. Gerçek bir satın alma, izin veya destek sürecinde aynı dallar servislere, ekranlara ve raporlara yayılır. “Bu talep neden genel müdüre gitti?” sorusu, o satırların tamamını gerçek tutar ve bayraklarla okumaktır. Karmaşık bir şirkette bu okuma binlerce satıra çıkar.
+Yeni bir onay adımı eklemek rol ve ekran tarafını da etkileyebilir. Ayrıca devam eden taleplerin eski mi yeni mi kuralla tamamlanacağı uygulama davranışı olarak ayrıca ele alınır.
 
-## Değişiklik neden zordur
+## After: aynı karar saklanan tanımdan
 
-- Kuralın sahibi kodu okumaz. Politikayı sizden ister, sonra sizin okumanızı bekler.
-- Doğru satırı bulmak, metodu kazanan dala kadar izlemektir. Arama yetmez. Sıra önemlidir.
-- Eşiği değiştirmek derleme, sınama ve yayım demektir. Yönetici bir sayının yerini değiştirmek için sürüme kalır.
-- Yoldaki talepler ile yeni kural aynı metodun içindedir. Eski talebin eski kuralda kalmasını istiyorsanız onu da siz yazarsınız. Genellikle yazılmaz. Metot tek kopyadır.
-- Sınama bir matristir: departman, tutar, yurt dışı, aciliyet, revizyon, bulunulan durum. Her göz bir çağrıdır. Matrisi akılda kurmak, kodu okumaktır.
-- Yeni bir onaycı bir durum, bir rol kontrolü, bir ekran ve bir rapordur. Atlama da öyledir.
-- Süreci bilen kişi izne çıkınca süreç donar. Cevap `Route`’un içindedir ve orada değildir.
-- Yöneticiyle birlikte okuduğunuz şey, onun değiştirebildiği bir resim değildir. Ticket açılır. Siz planlarsınız. Kural bekler.
+Ekran `submit`, `approve`, `reject` veya `revise` gibi eylemleri göndermeye devam eder. Servis talep verisini motora iletir, ancak hedef adımı C# içinde seçmez. Motor, ilgili eyleme ait geçişleri `Order` sırasıyla değerlendirir ve koşulu sağlayan ilk geçişi uygular. Uygun geçiş bulunmazsa işlem reddedilir.
 
-## Sonraki kod neyi bırakır
+Örneğin IT alımlarının hangi tutardan sonra güvenlik onayına gideceği Designer'daki koşulda tanımlıdır. Yetkili kullanıcı bu eşiği değiştirip kaydeder; yalnızca yönlendirme kuralı değişiyorsa uygulama koduna veya yeni sürüme ihtiyaç yoktur.
 
-Ekran yine submit, approve, reject ve revise çağırır. Servis talebi kaydeder. Tutarı, departmanı, kategoriyi, aciliyeti, yurt dışını ve revizyonu motora verir. Sonraki sandalyeyi seçmez.
+Yeni talepler güncel tanımla başlar. Açık talepler oluşturuldukları andaki tanım kopyasıyla (`DefinitionSnapshot`) devam eder. Talep satırını ve işlem geçmişini güncelleyen handler uygulamada kalır; motorun seçtiği `context.TargetNode` değerini kullanır. Aynı hedef seçimi için servis ve geçmiş notunda ikinci bir koşul ağacı tutulmaz.
 
-Motor, aynı eylemin oklarını `Order` ile yürür. Koşulu boş olan ya da koşulu tutan ilk oku alır. Boş koşul kalan durumdur ve sonda durur. Hiçbiri tutmazsa eylem reddedilir.
+Designer, uygulamanın tanıttığı alan ve eylemler arasındaki yönlendirmeyi değiştirir. Yeni bir alan, doğrulama, entegrasyon veya yan etki gerekiyorsa geliştirici kodu günceller.
 
-“IT ve 15.000 ya da yurt dışı güvenliğe gider” cümlesi, satın alma düğümünden çıkan bir oktur. Koşul okun üzerindedir: `category == 'IT' AND (amount >= 15000 OR isInternational == true)`. Yönetici çizginin üzerine gelir, koşulu okur. Çizgiye basar, o okun koşulunu düzenler. 15.000’i 20.000 yapar, Save’e basar. Veritabanı yeni tanımı alır. Derleme yoktur.
+## Designer'da kuralı deneyin
 
-Yoldaki talep, açıldığı andaki tanımın kopyasını taşır. Yeni çizim sonraki talebe geçer. Bunu yöneticiye metodun içinden istisna yazmadan söylersiniz.
+Workflow After uygulamasında **General Manager** rolünü seçin. Rol listesinin yanında görünen **Designer**'ı açın, satın alma adımından çıkan geçişi seçin ve koşulunu düzenleyip kaydedin. Örneğin IT alımlarının güvenlik onayına gideceği tutar eşiğini değiştirin. Yeni bir talep oluşturarak değişikliğin yönlendirmeye yansıdığını görebilirsiniz.
 
-Kayıt metodu durur. Motorun vardığı düğümü `context.TargetNode` üzerinden okur ve geçmiş satırını ona göre yazar. Not ile yol ayrı koşullar kurmaz. Yol oktur. Not, varılan düğümdür.
-
-Yeni bir olgu (“çerçeve sözleşme”) hâlâ bir alandır. Servis onu yazar, koşul onu görür. Sandalye ve eşik okta kalır.
-
-## Yöneticiyle aynı resme bakmak
-
-İkiniz Designer’da aynı ağaca bakarsınız. O, sandalyeyi görür. Siz, kaydedilecek koşulu görürsünüz. “Bu ok finansa gidiyor, çünkü yurt dışı ve 40.000” cümlesi bir `if`’in yeri değil, çizginin üzerindeki koşuldur.
-
-Ağaç kalabalıklaşırsa görünüm değişir. Tree adımları satırlara dizer. Radial onları halkalara yayar. Custom’da düğümü sürükleyip bırakırsınız. Yakınlaştırma aynı çubuktadır.
-
-Rol düğümdedir. O listede olmayan kişi eylemi görmez ve geçiş reddedilir. Onay hâlâ tek düğmedir. Ayrım, o düğmeden çıkan okların koşulundadır.
-
-## Paket ne verir
-
-[Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) tanımı, çalışan kopyayı, geçmişi ve ok seçimini saklar. [qp-workflow-react](https://www.npmjs.com/package/qp-workflow-react) ekranı verir: tasarımcı, gelen kutusu, çalıştırıcı, form ve e-posta ayarı. Ekranını yazmak istemeyen uygulama bunları alır.
-
-Bu örnek kendi Request, Inbox ve detayını yazdı. Menü 3 ile menü 4 aynı uygulamayı göstermek içindir. Paketin hazır ekranları durur. Bir sonraki süreç (izin, destek) ikinci bir `Route` metodu açmaz. Aynı motor, aynı tasarımcı.
-
-Geliştirici yan etkiyi bir kez yazar: kaydı düşmek, alanları vermek. Organizasyon şemasının editörü olmaktan çıkar. Politika tanımın sürümündedir. `Route`’un git geçmişinde değildir.
+Chd.Workflow iş akışı tanımını, çalışan talepleri ve işlem geçmişini yönetir. Ekrandaki Designer, gelen kutusu ve talep adımı satın alma demosunun parçasıdır. Yetkilendirme, talep kaydı ve diğer iş yan etkileri uygulama kodunda kalır; süreç sahibi yalnızca uygulamanın tanımladığı adım ve koşulları değiştirir.
 
 ## Önceki kod
 
@@ -183,7 +161,7 @@ public Task RecordReject(WorkflowActionContext context) => Record(context, "Reje
 public Task RecordRevise(WorkflowActionContext context) => Record(context, "RevisionRequested", true);
 ```
 
-Rol listesinden **General Manager** seçilir. Request ve Inbox’un yanında **Designer** durur.
+Rol listesinden **General Manager** seçildiğinde Request ve Inbox sekmelerinin yanında **Designer** görünür.
 
 ```tsx
 {role === 'GeneralManager' && <NavLink to="/design">Designer</NavLink>}
@@ -200,17 +178,15 @@ Rol listesinden **General Manager** seçilir. Request ve Inbox’un yanında **D
 />
 ```
 
-## Çalıştır
+## Demoyu çalıştırın
 
-Başlangıç projesi olarak `Chd.Demo.Launcher` seçilip F5’e basılır.
+Visual Studio'da `Chd.Demo.Launcher` projesini başlangıç projesi yapıp F5'e basın. Aynı satın alma sürecinin iki seçeneği menüdedir:
 
-| Menü | Ekran | API | Ne gösterir |
+| Menü seçeneği | Arayüz | API | Akış kararı |
 |---|---|---|---|
-| 3. Workflow Before Implementing Demo | http://localhost:3337 | http://localhost:3336 | `Chd.Purchasing`. SQLite. Sonraki durumu `Route` seçer. |
-| 4. Workflow After Implementing Demo | http://localhost:3339 | http://localhost:3338 | `Chd.Purchasing.Workflow`. PostgreSQL veritabanı `chd_purchasing_workflow`. Aynı ekranlar. Sırayı kayıtlı ağaç seçer. |
+| **3. Workflow Before Implementing Demo** | http://localhost:3337/ | http://localhost:3336/ | `Chd.Purchasing`; `Route` içindeki C# koşulları; SQLite |
+| **4. Workflow After Implementing Demo** | http://localhost:3339/ | http://localhost:3338/ | `Chd.Purchasing.Workflow`; PostgreSQL'deki `chd_purchasing_workflow` tanımı |
 
-Menü 4 için Docker Desktop açık olmalıdır. Menü 3 Docker kullanmaz.
+Before demosu Docker gerektirmez. After için Docker Desktop açık olmalıdır; PostgreSQL veritabanı launcher tarafından hazırlanır.
 
-Menü 4’te General Manager seçilir. Designer, rol listesinin yanında açılır. Çizginin üzerine gelince o okun koşulu görünür. Çizgiye basınca o okun koşul editörü açılır. Save, tanımı veritabanına yazar.
-
-Aynı satın alma için iki menü açılır. Sunucu alımı yine IT güvenlik, finans, uyum ve genel müdürden geçer. Menü 3’te bu yürüyüş `Route`’un döndürdüğü durumdur. Menü 4’te kayıtlı ağaçtaki geçerli düğümdür.
+After uygulamasında **General Manager** rolünü seçin ve **Designer**'ı açın. Satın alma adımından çıkan geçişi seçip koşulu düzenleyin; `Save` tanımı veritabanına yazar. Ardından yeni bir taleple değişen yönlendirmeyi sınayın. İki uygulama aynı satın alma senaryosunu gösterir: Before hedef durumu `Route` metodundan, After ise saklanan tanımdan alır.

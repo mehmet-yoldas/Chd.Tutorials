@@ -1,6 +1,6 @@
 ﻿# Chd.Pos.Web.Local.Npm – React Frontend for the POS Demo
 
-A minimal React application for testing the [@mehmetyoldas/chd-auto-ui-react](https://www.npmjs.com/package/@mehmetyoldas/chd-auto-ui-react) npm package with the [Chd.Pos.Api](https://github.com/mehmet-yoldas/Chd.Examples/tree/master/Chd.Pos.Api) backend.
+A minimal React application for testing the [@mehmetyoldas/chd-auto-ui-react](https://www.npmjs.com/package/@mehmetyoldas/chd-auto-ui-react) npm package with the [Chd.Pos.Api](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Chd.Pos.Api) backend.
 
 ---
 
@@ -27,7 +27,7 @@ The app connects to `Chd.Pos.Api`, fetches all entity metadata on load, and rend
 ## ⚙️ Requirements
 
 - Node.js 18+
-- [Chd.Pos.Api](https://github.com/mehmet-yoldas/Chd.Examples/tree/master/Chd.Pos.Api) running on `http://localhost:5218`
+- [Chd.Pos.Api](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Chd.Pos.Api) running on `http://localhost:5218`
 
 ---
 
@@ -102,8 +102,8 @@ Chd.Pos.Web.Local.Npm/
 |---|---|
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | .NET package behind the metadata API |
 | [chd-auto-ui-react](https://www.npmjs.com/package/@mehmetyoldas/chd-auto-ui-react) | The npm package being tested here |
-| [AutoUI Demo](https://github.com/mehmet-yoldas/Chd.Examples/tree/master/Chd.Pos.Api) | Backend API this app connects to |
-| [All Demo Projects](https://github.com/mehmet-yoldas/Chd.Examples) | All CHD examples, benchmarks and test projects |
+| [AutoUI Demo](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Chd.Pos.Api) | Backend API this app connects to |
+| [CHD Tutorials](https://github.com/mehmet-yoldas/Chd.Tutorials) | All CHD tutorials, benchmarks, and test projects |
 
 ---
 

@@ -32,6 +32,7 @@
     <File Path="Docs/Chd.Mapping.tr.md" />
   </Folder>
   <Folder Name="/Docs/Workflow/">
+    <File Path="Docs/Chd.Workflow.md" />
     <File Path="Docs/Chd.Workflow.Purchasing.md" />
     <File Path="Docs/Chd.Workflow.Purchasing.tr.md" />
     <File Path="Docs/Chd.Workflow.tr.md" />
@@ -46,6 +47,7 @@
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="README.md" />
+    <File Path="README.tr.md" />
   </Folder>
   <Folder Name="/WorkflowDemo/" />
   <Folder Name="/WorkflowDemo/AfterImplementing/">

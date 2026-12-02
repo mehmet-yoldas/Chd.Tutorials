@@ -1,6 +1,6 @@
-# Chd.Workflow
+# Chd.Workflow: From changing code paths to editable process rules
 
-[Türkçe](./Chd.Workflow.md)
+[Turkish version](./Chd.Workflow.Purchasing.tr.md)
 
 [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) stores a definition and the running copy of a piece of work. The definition is the tree drawn in Designer. A node is a step: purchase, finance, compliance, general manager. A transition is an action: submit, approve, reject, revise. The transition's target is the next node. `AllowedRoles` on the node says who may act on that step.
 
@@ -8,17 +8,23 @@ Each request is an instance. The instance carries the definition as it was when 
 
 The screen is in [qp-workflow-react](https://www.npmjs.com/package/qp-workflow-react). `TreeDesigner` draws the tree. `WorkflowInbox` lists the work waiting on a role. `WorkflowRunner` opens the form and the actions of the current node.
 
-The two shapes of the purchase code are on this page, under [The code before](#the-code-before).
+The two shapes of the purchase code are on this page, under [The code before](#the-code-before). The running Before/After demo is at `http://localhost:3339/` for the workflow version.
 
-## What it is for
+## The value is not limited to purchase approvals
 
-The service does not return the next status. It passes an action name and the request fields to `TransitionAsync`. Several arrows may share that action. The engine walks them by `Order` and takes the first whose condition is empty or true. An empty condition is the remaining case and belongs last. Then the transition's action handler runs.
+Purchase is a concrete example of a broader problem: changing business processes are often encoded as long conditional paths inside an application. Menu 3 puts that logic in `Route`; `Explain` repeats conditions to describe the history, and the screen keeps its own understanding of status and roles. In a larger system, answering "why did this request go there?" can mean reading hundreds of lines across multiple layers.
+
+Menu 4 removes the routing branches from the service. The application sends an action and the request data to `TransitionAsync`; the engine reads the stored definition and chooses the next node. The transition handler records the business side effect, but it does not calculate the route. The service becomes easier to follow, and the same decision is no longer reimplemented in routing code and history explanations.
+
+A process owner can edit and save a route in Designer without tracing the application code or shipping a code release for that policy change. Validation, persistence, payments, and other business side effects remain in the application. Chd.Workflow moves the **process sequence and conditional routing policy** to an editable definition; it does not move all business logic into a screen.
+
+The service passes an action name and the request fields to `TransitionAsync`. Several transitions may share that action. The engine evaluates them by `Order` and selects the first whose condition is empty or true. An empty condition is the fallback and belongs last. Then the transition's action handler runs.
 
 `[WorkflowAction]` is for a step written for the workflow. `[WorkflowLegacyAction]` is for a method that already exists. The method signature stays, and the method appears in the designer's list. The handler reads the node the engine reached from `WorkflowActionContext.TargetNode` and writes the row for that node.
 
-Approve writes the history. The arrow on the tree is the order. The business layer conducts: it names the action. Which chair enters is the saved tree.
+The application submits an action and its business data. The workflow definition selects the next step. The handler records the business change and history. The UI shows the current step and the actions available to the current role.
 
-The screen keeps no step list of its own. The detail draws the tree stored with the request and marks the current node. The manager opens the same picture in Designer.
+Each running request keeps the definition snapshot it started with. The detail screen can show that same definition and highlight the current node; a process owner edits the current definition in Designer.
 
 ## When to use it
 
@@ -26,40 +32,23 @@ Use it when the next step depends on a role, an amount, a department, a category
 
 A record that one person owns, that never branches, and that nobody will change later stays a status field. Chd.Workflow is for the work whose order itself will change. Purchase, leave, and support are that work.
 
-## A manager asks, and the code cannot answer
+## What the hard-coded version requires
 
-The general manager says: “IT above 15.000 goes to security. International goes to finance even when the amount is small. A small, non-urgent sales request ends with the department manager. 40.000 and international stops at compliance.”
+The Before implementation chooses the next status in `Route`, a method of more than 60 lines with branches for amount, department, category, urgency, international purchases, and revisions. The order of the conditions matters, but the compiler cannot identify a rule that is in the wrong order.
 
-You open `Route`. The manager sits beside you. You are both looking at the same screen. They hear their sentences. You see nested `if`s. The first match wins. A true sentence further down never runs, because an earlier branch already returned. Explaining that means reading the method from the top, holding the amount and the flags in your head.
+`Explain` then repeats many of those decisions to produce the history text. The screen also maintains its own status and role behavior. A change to a threshold or approval step therefore requires tracing the routing logic and keeping the history, screen, and tests consistent. In a larger application, those decisions can be spread across hundreds of lines and several services.
 
-The meeting ends with neither of you sure. They stated the policy. You have not yet built which line wins. The change was a sentence. The work became a reading.
+## What changes in the workflow version
 
-## What the code forces on you
+The process owner can see the steps and conditions in Designer and change a route there. A threshold change no longer requires finding the corresponding `if`, updating a duplicate condition in the history method, rebuilding, and deploying the application. New requests use the saved definition; existing requests keep the definition snapshot they started with.
 
-`Route` chooses the next chair. Amount, department, category, urgency, an international flag, and a revision each open another branch. The order of the lines is the policy. Swap 15.000 and 25.000 and the branches underneath take a different request. The compiler does not call that an error.
+This does not remove application responsibilities. Validation, persistence, payment operations, and other side effects stay in code. The workflow definition owns the sequence of steps and conditional routing; the application invokes actions and handles their business effects.
 
-The same decision is written again for the history note. “A revision of 10.000 or more returns to finance” builds the same condition as one `if` above. Change one and leave the other, and the note describes a destination the request never reached.
+## The application code after the change
 
-The screen keeps the path in its own list. A new chair (compliance) is an enum value, a label, an inbox filter, and a report column. Until the three agree, the process is half changed.
+The screen still calls submit, approve, reject, and revise. The service still saves the request and passes its fields to the engine; it no longer selects the next status. That routing logic has moved out of the service, which is why the application code is shorter and easier to follow.
 
-In this demo the spread is still inside one service. `Route` runs past sixty lines. The method that writes the note builds the same decision again. In a real purchase, leave, or support process those branches spread across services, screens, and reports. “Why did this request reach the general manager?” means reading all of those lines with the real amount and flags. In a complex company that reading runs to thousands of lines.
-
-## Why a change is hard
-
-- The owner of the rule does not read code. They ask you for the policy, then wait while you read.
-- Finding the right line means tracing the method until a branch wins. Search is not enough. Order matters.
-- Moving a threshold is a build, a test, and a release. The manager waits for a version to move a number.
-- Requests already on the path and the new rule share one method. Keeping the old request on the old rule is something you have to write. Usually you do not. The method is the only copy.
-- The test is a matrix: department, amount, international, urgent, revision, current status. Each cell is a call. Holding the matrix in your head is reading the code.
-- A new approver is a status, a role check, a screen, and a report. Skipping a chair is the same work.
-- When the person who knows the process is away, the process is frozen. The answer is inside `Route`, and it is not there.
-- What you read together is not a picture the manager can change. A ticket is opened. You schedule it. The rule waits.
-
-## What the later code leaves behind
-
-The screen still calls submit, approve, reject, and revise. The service still saves the request. It passes amount, department, category, urgency, international, and revision to the engine. It does not choose the next chair.
-
-The engine walks the arrows of that action by `Order`. It takes the first whose condition is empty or true. An empty condition is the remaining case and belongs last. If none match, the action is rejected.
+For an action, the engine evaluates its transitions in `Order` and selects the first whose condition is empty or true. An empty condition is the fallback and belongs last. If no transition matches, the action is rejected.
 
 “IT, and 15.000 or international, goes to security” is an arrow leaving the purchase node. The condition sits on the arrow: `category == 'IT' AND (amount >= 15000 OR isInternational == true)`. The manager hovers the line and reads it. They click the line and edit that arrow. They change 15.000 to 20.000 and press Save. The database takes the new definition. There is no build.
 
@@ -96,34 +85,18 @@ The developer writes the side effect once: record the row, pass the fields. They
 5. `ActionHandler` runs. In the purchase demo this is the record method marked with `[WorkflowLegacyAction]`.
 6. The current node becomes the target, and a history row is written.
 
-## Run
+## Run the Before / After comparison
 
-Set `Chd.Demo.Launcher` as the startup project, press F5, and choose Workflow. The API and the screen open together at http://localhost:5088. Docker has to be running. When PostgreSQL is missing, the sample starts `postgres:16` and creates the `chd_workflow_sample` database.
+Set `Chd.Demo.Launcher` as the startup project, press F5, and choose one of the two purchase demos:
 
-| Piece | Path | Address |
-|---|---|---|
-| API | `Workflow/Chd.Workflow.Sample` | http://localhost:5088 |
-| Swagger | the same process | http://localhost:5088/swagger |
-| Screen | `Workflow/chd-workflow-sample-ui` | http://localhost:5174 |
-
-The API opens with `builder.AddWorkflow`. The sample reads identity from the `X-Workflow-User` and `X-Workflow-Roles` headers.
-
-Three flows are ready to click:
-
-- Leave. An employee enters days and a reason. A manager approves or rejects.
-- Purchase. Amounts under 10.000 go to a manager. 10.000 and above go to finance.
-- Support. High priority goes to a supervisor. The rest goes to operations.
-
-Sample notes: [Workflow/Chd.Workflow.Sample/README.md](../Workflow/Chd.Workflow.Sample/README.md).
-
-The purchase screens before and after workflow are separate menu items. Menu 4 needs Docker.
-
-| Menu | Screen | API | What it shows |
+| Menu | Screen | API | Routing decision |
 |---|---|---|---|
-| 3. Workflow Before Implementing Demo | http://localhost:3337 | http://localhost:3336 | `Chd.Purchasing`. SQLite. `Route` chooses the next status. |
-| 4. Workflow After Implementing Demo | http://localhost:3339 | http://localhost:3338 | `Chd.Purchasing.Workflow`. PostgreSQL database `chd_purchasing_workflow`. The same screens. The stored tree chooses the order. |
+| **3. Workflow Before Implementing Demo** | http://localhost:3337/ | http://localhost:3336/ | C# conditions in `Route` |
+| **4. Workflow After Implementing Demo** | http://localhost:3339/ | http://localhost:3338/ | Workflow definition stored in PostgreSQL |
 
-On menu 4, choose General Manager. Designer sits beside Request and Inbox. The tree fills the area under the header.
+Menu 3 uses SQLite. Menu 4 requires Docker Desktop and uses the `chd_purchasing_workflow` database. Select **General Manager**, open **Designer**, and edit a transition from the purchase node. Save it and test the changed route with a new request.
+
+The separate Workflow playground is menu 1 at `http://localhost:5088/`; it is a different application from the purchase Before/After demo.
 
 ## The code before
 
@@ -268,4 +241,4 @@ Choose **General Manager** in the role list. **Designer** sits beside Request an
 />
 ```
 
-Open both menus on the same purchase. Sunucu alımı still walks IT security, finance, compliance, and the general manager. On menu 3 that walk is the status `Route` returned. On menu 4 it is the current node on the stored tree.
+Open both menus for the same purchase. A server purchase still goes through IT security, finance, compliance, and the general manager. In menu 3, `Route` returns each next status. In menu 4, the stored workflow definition selects the next node.

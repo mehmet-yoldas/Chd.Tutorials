@@ -1,12 +1,14 @@
-# Chd eğitimleri
+# CHD dersleri
 
-Bu klasör Chd kütüphanelerinin dersleridir. Her ders kısa kullanımı ve çalıştırılacak projeyi gösterir.
+Bu klasörde API referansı değil, bir iş problemi ve onu çözmek için çalışan örnek bulunur. Her ders önce neyin değiştiğini gösterir, sonra ilgili projeyi ve sınamaları açar.
+
+Workflow ve satın alma örnekleri özellikle "neden workflow" sorusuna cevap vermek için tasarlanmıştır: aynı talebin çalışan ve çalışmayan iki yaklaşımı yan yana okunabilir.
 
 | Kütüphane | Ne işe yarar | Ders | Çalıştır |
 |---|---|---|---|
-| [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) | Redis üzerinde kilit, idempotency, saga | [Chd.Coordination](./Chd.Coordination.md) | `Chd.Coordination.Examples` |
-| [Chd.Mapping.Roslyn.Advanced](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced) | Derleme sırasında eşleme | [English](./Chd.Mapping.md) · [Türkçe](./Chd.Mapping.tr.md) | `Chd.Mapping.Bechmark` |
-| [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Tanımı ve çalışan işi saklar. Sırayı ağaç seçer | [Türkçe](./Chd.Workflow.md) · [English](./Chd.Workflow.Purchasing.md) · [Kod](./Chd.Workflow.Purchasing.tr.md) | `Workflow/Chd.Workflow.Sample`, menü 3 ve 4 |
+| [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) | Redis ile dağıtık kilit, tekrarlı isteği önleme ve Saga | [Chd.Coordination](./Chd.Coordination.md) | `Chd.Coordination.Examples` |
+| [Chd.Mapping.Roslyn.Advanced](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced) | Derleme sırasında eşleme kodu üretir | [Türkçe rehber](./Chd.Mapping.tr.md) · [İngilizce rehber](./Chd.Mapping.md) | `Chd.Mapping.Bechmark` |
+| [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Değişen iş akışını koda gömmeden tanımlayıp çalıştırır | [Türkçe rehber](./Chd.Workflow.tr.md) · [İngilizce rehber](./Chd.Workflow.md) · [Türkçe satın alma karşılaştırması](./Chd.Workflow.Purchasing.tr.md) · [İngilizce satın alma karşılaştırması](./Chd.Workflow.Purchasing.md) | `Workflow/Chd.Workflow.Sample`, menü 3 ve 4 |
 
 Redis isteyen dersler için:
 

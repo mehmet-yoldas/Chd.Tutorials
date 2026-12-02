@@ -364,7 +364,7 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=...;..."
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | NuGet package providing metadata generation and authentication |
 | [Chd.AutoUI.EF](https://www.nuget.org/packages/Chd.AutoUI.EF) | Generic EF Core repository used in the controllers |
 | [chd-auto-ui-react](https://www.npmjs.com/package/@mehmetyoldas/chd-auto-ui-react) | React package that renders the UI from the metadata |
-| [All Demo Projects](https://github.com/mehmet-yoldas/Chd.Examples) | All CHD examples, benchmarks and test projects |
+| [CHD Tutorials](https://github.com/mehmet-yoldas/Chd.Tutorials) | All CHD tutorials, benchmarks, and test projects |
 
 ---
 
