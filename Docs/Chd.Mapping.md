@@ -8,24 +8,39 @@ This page installs the library and maps one order from end to end. The speed and
 
 ## Contents
 
+- [Clone the repository and run the load test](#clone-the-repository-and-run-the-load-test)
 - [Installation](#installation)
 - [Why Chd.Mapping?](#why-chdmapping)
-- [Define the two types](#define-the-two-types)
+- [Define the DTO and entity](#define-the-dto-and-entity)
 - [Properties with the same name](#properties-with-the-same-name)
-- [A calculated property](#a-calculated-property)
-- [Open the generated code](#open-the-generated-code)
-- [Lists](#lists)
-- [Errors the compiler catches](#errors-the-compiler-catches)
-- [Run the 1,000-item load test](#run-the-1000-item-load-test)
-- [Run the sample](#run-the-sample)
+- [Calculated properties](#calculated-properties)
+- [Inspect the generated code](#inspect-the-generated-code)
+- [Mapping lists](#mapping-lists)
+- [What happens when a name is wrong?](#what-happens-when-a-name-is-wrong)
+- [Sample project and benchmarks](#sample-project-and-benchmarks)
+
+## Clone the repository and run the load test
+
+These optional steps let you run the sample repository and see Chd.Mapping and AutoMapper map 1,000 DTOs in Grafana. You do not need to run the load test to use the library.
+
+1. Clone the repository, then open `Chd.Tutorials.slnx` in Visual Studio:
+
+   ```powershell
+   git clone https://github.com/mehmet-yoldas/Chd.Tutorials.git
+   Set-Location .\Chd.Tutorials
+   ```
+
+2. Start Docker Desktop. The metrics and Grafana dashboard use the monitoring services; if the stack is not running, `Chd.LoadTests` attempts to start it.
+3. In Visual Studio, right-click the `Chd.LoadTests` project and select **Set as Startup Project**.
+4. Select the **Release** configuration in the toolbar and press F5.
+5. Choose **6** from the console menu. The test runs for 20 seconds at each concurrency level: 1, 2, and 4 copies.
+6. Follow the results in the [Grafana Mapping dashboard](http://localhost:3000/d/chd-mapping). NBomber writes reports to the `reports` folder in the repository root.
+
+See the [Comparison](./Chd.Mapping.Comparison.md) page for what the measurements mean and their limitations.
 
 ## Installation
 
-1. Start Docker Desktop. The load-test metrics and Grafana dashboard rely on the monitoring services in Docker; if the stack is not running, the project tries to start it.
-2. In Visual Studio, right-click the `Chd.LoadTests` project and select **Set as Startup Project**.
-3. Select the **Release** configuration in the toolbar and press F5.
-4. Choose **6** from the console menu. The test runs for 20 seconds at each concurrency level: 1, 2, and 4 copies.
-5. Follow the results in the [Grafana Mapping dashboard](http://localhost:3000/d/chd-mapping). NBomber writes reports under the `reports` folder.
+Add the package to your project. You do not need a separate Fody or analyzer package; the source generator and IDE support are included in the NuGet package.
 
 ```bash
 dotnet add package Chd.Mapping.Roslyn
@@ -37,7 +52,7 @@ The attributes live in `Chd.Mapping.Abstractions`.
 using Chd.Mapping.Abstractions;
 ```
 
-There is no service registration in `Program.cs`. There is no line that corresponds to `AddAutoMapper`.
+There is no service registration in `Program.cs` and no `AddAutoMapper`-style line to add.
 
 ## Why Chd.Mapping?
 
@@ -51,7 +66,7 @@ When both types and mapping rules are known at compile time, Chd.Mapping keeps t
 
 The benefit is not just a shorter mapping call: this conversion needs no profile registration or runtime mapper lookup, and supported expression mistakes are visible while editing and at build time. The sections below show the expression syntax and an example diagnostic.
 
-## Define the two types
+## Define the DTO and entity
 
 The source is the type that carries `[MapTo]`. The target is the type passed to that attribute. The source must be `partial`. The generator writes the conversion into that part. Without `partial`, the project does not build. The message says the class must be `partial`.
 
@@ -125,7 +140,7 @@ When `dto` is null, the generated operator returns null. You do not add another 
 
 `Price`, `Tax`, `Discount`, `Name`, `Surname`, and `IsActive` travel unchanged in both directions.
 
-## A calculated property
+## Calculated properties
 
 `[MapProperty]` is a C# expression. The expression sits on the property that receives the value. In this sample the three expressions sit on `OrderDto`. The generator uses them on the conversion whose destination is `OrderDto`, which is `OrderDto back = entity`.
 
@@ -139,7 +154,7 @@ The words in the expression are properties of the other type. Put the caret insi
 
 On `OrderEntity entity = dto` those three attributes are not on `OrderEntity`. In that direction the generator copies the same-named field. To have the calculation written into `entity.NetTotal`, put `[MapProperty]` on the property of `OrderEntity`. The expression still names properties of the other type, `OrderDto`.
 
-## Open the generated code
+## Inspect the generated code
 
 After a build, a `Generated` node appears in the solution. Look for two files:
 
@@ -171,7 +186,7 @@ public static implicit operator OrderDto(OrderEntity entity)
 
 Open the file and read the assignment. If the expression is missing, the attribute is not on the destination property. The mapping is the assignment you see in that file.
 
-## Lists
+## Mapping lists
 
 `[MapTo]` also generates a `Map` extension. You build the list. Each item goes through the same implicit operator.
 
@@ -182,7 +197,7 @@ IEnumerable<OrderEntity> entities = orders.Map();
 
 When `orders` is null, `Map` returns an empty sequence and does not throw. The return type is `IEnumerable`. Call `orders.Map().ToList()` when you need a list.
 
-## Errors the compiler catches
+## What happens when a name is wrong?
 
 IntelliSense suggestions are available while editing a `[MapProperty]` expression. The Roslyn analyzer also marks known errors in the editor, and the generator checks supported expressions and source property names during compilation.
 
@@ -212,15 +227,9 @@ The analyzer reports that `Pricee` is not a property of `OrderEntity` and marks 
 
 This validation does not prove that the business rule produces the intended result; test the calculation as well.
 
-## Run the 1,000-item load test
+## Sample project and benchmarks
 
-`Chd.LoadTests` maps the same 1,000 DTOs to entities with Chd.Mapping and AutoMapper. This scenario is not required to use the library; use it to inspect the load-test run and Grafana dashboard.
-
-If the monitoring stack does not start, check that Docker Desktop is running. See the [Comparison](./Chd.Mapping.Comparison.md) page for measurement details and how to interpret the results.
-
-## Run the sample
-
-The ready types and the BenchmarkDotNet run live in `Chd.Mapping.Bechmark`. `OrderDto` there uses the attributes on this page.
+The sample types and BenchmarkDotNet benchmarks live in `Chd.Mapping.Bechmark`. `OrderDto` there uses the attributes on this page.
 
 ```bash
 cd Chd.Mapping.Bechmark

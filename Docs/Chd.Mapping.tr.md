@@ -8,8 +8,8 @@ Aşağıda paketi ekleyip bir sipariş nesnesini nasıl eşleyeceğinizi görebi
 
 ## İçindekiler
 
+- [Projeyi indirin ve yük testini çalıştırın](#projeyi-indirin-ve-yük-testini-çalıştırın)
 - [Kurulum](#kurulum)
-- [1.000 öğelik yük testini çalıştır](#1000-öğelik-yük-testini-çalıştır)
 - [Neden Chd.Mapping?](#neden-chdmapping)
 - [DTO ile entity'yi tanımlayın](#dto-ile-entityyi-tanımlayın)
 - [Aynı adlı özellikler](#aynı-adlı-özellikler)
@@ -18,6 +18,25 @@ Aşağıda paketi ekleyip bir sipariş nesnesini nasıl eşleyeceğinizi görebi
 - [Listeleri eşleme](#listeleri-eşleme)
 - [Yanlış yazınca ne olur?](#yanlış-yazınca-ne-olur)
 - [Örnek proje ve benchmark](#örnek-proje-ve-benchmark)
+
+## Projeyi indirin ve yük testini çalıştırın
+
+Bu isteğe bağlı adımlar, örnek depoyu indirip Chd.Mapping ile AutoMapper'ın 1.000 DTO eşlemesini Grafana'da görmenizi sağlar. Kütüphaneyi kullanmak için yük testini çalıştırmanız gerekmez.
+
+1. Depoyu klonlayın, ardından `Chd.Tutorials.slnx` dosyasını Visual Studio'da açın:
+
+   ```powershell
+   git clone https://github.com/mehmet-yoldas/Chd.Tutorials.git
+   Set-Location .\Chd.Tutorials
+   ```
+
+2. Docker Desktop'ı başlatın. Metrikler ve Grafana panosu izleme servislerini kullanır; yığın çalışmıyorsa `Chd.LoadTests` başlatmayı dener.
+3. `Chd.LoadTests` projesine sağ tıklayın ve **Set as Startup Project** (Türkçe arayüzde **Başlangıç Projesi Olarak Ayarla**) seçin.
+4. Araç çubuğundan **Release** yapılandırmasını seçip F5'e basın.
+5. Konsol menüsünden **6**'yı seçin. Test 1, 2 ve 4 eşzamanlı kopya seviyelerinde 20'şer saniye çalışır.
+6. Sonuçları [Grafana Mapping panosunda](http://localhost:3000/d/chd-mapping) izleyin. NBomber raporları deponun kökündeki `reports` klasörüne yazar.
+
+Ölçümün ne anlattığını ve sınırlarını [karşılaştırma yazısında](./Chd.Mapping.Comparison.tr.md) açıkladım.
 
 ## Kurulum
 
@@ -34,25 +53,6 @@ using Chd.Mapping.Abstractions;
 ```
 
 Ek servis kaydı da yok. `Program.cs` dosyasına `AddAutoMapper` benzeri bir satır eklemeniz gerekmiyor.
-
-## 1.000 öğelik yük testini çalıştır
-
-Kütüphaneyi denemek için yük testini çalıştırmanız şart değil. Yine de Chd.Mapping ile AutoMapper'ın 1.000 DTO'yu nasıl eşlediğini ve ölçümlerin Grafana'da nasıl göründüğünü incelemek isterseniz:
-
-1. Depoyu klonlayın, ardından `Chd.Tutorials.slnx` dosyasını Visual Studio'da açın:
-
-   ```powershell
-   git clone https://github.com/mehmet-yoldas/Chd.Tutorials.git
-   Set-Location .\Chd.Tutorials
-   ```
-
-2. Docker Desktop'ı başlatın. Metrikler ve Grafana panosu izleme servislerini kullanır; yığın çalışmıyorsa `Chd.LoadTests` başlatmayı dener.
-3. `Chd.LoadTests` projesine sağ tıklayın ve **Set as Startup Project** (Türkçe arayüzde **Başlangıç Projesi Olarak Ayarla**) seçin.
-4. Araç çubuğundan **Release** yapılandırmasını seçip F5'e basın.
-5. Konsol menüsünden **6**'yı seçin. Test 1, 2 ve 4 eşzamanlı kopya seviyelerinde 20'şer saniye çalışır.
-6. Sonuçları [Grafana Mapping panosunda](http://localhost:3000/d/chd-mapping) izleyin. NBomber raporları deponun kökündeki `reports` klasörüne yazar.
-
-Docker veya izleme yığını başlamazsa önce Docker Desktop'ın çalıştığını kontrol edin. Ölçümün ne anlattığını ve sınırlarını [karşılaştırma yazısında](./Chd.Mapping.Comparison.tr.md) açıkladım.
 
 ## Neden Chd.Mapping?
 
@@ -218,7 +218,7 @@ public partial class OrderEntity
 | Hata | Ne zaman görünür? |
 |---|---|
 | `[MapTo]` olan sınıf `partial` değil | Derleme sırasında |
-| İfadede karşı tipte bulunmayan özellik adı var | Derleme sırasında |
+| İfadede karşı tipte bulunmayan özellik adı var | Editörde ve derleme sırasında |
 | İfade jeneratörün desteklediği sözdizimine uymuyor | Derleme sırasında |
 
 Bu denetim, iş kuralının doğru sonucu verdiğini kanıtlamaz; hesaplamanın beklenen değeri ürettiğini yine test etmelisiniz.
