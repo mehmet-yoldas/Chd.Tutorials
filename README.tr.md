@@ -192,7 +192,7 @@ ProductDto back = product;
 
 Bu kullanım `Chd.Pos.Api` içindeki ürün akışında yer alır: `Product product = dto` veritabanına yazılacak entity'yi, `ProductDto dto = product` ise ekrana dönecek modeli oluşturur. Yalnızca DTO'da bulunan `CategoryName` gibi alanlar dönüşümden sonra ayrıca doldurulur.
 
-Bu dönüşüm operatörleri derleme sırasında üretilir ve çalışma anında doğrudan çağrılır. DTO'dan entity'ye ve geri dönüş, kodda normal atama gibi görünür; her alan için kopyalama bloğu yazıp güncel tutmanız gerekmez. Eşleme reflection veya çalışma anında profil aramasıyla yapılmadığından sonuç build sırasında görünür, uygulama çalışırken mapper çözümleme maliyeti eklenmez. Performans ölçümünü kendi makinenizde ve Release kipinde tekrarlamak için aşağıdaki benchmark'ı çalıştırın.
+Bu dönüşüm operatörleri derlemede üretilir ve uygulama çalışırken doğrudan çağrılır. DTO'dan entity'ye ve geri dönüş, normal atama gibi görünür; her alan için kopyalama kodu yazıp güncel tutmanız gerekmez. Profil kaydı veya çalışma anında özellik eşlemesi yoktur. Bu benchmark'ın tekil eşleme ortalamaları bir milyon çağrıya uygulandığında yaklaşık 12 ms (Chd.Mapping) ve 56 ms (AutoMapper) eder; bu, tek çağrı ölçümünden hesaplanmış bir örnektir. Ölçümün ayrıntıları ve Release kipinde yeniden çalıştırma adımları [karşılaştırma yazısında](./Docs/Chd.Mapping.Comparison.tr.md) bulunuyor.
 
 Hesaplanan alan için `[MapProperty("Price * (Tax + 100) / 100 - Discount")]` ifadesi kullanılabilir. `Price = 100`, `Tax = 18`, `Discount = 2` olduğunda sonuç `116` olur.
 

@@ -16,11 +16,7 @@ public class MappingBenchmark
     {
         public OrderProfile()
         {
-            CreateMap<OrderDto, OrderEntity>()
-                .ForMember(d => d.NetTotal,
-                    o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100 - s.Discount))
-                .ForMember(d => d.StatusText,
-                    o => o.MapFrom(s => s.IsActive ? "Active" : "Passive"));
+            CreateMap<OrderDto, OrderEntity>();
         }
     }
 
@@ -33,6 +29,8 @@ public class MappingBenchmark
             Price = 100,
             Tax = 18,
             Discount = 2,
+            NetTotal = 116,
+            StatusText = "Active",
             IsActive = true
         };
 

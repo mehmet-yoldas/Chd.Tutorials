@@ -2,9 +2,7 @@
 
 > **[🇹🇷 Türkçe karşılaştırma](../Docs/Chd.Mapping.Comparison.tr.md)**
 
-This project compares **CHD Mapping** (source-generated, compile-time) and **AutoMapper** (runtime-configured) object mapping for the sample types and mapping rules included here.
-
-The goal isn't to declare a winner, but to provide **concrete performance data** so you can make informed decisions for your specific use case.
+This project benchmarks **CHD Mapping** (source-generated at compile time) and **AutoMapper** (configured at runtime) using the same sample types and same-named property assignments. The timings show the mapping-call difference; the generated code and setup illustrate what changes in day-to-day development.
 
 ---
 
@@ -15,8 +13,9 @@ The goal isn't to declare a winner, but to provide **concrete performance data**
 CHD Mapping uses .NET source generators to create mapping code at compile time.
 
 **How it works:**
-- Decorate DTOs with attributes
+- Mark the source DTO with `[MapTo]`
 - Mapping code is generated during compilation
+- Same-named properties are copied; calculated values can be declared on their destination properties
 - No runtime mapping profile lookup or property matching through reflection
 
 **Example:**
@@ -28,8 +27,15 @@ public partial class OrderDto
     public decimal Price { get; set; }
     public decimal Tax { get; set; }
     public decimal Discount { get; set; }
+    public bool IsActive { get; set; }
+}
 
-    // Source generator handles complex expressions
+public partial class OrderEntity
+{
+    public decimal Price { get; set; }
+    public decimal Tax { get; set; }
+    public decimal Discount { get; set; }
+
     [MapProperty("Price * (Tax + 100) / 100 - Discount")]
     public decimal NetTotal { get; set; }
 
@@ -68,18 +74,9 @@ var entity = _mapper.Map<OrderEntity>(dto);
 
 ---
 
-## ⚖️ Fair Comparison Methodology
+## ⚖️ What the benchmark measures
 
-To ensure a fair benchmark:
-
-* ✅ **AutoMapper configuration is pre-warmed** - not included in measurements
-* ✅ **Identical mapping logic** on both sides
-* ✅ **Same business rules** (calculations, conditionals)
-* ✅ **Multiple iterations** to eliminate JIT noise
-* ❌ **Configuration overhead excluded** - we only measure mapping time
-* ❌ **Cold start excluded** - both approaches are warmed up
-
-We're measuring **pure mapping performance**, nothing else.
+Both implementations copy the same-named properties from `OrderDto` to `OrderEntity`. Values such as `NetTotal` and `StatusText` are set up before the timed call; calculated-property rules are not part of this benchmark. AutoMapper's profile is also created before timing. BenchmarkDotNet measures warmed mapping calls, not startup, application requests, database access, or network activity.
 
 ---
 
@@ -92,31 +89,30 @@ BenchmarkDotNet 0.15.8, Windows 11
 AMD Ryzen AI 9 HX 370 w/ Radeon 890M 2.00GHz, 1 CPU, 24 logical and 12 physical cores
 .NET SDK 11.0.100; benchmark host .NET 8.0.34
 
-| Method      |    Mean | Ratio | Allocated |
-|------------ |--------:|------:|----------:|
-| CHD Mapping | 14.02 ns | 1.00x | 112 B |
-| AutoMapper  | 75.70 ns | 5.69x | 112 B |
+| Method      | Mean     | Allocated |
+|------------ |---------:|----------:|
+| CHD Mapping | 11.92 ns | 112 B |
+| AutoMapper  | 55.54 ns | 112 B |
 ```
 
-**Key Findings:**
-- In this recorded run, the single-object mapping call averaged 14.02 ns for CHD Mapping and 75.70 ns for AutoMapper.
-- Both methods allocated 112 B, primarily for the destination object.
-- These numbers are one machine's result, not a universal ratio or a measurement of a complete application.
+In this run, CHD Mapping's single-object call took about 4.7x less time. Applying the measured averages to one million mappings gives about 12 ms for CHD Mapping and 56 ms for AutoMapper. This is an extrapolation from per-call averages, not a separate million-call test.
 
 ### Collection Mapping (20 objects)
 
 ```
-| Method      |      Mean | Ratio | Allocated |
-|------------ |----------:|------:|----------:|
-| CHD Mapping | 261.9 ns | 1.00x | 2.4 KB |
-| AutoMapper  | 1,527.8 ns | 5.85x | 2.4 KB |
+| Method      | Mean        | Allocated |
+|------------ |------------:|----------:|
+| CHD Mapping | 265.2 ns    | 2.4 KB |
+| AutoMapper  | 1,190.2 ns  | 2.4 KB |
 ```
 
-The collection benchmark maps 20 objects. In this run, both implementations allocated 2.4 KB; the timing and allocation values depend on the machine and runtime.
+The collection benchmark maps 20 objects in one call. In this run CHD Mapping took about 4.5x less time. These measurements depend on the machine and runtime.
 
 ---
 
-## 🛡️ How the Mapping Approaches Differ
+## 🛡️ What the generated mapping looks like
+
+This example illustrates the generated code; the benchmark above measures same-named property copies, not these calculations.
 
 **CHD Mapping generates code like this:**
 ```csharp
@@ -133,7 +129,7 @@ public static implicit operator OrderEntity(OrderDto dto)
 }
 ```
 
-AutoMapper uses its configured mapping plan at runtime. The configuration is prepared before the timed benchmark call; this benchmark does not claim AutoMapper rebuilds the plan on each call or falls back to reflection in the listed scenarios. Chd.Mapping's conversion code is generated during compilation.
+AutoMapper applies its configured mapping plan at runtime. Its profile is prepared before the timed call. Chd.Mapping's conversion is generated as ordinary C# during compilation.
 
 ---
 
@@ -163,8 +159,8 @@ AMD Ryzen AI 9 HX 370 w/ Radeon 890M 2.00GHz, 1 CPU, 24 logical and 12 physical 
 
 | Method                    |      Mean | Ratio | Allocated |
 |-------------------------- |----------:|------:|----------:|
-| ChdCollectionMap          | 261.9 ns   | 1.00x | 2.4 KB |
-| AutoMapperCollectionMap   | 1,527.8 ns | 5.85x | 2.4 KB |
+| ChdCollectionMap          | 265.2 ns   | 1.00x | 2.4 KB |
+| AutoMapperCollectionMap   | 1,190.2 ns | 4.49x | 2.4 KB |
 ```
 
 ---
@@ -217,11 +213,7 @@ public class CollectionBenchmark
         // Pre-warm AutoMapper (fair comparison)
         var config = new MapperConfiguration(cfg =>
         {
-            cfg.CreateMap<OrderDto, OrderEntity>()
-                .ForMember(d => d.NetTotal,
-                    o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100 - s.Discount))
-                .ForMember(d => d.StatusText,
-                    o => o.MapFrom(s => s.IsActive ? "Active" : "Passive"));
+            cfg.CreateMap<OrderDto, OrderEntity>();
         });
         _mapper = config.CreateMapper();
 
@@ -234,6 +226,8 @@ public class CollectionBenchmark
                 Price = 100,
                 Tax = 18,
                 Discount = 2,
+                NetTotal = 116,
+                StatusText = "Active",
                 IsActive = true,
                 Name = "Mehmet",
                 Surname = "Yoldas"
@@ -265,17 +259,16 @@ public class CollectionBenchmark
 
 ## 💡 Key Takeaways
 
-1. **The recorded single-object run** measured 14.02 ns for CHD Mapping and 75.70 ns for AutoMapper; both allocated 112 B.
-2. **The 20-object collection run** measured 261.9 ns and 1,527.8 ns respectively; both allocated 2.4 KB.
-3. **Compile-time checks** catch generator-detectable mapping errors during the build.
-4. **Generated C# code** can be inspected and debugged.
-5. **Results depend on the machine and runtime**; benchmark your own workload before drawing application-level conclusions.
+1. **Less code at the call site:** `OrderEntity entity = dto` replaces `_mapper.Map<OrderEntity>(dto)`.
+2. **Find supported mapping mistakes during the build:** they do not wait for a runtime path.
+3. **No separate profile setup for generated mappings:** the conversion is ordinary C# generated into the project.
+4. **Faster in this run:** about 4.7x for one object and 4.5x for a collection of 20. Repeat the benchmark on your own machine before applying the figures to an application.
 
 ---
 
 ## 📚 Learn More
 
-- **CHD Mapping NuGet**: https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced
+- **CHD Mapping NuGet**: https://www.nuget.org/packages/Chd.Mapping.Roslyn
 - **AutoMapper**: https://docs.automapper.org/
 - **BenchmarkDotNet**: https://benchmarkdotnet.org
 - **Source Generators Overview**: https://learn.microsoft.com/en-us/dotnet/csharp/roslyn-sdk/source-generators-overview

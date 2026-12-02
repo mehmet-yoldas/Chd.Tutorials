@@ -27,6 +27,8 @@ public class CollectionBenchmark
                 Price = 100,
                 Tax = 18,
                 Discount = 2,
+                NetTotal = 116,
+                StatusText = "Active",
                 IsActive = true,
                 Name = "Mehmet",
                 Surname = "Yoldas"
@@ -35,11 +37,7 @@ public class CollectionBenchmark
 
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddAutoMapper(cfg => cfg.CreateMap<OrderDto, OrderEntity>()
-                .ForMember(d => d.NetTotal,
-                    o => o.MapFrom(s => s.Price * (s.Tax + 100) / 100 - s.Discount))
-                .ForMember(d => d.StatusText,
-                    o => o.MapFrom(s => s.IsActive ? "Active" : "Passive")));
+        services.AddAutoMapper(cfg => cfg.CreateMap<OrderDto, OrderEntity>());
 
         var provider = services.BuildServiceProvider();
         _mapper = provider.GetRequiredService<IMapper>();

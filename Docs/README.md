@@ -7,7 +7,7 @@ Workflow ve satın alma örnekleri özellikle "neden workflow" sorusuna cevap ve
 | Kütüphane | Ne işe yarar | Ders | Çalıştır |
 |---|---|---|---|
 | [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) | Redis ile dağıtık kilit, tekrarlı isteği önleme ve Saga | [Chd.Coordination](./Chd.Coordination.md) | `Chd.Coordination.Examples` |
-| [Chd.Mapping.Roslyn.Advanced](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced) | Derleme sırasında eşleme kodu üretir | [Türkçe rehber](./Chd.Mapping.tr.md) · [İngilizce rehber](./Chd.Mapping.md) | `Chd.Mapping.Bechmark` |
+| [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) | Derleme sırasında eşleme kodu üretir | [Türkçe rehber](./Chd.Mapping.tr.md) · [İngilizce rehber](./Chd.Mapping.md) | `Chd.Mapping.Bechmark` |
 | [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Değişen iş akışını koda gömmeden tanımlayıp çalıştırır | [Türkçe rehber](./Chd.Workflow.tr.md) · [İngilizce rehber](./Chd.Workflow.md) · [Türkçe satın alma karşılaştırması](./Chd.Workflow.Purchasing.tr.md) · [İngilizce satın alma karşılaştırması](./Chd.Workflow.Purchasing.md) | `Workflow/Chd.Workflow.Sample`, menü 3 ve 4 |
 
 Redis isteyen dersler için:

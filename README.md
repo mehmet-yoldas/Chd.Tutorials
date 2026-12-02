@@ -187,7 +187,7 @@ ProductDto back = product;
 
 The POS sample does this in `Chd.Pos.Api`. `Product product = dto` creates the row. `ProductDto dto = product` fills the screen. A field that exists only on the DTO, such as `CategoryName`, is set on the next line.
 
-These operators are generated during the build and invoked directly at runtime, without reflection or a separate mapping layer. They replace property assignments that would otherwise be maintained by hand. Measure the exact result for your workload with the included benchmark.
+These operators are generated during the build and invoked directly at runtime, without reflection or a separate mapping layer. They replace property assignments that would otherwise be maintained by hand. Applying the benchmark's single-call averages to one million mappings gives about 12 ms for Chd.Mapping and 56 ms for AutoMapper; this is a scale estimate, not an end-to-end application result. See the [comparison and benchmark steps](./Docs/Chd.Mapping.Comparison.md) and measure your own workload.
 
 A calculated field is one expression. `[MapProperty("Price * (Tax + 100) / 100 - Discount")]` with `Price = 100`, `Tax = 18`, and `Discount = 2` is `116`.
 
