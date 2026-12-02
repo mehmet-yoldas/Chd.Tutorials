@@ -2,7 +2,7 @@
 
 [Türkçe](./Chd.Mapping.tr.md)
 
-[Chd.Mapping.Roslyn.Advanced](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced) generates the copy between two types at compile time. There is no `IMapper` registration, no profile class, and no reflection at runtime. The class you write is `partial`. The generator fills in the missing part.
+[Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) generates the copy between two types at compile time. There is no `IMapper` registration, no profile class, and no reflection at runtime. The class you write is `partial`. The generator fills in the missing part.
 
 This page installs the library and maps one order from end to end. The speed and memory comparison with AutoMapper is a separate page: [Comparison](./Chd.Mapping.Comparison.md).
 
@@ -22,7 +22,7 @@ This page installs the library and maps one order from end to end. The speed and
 The package is enough. You do not add a separate Fody or analyzer reference. The generator ships inside the package.
 
 ```bash
-dotnet add package Chd.Mapping.Roslyn.Advanced
+dotnet add package Chd.Mapping.Roslyn
 ```
 
 The attributes live in `Chd.Mapping.Abstractions`.

@@ -2,7 +2,7 @@
 
 [English](./Chd.Mapping.md)
 
-[Chd.Mapping.Roslyn.Advanced](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced) iki tip arasındaki kopyayı derleme sırasında üretir. Çalışırken bir `IMapper` kaydı, profil sınıfı veya reflection yoktur. Yazdığınız sınıf `partial` olur, jeneratör eksik parçayı ekler.
+[Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) iki tip arasındaki kopyayı derleme sırasında üretir. Çalışırken bir `IMapper` kaydı, profil sınıfı veya reflection yoktur. Yazdığınız sınıf `partial` olur, jeneratör eksik parçayı ekler.
 
 Bu sayfa kütüphaneyi kurmayı ve bir sipariş nesnesini uçtan uca eşlemeyi anlatır. AutoMapper ile hız ve bellek karşılaştırması ayrı yazıdadır: [Karşılaştırma](./Chd.Mapping.Comparison.tr.md).
 
@@ -23,7 +23,7 @@ Bu sayfa kütüphaneyi kurmayı ve bir sipariş nesnesini uçtan uca eşlemeyi a
 .NET projesine paket yeter. Ayrı bir Fody veya analyzer referansı eklemezsiniz. Jeneratör paketin içinden gelir.
 
 ```bash
-dotnet add package Chd.Mapping.Roslyn.Advanced
+dotnet add package Chd.Mapping.Roslyn
 ```
 
 Kodda attribute’lar `Chd.Mapping.Abstractions` içindedir.

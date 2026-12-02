@@ -1,6 +1,6 @@
 # Chd.Mapping vs AutoMapper: map with a direct assignment, validate at build time
 
-[![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn.Advanced?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)
+[![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn)
 [![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
 
 Copying fields between a DTO and an entity by hand is easy at first. As the DTO changes, however, you must keep both directions, calculated values, and any separate mapping profile in sync. Chd.Mapping generates the copy during compilation; at the call site you write `OrderEntity entity = dto`. The generated C# is part of the application: this conversion does not look up a runtime profile or search for properties through reflection. Mapping issues the generator can detect appear during the build, and you can inspect the generated code with F12.
@@ -132,7 +132,7 @@ In Visual Studio, set `Chd.LoadTests` as the startup project, press F5, and sele
 
 For each observation, the test measures the total time for 1,000 conversions and divides by 1,000 before recording the per-item average in a histogram. The panel calculates the p95 ratio of those observations; it is not the p95 of 1,000 individual mapping calls. The scenario also always measures Chd.Mapping first and AutoMapper second, while the two-minute dashboard window combines the 1-, 2-, and 4-copy stages. This is useful for observing behavior under load, but it is not by itself a tightly controlled mapper benchmark; the displayed ratio can change as the window changes.
 
-The two Release runs used `Chd.LoadTests` on .NET 10 with Chd.Mapping.Roslyn.Advanced 10.0.0 and AutoMapper 16.3.0. The panel's p95 ratio was **5.97x** and **6.53x** (a **6.25x**, approximately **6.3x**, mean across those two runs). Do not combine this with the single-object or 20-object BenchmarkDotNet results, which use .NET 8 and Chd.Mapping.Roslyn.Advanced 8.1.1; these are different measurement setups and package versions. Treat the load-test figures as a limited observation from this environment, not a general performance claim.
+The two Release runs used `Chd.LoadTests` on .NET 10 with Chd.Mapping.Roslyn 10.0.0 and AutoMapper 16.3.0. The panel's p95 ratio was **5.97x** and **6.53x** (a **6.25x**, approximately **6.3x**, mean across those two runs). Do not combine this with the single-object or 20-object BenchmarkDotNet results, which use .NET 8 and Chd.Mapping.Roslyn 8.1.1; these are different measurement setups and package versions. Treat the load-test figures as a limited observation from this environment, not a general performance claim.
 
 ## Benchmark results
 
@@ -206,7 +206,7 @@ Chd.Mapping fits when both types and their mapping rules are known at compile ti
 Install the package, mark the DTO with `[MapTo]`, then replace the mapper call for that pair with an assignment:
 
 ```bash
-dotnet add package Chd.Mapping.Roslyn.Advanced
+dotnet add package Chd.Mapping.Roslyn
 ```
 
 ```csharp
@@ -227,9 +227,9 @@ AutoMapper may suit you better when mapping types or rules must be selected dyna
 
 ## Resources
 
-- [![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn.Advanced?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)
+- [![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn)
 - [![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
 - [Benchmark source in CHD Tutorials](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Chd.Mapping.Bechmark)
 - [BenchmarkDotNet](https://benchmarkdotnet.org)
 
-Measurement environment: Windows 11, .NET 8.0.34, AMD Ryzen AI 9 HX 370; AutoMapper 16.3.0, Chd.Mapping.Roslyn.Advanced 8.1.1, and BenchmarkDotNet 0.15.8. The benchmark tables above contain the measured values; use the commands on this page to reproduce them on your own machine.
+Measurement environment: Windows 11, .NET 8.0.34, AMD Ryzen AI 9 HX 370; AutoMapper 16.3.0, Chd.Mapping.Roslyn 8.1.1, and BenchmarkDotNet 0.15.8. The benchmark tables above contain the measured values; use the commands on this page to reproduce them on your own machine.

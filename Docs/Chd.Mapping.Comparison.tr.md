@@ -1,6 +1,6 @@
 # Chd.Mapping ve AutoMapper: eşlemeyi yazın, derlemede doğrulayın
 
-[![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn.Advanced?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)
+[![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn)
 [![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
 
 DTO'dan entity'ye (ve gerektiğinde geri) alanları elle kopyalamak kolay görünür. Fakat DTO değiştikçe iki yöndeki atamaları, hesaplanan alanları ve bunların kullanıldığı profili birlikte güncel tutmanız gerekir. Chd.Mapping bu kopyalama kodunu derlemede üretir; kullanım yerinde `OrderEntity entity = dto` yazarsınız. Üretilen C# uygulamanın parçasıdır: bu dönüşüm için çalışma anında profil bulma veya reflection ile özellik arama yoktur. Jeneratörün denetleyebildiği eşleme hataları build sırasında görünür; kodu F12 ile açıp inceleyebilirsiniz.
@@ -133,7 +133,7 @@ Visual Studio'da `Chd.LoadTests` projesini başlangıç projesi yapıp F5'e bas�
 
 Bu senaryoda her ölçüm 1.000 dönüşümün toplam süresini alır ve 1.000'e bölerek öğe başına ortalama süre histogramına yazar; panel bu gözlemlerin p95 oranını hesaplar. Dolayısıyla grafikteki p95, tek tek 1.000 nesnenin dönüşüm sürelerinin p95'i değildir. Ayrıca aynı senaryo adımı her seferinde önce Chd.Mapping'i, sonra AutoMapper'ı ölçer ve dashboard iki dakikalık pencerede 1, 2, 4 kopya aşamalarını birlikte toplar. Bu düzen yük altındaki davranışı gözlemlemeye yarar; tek başına hassas ve dengeli bir mapper benchmark'ı değildir, pencere değiştikçe oran da değişebilir.
 
-İki Release koşusu `Chd.LoadTests` ile .NET 10, Chd.Mapping.Roslyn.Advanced 10.0.0 ve AutoMapper 16.3.0 kullanılarak alındı. Panelin p95 oranı sırasıyla **5,97×** ve **6,53×** çıktı (iki koşunun ortalaması **6,25×**, yaklaşık **6,3×**). BenchmarkDotNet sonuçları ise .NET 8 ve Chd.Mapping.Roslyn.Advanced 8.1.1 ile alınmıştır; farklı çalışma zamanı ve paket sürümlerindeki sonuçları tek ortalamada birleştirmeyin. Yük testi değerlerini genel performans vaadi değil, bu ortamdan sınırlı bir gözlem olarak değerlendirin.
+İki Release koşusu `Chd.LoadTests` ile .NET 10, Chd.Mapping.Roslyn 10.0.0 ve AutoMapper 16.3.0 kullanılarak alındı. Panelin p95 oranı sırasıyla **5,97×** ve **6,53×** çıktı (iki koşunun ortalaması **6,25×**, yaklaşık **6,3×**). BenchmarkDotNet sonuçları ise .NET 8 ve Chd.Mapping.Roslyn 8.1.1 ile alınmıştır; farklı çalışma zamanı ve paket sürümlerindeki sonuçları tek ortalamada birleştirmeyin. Yük testi değerlerini genel performans vaadi değil, bu ortamdan sınırlı bir gözlem olarak değerlendirin.
 
 ## Ölçüm sonucu
 
@@ -204,7 +204,7 @@ AutoMapper'ın çalışma anında tip veya kural seçme esnekliğine ihtiyacın�
 ### Adım 1: Chd.Mapping’i kurun
 
 ```bash
-dotnet add package Chd.Mapping.Roslyn.Advanced
+dotnet add package Chd.Mapping.Roslyn
 ```
 
 ### Adım 2: DTO'yu işaretleyin
@@ -252,9 +252,9 @@ Kaynak/hedef tipleri ve dönüşüm kuralları derleme zamanında belliyse Chd.M
 
 ## Kaynaklar
 
-- [![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn.Advanced?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn.Advanced)
+- [![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn)
 - [![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
 - [CHD Tutorials içindeki benchmark kaynak kodu](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Chd.Mapping.Bechmark)
 - [BenchmarkDotNet](https://benchmarkdotnet.org)
 
-Ölçüm ortamı: Windows 11, .NET 8.0.34, AMD Ryzen AI 9 HX 370; AutoMapper 16.3.0, Chd.Mapping.Roslyn.Advanced 8.1.1 ve BenchmarkDotNet 0.15.8. Değerleri yukarıdaki benchmark tablolarında görebilir, komutları kendi makinenizde çalıştırabilirsiniz.
+Ölçüm ortamı: Windows 11, .NET 8.0.34, AMD Ryzen AI 9 HX 370; AutoMapper 16.3.0, Chd.Mapping.Roslyn 8.1.1 ve BenchmarkDotNet 0.15.8. Değerleri yukarıdaki benchmark tablolarında görebilir, komutları kendi makinenizde çalıştırabilirsiniz.
