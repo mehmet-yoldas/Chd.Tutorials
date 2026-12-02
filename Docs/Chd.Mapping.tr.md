@@ -9,6 +9,7 @@ Bu sayfa kütüphaneyi kurmayı ve bir sipariş nesnesini uçtan uca eşlemeyi a
 ## İçindekiler
 
 - [Kurulum](#kurulum)
+- [Neden Chd.Mapping?](#neden-chdmapping)
 - [İki tipi tanımla](#iki-tipi-tanımla)
 - [Aynı isimli özellikler](#aynı-isimli-özellikler)
 - [Hesaplanan özellik](#hesaplanan-özellik)
@@ -32,6 +33,17 @@ using Chd.Mapping.Abstractions;
 ```
 
 `Program.cs` içinde servis kaydı yoktur. `AddAutoMapper` karşılığı bir satır yazılmaz.
+
+## Neden Chd.Mapping?
+
+Eşlemenin iki tipi ve kuralları derleme sırasında belliyse, Chd.Mapping günlük kullanımda araya ayrı bir mapper servisi veya profil koymadan çalışır:
+
+- Aynı adlı özellikler için kural yazmazsınız; `[MapTo]` yeterlidir.
+- Dönüşüm çağrısı doğrudan atamadır: `OrderEntity entity = dto;`. Ayrı bir `Map()` çağrısı veya `IMapper` bağımlılığı gerekmez.
+- `[MapProperty]` ile yazılan desteklenen ifade ve kaynak özellik adları derleme sırasında denetlenir. Örneğin `Price` yerine `Pricee` yazılırsa uygulamayı çalıştırmayı beklemeden derleme hatası alırsınız.
+- Jeneratörün oluşturduğu atamalar normal C# kodudur; F12 ile açıp inceleyebilir, hata ayıklarken içine girebilirsiniz.
+
+Yani amaç yalnızca daha kısa bir eşleme satırı değil: profil kaydı ve çalışma anındaki mapper çözümlemesi olmadan, görünür C# atamalarıyla dönüşüm yapmak ve desteklenen eşleme hatalarını build aşamasında görmek. İfadelerin desteklenen kapsamı ve örnek hata aşağıda gösterilmiştir.
 
 ## İki tipi tanımla
 
@@ -166,15 +178,33 @@ IEnumerable<OrderEntity> entities = orders.Map();
 
 ## Derleyicinin yakaladığı hatalar
 
-Hata, çalışırken değil, derlerken çıkar.
+`[MapProperty]` içindeki ifade ve kaynak özellik adları jeneratör tarafından derleme sırasında işlenir. Jeneratörün desteklediği bir ifadede özellik adını yanlış yazarsanız hata uygulama çalışırken değil, build sırasında çıkar.
 
-| Ne görürsünüz | Ne zaman |
+Örneğin kaynakta `Price` varken ifadede `Pricee` yazılırsa:
+
+```csharp
+[MapTo(typeof(OrderEntity))]
+public partial class OrderDto
+{
+    [MapProperty("Pricee * 100")]
+    public decimal NetTotal { get; set; }
+}
+
+public partial class OrderEntity
+{
+    public decimal Price { get; set; }
+}
+```
+
+Jeneratör `OrderEntity` üzerinde `Pricee` özelliğini bulamaz ve derleme hatası üretir. Visual Studio hatayı üretilen `.g.cs` dosyasında değil, hatalı attribute/ifade üzerinde gösterir; `Pricee` yazımını doğrudan düzeltirsiniz.
+
+| Hata | Ne zaman görünür? |
 |---|---|
-| “Sınıf `partial` olmalı” | `[MapTo]` olan sınıf `partial` değil |
-| “Bu isim karşı tipte yok” | İfadedeki bir ad, karşı tipin özelliği değil |
-| “Bu ifade geçerli C# değil” | Parantez veya yazım bozuk |
+| `[MapTo]` olan sınıf `partial` değil | Derleme sırasında |
+| İfadede karşı tipte bulunmayan özellik adı var | Derleme sırasında |
+| İfade jeneratörün desteklediği sözdizimine uymuyor | Derleme sırasında |
 
-Yazım hatası üretilen dosyanın içinde değil, attribute’un üstünde görünür. `FullNam` yazdıysanız imleç o kelimededir.
+Bu denetim, iş kuralının doğru sonucu verdiğini kanıtlamaz; hesaplamanın beklenen değeri ürettiğini yine test etmelisiniz.
 
 ## Örnek projeyi çalıştır
 
