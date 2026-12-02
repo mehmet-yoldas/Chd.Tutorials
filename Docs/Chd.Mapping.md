@@ -216,12 +216,6 @@ This validation does not prove that the business rule produces the intended resu
 
 `Chd.LoadTests` maps the same 1,000 DTOs to entities with Chd.Mapping and AutoMapper. This scenario is not required to use the library; use it to inspect the load-test run and Grafana dashboard.
 
-1. Start Docker Desktop. The load-test metrics and Grafana dashboard rely on the monitoring services in Docker; if the stack is not running, the project tries to start it.
-2. In Visual Studio, right-click the `Chd.LoadTests` project and select **Set as Startup Project**.
-3. Select the **Release** configuration in the toolbar and press F5.
-4. Choose **6** from the console menu. The test runs for 20 seconds at each concurrency level: 1, 2, and 4 copies.
-5. Follow the results in the [Grafana Mapping dashboard](http://localhost:3000/d/chd-mapping). NBomber writes reports under the `reports` folder.
-
 If the monitoring stack does not start, check that Docker Desktop is running. See the [Comparison](./Chd.Mapping.Comparison.md) page for measurement details and how to interpret the results.
 
 ## Run the sample

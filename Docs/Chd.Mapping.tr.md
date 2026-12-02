@@ -9,6 +9,7 @@ Bu sayfa kütüphaneyi kurmayı ve bir sipariş nesnesini uçtan uca eşlemeyi a
 ## İçindekiler
 
 - [Kurulum](#kurulum)
+- [1.000 öğelik yük testini çalıştır](#1000-öğelik-yük-testini-çalıştır)
 - [Neden Chd.Mapping?](#neden-chdmapping)
 - [İki tipi tanımla](#iki-tipi-tanımla)
 - [Aynı isimli özellikler](#aynı-isimli-özellikler)
@@ -16,12 +17,16 @@ Bu sayfa kütüphaneyi kurmayı ve bir sipariş nesnesini uçtan uca eşlemeyi a
 - [Üretilen kodu aç](#üretilen-kodu-aç)
 - [Liste](#liste)
 - [Derleyicinin yakaladığı hatalar](#derleyicinin-yakaladığı-hatalar)
-- [1.000 öğelik yük testini çalıştır](#1000-öğelik-yük-testini-çalıştır)
 - [Örnek projeyi çalıştır](#örnek-projeyi-çalıştır)
 
 ## Kurulum
 
-.NET projesine paket yeter. Ayrı bir Fody veya analyzer referansı eklemezsiniz. Jeneratör paketin içinden gelir.
+1. Depoyu klonlayıp Visual Studio'da çözümü açın.
+2. Docker Desktop'ı başlatın. Test metrikleri ve Grafana panosu Docker'daki izleme servislerini kullanır; yığın kapalıysa `Chd.LoadTests` başlatmayı dener.
+3. Visual Studio'da `Chd.LoadTests` projesine sağ tıklayıp **Set as Startup Project** (Türkçe arayüzde **Başlangıç Projesi Olarak Ayarla**) seçin.
+4. Araç çubuğundan **Release** yapılandırmasını seçip F5'e basın.
+5. Konsol menüsünde **6**'yı seçin. Test 1, 2 ve 4 eşzamanlı kopya seviyelerinde 20'şer saniye çalışır.
+6. Sonuçları [Grafana Mapping panosunda](http://localhost:3000/d/chd-mapping) izleyin. NBomber raporları depo kökündeki `reports` klasörüne yazar.
 
 ```bash
 dotnet add package Chd.Mapping.Roslyn
@@ -34,6 +39,12 @@ using Chd.Mapping.Abstractions;
 ```
 
 `Program.cs` içinde servis kaydı yoktur. `AddAutoMapper` karşılığı bir satır yazılmaz.
+
+## 1.000 öğelik yük testini çalıştır
+
+`Chd.LoadTests` projesi, aynı 1.000 DTO'yu Chd.Mapping ve AutoMapper ile entity'ye dönüştürür. Bu adımlar kütüphaneyi kullanmak için gerekli değildir; yük testini ve Grafana panosunu çalıştırmak içindir.
+
+İzleme yığını başlamazsa Docker Desktop'ın çalıştığını kontrol edin. Ölçümün nasıl yorumlanacağı için [Karşılaştırma](./Chd.Mapping.Comparison.tr.md) sayfasına bakın.
 
 ## Neden Chd.Mapping?
 
@@ -205,18 +216,6 @@ Jeneratör `OrderEntity` üzerinde `Pricee` özelliğini bulamaz ve derleme hata
 | İfade jeneratörün desteklediği sözdizimine uymuyor | Derleme sırasında |
 
 Bu denetim, iş kuralının doğru sonucu verdiğini kanıtlamaz; hesaplamanın beklenen değeri ürettiğini yine test etmelisiniz.
-
-## 1.000 öğelik yük testini çalıştır
-
-`Chd.LoadTests` projesi, aynı 1.000 DTO'yu Chd.Mapping ve AutoMapper ile entity'ye dönüştürür. Bu senaryo kütüphaneyi uygulamanızda kullanmak için gerekli değildir; ölçümü ve Grafana panosunu incelemek isteyenler içindir.
-
-1. Docker Desktop'ı başlatın. Yük testi metrikleri ve Grafana panosu için Docker'daki izleme servisleri gerekir; proje çalışırken izleme yığını kapalıysa başlatmayı dener.
-2. Visual Studio'da `Chd.LoadTests` projesine sağ tıklayıp **Set as Startup Project** (Türkçe arayüzde **Başlangıç Projesi Olarak Ayarla**) seçin.
-3. Araç çubuğundan **Release** yapılandırmasını seçip F5'e basın.
-4. Konsol menüsünde **6**'yı seçin. Test 1, 2 ve 4 eşzamanlı kopya seviyelerinde 20'şer saniye çalışır.
-5. Sonuçları [Grafana Mapping panosunda](http://localhost:3000/d/chd-mapping) izleyin. Test NBomber raporlarını `reports` klasörüne yazar.
-
-İzleme yığını başlamazsa Docker Desktop'ın çalıştığını kontrol edin. Bu yük testi ölçümünün nasıl yorumlanacağı ve benchmark değerleri için [Karşılaştırma](./Chd.Mapping.Comparison.tr.md) sayfasına bakın.
 
 ## Örnek projeyi çalıştır
 
