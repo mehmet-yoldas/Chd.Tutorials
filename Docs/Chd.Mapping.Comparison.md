@@ -27,20 +27,13 @@ CreateMap<OrderEntity, OrderDto>()
     .ForMember(d => d.NetTotal, o => o.MapFrom(s => s.Price));
 ```
 
-Here `NetTotal` receives `Price`. If the intended value is calculated, put the same formula in the lambda; a fair performance comparison must perform the same conversion on both sides. A typed lambda such as `s => s.Pricee` is checked by the C# compiler. If you give the destination member name as a string, the compiler cannot validate it against `OrderDto`:
-
-```csharp
-CreateMap<OrderEntity, OrderDto>()
-    .ForMember("NetTotall", o => o.MapFrom(s => s.Price));
-```
-
-AutoMapper's `AssertConfigurationIsValid()` can validate the profile in a test before release.
+Here `NetTotal` receives `Price`. If the intended value is calculated, put the same formula in the lambda; a fair performance comparison must perform the same conversion on both sides. The typed lambda lets the C# compiler check source and destination members. You can also validate the AutoMapper profile in a test with `AssertConfigurationIsValid()` to catch unmapped or invalid destination members.
 
 | While writing the expression | AutoMapper | Chd.Mapping |
 |---|---|---|
-| A wrong name such as `Pricee` | Lambda expressions are compiler-checked; string-based names need configuration validation | The build stops and the word is marked |
-| A broken expression | A string is not compiler-checked; validate the configuration | The build stops |
-| Where you see it | In typed expressions at compile time, or in string configuration validation | On the attribute, while compiling |
+| Selecting source or destination members | Typed lambdas are compiler-checked | Mapping rules are checked during the build |
+| Invalid expression | The C# compiler reports an error | The generator stops the build for errors it recognizes |
+| A destination member is left unmapped | Can be caught in tests with `AssertConfigurationIsValid()` | Mapping errors checked by the generator appear during the build |
 
 The short benchmark figures come from `Chd.Mapping.Bechmark` in CHD Tutorials; the separate load-test section describes option 6 in `Chd.LoadTests`. Neither measures a complete production API. The BenchmarkDotNet results describe that sample and machine; run the commands below to measure your own environment.
 
@@ -167,16 +160,9 @@ The collection row measures mapping all 20 objects in one call. Chd.Mapping took
 
 The generator reports mapping errors it can recognize during the build.
 
-### AutoMapper: string-based member names are not compiler-checked
+### AutoMapper: typed mappings and profile validation
 
-```csharp
-CreateMap<OrderEntity, OrderDto>()
-    .ForMember("NetTotall", // Typo in a string
-        o => o.MapFrom(s => s.Price));
-
-// The C# compiler cannot compare this string with OrderDto members.
-// Validate the AutoMapper configuration to catch invalid member names.
-```
+In the `ForMember(d => d.NetTotal, ...)` example above, a typed lambda selects the destination property, and the C# compiler checks the source and destination members. You can additionally use `AssertConfigurationIsValid()` in a test to detect incomplete or invalid mappings.
 
 ### Chd.Mapping: a compile error
 

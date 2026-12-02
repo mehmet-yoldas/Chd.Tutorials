@@ -28,20 +28,13 @@ CreateMap<OrderEntity, OrderDto>()
     .ForMember(d => d.NetTotal, o => o.MapFrom(s => s.Price));
 ```
 
-Burada `NetTotal`, `Price` değerini alır. İhtiyaç formülse `MapFrom` içindeki lambda'yı formülle değiştirirsiniz; iki yöntemi hız açısından karşılaştırırken de aynı dönüşümü kurmak gerekir. Lambda içindeki `s.Pricee` gibi bir alan adı C# derleyicisi tarafından denetlenir. Hedef özelliği string ile belirtirseniz derleyici bu adı `OrderDto` üzerinde doğrulayamaz:
-
-```csharp
-CreateMap<OrderEntity, OrderDto>()
-    .ForMember("NetTotall", o => o.MapFrom(s => s.Price));
-```
-
-AutoMapper profilini `AssertConfigurationIsValid()` ile test ederek hatalı hedef adlarını yakalayabilirsiniz.
+Burada `NetTotal`, `Price` değerini alır. İhtiyaç formülse `MapFrom` içindeki lambda'yı formülle değiştirirsiniz; iki yöntemi hız açısından karşılaştırırken de aynı dönüşümü kurmak gerekir. Lambda içindeki kaynak ve hedef üyeler C# tarafından denetlenir. AutoMapper profilini `AssertConfigurationIsValid()` ile doğrulayarak eksik hedef eşlemelerini de testte yakalayabilirsiniz.
 
 | İfadeyi yazarken | AutoMapper | Chd.Mapping |
 |---|---|---|
-| `Pricee` gibi yanlış ad | Lambda derlemede denetlenir; string için konfigürasyon doğrulaması gerekir | Derleme durur, kelime işaretlenir |
-| Bozuk ifade | Lambda derlemede denetlenir; string tabanlı kural ayrıca doğrulanmalıdır | Derleme durur |
-| Nerede görürsünüz | Lambda'da derlerken, string adında profil doğrulanırken | Hedef özelliğin attribute'unda, derlerken |
+| Kaynak veya hedef üyeyi seçerken | Tipli lambda derlemede denetlenir | Eşleme kuralı derlemede denetlenir |
+| Bozuk ifade | C# derleme hatası verir | Jeneratörün tanıdığı hatalarda derleme durur |
+| Hedef üye eksik eşlenmişse | `AssertConfigurationIsValid()` ile testte yakalanabilir | Jeneratörün denetlediği eşleme hataları derlemede görünür |
 
 Yukarıdaki kısa BenchmarkDotNet testinde aynı sipariş tipleri ve aynı adlı alanlar kopyalanır; hesaplanan alanlar bu ölçüme dahil değildir. 6. yük testinde ise `NetTotal` ve `StatusText` iki eşleyicide de hesaplanır.
 
@@ -168,16 +161,9 @@ Bu değerler 20 nesnenin tamamını tek çağrıda eşlemenin süresidir. Kendi 
 
 Jeneratörün tanıyabildiği bazı eşleme hataları derleme aşamasında yakalanır.
 
-### AutoMapper: string üye adı derleyici tarafından doğrulanmaz
+### AutoMapper: tipli eşleme ve profil doğrulaması
 
-```csharp
-CreateMap<OrderEntity, OrderDto>()
-    .ForMember("NetTotall", // String içindeki yazım hatası
-        o => o.MapFrom(s => s.Price));
-
-// Derleyici bu adı OrderDto üyeleriyle karşılaştıramaz.
-// Hatalı adı yakalamak için AutoMapper konfigürasyonunu doğrulayın.
-```
+Yukarıdaki `ForMember(d => d.NetTotal, ...)` örneğinde hedef özellik tipli lambda ile seçilir; C# derleyicisi kaynak ve hedef üyeleri doğrular. `AssertConfigurationIsValid()` ile profilin eksik veya geçersiz eşlemelerini ayrıca test edebilirsiniz.
 
 ### Chd.Mapping: derleme hatası
 
