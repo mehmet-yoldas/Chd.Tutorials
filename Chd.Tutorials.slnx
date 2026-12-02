@@ -32,9 +32,9 @@
     <File Path="Docs/Chd.Mapping.tr.md" />
   </Folder>
   <Folder Name="/Docs/Workflow/">
-    <File Path="Docs/Chd.Workflow.md" />
     <File Path="Docs/Chd.Workflow.Purchasing.md" />
     <File Path="Docs/Chd.Workflow.Purchasing.tr.md" />
+    <File Path="Docs/Chd.Workflow.tr.md" />
   </Folder>
   <Folder Name="/Executables/">
     <File Path="Executables/start-loadtests.bat" />
@@ -48,21 +48,25 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/WorkflowDemo/" />
-  <Folder Name="/WorkflowDemo/Sample/">
-    <Project Path="Workflow/chd-workflow-sample-ui/chd-workflow-sample-ui.esproj">
-      <Build />
-      <Deploy />
-    </Project>
-    <Project Path="Workflow/chd.purchasing.web/chd.purchasing.web.esproj">
-      <Build />
-      <Deploy />
-    </Project>
+  <Folder Name="/WorkflowDemo/AfterImplementing/">
     <Project Path="Workflow/chd.purchasing.workflow.web/chd.purchasing.workflow.web.esproj">
       <Build />
       <Deploy />
     </Project>
     <Project Path="Workflow/Chd.Purchasing.Workflow/Chd.Purchasing.Workflow.csproj" />
+  </Folder>
+  <Folder Name="/WorkflowDemo/BeforeImplementing/">
+    <Project Path="Workflow/chd.purchasing.web/chd.purchasing.web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
     <Project Path="Workflow/Chd.Purchasing/Chd.Purchasing.csproj" />
+  </Folder>
+  <Folder Name="/WorkflowDemo/Sample/">
+    <Project Path="Workflow/chd-workflow-sample-ui/chd-workflow-sample-ui.esproj">
+      <Build />
+      <Deploy />
+    </Project>
     <Project Path="Workflow/Chd.Workflow.Sample/Chd.Workflow.Sample.csproj" />
   </Folder>
   <Project Path="Chd.Demo.Launcher/Chd.Demo.Launcher.csproj" />

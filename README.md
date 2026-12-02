@@ -1,11 +1,26 @@
-# Chd.Tutorials
+# CHD Examples
 
-Lessons for the CHD libraries. Each section shows the call, then the project that runs it. Longer pages are linked from the section.
+**Working examples for reducing infrastructure code and shipping safer, faster .NET business applications with CHD libraries.**
+
+This repository is more than a collection of copyable API calls. It connects distributed locking to stock scenarios, source-generated mapping to a POS interface, approval decisions to mutable workflow definitions, and CRUD screens to C# metadata in complete applications.
+
+## What does this repository demonstrate?
+
+| Business need | CHD solution | Working example |
+|---|---|---|
+| Prevent conflicting operations across multiple instances | Redis-based distributed lock, idempotency, and saga coordination | Stock, payment, and order scenarios |
+| Remove repetitive DTO/entity conversion code | Compile-time generated, strongly typed C# mappings | POS models and mapping benchmark |
+| Apply logging and caching consistently | Attribute-based cross-cutting concerns | Product API operations |
+| Version database structure and seed data | C# migrations with explicit `Up` and `Down` methods | POS PostgreSQL schema and sample data |
+| Change approval processes without redeploying code | Stored workflow definitions with guards and actions | Purchase approval demo |
+| Produce consistent CRUD screens quickly | C# metadata consumed by an API and React UI | POS administration panel |
 
 ## Contents
 
-- [Run](#run)
-- [Libraries](#libraries)
+- [Start a demo in five minutes](#start-a-demo-in-five-minutes)
+- [Recommended learning path](#recommended-learning-path)
+- [Run the projects](#run-the-projects)
+- [Libraries and use cases](#libraries-and-use-cases)
 - [Chd.Coordination](#chdcoordination)
 - [Chd.Mapping.Roslyn](#chdmappingroslyn)
 - [Chd.Logging](#chdlogging)
@@ -15,41 +30,59 @@ Lessons for the CHD libraries. Each section shows the call, then the project tha
 - [Chd.AutoUI](#chdautoui)
 - [License](#license)
 
-## Run
+## Start a demo in five minutes
 
-Two projects are meant to be started. In Visual Studio, right-click one of them, choose **Set as Startup Project**, and press F5.
+Keep Docker Desktop running, set `Chd.Demo.Launcher` as the startup project in Visual Studio, and press F5. Choose one of the scenarios from the launcher:
 
-| Startup project | What happens |
+- **Workflow:** follow leave, purchase, and support requests from submission to approval or rejection.
+- **Chd Auto UI:** try CRUD screens generated from C# metadata.
+- **Purchasing - Before:** inspect the traditional implementation, where each approval path is hard-coded in `Route`.
+- **Purchasing - After:** compare the same scenario with approval routes stored as an editable workflow definition.
+
+## Recommended learning path
+
+1. Run **Coordination** and observe the practical difference between a distributed lock and idempotency.
+2. Open **Mapping** and inspect the generated conversion code instead of manually copying properties.
+3. Explore the **POS demo** to see caching, logging, migrations, and AutoUI working together.
+4. Compare **Purchasing Before/After** to understand the maintenance cost of changing a workflow.
+
+## Run the projects
+
+Set either project as the startup project in Visual Studio, right-click it, choose **Set as Startup Project**, and press F5.
+
+| Startup project | Purpose |
 |---|---|
-| `Chd.Demo.Launcher` | A menu lists the demos. The chosen demo starts its API and its screen, then the browser opens. |
-| `Chd.LoadTests` | A menu lists the load tests. The chosen test runs and Grafana shows that test. |
+| `Chd.Demo.Launcher` | Starts one of the integrated API and web demos and opens it in the browser. |
+| `Chd.LoadTests` | Runs load-test scenarios and exposes their metrics in Grafana. |
 
-`Chd.Demo.Launcher` choices:
+### Demo launcher choices
 
-1. Workflow opens http://localhost:5088.
-2. Chd Auto UI opens http://localhost:4000. The API listens on http://localhost:5218.
-3. Workflow Before Implementing Demo opens http://localhost:3337. The API listens on http://localhost:3336 and keeps its own SQLite file. It does not use Docker.
-4. Workflow After Implementing Demo opens http://localhost:3339. The API listens on http://localhost:3338 and stores the purchase workflow in `chd_purchasing_workflow` on the same PostgreSQL server.
+| Menu choice | Browser | API and data |
+|---|---|---|
+| **Workflow** | http://localhost:5088 | API and UI at http://localhost:5088; data in `chd_workflow_sample` |
+| **Chd Auto UI** | http://localhost:4000 | API at http://localhost:5218; data in `chd_pos` |
+| **Workflow Before** | http://localhost:3337 | API at http://localhost:3336; standalone SQLite database |
+| **Workflow After** | http://localhost:3339 | API at http://localhost:3338; workflow data in `chd_purchasing_workflow` |
 
-Both demos use one PostgreSQL server on port 3333. Workflow keeps its data in `chd_workflow_sample`. Chd Auto UI keeps its data in `chd_pos`. The server and the missing database are created when the demo starts. Docker Desktop has to be running. The POS demo starts Redis on port 3334 and sends Graylog events to port 3335.
+Docker Desktop must be running for the PostgreSQL-based demos. The launcher creates PostgreSQL on port 3333 and creates missing databases during startup. The POS demo also starts Redis on port 3334 and sends Graylog events to port 3335.
 
-`Chd.LoadTests` opens Grafana at http://localhost:3000. Coordination and the load tests need Redis:
+Redis is also required by Coordination and the load-test project:
 
 ```bash
 docker run -d -p 6379:6379 redis:7-alpine
 ```
 
-## Libraries
+## Libraries and use cases
 
-| Library | Lesson | Package |
+| Library | Primary benefit | Working scenario |
 |---|---|---|
-| Chd.Coordination | A shared Redis lock, a one-time call, and a saga | [NuGet](https://www.nuget.org/packages/Chd.Coordination) |
-| Chd.Mapping.Roslyn | A conversion written by the compiler | [NuGet](https://www.nuget.org/packages/Chd.Mapping.Roslyn) |
-| Chd.Logging | One attribute writes the call to a file and to Graylog | [NuGet](https://www.nuget.org/packages/Chd.Logging) |
-| Chd.Caching | One attribute stores the result in Redis | [NuGet](https://www.nuget.org/packages/Chd.Caching) |
-| Chd.Migrations | Schema and data versions in C#, with Up and Down | [NuGet](https://www.nuget.org/packages/Chd.Migrations) |
-| Chd.Workflow | A workflow you can draw, start, and approve | [NuGet](https://www.nuget.org/packages/Chd.Workflow) |
-| Chd.AutoUI | A standard screen, so the time stays on the data | [NuGet](https://www.nuget.org/packages/Chd.AutoUI) |
+| [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) | Prevent duplicate or concurrent work in distributed systems | Orders, stock, and payments |
+| [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) | Turn DTO/entity mappings into compile-time generated C# code | POS API and screen models |
+| [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) | Record method inputs, results, and duration with one attribute | POS product operations |
+| [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) | Cache method results in Redis and invalidate them through named keys | Product lists |
+| [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Version database schemas and seed data in C# | POS PostgreSQL setup |
+| [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Replace hard-coded approval branches with a stored, editable definition | Leave, support, and purchase processes |
+| [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | Generate consistent forms and grids from one metadata model | POS and CRUD administration screens |
 
 ## Chd.Coordination
 
@@ -152,7 +185,7 @@ ProductDto back = product;
 
 The POS sample does this in `Chd.Pos.Api`. `Product product = dto` creates the row. `ProductDto dto = product` fills the screen. A field that exists only on the DTO, such as `CategoryName`, is set on the next line.
 
-The operator is those assignments, written at build time. The running program calls that operator. The time is the time of the assignments you would have written. There is no speed difference.
+These operators are generated during the build and invoked directly at runtime, without reflection or a separate mapping layer. They replace property assignments that would otherwise be maintained by hand. Measure the exact result for your workload with the included benchmark.
 
 A calculated field is one expression. `[MapProperty("Price * (Tax + 100) / 100 - Discount")]` with `Price = 100`, `Tax = 18`, and `Discount = 2` is `116`.
 
@@ -192,7 +225,7 @@ public async Task<ActionResult<List<ProductDto>>> GetAll()
 
 Call `app.UseLogger()` once after the app is built. `LogConfig` names the application, the file, and the Graylog address. In this sample the file is `C:\Temp\logs\chd-pos.txt` and Graylog is `localhost:3335`.
 
-The log contains the method, the arguments, the result, and the elapsed time. Those lines are written at build time. The running method is the same call. There is no speed difference.
+The log entry contains the method name, arguments, result, and elapsed time. The instrumentation is applied at build time, reducing repeated logging calls to a single attribute.
 
 The POS sample puts `[Logged]` on the product actions.
 
@@ -272,8 +305,8 @@ This sample's PostgreSQL listens on port 3333. `SchemaChanges1` creates the tabl
 
 The lesson, including when to use it and what a later change costs:
 
-- [Türkçe](./Docs/Chd.Workflow.md)
-- [English](./Docs/Chd.Workflow.Purchasing.md)
+- [Türkçe](./Docs/Chd.Workflow.tr.md)
+- [English](./Docs/Chd.Workflow.md)
 
 The purchase code before and after is [Türkçe](./Docs/Chd.Workflow.Purchasing.tr.md). Menu 3 is `Chd.Purchasing`: `Route` chooses the next status. Menu 4 is `Chd.Purchasing.Workflow`: the same screens, and the stored tree chooses the step. Choose General Manager and open Designer.
 

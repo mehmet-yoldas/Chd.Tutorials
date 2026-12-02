@@ -4,6 +4,7 @@ using AutoMapper;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Running;
 using Chd.Mapping.Abstractions;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ChdRoslynMappingTest
 {
@@ -64,7 +65,7 @@ namespace ChdRoslynMappingTest
                        d => d.NetTotal,
                        opt => opt.MapFrom(
                            s => s.Price * (s.Tax + 100) / 100 - s.Discount));
-            });
+            }, NullLoggerFactory.Instance);
 
             _mapper = config.CreateMapper();
             #endregion
