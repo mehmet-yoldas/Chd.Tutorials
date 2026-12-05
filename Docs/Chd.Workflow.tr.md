@@ -58,7 +58,7 @@ Bu yaklaşım; sonraki adımın tutara, departmana, role, kategoriye veya istisn
 
 ## Akışı arayüzden değiştirmek
 
-Menü 4'te **General Manager** rolüyle **Designer**'ı açın ve satın alma adımından çıkan geçişlerden birini seçin. Örneğin IT kategorisi için 15.000 TL olan eşiği 20.000 TL yapıp `Save` düğmesine basın. Değişiklik veritabanındaki iş akışı tanımına kaydedilir ve yeni talepler bu kuralı kullanır. Açık talepler başladıkları `DefinitionSnapshot` ile devam eder.
+Menü 3'te **General Manager** rolüyle **Designer**'ı açın ve satın alma adımından çıkan geçişlerden birini seçin. Örneğin IT kategorisi için 15.000 TL olan eşiği 20.000 TL yapıp `Save` düğmesine basın. Değişiklik veritabanındaki iş akışı tanımına kaydedilir ve yeni talepler bu kuralı kullanır. Açık talepler başladıkları `DefinitionSnapshot` ile devam eder.
 
 Bu düzenleme yeni bir iş alanı eklemez, ödeme veya veri doğrulaması gibi yan etkileri değiştirmez. Sadece Designer'da tanımlanmış olan adım sırasını ve geçiş koşulunu değiştirir. Uygulama tarafında yeni bir alan, entegrasyon veya handler davranışı gerekiyorsa geliştirici kodu yine günceller.
 

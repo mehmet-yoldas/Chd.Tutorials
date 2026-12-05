@@ -35,7 +35,7 @@ A node represents a step, a transition represents an action, and the condition o
 
 ## The benefit is bigger than this purchase example
 
-The purchase demo is a concrete starting point, not the limit of the library. The general benefit is keeping changing process policy out of repeated application branches. Menu 3 chooses the next status in `Route`; `Explain` repeats much of the same decision to write history, while the screen also needs its own view of status and roles. A developer changing the process must understand how these pieces fit together. In a larger application that trace can mean hundreds of lines across several services and screens.
+The purchase demo is a concrete starting point, not the limit of the library. The general benefit is keeping changing process policy out of repeated application branches. Menu 2 chooses the next status in `Route`; `Explain` repeats much of the same decision to write history, while the screen also needs its own view of status and roles. A developer changing the process must understand how these pieces fit together. In a larger application that trace can mean hundreds of lines across several services and screens.
 
 In menu 4, the application records the request and submits an action; the workflow engine selects the next node from the stored definition. The process owner can edit a condition or route in Designer and save it. For that kind of policy change, there is no need to read through the routing code, duplicate the updated condition in history text, rebuild, and redeploy the application.
 
@@ -97,8 +97,6 @@ Set `Chd.Demo.Launcher` as the startup project, press F5, and compare the two pu
 | **3. Workflow Before Implementing Demo** | http://localhost:3337/ | http://localhost:3336/ | C# conditions in `Route` |
 | **4. Workflow After Implementing Demo** | http://localhost:3339/ | http://localhost:3338/ | Workflow definition stored in PostgreSQL |
 
-Menu 3 uses SQLite. Menu 4 requires Docker Desktop; PostgreSQL and `chd_purchasing_workflow` are prepared for it. In menu 4, select **General Manager**, open **Designer**, and edit a transition from the purchase node. Try the saved condition with a new request.
-
-The separate general Workflow playground is menu 1 at `http://localhost:5088/`; it is not the purchase Before/After comparison.
+Menu 2 uses SQLite. Menu 3 requires Docker Desktop; PostgreSQL and `chd_purchasing_workflow` are prepared for it. In menu 3, select **General Manager**, open **Designer**, and edit a transition from the purchase node. Try the saved condition with a new request.
 
 See the [purchase code comparison](./Chd.Workflow.Purchasing.md) and its [Turkish version](./Chd.Workflow.Purchasing.tr.md).

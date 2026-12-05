@@ -6,16 +6,6 @@ var demos = new Demo[]
 {
     new(
         "1",
-        "Workflow",
-        "Chd.Workflow. The API starts the screen.",
-        "http://localhost:5088",
-        [
-            new Step("dotnet", "run", Path.Combine(root, "Workflow", "Chd.Workflow.Sample"), Spa: true),
-        ],
-        Path.Combine(root, "Workflow", "chd-workflow-sample-ui"),
-        PreviousProcess: "Chd.Workflow.Sample"),
-    new(
-        "2",
         "Chd Auto UI",
         "Chd.AutoUI. The API and the screen start together.",
         "http://localhost:4000",
@@ -27,7 +17,7 @@ var demos = new Demo[]
         "http://localhost:5218/api/metadata",
         "Chd.Pos.Api"),
     new(
-        "3",
+        "2",
         "Workflow Before Implementing Demo",
         "Purchase requests. The next approver is chosen by if-else in the API. Workflow is not connected.",
         "http://localhost:3337",
@@ -40,7 +30,7 @@ var demos = new Demo[]
         "Chd.Purchasing",
         false),
     new(
-        "4",
+        "3",
         "Workflow After Implementing Demo",
         "Purchase requests. The next approver comes from the workflow stored in the database.",
         "http://localhost:3339",

@@ -44,7 +44,7 @@ For the purchase-approval comparison, open the two menu options:
 
 The difference is not just visual: in Before, the approval route is maintained in code; in After, an authorized user can change the route in Designer. Routing-rule changes do not require a code update or new application release.
 
-For the standalone workflow playground, choose **Workflow**. It opens at `http://localhost:5088/`, with the API and UI served by the same application. The menu also includes **Chd Auto UI**, a working POS demo.
+The launcher menu includes **Chd Auto UI**, a working POS demo.
 
 **Working examples for reducing infrastructure code and shipping safer, faster .NET business applications with CHD libraries.**
 
@@ -70,7 +70,6 @@ Set either project as the startup project in Visual Studio, right-click it, choo
 
 | Menu choice | Browser | API and data |
 |---|---|---|
-| **Workflow** | http://localhost:5088 | API and UI at http://localhost:5088; data in `chd_workflow_sample` |
 | **Chd Auto UI** | http://localhost:4000 | API at http://localhost:5218; data in `chd_pos` |
 | **Workflow Before** | http://localhost:3337 | API at http://localhost:3336; standalone SQLite database |
 | **Workflow After** | http://localhost:3339 | API at http://localhost:3338; workflow data in `chd_purchasing_workflow` |
@@ -306,9 +305,7 @@ This sample's PostgreSQL listens on port 3333. `SchemaChanges1` creates the tabl
 
 [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) stores the drawn tree and, on each running request, the copy of that tree from the moment the request opened. The service names an action. The engine takes the matching transition, runs the guard, and runs the handler. The general manager changes the path in Designer. Save writes the database. A request already on the path keeps its own copy.
 
-For the general benefits and operating model, read the [Chd.Workflow guide](./Docs/Chd.Workflow.md). For the code-level comparison of the same purchase flow, see the [English Before/After comparison](./Docs/Chd.Workflow.Purchasing.md). Menu 3 is `Chd.Purchasing`: `Route` chooses the next status. Menu 4 is `Chd.Purchasing.Workflow`: the same screens, and the stored tree chooses the step. Choose General Manager and open Designer.
-
-Set `Chd.Demo.Launcher` as the startup project, press F5, and choose Workflow. The separate playground opens at http://localhost:5088; setup and workflow concepts are covered in the [English Chd.Workflow guide](./Docs/Chd.Workflow.md).
+For the general benefits and operating model, read the [Chd.Workflow guide](./Docs/Chd.Workflow.md). For the code-level comparison of the same purchase flow, see the [English Before/After comparison](./Docs/Chd.Workflow.Purchasing.md). Menu 2 is `Chd.Purchasing`: `Route` chooses the next status. Menu 3 is `Chd.Purchasing.Workflow`: the same screens, and the stored tree chooses the step. Choose General Manager and open Designer.
 
 ## Chd.AutoUI
 

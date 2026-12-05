@@ -47,7 +47,7 @@ Workflow karşılaştırması için menüdeki iki satın alma demosunu açın:
 
 Bu fark yalnızca ekrandaki düğmelerde değil: Before sürümünde onay rotası kaynak kodda; After sürümünde bu rotayı yetkili kullanıcı Designer üzerinden değiştirebilir. Yalnızca yönlendirme kuralı değişiyorsa kod güncellemesi veya yeni sürüm gerekmez.
 
-Ayakta çalışan tek bir workflow örneği için **Workflow** menüsünü seçin. Playground `http://localhost:5088/` adresinde açılır ve API ile arayüzü aynı uygulama sunar. Menüde ayrıca **Chd Auto UI** POS demosu bulunur.
+Menüde **Chd Auto UI** POS demosu bulunur.
 
 ## Örneklerde nasıl ilerlemeli?
 
@@ -69,7 +69,6 @@ Visual Studio'da aşağıdaki projelerden birini başlangıç projesi seçip F5'
 
 | Menü | Tarayıcı | API ve veri |
 |---|---|---|
-| **Workflow** | http://localhost:5088 | API ve UI aynı adreste; veri `chd_workflow_sample` veritabanında |
 | **Chd Auto UI** | http://localhost:4000 | API http://localhost:5218 adresinde; veri `chd_pos` veritabanında |
 | **Workflow Before** | http://localhost:3337 | API http://localhost:3336 adresinde; SQLite kullanır |
 | **Workflow After** | http://localhost:3339 | API http://localhost:3338 adresinde; `chd_purchasing_workflow` veritabanını kullanır |
@@ -299,7 +298,7 @@ Bir satın alma talebinin sonraki adımı tutara, kategoriye, departmana veya is
 
 İki demo aynı satın alma akışını karşılaştırır: **Workflow Before**'da `Route` sonraki adımı C# koşullarıyla seçer; **Workflow After**'da motor kararı veritabanındaki tanımdan alır. After uygulamasında **General Manager** rolüyle Designer'ı açıp bir geçiş koşulunu değiştirin. Yeni talepler güncel tanımla başlar; açık talepler başladıkları tanım kopyasıyla devam eder. Ayrıntılar: [Chd.Workflow rehberi](./Docs/Chd.Workflow.tr.md) ve [satın alma Before/After incelemesi](./Docs/Chd.Workflow.Purchasing.tr.md).
 
-Ayakta tek bir workflow örneği için `Chd.Demo.Launcher` başlangıç projesi seçilip F5'e basılır ve **Workflow** menüsü açılır. Ayrı playground `http://localhost:5088/` adresinde açılır; kurulum ve workflow kavramları [Türkçe Chd.Workflow rehberinde](./Docs/Chd.Workflow.tr.md) açıklanır.
+`Chd.Demo.Launcher` başlangıç projesi seçilip F5'e basılır. Menü 2 `Chd.Purchasing`, menü 3 `Chd.Purchasing.Workflow` demosudur. Kurulum ve workflow kavramları [Türkçe Chd.Workflow rehberinde](./Docs/Chd.Workflow.tr.md) açıklanır.
 
 ## Chd.AutoUI
 

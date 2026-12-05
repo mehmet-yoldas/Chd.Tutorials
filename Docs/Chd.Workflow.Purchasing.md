@@ -12,9 +12,9 @@ The two shapes of the purchase code are on this page, under [The code before](#t
 
 ## The value is not limited to purchase approvals
 
-Purchase is a concrete example of a broader problem: changing business processes are often encoded as long conditional paths inside an application. Menu 3 puts that logic in `Route`; `Explain` repeats conditions to describe the history, and the screen keeps its own understanding of status and roles. In a larger system, answering "why did this request go there?" can mean reading hundreds of lines across multiple layers.
+Purchase is a concrete example of a broader problem: changing business processes are often encoded as long conditional paths inside an application. Menu 2 puts that logic in `Route`; `Explain` repeats conditions to describe the history, and the screen keeps its own understanding of status and roles. In a larger system, answering "why did this request go there?" can mean reading hundreds of lines across multiple layers.
 
-Menu 4 removes the routing branches from the service. The application sends an action and the request data to `TransitionAsync`; the engine reads the stored definition and chooses the next node. The transition handler records the business side effect, but it does not calculate the route. The service becomes easier to follow, and the same decision is no longer reimplemented in routing code and history explanations.
+Menu 3 removes the routing branches from the service. The application sends an action and the request data to `TransitionAsync`; the engine reads the stored definition and chooses the next node. The transition handler records the business side effect, but it does not calculate the route. The service becomes easier to follow, and the same decision is no longer reimplemented in routing code and history explanations.
 
 A process owner can edit and save a route in Designer without tracing the application code or shipping a code release for that policy change. Validation, persistence, payments, and other business side effects remain in the application. Chd.Workflow moves the **process sequence and conditional routing policy** to an editable definition; it does not move all business logic into a screen.
 
@@ -94,9 +94,7 @@ Set `Chd.Demo.Launcher` as the startup project, press F5, and choose one of the 
 | **3. Workflow Before Implementing Demo** | http://localhost:3337/ | http://localhost:3336/ | C# conditions in `Route` |
 | **4. Workflow After Implementing Demo** | http://localhost:3339/ | http://localhost:3338/ | Workflow definition stored in PostgreSQL |
 
-Menu 3 uses SQLite. Menu 4 requires Docker Desktop and uses the `chd_purchasing_workflow` database. Select **General Manager**, open **Designer**, and edit a transition from the purchase node. Save it and test the changed route with a new request.
-
-The separate Workflow playground is menu 1 at `http://localhost:5088/`; it is a different application from the purchase Before/After demo.
+Menu 2 uses SQLite. Menu 3 requires Docker Desktop and uses the `chd_purchasing_workflow` database. Select **General Manager**, open **Designer**, and edit a transition from the purchase node. Save it and test the changed route with a new request.
 
 ## The code before
 

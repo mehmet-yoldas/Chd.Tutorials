@@ -64,13 +64,6 @@
     </Project>
     <Project Path="Workflow/Chd.Purchasing/Chd.Purchasing.csproj" />
   </Folder>
-  <Folder Name="/WorkflowDemo/Sample/">
-    <Project Path="Workflow/chd-workflow-sample-ui/chd-workflow-sample-ui.esproj">
-      <Build />
-      <Deploy />
-    </Project>
-    <Project Path="Workflow/Chd.Workflow.Sample/Chd.Workflow.Sample.csproj" />
-  </Folder>
   <Project Path="Chd.Demo.Launcher/Chd.Demo.Launcher.csproj" />
   <Project Path="Chd.LoadTests/Chd.LoadTests.csproj" />
 </Solution>
