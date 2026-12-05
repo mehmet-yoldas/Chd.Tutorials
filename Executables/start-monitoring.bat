@@ -109,7 +109,7 @@ echo View dashboards:
 echo   http://localhost:3000
 echo.
 echo Run load tests:
-echo   k6 run loadtest.js
+echo   k6 run Executables\loadtest.js
 echo.
 echo To stop:
 echo   docker-compose -f docker-compose.monitoring.yml down

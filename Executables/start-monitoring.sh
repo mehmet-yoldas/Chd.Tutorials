@@ -5,6 +5,8 @@
 
 set -e
 
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.."
+
 echo "🚀 CHD Coordination - Monitoring Setup"
 echo "======================================"
 echo ""
@@ -97,7 +99,7 @@ echo "📈 View dashboard:"
 echo "  http://localhost:3000/d/chd-coordination"
 echo ""
 echo "🧪 Run load tests:"
-echo "  k6 run loadtest.js"
+echo "  k6 run Executables/loadtest.js"
 echo ""
 echo "🛑 To stop:"
 echo "  docker-compose -f docker-compose.monitoring.yml down"

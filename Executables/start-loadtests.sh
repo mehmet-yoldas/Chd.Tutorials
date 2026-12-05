@@ -1,5 +1,7 @@
 #!/bin/bash
 # CHD Coordination - NBomber Load Tests Quick Start (Linux/Mac)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR/.."
 
 echo "======================================"
 echo "CHD Coordination - Load Tests"
@@ -34,7 +36,7 @@ if ! docker ps | grep -q "chd-grafana"; then
     read -p "Start Grafana monitoring? (y/n): " start_monitoring
     if [ "$start_monitoring" = "y" ] || [ "$start_monitoring" = "Y" ]; then
         echo ""
-        ./start-monitoring.sh
+        "$SCRIPT_DIR/start-monitoring.sh"
         echo ""
     fi
 fi
