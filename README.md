@@ -2,10 +2,6 @@
 
 [Read this page in Turkish](README.tr.md)
 
-**Working examples for reducing infrastructure code and shipping safer, faster .NET business applications with CHD libraries.**
-
-This repository is more than a collection of copyable API calls. It connects distributed locking to stock scenarios, source-generated mapping to a POS interface, approval decisions to mutable workflow definitions, and CRUD screens to C# metadata in complete applications.
-
 ## What does this repository demonstrate?
 
 | Business need | CHD solution | Working example |
@@ -19,7 +15,7 @@ This repository is more than a collection of copyable API calls. It connects dis
 
 ## Contents
 
-- [Start a demo in five minutes](#start-a-demo-in-five-minutes)
+- [Start with a working demo](#start-with-a-working-demo)
 - [Recommended learning path](#recommended-learning-path)
 - [Run the projects](#run-the-projects)
 - [Libraries and use cases](#libraries-and-use-cases)
@@ -32,14 +28,27 @@ This repository is more than a collection of copyable API calls. It connects dis
 - [Chd.AutoUI](#chdautoui)
 - [License](#license)
 
-## Start a demo in five minutes
+## Start with a working demo
 
-Keep Docker Desktop running, set `Chd.Demo.Launcher` as the startup project in Visual Studio, and press F5. Choose one of the scenarios from the launcher:
+The easiest way to understand this repository is to run `Chd.Demo.Launcher`:
 
-- **Workflow:** follow leave, purchase, and support requests from submission to approval or rejection.
-- **Chd Auto UI:** try CRUD screens generated from C# metadata.
-- **Purchasing - Before:** inspect the traditional implementation, where each approval path is hard-coded in `Route`.
-- **Purchasing - After:** compare the same scenario with approval routes stored as an editable workflow definition.
+1. Start Docker Desktop for **Workflow After** and **Chd Auto UI**. **Workflow Before** uses SQLite and does not require Docker.
+2. In Visual Studio, set `Chd.Demo.Launcher` as the startup project.
+3. Press F5 and choose a demo from the menu.
+4. Try the user-facing flow first, then inspect the API and source code behind the decision.
+
+For the purchase-approval comparison, open the two menu options:
+
+- **Workflow Before:** the next approval step is decided by `Route` conditions in the API source code. The UI is at `http://localhost:3337/` and the API is at `http://localhost:3336/`.
+- **Workflow After:** the next approval step comes from an editable workflow definition in the database. The UI is at `http://localhost:3339/` and the API is at `http://localhost:3338/`.
+
+The difference is not just visual: in Before, the approval route is maintained in code; in After, an authorized user can change the route in Designer. Routing-rule changes do not require a code update or new application release.
+
+For the standalone workflow playground, choose **Workflow**. It opens at `http://localhost:5088/`, with the API and UI served by the same application. The menu also includes **Chd Auto UI**, a working POS demo.
+
+**Working examples for reducing infrastructure code and shipping safer, faster .NET business applications with CHD libraries.**
+
+This repository is more than a collection of copyable API calls. It connects distributed locking to stock scenarios, source-generated mapping to a POS interface, approval decisions to mutable workflow definitions, and CRUD screens to C# metadata in complete applications.
 
 ## Recommended learning path
 

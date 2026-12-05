@@ -38,14 +38,16 @@ Depoyu tanımanın en kolay yolu `Chd.Demo.Launcher` ile bir örneği çalışt�
 1. **Workflow After** ve **Chd Auto UI** için Docker Desktop'ı açın; **Workflow Before** Docker gerektirmez.
 2. Visual Studio'da `Chd.Demo.Launcher` projesini başlangıç projesi seçin.
 3. F5'e basıp menüden bir demo açın.
-4. Önce tarayıcıdaki akışı deneyin; sonra aynı işlemin API ve kod tarafını inceleyin.
+4. Önce ekranı kullanarak işi deneyin; sonra kararın verildiği API ve kaynak kodunu inceleyin.
 
 Workflow karşılaştırması için menüdeki iki satın alma demosunu açın:
 
-- **Workflow Before:** Sonraki onay adımını API'deki `Route` koşulları seçer. Arayüz `http://localhost:3337/`, API `http://localhost:3336/` adresindedir.
-- **Workflow After:** Aynı ekranlarda sonraki adımı veritabanındaki workflow tanımı seçer. Arayüz `http://localhost:3339/`, API `http://localhost:3338/` adresindedir.
+- **Workflow Before:** Satın alma talebinin sıradaki onay adımını API içindeki `Route` koşulları belirler. Arayüz `http://localhost:3337/`, API `http://localhost:3336/` adresindedir.
+- **Workflow After:** Aynı talep, sıradaki onay adımını veritabanındaki düzenlenebilir workflow tanımından alır. Arayüz `http://localhost:3339/`, API `http://localhost:3338/` adresindedir.
 
-İki sürümün farkı yalnızca görünümde değil: Before'da yönlendirme kararları kodda; After'da mevcut adımlar ve koşullar Designer'dan düzenlenebilir. Menüde ayrıca **Chd Auto UI** POS demosu bulunur.
+Bu fark yalnızca ekrandaki düğmelerde değil: Before sürümünde onay rotası kaynak kodda; After sürümünde bu rotayı yetkili kullanıcı Designer üzerinden değiştirebilir. Yalnızca yönlendirme kuralı değişiyorsa kod güncellemesi veya yeni sürüm gerekmez.
+
+Ayakta çalışan tek bir workflow örneği için **Workflow** menüsünü seçin. Playground `http://localhost:5088/` adresinde açılır ve API ile arayüzü aynı uygulama sunar. Menüde ayrıca **Chd Auto UI** POS demosu bulunur.
 
 ## Örneklerde nasıl ilerlemeli?
 
@@ -67,6 +69,7 @@ Visual Studio'da aşağıdaki projelerden birini başlangıç projesi seçip F5'
 
 | Menü | Tarayıcı | API ve veri |
 |---|---|---|
+| **Workflow** | http://localhost:5088 | API ve UI aynı adreste; veri `chd_workflow_sample` veritabanında |
 | **Chd Auto UI** | http://localhost:4000 | API http://localhost:5218 adresinde; veri `chd_pos` veritabanında |
 | **Workflow Before** | http://localhost:3337 | API http://localhost:3336 adresinde; SQLite kullanır |
 | **Workflow After** | http://localhost:3339 | API http://localhost:3338 adresinde; `chd_purchasing_workflow` veritabanını kullanır |
@@ -222,7 +225,7 @@ public async Task<List<ProductDto>> GetAll()
 }
 ```
 
-`[Logged]` derleme sırasında Fody ile metoda işlenir; çağrıyı çalışma anında proxy üzerinden yönlendirmez. Bu aspect'in eklediği kayıt için metoda ayrıca `ILogger` enjekte etmek, servisleri proxy ile sarmak veya DI'a her servis için ayrı interceptor kaydetmek gerekmez. Logger'ı `app.UseLogger()` ile bir kez başlatıp `LogConfig` içinde uygulama adı, dosya ve Graylog adresini belirlersiniz. POS demosunda kayıtlar dosyaya ve `localhost:3335` adresindeki Graylog'a gider.
+`[Logged]` derleme sırasında Fody ile metoda işlenir; çağrıyı çalışma anında proxy üzerinden yönlendirmez. Bu aspect'in eklediği kayıt için metoda ayrıca `ILogger` enjekte etmek, servisleri proxy ile sarmak veya DI'a her servis için ayrı interceptor kaydetmek gerekmez. Logger'ı `app.UseLogger()` ile bir kez başlatıp `LogConfig` içinde uygulama adı, dosya ve Graylog adresini belirlersiniz. POS demosunda kayıtlar dosyaya `C:\Temp\logs\chd-pos.txt` yoluyla ve `localhost:3335` adresindeki Graylog'a gider.
 
 Böylece ortak metot kayıtları iş koduna dağılmaz; hangi metotların izleneceği özniteliklerde, kayıt hedefleri ise uygulama yapılandırmasında görünür. POS API'deki `ILogger` çağrıları uygulamaya özel ek kayıtlardır; `[Logged]` bunları yazma zorunluluğu getirmez. Ürün metotlarında iki yaklaşımın kullanımını inceleyebilirsiniz.
 
@@ -295,6 +298,8 @@ Bir satın alma talebinin sonraki adımı tutara, kategoriye, departmana veya is
 [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow), **adım seçme ve koşullu yönlendirme kurallarını** kaydedilen iş akışı tanımına taşır. Uygulama talep verisini alır, doğrulamaları ve gerçek işi yürütür; motor tanıma göre sıradaki adımı seçer. Yetkili kullanıcı mevcut adımları ve koşulları Designer'dan düzenleyebilir. Yalnızca yönlendirme kuralı değişiyorsa kodu güncellemek ve yeni sürüm çıkarmak gerekmez. Yeni alan, doğrulama, entegrasyon veya iş davranışı eklenecekse geliştirici yine kodu değiştirir.
 
 İki demo aynı satın alma akışını karşılaştırır: **Workflow Before**'da `Route` sonraki adımı C# koşullarıyla seçer; **Workflow After**'da motor kararı veritabanındaki tanımdan alır. After uygulamasında **General Manager** rolüyle Designer'ı açıp bir geçiş koşulunu değiştirin. Yeni talepler güncel tanımla başlar; açık talepler başladıkları tanım kopyasıyla devam eder. Ayrıntılar: [Chd.Workflow rehberi](./Docs/Chd.Workflow.tr.md) ve [satın alma Before/After incelemesi](./Docs/Chd.Workflow.Purchasing.tr.md).
+
+Ayakta tek bir workflow örneği için `Chd.Demo.Launcher` başlangıç projesi seçilip F5'e basılır ve **Workflow** menüsü açılır. Ayrı playground `http://localhost:5088/` adresinde açılır; kurulum ve workflow kavramları [Türkçe Chd.Workflow rehberinde](./Docs/Chd.Workflow.tr.md) açıklanır.
 
 ## Chd.AutoUI
 
