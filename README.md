@@ -17,6 +17,7 @@
 | Respond quickly while follow-up work runs elsewhere | Kafka publishing with hosted consumers, and typed RabbitMQ queues | MessageBrokers |
 | Show changes on every screen the moment they happen | A configured WebSocket server with broadcast and server push | WebSocket room |
 | Full-text search over your own content without running a search cluster | An embedded Lucene index on disk, written and searched in one call each | Book search |
+| Collect sensor readings without installing a broker | An MQTT broker and subscriber that start with the application | Climate sensor |
 
 ## Contents
 
@@ -37,13 +38,14 @@
 - [Chd.MQ](#chdmq)
 - [Chd.Web.Socket](#chdwebsocket)
 - [Chd.ElasticSearch](#chdelasticsearch)
+- [Chd.MQTT](#chdmqtt)
 - [License](#license)
 
 ## Start with a working demo
 
 The easiest way to understand this repository is to run `Chd.Demo.Launcher`:
 
-1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Media gallery**, **NoSQL notes**, and **MessageBrokers**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room** and **Book search** do not require Docker.
+1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Media gallery**, **NoSQL notes**, and **MessageBrokers**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room**, **Book search**, and **Climate sensor** do not require Docker.
 2. In Visual Studio, set `Chd.Demo.Launcher` as the startup project.
 3. Press F5 and choose a demo from the menu.
 4. Try the user-facing flow first, then inspect the API and source code behind the decision.
@@ -66,6 +68,8 @@ The launcher menu includes **Chd Auto UI**, a working POS demo.
 **WebSocket room** (menu 7, [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket)) keeps two clients connected, broadcasts every message to both, and lets the API push on its own. Screen http://localhost:3355/, API http://localhost:3354/, socket `ws://localhost:6502/room`. Docker is not required. [Room walkthrough](Socket/Chd.Room.Api/README.md).
 
 **Book search** (menu 8, [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch)) downloads eight Turkish and seven English hadith collections with live progress, indexes them page by page with Lucene on disk using the analyzer of each language, and finds every page that contains a word, with the book name, the page number, and page-by-page navigation. Screen http://localhost:3357/, API http://localhost:3356/. Docker is not required. [Book search walkthrough](Search/Chd.Books.Api/README.md).
+
+**Climate sensor** (menu 9, [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT)) hosts the broker inside the API and shows each temperature and humidity reading a simulated room sensor publishes, on a thermometer and a humidity drop and as text. The sensor sends every 5 seconds, and the interval can be changed from the screen. Screen http://localhost:3359/, API http://localhost:3358/, broker localhost:3360 (`sensor` / `sensor`). Docker is not required. [Climate sensor walkthrough](Mqtt/Chd.Climate.Api/README.md).
 
 **Working examples for reducing infrastructure code and shipping safer, faster .NET business applications with CHD libraries.**
 
@@ -99,6 +103,7 @@ Set either project as the startup project in Visual Studio, right-click it, choo
 | **MessageBrokers** | http://localhost:3353 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). API at http://localhost:3352; Kafka on port 9094 and RabbitMQ on port 5673. [Walkthrough](MessageBrokers/Chd.Dispatch.Api/README.md) |
 | **WebSocket room** | http://localhost:3355 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). API at http://localhost:3354; socket at ws://localhost:6502/room. [Walkthrough](Socket/Chd.Room.Api/README.md) |
 | **Book search** | http://localhost:3357 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch). API at http://localhost:3356; Lucene indexes in `Search/Chd.Books.Api/data`. [Walkthrough](Search/Chd.Books.Api/README.md) |
+| **Climate sensor** | http://localhost:3359 | [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT). API at http://localhost:3358; broker at localhost:3360. [Walkthrough](Mqtt/Chd.Climate.Api/README.md) |
 
 Docker Desktop must be running for the PostgreSQL-based demos. The launcher creates PostgreSQL on port 3333 and creates missing databases during startup. The POS demo also starts Redis on port 3334 and sends Graylog events to port 3335.
 
@@ -125,6 +130,7 @@ docker run -d -p 6379:6379 redis:7-alpine
 | [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | Typed RabbitMQ producers and consumers with acknowledgement and requeue on failure | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.md) |
 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) | A WebSocket server from configuration, with lifecycle hooks, broadcast, and server push | [WebSocket room](Socket/Chd.Room.Api/README.md) |
 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) | Embedded full-text search: index any class and query it in one call, with no search server | [Book search](Search/Chd.Books.Api/README.md) |
+| [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT) | An MQTT broker and subscriber that start with the application, so a sensor can publish straight into your process | [Climate sensor](Mqtt/Chd.Climate.Api/README.md) |
 
 ## Chd.Coordination
 
@@ -464,6 +470,22 @@ Setup is a folder path. `new Indexer(path)` is the whole configuration, and from
 - **Survives restarts.** The index stays on disk and is searchable the moment the application starts again.
 
 Menu 8 opens the book search at http://localhost:3357/. Index fifteen collections in Turkish and English, more than 6,500 pages and 66,000 hadiths, choose the search language, then search for a word and move through the pages. Every button and the call behind it are in the [book search walkthrough](./Search/Chd.Books.Api/README.md).
+
+## Chd.MQTT
+
+[Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT) puts a small MQTT broker inside your application. MQTTnet ships in the package. A sensor publishes a reading, and a handler in the same process receives it. There is no Mosquitto to install, no container to keep alive, and no second service to deploy.
+
+Setup is the `MQTT` section of `appsettings.json` — host, port, username, password — and one registration line.
+
+**Why teams choose it**
+
+- **The broker ships with the application.** `AddMQTTServer<ClimateHandler, MQTTServerServiceBase>("sensors/room")` starts the broker on the configured port and subscribes to that topic. Deploy the application and the broker is deployed with it.
+- **A reading arrives in one method.** Subclass `MQTTClientServiceBase`. The handler is constructed with the topic, and `ApplicationMessageReceivedAsync` is called with the payload of every message on it.
+- **Credentials stay in configuration.** Host, port, username, and password are read from `appsettings.json`. The sensor connects with the same values the broker checks.
+- **Any device can publish.** A sensor, a second service, or an MQTT desktop client that speaks the topic can feed the same handler.
+- **The interval belongs to the device.** The simulator publishes on its own timer. Changing it does not restart the broker or the subscriber.
+
+Menu 9 opens the climate sensor at http://localhost:3359/. A room sensor publishes temperature and humidity every 5 seconds. Watch the thermometer and the humidity drop update, read the same numbers as text, and change the interval. Every call is in the [climate sensor walkthrough](./Mqtt/Chd.Climate.Api/README.md).
 
 ## License
 

@@ -1,0 +1,117 @@
+:root {
+  color: #1c1917;
+  background: #f6f3ee;
+  font-family: "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+}
+
+header h1 { margin: 0 0 8px; font-size: 28px; }
+
+header p, .meta { color: #57534e; }
+
+form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+input, button {
+  font: inherit;
+  border-radius: 8px;
+  border: 1px solid #d6d3d1;
+  padding: 8px 10px;
+  background: #fff;
+}
+
+input { width: 80px; }
+
+button {
+  background: #1c1917;
+  color: #fff;
+  border-color: #1c1917;
+  cursor: pointer;
+}
+
+form em { color: #57534e; font-style: normal; font-size: 13px; }
+
+.device {
+  margin-top: 16px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 12px 12px 18px;
+  box-shadow: inset 0 0 0 1px #e7e5e4;
+}
+
+.device.fresh { box-shadow: inset 0 0 0 2px #0284c7; }
+
+.gauges {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+figure { margin: 0; text-align: center; }
+
+figure svg { width: 180px; height: 320px; display: block; }
+
+figcaption { font-weight: 600; margin-top: -8px; }
+
+.reading {
+  margin: 8px 16px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #1c1917;
+  color: #f5f5f4;
+  font-size: 18px;
+}
+
+.meta { margin: 10px 16px 0; font-size: 13px; }
+
+.incoming, .recent {
+  margin-top: 16px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+h2 { margin: 0 0 8px; font-size: 16px; }
+
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  color: #44403c;
+}
+
+.recent ul { list-style: none; margin: 0; padding: 0; }
+
+.recent li {
+  display: grid;
+  grid-template-columns: 120px 80px 80px;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid #f5f5f4;
+  font-size: 14px;
+}
+
+.error { color: #b91c1c; }
+
+@media (max-width: 700px) {
+  .gauges { flex-direction: column; align-items: center; }
+  figure svg { width: 150px; height: 270px; }
+}

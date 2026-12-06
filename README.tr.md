@@ -20,6 +20,7 @@ Bu yaklaşımın karşılığını DTO ile entity arasındaki alanları tek tek 
 | Kullanıcıya hızlı cevap verip ağır işi arkaya bırakmak | Kafka'ya tek çağrıyla yayın, arka plan tüketicisi; RabbitMQ'da tipli kuyruk | E-posta, stok ve fiş kullanıcıyı bekletmeden işlenir |
 | Değişikliği tüm ekranlara anında yansıtmak | Yapılandırmadan açılan WebSocket sunucusu, yayın ve sunucudan bildirim | Pano, destek masası ve fiyat ekranı yenilemeye ihtiyaç duymadan güncel kalır |
 | Kendi içeriğinizde arama sunucusu kurmadan tam metin arama yapmak | Diskte duran gömülü Lucene indeksi; yazma da arama da tek çağrı | Binlerce sayfalık içerikte aranan kelime, kitabı ve sayfasıyla bulunur |
+| Sensör okumasını ayrı bir broker kurmadan toplamak | Uygulamayla birlikte başlayan MQTT broker'ı ve abonesi | İklim sensörü |
 
 ## İçindekiler
 
@@ -40,13 +41,14 @@ Bu yaklaşımın karşılığını DTO ile entity arasındaki alanları tek tek 
 - [Chd.MQ](#chdmq)
 - [Chd.Web.Socket](#chdwebsocket)
 - [Chd.ElasticSearch](#chdelasticsearch)
+- [Chd.MQTT](#chdmqtt)
 - [Lisans](#lisans)
 
 ## Önce çalışan demoyu görün
 
 Depoyu tanımanın en kolay yolu `Chd.Demo.Launcher` ile bir örneği çalıştırmak:
 
-1. **Workflow After**, **Chd Auto UI**, **Media gallery**, **NoSQL notes** ve **MessageBrokers** için Docker Desktop'ı açın. **Workflow Before**, **WebSocket room** ve **Book search** Docker gerektirmez.
+1. **Workflow After**, **Chd Auto UI**, **Media gallery**, **NoSQL notes** ve **MessageBrokers** için Docker Desktop'ı açın. **Workflow Before**, **WebSocket room**, **Book search** ve **Climate sensor** Docker gerektirmez.
 2. Visual Studio'da `Chd.Demo.Launcher` projesini başlangıç projesi seçin.
 3. F5'e basıp menüden bir demo açın.
 4. Önce ekranı kullanarak işi deneyin; sonra kararın verildiği API ve kaynak kodunu inceleyin.
@@ -69,6 +71,8 @@ Menüde **Chd Auto UI** POS demosu bulunur.
 **WebSocket room** (menü 7, [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket)) iki istemciyi bağlı tutar, her mesajı ikisine birden yayınlar ve API'nin kendiliğinden bildirim göndermesini sağlar. Ekran http://localhost:3355/ , API http://localhost:3354/ , soket `ws://localhost:6502/room`. Docker gerekmez. [Oda anlatımı](Socket/Chd.Room.Api/README.tr.md).
 
 **Book search** (menü 8, [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch)) sekiz Türkçe ve yedi İngilizce hadis külliyatını canlı ilerleme göstergesiyle indirir, her dilin kendi analizörüyle Lucene kullanarak sayfa sayfa diske indeksler ve aranan kelimenin geçtiği her sayfayı kitap adı ve sayfa numarasıyla bulur; sayfalar arasında ileri geri gezilir. Ekran http://localhost:3357/ , API http://localhost:3356/ . Docker gerekmez. [Kitap arama anlatımı](Search/Chd.Books.Api/README.tr.md).
+
+**Climate sensor** (menü 9, [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT)) broker'ı API'nin içinde çalıştırır; simüle edilmiş oda sensörünün yayınladığı her sıcaklık ve nem okumasını termometre ve nem damlasının üzerinde ve yazıyla gösterir. Sensör 5 saniyede bir gönderir, aralık ekrandan değiştirilebilir. Ekran http://localhost:3359/ , API http://localhost:3358/ , broker localhost:3360 (`sensor` / `sensor`). Docker gerekmez. [İklim sensörü anlatımı](Mqtt/Chd.Climate.Api/README.tr.md).
 
 ## Örneklerde nasıl ilerlemeli?
 
@@ -98,6 +102,7 @@ Visual Studio'da aşağıdaki projelerden birini başlangıç projesi seçip F5'
 | **MessageBrokers** | http://localhost:3353 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). API http://localhost:3352 adresinde; Kafka port 9094, RabbitMQ port 5673. [Anlatım](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
 | **WebSocket room** | http://localhost:3355 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). API http://localhost:3354 adresinde; soket ws://localhost:6502/room. [Anlatım](Socket/Chd.Room.Api/README.tr.md) |
 | **Book search** | http://localhost:3357 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch). API http://localhost:3356 adresinde; Lucene indeksleri `Search/Chd.Books.Api/data` altında. [Anlatım](Search/Chd.Books.Api/README.tr.md) |
+| **Climate sensor** | http://localhost:3359 | [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT). API http://localhost:3358 adresinde; broker localhost:3360. [Anlatım](Mqtt/Chd.Climate.Api/README.tr.md) |
 
 PostgreSQL kullanan demolar için Docker Desktop açık olmalıdır. Launcher, PostgreSQL'i 3333 portunda başlatır ve eksik veritabanlarını oluşturur. POS demosu ayrıca Redis'i 3334 portunda kullanır; Graylog olayları 3335 portuna gönderilir.
 
@@ -124,6 +129,7 @@ docker run -d -p 6379:6379 redis:7-alpine
 | [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | RabbitMQ için tipli üretici ve tüketici; başarılı işte onay, hatada kuyruğa geri dönüş | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) | Yapılandırmadan açılan WebSocket sunucusu; bağlantı olayları, yayın ve sunucudan bildirim | [WebSocket room](Socket/Chd.Room.Api/README.tr.md) |
 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) | Uygulamaya gömülü tam metin arama: her sınıfı tek çağrıda indeksler ve arar, arama sunucusu gerektirmez | [Book search](Search/Chd.Books.Api/README.tr.md) |
+| [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT) | Uygulamayla birlikte başlayan MQTT broker'ı ve abonesi; sensör okuması doğrudan sürecinize yayınlanır | [İklim sensörü](Mqtt/Chd.Climate.Api/README.tr.md) |
 
 ## Chd.Coordination
 
@@ -455,6 +461,22 @@ Kurulum bir klasör yolundan ibarettir. `new Indexer(path)` yapılandırmanın t
 - **Yeniden başlatmada kaybolmaz.** İndeks diskte kalır; uygulama yeniden açıldığı anda arama hazırdır.
 
 Menü 8, http://localhost:3357/ adresindeki kitap aramayı açar. Türkçe ve İngilizce, 6.500'den fazla sayfa ve 66.000'den fazla hadis içeren on beş külliyatı indeksleyin, arama dilini seçin, ardından bir kelime arayıp sayfalar arasında gezinin. Her düğme ve arkasındaki çağrı [kitap arama anlatımında](./Search/Chd.Books.Api/README.tr.md) yer alır.
+
+## Chd.MQTT
+
+[Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT), küçük bir MQTT broker'ını uygulamanızın içine yerleştirir. MQTTnet pakete dahildir. Sensör bir okuma yayınlar, aynı süreçteki bir işleyici onu alır. Kurulacak bir Mosquitto, yaşatılacak bir container ya da ayrıca yayına alınacak bir servis yoktur.
+
+Kurulum, `appsettings.json` içindeki `MQTT` bölümüdür: adres, port, kullanıcı adı, parola. Kayıt tek satırdır.
+
+**Neden Chd.MQTT**
+
+- **Broker uygulama ile birlikte gelir.** `AddMQTTServer<ClimateHandler, MQTTServerServiceBase>("sensors/room")` broker'ı yapılandırmadaki portta başlatır ve o konuya abone olur. Uygulamayı yayına aldığınızda broker da onunla birlikte gelir.
+- **Okuma tek metotta elinize ulaşır.** `MQTTClientServiceBase` sınıfından türetin. İşleyici konuyla oluşturulur; o konudaki her mesajın içeriği `ApplicationMessageReceivedAsync` metoduna gelir.
+- **Kimlik bilgileri yapılandırmada durur.** Adres, port, kullanıcı adı ve parola `appsettings.json` dosyasından okunur. Sensör, broker'ın denetlediği aynı değerlerle bağlanır.
+- **İsteyen her cihaz yayınlayabilir.** Konuyu bilen bir sensör, ikinci bir servis ya da bir MQTT masaüstü istemcisi aynı işleyiciyi besleyebilir.
+- **Gönderim sıklığı cihaza aittir.** Simülatör kendi sayacında yayınlar. Sıklığı değiştirmek broker'ı ya da aboneyi yeniden başlatmaz.
+
+Menü 9, http://localhost:3359/ adresindeki iklim sensörünü açar. Bir oda sensörü 5 saniyede bir sıcaklık ve nem yayınlar. Termometrenin ve nem damlasının güncellenişini izleyin, aynı sayıları yazıda okuyun ve aralığı değiştirin. Her çağrı [iklim sensörü anlatımında](./Mqtt/Chd.Climate.Api/README.tr.md) yer alır.
 
 ## Lisans
 

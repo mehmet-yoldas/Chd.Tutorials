@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Chd.Climate.Api": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:3358",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

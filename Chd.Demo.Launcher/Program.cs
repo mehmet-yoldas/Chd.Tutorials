@@ -119,6 +119,20 @@ var demos = new Demo[]
         "Chd.Books.Api",
         false,
         Libraries: "Chd.ElasticSearch"),
+    new(
+        "9",
+        "Climate sensor",
+        "Chd.MQTT. A room sensor publishes temperature and humidity to a broker running inside the API. The screen draws each reading as it arrives.",
+        "http://localhost:3359",
+        [
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3358", Path.Combine(root, "Mqtt", "Chd.Climate.Api"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "Mqtt", "chd.climate.web"), Spa: false),
+        ],
+        Path.Combine(root, "Mqtt", "chd.climate.web"),
+        "http://localhost:3358/api/climate",
+        "Chd.Climate.Api",
+        false,
+        Libraries: "Chd.MQTT"),
 };
 
 Console.WriteLine("Chd.Demo.Launcher");
