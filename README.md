@@ -381,7 +381,7 @@ Menu 5 opens the notes screen at http://localhost:3351/. Add a note, change it, 
 
 The request that saves an order is also sending mail, moving stock, and writing the invoice. The user waits for the slowest of those. Moving them out means a producer, a consumer process, JSON, and a topic, and that setup is large enough that the work stays inside the request. [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) is the small version of that move: the API publishes an object, a consumer class runs when the message arrives, and the page can return.
 
-`AddKafkaProducer` and `AddKafkaConsumer<T>(topic)` read the `Kafka` section. `MessageProducer.Produce` hands the object to the topic. `OnMessageDelivered` is where your code continues. Several services can listen to the same topic. That is the reason to pick Kafka: the fact happened once, and more than one listener may care.
+`AddKafkaProducer` and `AddKafkaConsumer<T>(topic)` read the `Kafka` section. `MessageProducer.Produce` hands the object to the topic. `OnMessageDelivered` is where your code continues. A broker error hits `OnErrorOccured` and the loop stays up. When the consumer starts, messages still sitting on the topic are delivered too, so a restart can pick up what it missed.
 
 ## Chd.MQ
 

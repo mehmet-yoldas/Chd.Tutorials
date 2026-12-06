@@ -1,6 +1,6 @@
 # Notlar
 
-[Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) demosu. Not yeni bir alan kazanınca migration gerekmez ve bu API bunu yapmak için Mongo istemcisini yeniden kurmaz. `AddMongoDB` veritabanını `MongoDB` bölümünden açar. Kaydetme, değiştirme ve silme `GetTable<Note>()` veya `GetTable<Note>("notes")` üzerinden gider. Ekranda giriş yoktur.
+[Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) demosu. Bağlantı, kullanıcı ve veritabanı `appsettings` içinden bir kez kurulur. Notu sınıfının koleksiyonuna ya da kendi verdiğiniz ada yazarsınız. Ekleme, değiştirme, silme ve liste Mongo sürücüsünde kalır; ikinci bir sorgu katmanı yoktur. Yeni alan için kolon açmazsınız. Ekranda giriş yoktur.
 
 Türkçe okuyanlar depo README'sinden buraya gelir. İngilizce sayfa [README.md](README.md).
 

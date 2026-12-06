@@ -1,6 +1,6 @@
 # Galeri
 
-[Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) demosu. Bir fotoğraf yükleyin; saklanan dosya seçtiğinizden küçüktür. Aynı kareyi başka boyutta açın, öncekini kaybetmeden değiştirin ya da MinIO henüz yokken aynı dosyayı klasöre yazın. Galeri ekranında giriş yoktur. MinIO konsolunda vardır.
+[Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) demosu. Telefondan seçtiğiniz fotoğraf yüklenirken biçimi, KB sınırı, eni boyu, yüzdesi ve yoğunluğu uygulanır. Açarken aynı dosyayı %50, 320×180, 16:9 veya kare istersiniz; her boyut için ayrı dosya tutmazsınız. Değiştirince eski kopya `updated/` altında kalır. MinIO yokken aynı iş klasöre yazılır. Galeri ekranında giriş yoktur. MinIO konsolunda vardır.
 
 Bu sayfa Türkçedir. İngilizce sayfa [README.md](README.md).
 

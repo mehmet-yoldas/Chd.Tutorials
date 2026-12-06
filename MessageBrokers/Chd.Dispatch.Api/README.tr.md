@@ -1,6 +1,6 @@
 # MessageBrokers
 
-[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) demosu. Sayfa dönerken e-posta, stok veya fiş daha sonra çalışabilir. Aynı olayı birkaç servis duyacaksa Kafka, işi tek bir işçi alacaksa RabbitMQ seçilir. İki sütun bu seçimi görünür kılar. Not, o taraf alınca belirir. Ekranda giriş yoktur.
+[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) demosu. Sayfa, işi bırakınca döner. Kafka'da nesne topic'e JSON olur, tüketici arka planda alır. RabbitMQ'da mesaj kendi tipiyle kuyruğa gider; kuyruk adı, kalıcılık ve exchange sizin seçiminizdir, işçi nesneyi hazır görür. İki sütun bu farkı gösterir. Not, o taraf gerçekten alınca belirir. Ekranda giriş yoktur.
 
 Türkçe okuyanlar depo README'sinden buraya gelir. İngilizce sayfa [README.md](README.md).
 

@@ -1,6 +1,6 @@
 # Oda
 
-[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) demosu. İki kişi bağlı kalır; bir cümle ikisine de gider, ekran zamanlayıcıyla yenilenmez. API önce konuşabilir: fiyat ya da uyarı, tarayıcının sormasını beklemez. Ekranda giriş yoktur.
+[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) demosu. Bağlantı sayfa açık kaldığı sürece durur. Biri yazınca cümle o an bağlı olan herkese gider, yazanın ekranına da soketten geri döner. Fiyat ya da uyarı için tarayıcının tekrar sormasına gerek yoktur; API `BroadcastMessage` ile kendisi basar. Sayfa kapanınca o kişi sonraki cümleyi duymaz. Ekranda giriş yoktur.
 
 Türkçe okuyanlar depo README'sinden buraya gelir. İngilizce sayfa [README.md](README.md).
 

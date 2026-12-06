@@ -15,10 +15,10 @@ Bu yaklaşımın karşılığını DTO ile entity arasındaki alanları tek tek 
 | Veritabanı şemasını ve başlangıç verisini ortamlarda aynı sırayla kurmak | Sürümlü `Up` / `Down` C# migration'ları | POS tabloları ve örnek veriler için tekrarlanabilir kurulum/değişiklik adımları |
 | Karmaşık yönlendirme kuralları değiştikçe kodun farklı yerlerini güncellemek | Adımlar ve koşullu geçişler kayıtlı workflow tanımında; Designer'dan düzenlenir | Süreç sahibi, mevcut kurallar içinde akışı değiştirebilir; sırf yönlendirme kuralı için yeni sürüm gerekmez |
 | Her CRUD ekranı için form ve tabloyu baştan yazmak | C# modelindeki alan tanımlarını API üzerinden React ekranına taşımak | Alan ve sütun tanımı tekrar etmez; aynı CRUD arayüzü ortak biçimde üretilir |
-| Ürün fotoğrafı ve ek dosya ayrı bir proje haline geliyor | MinIO üzerinde tek yoldan saklamak, küçültmek ve istenen boyutta okumak; bucket hazır değilse aynı çağrıyla klasöre yazmak | Media gallery |
-| Taslak ya da kayıt her hafta yeni bir alan kazanıyor | MongoDB'yi bir kez açıp belgeyi kendi koleksiyonunda tutmak; her API'de istemciyi yeniden kurmamak | NoSQL notes |
-| E-posta, stok ve fatura, kullanıcının beklediği isteğin içinde çalışıyor | İşi Kafka'ya veya RabbitMQ'ya bırakıp sayfayı döndürmek | MessageBrokers |
-| Canlı ekran zamanlayıcıyla yenileniyor ve hep bir adım geride kalıyor | Soket açık kalsın; hâlâ bağlı olan herkes sıradaki cümleyi duysun | WebSocket room |
+| Ürün fotoğrafı depoyu şişiriyor, küçük resim için ayrı iş yazılıyor | Yüklerken biçim, KB sınırı, en-boy, yüzde ve yoğunluk; okurken yeniden boyut; eskisini saklayarak değiştirme; aynı çağrıyla klasöre yazma | Media gallery |
+| Taslak ve hareket kaydı her hafta yeni alan kazanıyor | MongoDB bağlantısını bir kez kurup belgeyi sınıfın koleksiyonunda tutmak; sürücünün sorgu ve indeks imkânı duruyor | NoSQL notes |
+| E-posta, stok ve fiş, kullanıcının beklediği cevabın içinde | Kafka'da arka plan tüketicisi, RabbitMQ'da tipli kuyruk ve başarısız gönderimi ayırt etme | MessageBrokers |
+| Pano birkaç saniyede bir yenileniyor, hareket geç geliyor | Açık soket, bağlı herkese aynı cümle, sunucunun tarayıcıyı beklemeden konuşması | WebSocket room |
 
 ## İçindekiler
 
@@ -58,13 +58,13 @@ Bu fark yalnızca ekrandaki düğmelerde değil: Before sürümünde onay rotas�
 
 Menüde **Chd Auto UI** POS demosu bulunur.
 
-**Media gallery** menü 4'tür, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). Telefondan gelen fotoğraf saklanırken küçülür. Aynı kareyi beş kopya tutmadan başka boyutta açarsınız. Kötü bir değiştirmede önceki dosya durur. Ekran http://localhost:3349/ , API http://localhost:3348/ , MinIO konsolu http://localhost:9011/ (`minioadmin` / `minioadmin`, bucket `gallery`). Düğmelerin neden durduğu [galeri anlatımında](Gallery/Chd.Gallery.Api/README.tr.md) yazılıdır.
+**Media gallery** menü 4'tür, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). Fotoğraf yüklenirken JPEG, PNG, WebP veya otomatik biçime çevrilir, KB sınırı ve en-boy uygulanır; açarken yüzde, piksel veya 16:9 istersiniz, beş küçük resim dosyası tutmazsınız. Ekran http://localhost:3349/ , API http://localhost:3348/ , MinIO konsolu http://localhost:9011/ (`minioadmin` / `minioadmin`, bucket `gallery`). Hangi düğmenin hangi işi yaptığını [galeri anlatımında](Gallery/Chd.Gallery.Api/README.tr.md) görebilirsiniz.
 
-**NoSQL notes** menü 5'tir, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). Not yeni bir alan kazanınca migration gerekmez. Her servis Mongo istemcisini, bağlantıyı ve veritabanını yeniden kurmaz. Ekran http://localhost:3351/ , API http://localhost:3350/ , MongoDB 27018 portundadır (`mongoadmin` / `mongoadmin`, veritabanı `notes`). Kurulum [not anlatımında](NoSql/Chd.Notes.Api/README.tr.md) yazılıdır.
+**NoSQL notes** menü 5'tir, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). Bağlantı `appsettings` içinden bir kez kurulur. Not, sınıfının adını taşıyan koleksiyona ya da sizin verdiğiniz ada yazılır; ekleme ve filtre Mongo sürücüsünde kalır. Ekran http://localhost:3351/ , API http://localhost:3350/ , MongoDB 27018 portundadır (`mongoadmin` / `mongoadmin`, veritabanı `notes`). [Not anlatımı](NoSql/Chd.Notes.Api/README.tr.md) bu kurulumu adım adım gösterir.
 
-**MessageBrokers** menü 6'dır, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). Sayfa, not broker'a bırakılınca döner. E-posta, stok veya fiş ondan sonra çalışır. Birden fazla servis duyacaksa Kafka, tek bir işçinin alacağı işse RabbitMQ. Ekran http://localhost:3353/ , API http://localhost:3352/ , Kafka 9094, RabbitMQ 5673 (`rabbitadmin` / `rabbitadmin`, yönetim http://localhost:15673/). İki seçim [MessageBrokers anlatımında](MessageBrokers/Chd.Dispatch.Api/README.tr.md) yazılıdır.
+**MessageBrokers** menü 6'dır, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). Sayfa, işi kuyruğa bırakınca döner. Kafka tarafında tüketici arka planda JSON'u alır. RabbitMQ tarafında mesajınız kendi tipiyle kuyruğa gider, işçi `ReceiveAction` içinde hazır nesneyi görür. Ekran http://localhost:3353/ , API http://localhost:3352/ , Kafka 9094, RabbitMQ 5673 (`rabbitadmin` / `rabbitadmin`, yönetim http://localhost:15673/). İkisinin farkı [MessageBrokers anlatımında](MessageBrokers/Chd.Dispatch.Api/README.tr.md) durur.
 
-**WebSocket room** menü 7'dir, [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). İki kişi bağlı kalır. Bir cümle ikisinde de görünür; ekran zamanlayıcıyla yenilenmez. API önce konuşabilir, fiyat ya da uyarı tarayıcının sormasını beklemez. Ekran http://localhost:3355/ , API http://localhost:3354/ , soket `ws://localhost:6502/room`. Docker gerekmez. Ekranda neye baktığınız [oda anlatımında](Socket/Chd.Room.Api/README.tr.md) yazılıdır.
+**WebSocket room** menü 7'dir, [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). Bağlantı açık kalır. Bir cümle, o an bağlı olan herkese gider. Fiyat ya da uyarı için tarayıcının tekrar sormasına gerek kalmaz; API kendisi basar. Ekran http://localhost:3355/ , API http://localhost:3354/ , soket `ws://localhost:6502/room`. Docker gerekmez. [Oda anlatımı](Socket/Chd.Room.Api/README.tr.md) ekrandaki her hareketin sunucuda nereye denk geldiğini yazar.
 
 ## Örneklerde nasıl ilerlemeli?
 
@@ -113,11 +113,11 @@ docker run -d -p 6379:6379 redis:7-alpine
 | [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Şema ve veri değişikliklerini sürümlü, tekrarlanabilir C# adımlarıyla yönetir | POS PostgreSQL kurulumu |
 | [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Koda gömülü adım seçimini düzenlenebilir workflow tanımına taşır | İzin, destek ve satın alma |
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | C# modelindeki alan tanımlarından form ve tablo üretir; ekran tanımını iki yerde tutma ihtiyacını azaltır | POS yönetim ekranları |
-| [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | Ürün fotoğrafı ve ek dosyayı, elle yazılmış bir S3 projesi, küçük resim işi ve disk yedeği olmadan çıkarır | [Media gallery](Gallery/Chd.Gallery.Api/README.tr.md) |
-| [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | Esnek belgeyi MongoDB'de tutar; istemciyi ve bağlantıyı her API'ye kopyalamazsınız | [NoSQL notes](NoSql/Chd.Notes.Api/README.tr.md) |
-| [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | Web isteği biter; diğer servisler olayı topic üzerinden duyar | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
-| [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | Tipli işi bir işçiye bırakır; sayfa, yavaş kısım çalışmadan döner | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
-| [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) | Yenileme zamanlayıcısının yerini, sıradaki cümle geldiğinde hâlâ açık olan bağlantı alır | [WebSocket room](Socket/Chd.Room.Api/README.tr.md) |
+| [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | Resmi yüklerken küçültür, biçimini seçer, okurken yeniden boyutlar; dosyayı MinIO'da ya da klasörde tutar, eskisini saklayarak değiştirir | [Media gallery](Gallery/Chd.Gallery.Api/README.tr.md) |
+| [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | MongoDB bağlantısını ve koleksiyonu bir kez açar; belgeyi sınıf adıyla ya da verdiğiniz adla yazarsınız, sorgu sürücüde kalır | [NoSQL notes](NoSql/Chd.Notes.Api/README.tr.md) |
+| [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | Nesneyi topic'e bırakır, tüketiciyi arka planda çalıştırır; HTTP cevabı o işi beklemez | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
+| [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | Tipli mesajı adlandırdığınız kuyruğa koyar; işçi nesneyi hazır alır, gönderim tutmazsa metodun dönüşünden anlarsınız | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
+| [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) | Soketi açık tutar; bir cümle bağlı herkese gider, sunucu da tarayıcı sormadan konuşabilir | [WebSocket room](Socket/Chd.Room.Api/README.tr.md) |
 
 ## Chd.Coordination
 
@@ -354,41 +354,56 @@ React paketi [@mehmetyoldas/chd-auto-ui-react](https://www.npmjs.com/package/@me
 
 ## Chd.Min.IO
 
-Ürün fotoğrafı çoğu zaman ayrı bir projeye dönüşür. Biri S3 istemcisi ekler, biri resim kütüphanesi ekler, üçüncü bir iş küçük resimleri gece üretir. Bucket henüz yokken yerel geliştirme için bir de klasör yazılır. Telefondan gelen asıl dosya depoda kalır, çünkü küçültmek sonraki işe bırakılmıştır. [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) bu yolu tek pakette toplar. Depolama, kendinizin çalıştırdığı MinIO'dur.
+Ürün resmi telefonda 4–5 MB gelir. Olduğu gibi kovaya koyarsanız depo şişer, liste o dosyayı çeker, mobilde sayfa bekler. Küçültmek için ayrıca ImageMagick kurulur, küçük resim için gece işi yazılır, canlıda S3, geliştirmede de bir klasör yolu eklenir. [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) bu dağılan işi yükleme anına toplar. Depo MinIO'dur; S3 hesabı açmadan aynı modeli kendi makinenizde çalıştırırsınız.
 
-`UseMinIO`, `Minio` bölümünü okur. Resim yüklenirken boyut, genişlik ve biçimle sınırlanabilir; saklanan nesne, tutmayı göze aldığınız dosyadır. Sonradan açılış daha küçük bir okuma isteyebilir. Video ya da PDF, kullanıcının seçtiği dosya olarak gider. Aynı çağrılar API'nin yanındaki klasöre de yazar; bucket olmadan geliştirmek bu yoldur. Değiştirme önceki nesneyi tutar, kötü bir yükleme geri alınabilir. Silme kopya bırakabilir ya da nesneyi gerçekten kaldırır.
+`UseMinIO` ayarı `Minio` bölümünden bir kez okunur. Ondan sonra bucket adını her çağrıda tekrarlamazsınız.
 
-Menü 4, http://localhost:3349/ adresindeki galeriyi açar. Bir fotoğraf yükleyip seçtiğiniz dosyayla saklananı karşılaştırın. Düğmeler ve arkalarındaki çağrılar [galeri anlatımında](./Gallery/Chd.Gallery.Api/README.tr.md) durur.
+Resim `ImageUtils` ile gider. `SimpleUpload` tek dosyadır, `Upload` aynı ayarla birden fazla dosyadır. Çağrıda şunları verirsiniz:
+
+- Biçim. Otomatik, JPEG, PNG veya WebP. Otomatikte saydam PNG olduğu gibi kalır, saydamlığı olmayan PNG JPEG'e döner. JPEG, GIF ve BMP için üst sınır vermezseniz paket dosyayı 2 MB'ın altına indirmeye çalışır.
+- `maxkb`. Dosya bu kilobaytın üstündeyse çözünürlük yüzde yüzde düşer, sığana kadar.
+- Genişlik ve yükseklik. En-boy durur. Kare gibi sabit kutu istiyorsanız oranı yok sayarsınız.
+- Yüzde. Elinizdeki karenin yarısı lazımsa 50 verirsiniz, ayrı bir küçük resim dosyası üretmezsiniz.
+- Yoğunluk ve bit derinliği. Yoğunluğu vermezseniz 96 dpi kullanılır.
+- Dosya adı. Türkçe karakter ve yasak karakter temizlenir. Ad 80 karaktere inse de uzantı yerinde kalır.
+
+Açarken de aynı resmi beş boyutta saklamanız gerekmez. `ImageUtils.Get` duran nesneyi yüzdeyle, piksel cinsinden, `16/9` oranıyla ya da kare keserek verir. İlk dönüşüm kısa süre bellekte tutulur; peş peşe gelen ikinci boyut isteği o sonucu kullanabilir.
+
+PDF ve video bu hattan geçmez. `FileUtils.Upload` onları seçildiği gibi koyar. Toplu yüklemede ismin önüne prefix eklersiniz. `Update` yenisini yazar, eskisini `updated/` altında tarih ile bırakır; yanlış değişimi geri alırsınız. `Delete` kaydı `deleted/` altına alır. `Remove` kopya bırakmadan siler. Bunların klasör karşılığı da var: `UploadImageToFileServer` ve `UploadToFileServer`. Bucket henüz yokken aynı iş diske gider, canlıda MinIO'ya.
+
+Menü 4, http://localhost:3349/ adresindeki galeridir. Bir fotoğraf yükleyin, saklanan KB ile seçtiğiniz dosyayı karşılaştırın, sonra %50 ve 16:9 ile açın. Düğmenin çağrıya nasıl bağlandığı [galeri anlatımında](./Gallery/Chd.Gallery.Api/README.tr.md) yazılı.
 
 ## Chd.Mongo.Client
 
-Not, taslak ya da hareket kaydı bu hafta yeni bir alan kazanır. O alan için kolon ve migration açmak, bu tür veriyi takip etmenin pahalı yoludur. MongoDB sürücüsü belgeyi saklar; ardından her API istemciyi, bağlantı metnini, veritabanını ve koleksiyon adını kopyalar. [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) kurulumu tek yerde tutar.
+Not, taslak, sepet taslağı, hareket kaydı. Bu veride alan bir hafta sonra eklenir. Her alan için kolon ve migration açmak bu işi yavaşlatır. MongoDB sürücüsü belgeyi saklar ama her API'de istemci, kullanıcı, parola, sunucu, port, veritabanı ve koleksiyon adı yeniden yazılır. [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) o kurulumu tek yere indirir.
 
-`AddMongoDB`, `MongoDB` bölümünü okur ve sunucuyu kaydeder. `GetTable<Note>()` sınıfın adını taşıyan koleksiyondur. `GetTable<Note>("notes")`, birkaç tip aynı veritabanını paylaşınca sizin verdiğiniz addır. Ekleme, değiştirme ve silme sürücüde kalır; paket ikinci bir sorgu dili icat etmez. Tekrar etmeyi bıraktığınız şey bağlantıdır.
+`AddMongoDB` `MongoDB` bölümünü okur, bağlantı metnini kurar, sunucuyu kaydeder. Veritabanı adını çağrıda da değiştirebilirsiniz. `GetTable<Note>()` koleksiyonu sınıfın adından açar, yani `Note`. `GetTable<Note>("notes")` sizin koyduğunuz adı açar; birkaç belge aynı veritabanında yan yana duracaksa bu işe yarar. Dönen şey sürücünün `IMongoCollection` nesnesidir. Filtre, sıralama, indeks ve sayfalama için ikinci bir sorgu katmanı öğrenmezsiniz. Paketin üstlendiği kısım bağlantı ve koleksiyonun elde edilmesidir.
 
-Menü 5, http://localhost:3351/ adresindeki not ekranını açar. Bir not ekleyin, değiştirin, silin. Bağlantı ve iki koleksiyon seçimi [not anlatımında](./NoSql/Chd.Notes.Api/README.tr.md) durur.
+Menü 5, http://localhost:3351/ adresindeki not defteridir. Bir notu sınıf koleksiyonuna, birini de adlandırdığınız koleksiyona yazın; ikisi de listede hangi yoldan geldiğini gösterir. Ayrıntı [not anlatımında](./NoSql/Chd.Notes.Api/README.tr.md).
 
 ## Chd.Kafka
 
-Siparişi kaydeden istek aynı anda e-posta gönderiyor, stok düşüyor ve faturayı yazıyordur. Kullanıcı bunların en yavaşını bekler. Bu işi dışarı almak bir üretici, bir tüketici süreci, JSON ve bir topic demektir. Kurulum o kadar büyüktür ki iş isteğin içinde kalır. [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) bu taşımanın küçük halidir: API bir nesne yayınlar, mesaj gelince bir tüketici sınıfı çalışır, sayfa dönebilir.
+Sipariş kaydı bittikten sonra e-posta, stok ve arama indeksi hâlâ aynı istekte çalışıyorsa kullanıcı en yavaş olanı bekler. Bunu topic'e almak için her projede üretici ayarı, tüketici süreci ve JSON dönüşümü yeniden yazılır; yazılmazsa iş isteğin içinde kalır. [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) bu ikisini uygulamaya ekler.
 
-`AddKafkaProducer` ve `AddKafkaConsumer<T>(topic)`, `Kafka` bölümünü okur. `MessageProducer.Produce` nesneyi topic'e bırakır. `OnMessageDelivered` sizin kodunuzun devam ettiği yerdir. Aynı topic'i birkaç servis dinleyebilir. Kafka'yı seçme nedeni budur: olay bir kez oldu, birden fazla dinleyici önemseyebilir.
+`AddKafkaProducer` ve `AddKafkaConsumer` ayarı `Kafka` bölümünden alır. `MessageProducer.Produce` verdiğiniz nesneyi JSON yapıp topic'e bırakır. Sayfa bu bırakmayla dönebilir. Tüketici `ConsumerServiceBase` türetir, uygulama açılınca arka planda topic'i dinler. Mesaj `OnMessageDelivered` içine ham JSON olarak düşer, siz orada maili ya da stoku işlersiniz. Broker hata verirse `OnErrorOccured` çalışır, döngü kopmaz. Tüketici ilk açıldığında topic'te bekleyen eski mesajlar da gelir; servis bir süre kapalı kaldıysa kaçan iş topic'te duruyorsa yeniden ele alınır.
+
+Menü 6'nın Kafka sütunu bu yolu gösterir. Not, tüketici gerçekten alınca listede belirir. Gönderip listede göremiyorsanız iş topic'te kalmıştır, ekran yalan söylemez.
 
 ## Chd.MQ
 
-Bazı işin tek sahibi vardır. Bir fiş, bir depo pusulası, sonra işlenecek bir dosya. RabbitMQ doğru kuyruktur; istemci yine de ilk mesajdan önce bağlantıyı, kanalı, kuyruğu ve serileştirmeyi kurmanızı ister. [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) elinizdeki ayardan başlar, tipli bir gönderim ve tipli bir tüketici verir.
+Fiş, depo pusulası, sonra işlenecek dosya. Bunun tek işçisi vardır ve sitenin cevap vermesi o işçiyi beklememelidir. RabbitMQ istemcisinde daha ilk mesajdan önce bağlantı, kanal, kuyruk ve JSON vardır. [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) bağlantıyı `MQ` bölümünden kurar, size tipli gönderim bırakır.
 
-`AddMQ`, `MQ` bölümünü okur. `Producer<T>.SendMessage` bir kuyruğu adresler. `MQUtils.Send`, işin özel kuyruğu yokken kısa yoldur. `ReceiveAction`, işçide çalışan metottur. Site döner. Yavaş kısım orada çalışır.
+`AddMQ` bir kez çağrılır. `AddMQProducer<T>` o tipi göndermeye hazırlar. `SendMessage` kuyruk adını sizden alır. Kuyruk broker yeniden başlayınca da duracaksa `durable` verirsiniz. Yalnızca bu bağlantıya özel ya da iş bitince silinecek kuyruk, exchange üzerinden yayın da aynı çağrının parametresidir. `resend` başarısız denemede yeniden göndermeyi açar. Metot `true` dönerse mesaj kuyruğa girmiştir, `false` ise girmemiştir; ekranda bunu ayırırsınız. `MQUtils.Send` özel kuyruk adı düşünmeden `default` kuyruğa bırakan kısa yoldur. Karşıda `ConsumerBase<T>` kuyruğu dinler, `ReceiveAction` nesneyi çözülmüş halde alır. Siz kuyruktan byte okuyup JSON çevirmezsiniz.
 
-Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Aynı notu iki yoldan da gönderin. Kafka, birkaç dinleyicinin duyacağı olayın sütunudur. RabbitMQ, bir işçinin alacağı işin sütunudur. Ekran notu, o taraf gerçekten alınca gösterir. Üç gönderim [MessageBrokers anlatımında](./MessageBrokers/Chd.Dispatch.Api/README.tr.md) durur.
+Menü 6'da RabbitMQ sütunu bu iki gönderimi yan yana koyar. Aynı not, adlandırılmış kuyruktan da `default` kuyruktan da işçiye düşünce görünür. Kafka sütunuyla farkı da orada görürsünüz: Kafka topic'te bekleyen işi arka plan tüketicisine verir, RabbitMQ tipli işi bir kuyruğa ve bir işçiye verir. Anlatım [MessageBrokers sayfasında](./MessageBrokers/Chd.Dispatch.Api/README.tr.md).
 
 ## Chd.Web.Socket
 
-Birkaç saniyede bir yenilenen pano, az önce hareket eden kişiden hep bir adım geridedir. Soketi kendiniz kurmak, ürün davranışı daha yokken el sıkışma, hâlâ bağlı olanların listesi ve sıradaki cümleyi kimin duyacağı kuralı demektir. [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) bu sunucuyu yapılandırmadan başlatır. Hâlâ bağlı olan herkes cümleyi duyar. Sunucu önce konuşabilir; fiyat değişimi ya da uyarı, tarayıcının sormasını beklemez.
+Sipariş panosu, destek masası, fiyat ekranı. Bunları birkaç saniyede bir yenilerseniz hareket hep geç gelir ve boşuna istek atarsınız. Soketi elle kurarsanız önce el sıkışma, kimin hâlâ bağlı olduğu ve bir cümlenin kime gideceği yazılır; ürün henüz yoktur. [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) sunucuyu `WebSocketConfig` bölümünden açar: adres, port, uç nokta. Bağlantı sayfa kapanana kadar durur.
 
-`AddWebSocketServices<RoomSocket>`, `WebSocketConfig` bölümünü okur ve soketi açık bırakır. Tarayıcıdan gelen gönderim açık olan her bağlantıya gider. `BroadcastMessage` aynı işi API'nin yapmasıdır. Satır, açık soketten geri geldiği için görünür. İki tarafın da gerçekten bağlı olduğunu böyle anlarsınız.
+Gelen adresin sonundaki `token` kim olduğunu söyler, `OnOpen` o kişiyi kaydeder. Biri yazınca `OnMessage` metni o an açık olan herkese basar, yazan da dahil. Böylece kendi ekranında da karşıdakinde de aynı satır vardır; yerelde uydurulan bir satır ile gerçekten giden satır karışmaz. `BroadcastMessage` tarayıcı yazmadan API'nin konuşmasıdır. Fiyat değişti, uyarı çıktı, yeni sipariş düştü: istemci sormadan basarsınız. Biri sayfayı kapatınca `OnClose` onu listeden düşürür, sonraki cümle ona gitmez.
 
-Menü 7, http://localhost:3355/ adresindeki odayı açar. Soket `ws://localhost:6502/room`. Ada ve Can'ı aynı sayfada bağlayıp bir kez gönderin. Üçüncü kişi için ikinci bir pencere açın. Docker gerekmez. Ekran [oda anlatımında](./Socket/Chd.Room.Api/README.tr.md) açıklanır.
+Menü 7, http://localhost:3355/ . Soket `ws://localhost:6502/room`. Ada ve Can aynı sayfada iki kişidir. Birinden yazın, diğerinde de görünün. Üçüncü kişi için sayfayı ikinci pencerede açın. Docker gerekmez. Ekranın sunucudaki karşılığı [oda anlatımında](./Socket/Chd.Room.Api/README.tr.md).
 
 ## Lisans
 
