@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Chd.Notes.Api": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:3350",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

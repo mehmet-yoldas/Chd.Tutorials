@@ -29,7 +29,7 @@ docker run -d -p 6379:6379 redis:latest
 ### Running
 
 ```bash
-cd Chd.Coordination.Examples
+cd Coordination/Chd.Coordination.Examples
 dotnet run
 ```
 
@@ -153,7 +153,7 @@ services.AddCoordination(opt =>
 
 - [NuGet Package](https://www.nuget.org/packages/Chd.Coordination)
 - [Source Code](https://github.com/mehmet-yoldas/library-core)
-- [Unit Tests](../Chd.UnitTest/)
+- [Unit Tests](../../Benchmarks/Chd.UnitTest/)
 
 ## 🤝 Contributing
 

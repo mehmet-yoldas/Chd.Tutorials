@@ -1,22 +1,22 @@
 <Solution>
   <Folder Name="/Benchmarks/">
-    <Project Path="Chd.Coordination.Benchmark/Chd.Coordination.Benchmark.csproj" />
-    <Project Path="Chd.Mapping.Bechmark/Chd.Mapping.Bechmark.csproj" />
-    <Project Path="Chd.UnitTest/Chd.UnitTest.csproj" Id="741e37d0-5efe-45f5-af42-70c8d99ce324" />
+    <Project Path="Benchmarks/Chd.Coordination.Benchmark/Chd.Coordination.Benchmark.csproj" />
+    <Project Path="Benchmarks/Chd.Mapping.Bechmark/Chd.Mapping.Bechmark.csproj" />
+    <Project Path="Benchmarks/Chd.UnitTest/Chd.UnitTest.csproj" Id="741e37d0-5efe-45f5-af42-70c8d99ce324" />
   </Folder>
-  <Folder Name="/Chd.Coordination/">
-    <Project Path="Chd.Coordination.Examples/Chd.Coordination.Examples.csproj" />
+  <Folder Name="/Chd.CoordinationDemo/">
+    <Project Path="Coordination/Chd.Coordination.Examples/Chd.Coordination.Examples.csproj" />
   </Folder>
   <Folder Name="/ChdAutoUIDemo/">
-    <Project Path="Chd.Pos.Api/Chd.Pos.Api.csproj" />
-    <Project Path="Chd.Pos.Core/Chd.Pos.Core.csproj" />
+    <Project Path="AutoUI/Chd.Pos.Api/Chd.Pos.Api.csproj" />
+    <Project Path="AutoUI/Chd.Pos.Core/Chd.Pos.Core.csproj" />
   </Folder>
   <Folder Name="/ChdAutoUIDemo/Web/">
-    <Project Path="Chd.Pos.Web.Local.Npm/chd.pos.autoui.local.web.esproj">
+    <Project Path="AutoUI/Chd.Pos.Web.Local.Npm/chd.pos.autoui.local.web.esproj">
       <Build />
       <Deploy />
     </Project>
-    <Project Path="Chd.Pos.Web/chd.pos.web.esproj">
+    <Project Path="AutoUI/chd.pos.web/chd.pos.web.esproj">
       <Build />
       <Deploy />
     </Project>
@@ -28,9 +28,30 @@
       <Deploy />
     </Project>
   </Folder>
+  <Folder Name="/ChdWebSocketDemo/">
+    <Project Path="Socket/Chd.Room.Api/Chd.Room.Api.csproj" />
+    <Project Path="Socket/chd.room.web/chd.room.web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/ChdMessagingDemo/">
+    <Project Path="Messaging/Chd.Dispatch.Api/Chd.Dispatch.Api.csproj" />
+    <Project Path="Messaging/chd.dispatch.web/chd.dispatch.web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/ChdNoSqlDemo/">
+    <Project Path="NoSql/Chd.Notes.Api/Chd.Notes.Api.csproj" />
+    <Project Path="NoSql/chd.notes.web/chd.notes.web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
   <Folder Name="/ChdRoslynMappingDemo/">
-    <Project Path="ChdRoslynMapping.Banchmark/ChdRoslynMapping.Banchmark.csproj" Id="443eeced-989c-430d-9816-298643812aca" />
-    <Project Path="ChdRoslynMapping.Test/ChdRoslynMapping.Test.csproj" Id="1381cb32-a7f3-4f68-91bb-480d12927149" />
+    <Project Path="Mapping/ChdRoslynMapping.Banchmark/ChdRoslynMapping.Banchmark.csproj" Id="443eeced-989c-430d-9816-298643812aca" />
+    <Project Path="Mapping/ChdRoslynMapping.Test/ChdRoslynMapping.Test.csproj" Id="1381cb32-a7f3-4f68-91bb-480d12927149" />
   </Folder>
   <Folder Name="/ChdWorkflowDemo/" />
   <Folder Name="/ChdWorkflowDemo/AfterImplementing/">

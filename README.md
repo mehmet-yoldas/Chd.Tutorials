@@ -32,7 +32,7 @@
 
 The easiest way to understand this repository is to run `Chd.Demo.Launcher`:
 
-1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, and **Media gallery**. **Workflow Before** uses SQLite and does not require Docker.
+1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Media gallery**, **NoSQL notes**, and **Dispatch**. **Workflow Before** uses SQLite and does not require Docker.
 2. In Visual Studio, set `Chd.Demo.Launcher` as the startup project.
 3. Press F5 and choose a demo from the menu.
 4. Try the user-facing flow first, then inspect the API and source code behind the decision.
@@ -47,6 +47,12 @@ The difference is not just visual: in Before, the approval route is maintained i
 The launcher menu includes **Chd Auto UI**, a working POS demo.
 
 **Media gallery** is menu 4. The screen is at http://localhost:3349/ and the API is at http://localhost:3348/. MinIO console is http://localhost:9011/ with user `minioadmin` and password `minioadmin`, bucket `gallery`. From the screen you can run the image pipeline, store a file as-is, resize while reading, replace and delete with the previous copy kept, and write to a local folder. The walkthrough is [Gallery/Chd.Gallery.Api/README.md](Gallery/Chd.Gallery.Api/README.md).
+
+**NoSQL notes** is menu 5. The screen is at http://localhost:3351/ and the API is at http://localhost:3350/. MongoDB is on port 27018 with user `mongoadmin` and password `mongoadmin`, database `notes`. The walkthrough is [NoSql/Chd.Notes.Api/README.md](NoSql/Chd.Notes.Api/README.md).
+
+**Dispatch** is menu 6. The React screen is at http://localhost:3353/ and the API is at http://localhost:3352/. Kafka is on port 9094. RabbitMQ is on port 5673 with user `rabbitadmin` and password `rabbitadmin`; the management screen is http://localhost:15673/. The walkthrough is [Messaging/Chd.Dispatch.Api/README.md](Messaging/Chd.Dispatch.Api/README.md).
+
+**WebSocket room** is menu 7. The React screen is at http://localhost:3355/ and the API is at http://localhost:3354/. The socket is `ws://localhost:6502/room`. Docker is not required. The walkthrough is [Socket/Chd.Room.Api/README.md](Socket/Chd.Room.Api/README.md).
 
 **Working examples for reducing infrastructure code and shipping safer, faster .NET business applications with CHD libraries.**
 
@@ -76,6 +82,9 @@ Set either project as the startup project in Visual Studio, right-click it, choo
 | **Workflow Before** | http://localhost:3337 | API at http://localhost:3336; standalone SQLite database |
 | **Workflow After** | http://localhost:3339 | API at http://localhost:3338; workflow data in `chd_purchasing_workflow` |
 | **Media gallery** | http://localhost:3349 | API at http://localhost:3348; pictures and videos in MinIO on port 9010 |
+| **NoSQL notes** | http://localhost:3351 | API at http://localhost:3350; documents in MongoDB on port 27018 |
+| **Dispatch** | http://localhost:3353 | API at http://localhost:3352; Kafka on port 9094 and RabbitMQ on port 5673 |
+| **WebSocket room** | http://localhost:3355 | API at http://localhost:3354; socket at ws://localhost:6502/room |
 
 Docker Desktop must be running for the PostgreSQL-based demos. The launcher creates PostgreSQL on port 3333 and creates missing databases during startup. The POS demo also starts Redis on port 3334 and sends Graylog events to port 3335.
 
@@ -140,11 +149,11 @@ await coordinator.Saga.RunAsync("order:789", async saga =>
 Open the console and pick a lesson from the menu. The choices are lock, idempotency, saga, and one scenario that uses all three.
 
 ```bash
-cd Chd.Coordination.Examples
+cd Coordination/Chd.Coordination.Examples
 dotnet run
 ```
 
-The same calls are covered by `dotnet test` in `Chd.UnitTest`. Run the [English coordination examples](./Chd.Coordination.Examples/README.md) to try the library.
+The same calls are covered by `dotnet test` in `Chd.UnitTest`. Run the [English coordination examples](./Coordination/Chd.Coordination.Examples/README.md) to try the library.
 
 ## Chd.Mapping.Roslyn
 
@@ -207,7 +216,7 @@ For installation, collection mapping, and compiler diagnostics, see the [Chd.Map
 Run the measured sample in Release:
 
 ```bash
-cd Chd.Mapping.Bechmark
+cd Benchmarks/Chd.Mapping.Bechmark
 dotnet run -c Release
 ```
 
@@ -336,7 +345,7 @@ The React package is [@mehmetyoldas/chd-auto-ui-react](https://www.npmjs.com/pac
 
 Set `Chd.Demo.Launcher` as the startup project, press F5, and choose Chd Auto UI. The screen opens at http://localhost:4000.
 
-For the full POS sample, see the [English guide](./Chd.Pos.Api/README.md).
+For the full POS sample, see the [English guide](./AutoUI/Chd.Pos.Api/README.md).
 
 ## License
 

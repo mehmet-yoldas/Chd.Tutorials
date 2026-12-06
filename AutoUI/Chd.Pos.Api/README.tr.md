@@ -47,14 +47,14 @@ Docker Desktop açık değilse demo veritabanı ve Redis hazırlayamaz.
 API'yi tek başına çalıştırmak için:
 
 ```powershell
-cd Chd.Pos.Api
+cd AutoUI/Chd.Pos.Api
 dotnet run
 ```
 
 React uygulamasını yerel çalışan pakete bağlamak için:
 
 ```powershell
-cd chd.pos.web
+cd AutoUI/chd.pos.web
 npm install
 npm run dev
 ```

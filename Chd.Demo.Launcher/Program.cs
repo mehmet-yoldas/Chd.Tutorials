@@ -10,12 +10,13 @@ var demos = new Demo[]
         "Chd.AutoUI. The API and the screen start together.",
         "http://localhost:4000",
         [
-            new Step("dotnet", "run --urls http://localhost:5218", Path.Combine(root, "Chd.Pos.Api"), Spa: false),
-            new Step("npm", "run dev", Path.Combine(root, "chd.pos.web"), Spa: false),
+            new Step("dotnet", "run --urls http://localhost:5218", Path.Combine(root, "AutoUI", "Chd.Pos.Api"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "AutoUI", "chd.pos.web"), Spa: false),
         ],
-        Path.Combine(root, "chd.pos.web"),
+        Path.Combine(root, "AutoUI", "chd.pos.web"),
         "http://localhost:5218/api/metadata",
-        "Chd.Pos.Api"),
+        "Chd.Pos.Api",
+        Libraries: "Chd.AutoUI, chd-auto-ui-react, Chd.Mapping.Roslyn, Chd.Logging, Chd.Caching, Chd.Migrations"),
     new(
         "2",
         "Workflow Before Implementing Demo",
@@ -40,7 +41,8 @@ var demos = new Demo[]
         ],
         Path.Combine(root, "Workflow", "chd.purchasing.workflow.web"),
         "http://localhost:3338/api/requests",
-        "Chd.Purchasing.Workflow"),
+        "Chd.Purchasing.Workflow",
+        Libraries: "Chd.Workflow, qp-workflow-react"),
     new(
         "4",
         "Media gallery",
@@ -54,7 +56,55 @@ var demos = new Demo[]
         "http://localhost:3348/api/media",
         "Chd.Gallery.Api",
         false,
+        true,
+        Libraries: "Chd.Min.IO"),
+    new(
+        "5",
+        "NoSQL notes",
+        "Chd.Mongo.Client. AddMongoDB reads the MongoDB section. Notes are saved, replaced, and deleted through ConnectionManager.GetTable.",
+        "http://localhost:3351",
+        [
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3350", Path.Combine(root, "NoSql", "Chd.Notes.Api"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "NoSql", "chd.notes.web"), Spa: false),
+        ],
+        Path.Combine(root, "NoSql", "chd.notes.web"),
+        "http://localhost:3350/api/notes",
+        "Chd.Notes.Api",
+        false,
+        false,
+        true,
+        "Chd.Mongo.Client"),
+    new(
+        "6",
+        "Dispatch",
+        "Chd.Kafka and Chd.MQ. Produce, SendMessage, and MQUtils.Send. The consumer puts the note back on the screen.",
+        "http://localhost:3353",
+        [
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3352", Path.Combine(root, "Messaging", "Chd.Dispatch.Api"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "Messaging", "chd.dispatch.web"), Spa: false),
+        ],
+        Path.Combine(root, "Messaging", "chd.dispatch.web"),
+        "http://localhost:3352/api/dispatch",
+        "Chd.Dispatch.Api",
+        false,
+        false,
+        false,
+        "Chd.Kafka, Chd.MQ",
         true),
+    new(
+        "7",
+        "WebSocket room",
+        "Chd.Web.Socket. The socket stays open. OnMessage broadcasts to every connected browser. BroadcastMessage pushes from the API.",
+        "http://localhost:3355",
+        [
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3354", Path.Combine(root, "Socket", "Chd.Room.Api"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "Socket", "chd.room.web"), Spa: false),
+        ],
+        Path.Combine(root, "Socket", "chd.room.web"),
+        "http://localhost:3354/api/room",
+        "Chd.Room.Api",
+        false,
+        Libraries: "Chd.Web.Socket"),
 };
 
 Console.WriteLine("Chd.Demo.Launcher");
@@ -62,7 +112,10 @@ Console.WriteLine();
 Console.WriteLine("Pick a demo. This program starts every project that demo needs, then opens the screen.");
 Console.WriteLine();
 foreach (var demo in demos)
-    Console.WriteLine($"  {demo.Key}. {demo.Title}");
+{
+    var libraries = string.IsNullOrWhiteSpace(demo.Libraries) ? "" : $" ({demo.Libraries})";
+    Console.WriteLine($"  {demo.Key}. {demo.Title}{libraries}");
+}
 Console.WriteLine("  0. Exit");
 Console.WriteLine();
 Console.Write("Select demo: ");
@@ -82,6 +135,12 @@ if (selected.NeedsPostgres && !await EnsurePostgres(root))
     return;
 
 if (selected.NeedsMinio && !await EnsureMinio(root))
+    return;
+
+if (selected.NeedsMongo && !await EnsureMongo(root))
+    return;
+
+if (selected.NeedsMessaging && !await EnsureMessaging(root))
     return;
 
 if (selected.PreviousProcess != null)
@@ -209,6 +268,68 @@ static async Task<bool> EnsurePostgres(string root)
     if (code != 0)
     {
         Console.WriteLine("Docker could not start PostgreSQL.");
+        Console.WriteLine(output);
+        return false;
+    }
+
+    return true;
+}
+
+static async Task<bool> EnsureMongo(string root)
+{
+    switch (await CheckDocker())
+    {
+        case DockerState.NotInstalled:
+            Console.WriteLine("Docker is not installed. Install Docker Desktop and run the demo again.");
+            Console.WriteLine("https://docs.docker.com/get-docker/");
+            return false;
+        case DockerState.NotRunning:
+            Console.WriteLine("Docker is installed, but it is not running. Start Docker Desktop and run the demo again.");
+            return false;
+    }
+
+    var composeFile = Path.Combine(root, "NoSql", "Chd.Notes.Api", "docker-compose.yml");
+    var composeDirectory = Path.GetDirectoryName(composeFile)!;
+    Console.WriteLine("Starting MongoDB...");
+    var (code, output) = await RunProcess(
+        "docker",
+        $"compose -f \"{composeFile}\" up -d",
+        composeDirectory,
+        TimeSpan.FromMinutes(5));
+    if (code != 0)
+    {
+        Console.WriteLine("Docker could not start MongoDB.");
+        Console.WriteLine(output);
+        return false;
+    }
+
+    return true;
+}
+
+static async Task<bool> EnsureMessaging(string root)
+{
+    switch (await CheckDocker())
+    {
+        case DockerState.NotInstalled:
+            Console.WriteLine("Docker is not installed. Install Docker Desktop and run the demo again.");
+            Console.WriteLine("https://docs.docker.com/get-docker/");
+            return false;
+        case DockerState.NotRunning:
+            Console.WriteLine("Docker is installed, but it is not running. Start Docker Desktop and run the demo again.");
+            return false;
+    }
+
+    var composeFile = Path.Combine(root, "Messaging", "Chd.Dispatch.Api", "docker-compose.yml");
+    var composeDirectory = Path.GetDirectoryName(composeFile)!;
+    Console.WriteLine("Starting Kafka and RabbitMQ...");
+    var (code, output) = await RunProcess(
+        "docker",
+        $"compose -f \"{composeFile}\" up -d",
+        composeDirectory,
+        TimeSpan.FromMinutes(5));
+    if (code != 0)
+    {
+        Console.WriteLine("Docker could not start Kafka and RabbitMQ.");
         Console.WriteLine(output);
         return false;
     }
@@ -394,7 +515,7 @@ static string FindRepoRoot()
     throw new InvalidOperationException("Run Chd.Demo.Launcher from the Chd.Tutorials repository.");
 }
 
-sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null, bool NeedsPostgres = true, bool NeedsMinio = false);
+sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null, bool NeedsPostgres = true, bool NeedsMinio = false, bool NeedsMongo = false, string? Libraries = null, bool NeedsMessaging = false);
 sealed record Step(string File, string Arguments, string Directory, bool Spa);
 
 enum DockerState

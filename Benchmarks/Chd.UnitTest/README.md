@@ -252,7 +252,7 @@ Test Explorer â†’ Right Click â†’ Debug
   "request": "launch",
   "program": "dotnet",
   "args": ["test", "--filter", "TestName"],
-  "cwd": "${workspaceFolder}/Chd.UnitTest"
+  "cwd": "${workspaceFolder}/Benchmarks/Chd.UnitTest"
 }
 ```
 
@@ -290,7 +290,7 @@ To add new tests or improvements:
 
 ## ðŸ“– Related Resources
 
-- [Usage Examples](../Chd.Coordination.Examples/)
+- [Usage Examples](../../Coordination/Chd.Coordination.Examples/)
 - [NuGet Package](https://www.nuget.org/packages/Chd.Coordination)
 - [Source Code](https://github.com/mehmet-yoldas/library-core)
 

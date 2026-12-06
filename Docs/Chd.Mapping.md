@@ -72,7 +72,7 @@ The source is the type that carries `[MapTo]`. The target is the type passed to 
 
 A member that exists only on the source is not copied. A member that exists only on the target is left unset.
 
-The sample in this repository is `Chd.Mapping.Bechmark/OrderDto.cs`. The same shape in your own project looks like this.
+The sample in this repository is `Benchmarks/Chd.Mapping.Bechmark/OrderDto.cs`. The same shape in your own project looks like this.
 
 ```csharp
 using Chd.Mapping.Abstractions;
@@ -232,11 +232,11 @@ This validation does not prove that the business rule produces the intended resu
 The sample types and BenchmarkDotNet benchmarks live in `Chd.Mapping.Bechmark`. `OrderDto` there uses the attributes on this page.
 
 ```bash
-cd Chd.Mapping.Bechmark
+cd Benchmarks/Chd.Mapping.Bechmark
 dotnet run -c Release
 ```
 
-Run in the Release configuration; BenchmarkDotNet runs both the single-object `MappingBenchmark` and the 20-item `CollectionBenchmark`. Results appear in the console and under `Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results`.
+Run in the Release configuration; BenchmarkDotNet runs both the single-object `MappingBenchmark` and the 20-item `CollectionBenchmark`. Results appear in the console and under `Benchmarks\Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results`.
 
 The two measured paths are the CHD implicit conversion and the AutoMapper profile that computes the same values with `ForMember` at runtime.
 

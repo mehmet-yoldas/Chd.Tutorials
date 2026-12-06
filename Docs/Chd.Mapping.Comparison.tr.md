@@ -128,17 +128,17 @@ BenchmarkDotNet ölçümleri CHD Tutorials deposundaki `Chd.Mapping.Bechmark` pr
 
 ## Ölçümü kendiniz çalıştırın
 
-Benchmark projesi [CHD Tutorials deposundadır](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Chd.Mapping.Bechmark). Proje .NET 8 hedefler; BenchmarkDotNet, AutoMapper ve Chd.Mapping paket sürümleri `Chd.Mapping.Bechmark.csproj` içinde sabitlenmiştir.
+Benchmark projesi [CHD Tutorials deposundadır](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Benchmarks/Chd.Mapping.Bechmark). Proje .NET 8 hedefler; BenchmarkDotNet, AutoMapper ve Chd.Mapping paket sürümleri `Chd.Mapping.Bechmark.csproj` içinde sabitlenmiştir.
 
 Git ve .NET 8 SDK'yı kurduktan sonra PowerShell'de:
 
 ```powershell
 git clone https://github.com/mehmet-yoldas/Chd.Tutorials.git
 Set-Location .\Chd.Tutorials
-dotnet run --project .\Chd.Mapping.Bechmark\Chd.Mapping.Bechmark.csproj -c Release
+dotnet run --project .\Benchmarks\Chd.Mapping.Bechmark\Chd.Mapping.Bechmark.csproj -c Release
 ```
 
-İlk çalıştırmada NuGet paketleri otomatik geri yüklenir. BenchmarkDotNet hem tek nesne eşlemesini hem de 20 öğeli koleksiyonu çalıştırır. Sonuçları konsolda ve `Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results` klasöründe görürsünüz. Kaynak kodda DTO'lar ve AutoMapper eşleyicisi `GlobalSetup` içinde hazırlanır; DI ve profil kurma süreleri ölçüme dahil değildir. Ölçülen, hazır nesneleri eşleme çağrısıdır. İşlemci ve .NET sürümüne göre süre değişebileceği için kendi bilgisayarınızda da çalıştırın.
+İlk çalıştırmada NuGet paketleri otomatik geri yüklenir. BenchmarkDotNet hem tek nesne eşlemesini hem de 20 öğeli koleksiyonu çalıştırır. Sonuçları konsolda ve `Benchmarks\Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results` klasöründe görürsünüz. Kaynak kodda DTO'lar ve AutoMapper eşleyicisi `GlobalSetup` içinde hazırlanır; DI ve profil kurma süreleri ölçüme dahil değildir. Ölçülen, hazır nesneleri eşleme çağrısıdır. İşlemci ve .NET sürümüne göre süre değişebileceği için kendi bilgisayarınızda da çalıştırın.
 
 ## 1.000 öğelik yük testini çalıştırın
 
@@ -275,7 +275,7 @@ Kaynak/hedef tipleri ve dönüşüm kuralları derleme zamanında belliyse Chd.M
 
 - [![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn)
 - [![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
-- [CHD Tutorials içindeki benchmark kaynak kodu](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Chd.Mapping.Bechmark)
+- [CHD Tutorials içindeki benchmark kaynak kodu](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Benchmarks/Chd.Mapping.Bechmark)
 - [BenchmarkDotNet](https://benchmarkdotnet.org)
 
 Ölçüm ortamı: Windows 11, .NET 8.0.34, AMD Ryzen AI 9 HX 370; AutoMapper 16.3.0, Chd.Mapping.Roslyn 8.1.1 ve BenchmarkDotNet 0.15.8. Değerleri yukarıdaki benchmark tablolarında görebilir, komutları kendi makinenizde çalıştırabilirsiniz.

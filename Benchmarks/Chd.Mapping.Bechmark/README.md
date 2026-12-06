@@ -145,7 +145,7 @@ AutoMapper applies its configured mapping plan at runtime. Its profile is prepar
 ```powershell
 git clone https://github.com/mehmet-yoldas/Chd.Tutorials.git
 Set-Location .\Chd.Tutorials
-dotnet run --project .\Chd.Mapping.Bechmark\Chd.Mapping.Bechmark.csproj -c Release
+dotnet run --project .\Benchmarks\Chd.Mapping.Bechmark\Chd.Mapping.Bechmark.csproj -c Release
 ```
 
 ### Output

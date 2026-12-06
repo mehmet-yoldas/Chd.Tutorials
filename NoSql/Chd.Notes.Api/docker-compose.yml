@@ -1,0 +1,14 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: chd-notes-mongo
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mongoadmin
+      MONGO_INITDB_ROOT_PASSWORD: mongoadmin
+    volumes:
+      - notes-mongo:/data/db
+
+volumes:
+  notes-mongo:

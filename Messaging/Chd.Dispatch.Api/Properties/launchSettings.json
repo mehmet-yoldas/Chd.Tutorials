@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Chd.Dispatch.Api": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:3352",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

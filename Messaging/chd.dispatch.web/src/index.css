@@ -1,0 +1,92 @@
+:root {
+  color: #1c1917;
+  background: #f6f3ee;
+  font-family: "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+}
+
+h1 { margin: 0 0 6px; font-size: 28px; }
+
+h2 { margin: 0 0 8px; font-size: 18px; }
+
+p { margin: 0; color: #57534e; }
+
+form, section { margin-top: 22px; }
+
+form, article {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+form h2 { flex-basis: 100%; }
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: #57534e;
+}
+
+input, select, button {
+  font: inherit;
+  border-radius: 8px;
+  border: 1px solid #d6d3d1;
+  padding: 8px 10px;
+  background: #fff;
+}
+
+button {
+  background: #1c1917;
+  color: #fff;
+  border-color: #1c1917;
+  cursor: pointer;
+}
+
+.lanes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.kafka, .rabbit {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.kafka { border-top: 4px solid #b45309; }
+
+.rabbit { border-top: 4px solid #b91c1c; }
+
+.bus {
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.cards {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.via, .text { flex-basis: 100%; }
+
+.text { color: #1c1917; }
+
+.error { color: #b91c1c; margin-top: 12px; }

@@ -72,7 +72,7 @@ Kısacası: daha az kurulum, doğrudan atama ve hatayı mümkün olduğunca erke
 
 Kaynakta olup hedefte olmayan özellik atlanır. Hedefte olup kaynakta karşılığı bulunmayan özellik de kendiliğinden değer kazanmaz; o durumda ne olacağını ayrıca belirlemeniz gerekir.
 
-Bu depodaki örnek `Chd.Mapping.Bechmark/OrderDto.cs` dosyasındadır. Aynı şekli kendi projenizde şöyle kurarsınız.
+Bu depodaki örnek `Benchmarks/Chd.Mapping.Bechmark/OrderDto.cs` dosyasındadır. Aynı şekli kendi projenizde şöyle kurarsınız.
 
 ```csharp
 using Chd.Mapping.Abstractions;
@@ -228,10 +228,10 @@ Bu denetim, iş kuralının doğru sonucu verdiğini kanıtlamaz; hesaplamanın 
 Bu sayfadaki `OrderDto` ve `OrderEntity` örneği `Chd.Mapping.Bechmark` projesinde. Projeyi Release modunda çalıştırınca BenchmarkDotNet hem tek nesne hem de 20 öğelik koleksiyon ölçümünü alır.
 
 ```bash
-cd Chd.Mapping.Bechmark
+cd Benchmarks/Chd.Mapping.Bechmark
 dotnet run -c Release
 ```
 
-Sonuçlar konsola ve `Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results` klasörüne yazılır. Bu ölçümlerde Chd.Mapping doğrudan implicit dönüşümü, AutoMapper ise hazır profil üzerinden eşlemeyi kullanır.
+Sonuçlar konsola ve `Benchmarks\Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results` klasörüne yazılır. Bu ölçümlerde Chd.Mapping doğrudan implicit dönüşümü, AutoMapper ise hazır profil üzerinden eşlemeyi kullanır.
 
 Sayıların yorumu [Karşılaştırma](./Chd.Mapping.Comparison.tr.md) yazısındadır.

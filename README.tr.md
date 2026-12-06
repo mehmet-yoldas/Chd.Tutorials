@@ -35,7 +35,7 @@ Bu yaklaşımın karşılığını DTO ile entity arasındaki alanları tek tek 
 
 Depoyu tanımanın en kolay yolu `Chd.Demo.Launcher` ile bir örneği çalıştırmak:
 
-1. **Workflow After**, **Chd Auto UI** ve **Media gallery** için Docker Desktop'ı açın; **Workflow Before** Docker gerektirmez.
+1. **Workflow After**, **Chd Auto UI**, **Media gallery**, **NoSQL notes** ve **Dispatch** için Docker Desktop'ı açın; **Workflow Before** Docker gerektirmez.
 2. Visual Studio'da `Chd.Demo.Launcher` projesini başlangıç projesi seçin.
 3. F5'e basıp menüden bir demo açın.
 4. Önce ekranı kullanarak işi deneyin; sonra kararın verildiği API ve kaynak kodunu inceleyin.
@@ -50,6 +50,12 @@ Bu fark yalnızca ekrandaki düğmelerde değil: Before sürümünde onay rotas�
 Menüde **Chd Auto UI** POS demosu bulunur.
 
 **Media gallery** menü 4'tür. Ekran http://localhost:3349/ , API http://localhost:3348/ adresindedir. MinIO konsolu http://localhost:9011/ , kullanıcı `minioadmin`, şifre `minioadmin`, bucket `gallery`. Ekrandan resim hattı, dosyayı olduğu gibi saklama, okurken boyutlandırma, eski kopyası duran değiştirme ve silme, yerel klasöre yazma çalışır. Anlatım [Gallery/Chd.Gallery.Api/README.tr.md](Gallery/Chd.Gallery.Api/README.tr.md) dosyasındadır.
+
+**NoSQL notes** menü 5'tir. Ekran http://localhost:3351/ , API http://localhost:3350/ adresindedir. MongoDB 27018 portundadır, kullanıcı `mongoadmin`, şifre `mongoadmin`, veritabanı `notes`. Anlatım [NoSql/Chd.Notes.Api/README.tr.md](NoSql/Chd.Notes.Api/README.tr.md) dosyasındadır.
+
+**Dispatch** menü 6'dır. React ekranı http://localhost:3353/ , API http://localhost:3352/ adresindedir. Kafka 9094 portundadır. RabbitMQ 5673 portundadır, kullanıcı `rabbitadmin`, şifre `rabbitadmin`; yönetim ekranı http://localhost:15673/ . Anlatım [Messaging/Chd.Dispatch.Api/README.tr.md](Messaging/Chd.Dispatch.Api/README.tr.md) dosyasındadır.
+
+**WebSocket room** menü 7'dir. React ekranı http://localhost:3355/ , API http://localhost:3354/ adresindedir. Soket `ws://localhost:6502/room`. Docker gerekmez. Anlatım [Socket/Chd.Room.Api/README.tr.md](Socket/Chd.Room.Api/README.tr.md) dosyasındadır.
 
 ## Örneklerde nasıl ilerlemeli?
 
@@ -75,6 +81,9 @@ Visual Studio'da aşağıdaki projelerden birini başlangıç projesi seçip F5'
 | **Workflow Before** | http://localhost:3337 | API http://localhost:3336 adresinde; SQLite kullanır |
 | **Workflow After** | http://localhost:3339 | API http://localhost:3338 adresinde; `chd_purchasing_workflow` veritabanını kullanır |
 | **Media gallery** | http://localhost:3349 | API http://localhost:3348 adresinde; resim ve video MinIO'da, port 9010 |
+| **NoSQL notes** | http://localhost:3351 | API http://localhost:3350 adresinde; belgeler MongoDB'de, port 27018 |
+| **Dispatch** | http://localhost:3353 | API http://localhost:3352 adresinde; Kafka port 9094, RabbitMQ port 5673 |
+| **WebSocket room** | http://localhost:3355 | API http://localhost:3354 adresinde; soket ws://localhost:6502/room |
 
 PostgreSQL kullanan demolar için Docker Desktop açık olmalıdır. Launcher, PostgreSQL'i 3333 portunda başlatır ve eksik veritabanlarını oluşturur. POS demosu ayrıca Redis'i 3334 portunda kullanır; Graylog olayları 3335 portuna gönderilir.
 
@@ -139,7 +148,7 @@ await coordinator.Saga.RunAsync("order:789", async saga =>
 Konsol menüsünden kilit, idempotency, saga örneklerinden birini veya üçünü birleştiren senaryoyu seçin.
 
 ```bash
-cd Chd.Coordination.Examples
+cd Coordination/Chd.Coordination.Examples
 dotnet run
 ```
 
@@ -206,7 +215,7 @@ Kurulum, listeler ve derleyici hataları için [Chd.Mapping rehberine](./Docs/Ch
 Ölçüm örneğini Release kipinde çalıştırın:
 
 ```bash
-cd Chd.Mapping.Bechmark
+cd Benchmarks/Chd.Mapping.Bechmark
 dotnet run -c Release
 ```
 
@@ -327,7 +336,7 @@ builder.UseAutoUI<UserRepoesitory>(typeof(ProductDto).Assembly);
 
 React paketi [@mehmetyoldas/chd-auto-ui-react](https://www.npmjs.com/package/@mehmetyoldas/chd-auto-ui-react), .NET paketi ise [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI)'dır.
 
-`Chd.Demo.Launcher`'ı başlangıç projesi yapıp F5'e basın ve **Chd Auto UI**'ı seçin. Arayüz `http://localhost:4000/`, API `http://localhost:5218/` adresinde açılır. POS uygulamasının ayrıntıları için [Türkçe kullanım rehberine](./Chd.Pos.Api/README.tr.md) bakın.
+`Chd.Demo.Launcher`'ı başlangıç projesi yapıp F5'e basın ve **Chd Auto UI**'ı seçin. Arayüz `http://localhost:4000/`, API `http://localhost:5218/` adresinde açılır. POS uygulamasının ayrıntıları için [Türkçe kullanım rehberine](./AutoUI/Chd.Pos.Api/README.tr.md) bakın.
 
 ## Lisans
 

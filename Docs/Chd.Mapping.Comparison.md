@@ -127,17 +127,17 @@ Use F12 on `OrderDto dto = entity` to open the generated code, or step into it w
 
 ## Reproduce the benchmark
 
-The benchmark project is part of [CHD Tutorials](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Chd.Mapping.Bechmark). It targets .NET 8 and pins the BenchmarkDotNet, AutoMapper, and Chd.Mapping package versions in `Chd.Mapping.Bechmark.csproj`. Both implementations copy the same named properties; calculated-property rules are excluded from the timing.
+The benchmark project is part of [CHD Tutorials](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Benchmarks/Chd.Mapping.Bechmark). It targets .NET 8 and pins the BenchmarkDotNet, AutoMapper, and Chd.Mapping package versions in `Chd.Mapping.Bechmark.csproj`. Both implementations copy the same named properties; calculated-property rules are excluded from the timing.
 
 Install Git and the .NET 8 SDK, then run these commands in PowerShell:
 
 ```powershell
 git clone https://github.com/mehmet-yoldas/Chd.Tutorials.git
 Set-Location .\Chd.Tutorials
-dotnet run --project .\Chd.Mapping.Bechmark\Chd.Mapping.Bechmark.csproj -c Release
+dotnet run --project .\Benchmarks\Chd.Mapping.Bechmark\Chd.Mapping.Bechmark.csproj -c Release
 ```
 
-The first run restores NuGet packages automatically. BenchmarkDotNet builds and runs both the single-object and 20-item collection benchmarks. Results are printed in the console and written under `Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results`. The source prepares DTOs and the AutoMapper instance in `GlobalSetup`, outside the timed methods; dependency-injection and profile-construction costs are not included. The timed operation is mapping already-prepared objects. Re-run on the target machine; timings vary with CPU, runtime, power mode, and background load.
+The first run restores NuGet packages automatically. BenchmarkDotNet builds and runs both the single-object and 20-item collection benchmarks. Results are printed in the console and written under `Benchmarks\Chd.Mapping.Bechmark\BenchmarkDotNet.Artifacts\results`. The source prepares DTOs and the AutoMapper instance in `GlobalSetup`, outside the timed methods; dependency-injection and profile-construction costs are not included. The timed operation is mapping already-prepared objects. Re-run on the target machine; timings vary with CPU, runtime, power mode, and background load.
 
 ## Run the 1,000-item load test
 
@@ -250,7 +250,7 @@ AutoMapper may suit you better when mapping types or rules must be selected dyna
 
 - [![Chd.Mapping](https://img.shields.io/nuget/v/Chd.Mapping.Roslyn?label=Chd.Mapping&logo=nuget)](https://www.nuget.org/packages/Chd.Mapping.Roslyn)
 - [![AutoMapper](https://img.shields.io/nuget/v/AutoMapper?logo=nuget)](https://www.nuget.org/packages/AutoMapper)
-- [Benchmark source in CHD Tutorials](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Chd.Mapping.Bechmark)
+- [Benchmark source in CHD Tutorials](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/Benchmarks/Chd.Mapping.Bechmark)
 - [BenchmarkDotNet](https://benchmarkdotnet.org)
 
 Measurement environment: Windows 11, .NET 8.0.34, AMD Ryzen AI 9 HX 370; AutoMapper 16.3.0, Chd.Mapping.Roslyn 8.1.1, and BenchmarkDotNet 0.15.8. The benchmark tables above contain the measured values; use the commands on this page to reproduce them on your own machine.

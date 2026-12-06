@@ -90,7 +90,7 @@ Start `Chd.Demo.Launcher` and choose Chd Auto UI. Docker Desktop has to be runni
 To run the API on its own:
 
 ```powershell
-cd Chd.Pos.Api
+cd AutoUI/Chd.Pos.Api
 dotnet run
 ```
 
@@ -100,7 +100,7 @@ dotnet run
 ### 2. Start the Frontend
 
 ```powershell
-cd Chd.Pos.Web.Local.Npm
+cd AutoUI/Chd.Pos.Web.Local.Npm
 npm install
 npm start
 ```
