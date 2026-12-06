@@ -1,6 +1,6 @@
 # Notlar
 
-Chd.Mongo.Client demosu. Notlar MongoDB'de belgedir. Ekranda giriş yoktur.
+[Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) demosu. `AddMongoDB` çağrısının MongoDB'yi `MongoDB` bölümünden açmasını, ardından aynı notun `GetTable<Note>()` veya `GetTable<Note>("notes")` ile eklenmesini, değiştirilmesini ve silinmesini gösterir. Ekranda giriş yoktur.
 
 Türkçe okuyanlar depo README'sinden buraya gelir. İngilizce sayfa [README.md](README.md).
 

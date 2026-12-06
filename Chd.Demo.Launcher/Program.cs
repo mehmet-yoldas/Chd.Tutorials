@@ -76,14 +76,14 @@ var demos = new Demo[]
         "Chd.Mongo.Client"),
     new(
         "6",
-        "Dispatch",
+        "MessageBrokers",
         "Chd.Kafka and Chd.MQ. Produce, SendMessage, and MQUtils.Send. The consumer puts the note back on the screen.",
         "http://localhost:3353",
         [
-            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3352", Path.Combine(root, "Messaging", "Chd.Dispatch.Api"), Spa: false),
-            new Step("npm", "run dev", Path.Combine(root, "Messaging", "chd.dispatch.web"), Spa: false),
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3352", Path.Combine(root, "MessageBrokers", "Chd.Dispatch.Api"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "MessageBrokers", "chd.dispatch.web"), Spa: false),
         ],
-        Path.Combine(root, "Messaging", "chd.dispatch.web"),
+        Path.Combine(root, "MessageBrokers", "chd.dispatch.web"),
         "http://localhost:3352/api/dispatch",
         "Chd.Dispatch.Api",
         false,
@@ -140,7 +140,7 @@ if (selected.NeedsMinio && !await EnsureMinio(root))
 if (selected.NeedsMongo && !await EnsureMongo(root))
     return;
 
-if (selected.NeedsMessaging && !await EnsureMessaging(root))
+if (selected.NeedsMessageBrokers && !await EnsureMessageBrokers(root))
     return;
 
 if (selected.PreviousProcess != null)
@@ -306,7 +306,7 @@ static async Task<bool> EnsureMongo(string root)
     return true;
 }
 
-static async Task<bool> EnsureMessaging(string root)
+static async Task<bool> EnsureMessageBrokers(string root)
 {
     switch (await CheckDocker())
     {
@@ -319,7 +319,7 @@ static async Task<bool> EnsureMessaging(string root)
             return false;
     }
 
-    var composeFile = Path.Combine(root, "Messaging", "Chd.Dispatch.Api", "docker-compose.yml");
+    var composeFile = Path.Combine(root, "MessageBrokers", "Chd.Dispatch.Api", "docker-compose.yml");
     var composeDirectory = Path.GetDirectoryName(composeFile)!;
     Console.WriteLine("Starting Kafka and RabbitMQ...");
     var (code, output) = await RunProcess(
@@ -515,7 +515,7 @@ static string FindRepoRoot()
     throw new InvalidOperationException("Run Chd.Demo.Launcher from the Chd.Tutorials repository.");
 }
 
-sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null, bool NeedsPostgres = true, bool NeedsMinio = false, bool NeedsMongo = false, string? Libraries = null, bool NeedsMessaging = false);
+sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null, bool NeedsPostgres = true, bool NeedsMinio = false, bool NeedsMongo = false, string? Libraries = null, bool NeedsMessageBrokers = false);
 sealed record Step(string File, string Arguments, string Directory, bool Spa);
 
 enum DockerState

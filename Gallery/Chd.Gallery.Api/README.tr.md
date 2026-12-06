@@ -1,6 +1,6 @@
 # Galeri
 
-Chd.Min.IO demosu. Resim ve dosya MinIO'ya ya da API'nin yanındaki klasöre yazılır. Galeri ekranında giriş yoktur. MinIO konsolunda vardır.
+[Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) demosu. Resim ve dosyanın MinIO'ya ya da API'nin yanındaki klasöre gidişini gösterir: resim hattı, dosyayı olduğu gibi saklama, okurken boyutlandırma, değiştirme, kopya bırakarak silme ve kalıcı silme. Galeri ekranında giriş yoktur. MinIO konsolunda vardır.
 
 Bu sayfa Türkçedir. İngilizce sayfa [README.md](README.md).
 

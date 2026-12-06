@@ -35,9 +35,9 @@
       <Deploy />
     </Project>
   </Folder>
-  <Folder Name="/ChdMessagingDemo/">
-    <Project Path="Messaging/Chd.Dispatch.Api/Chd.Dispatch.Api.csproj" />
-    <Project Path="Messaging/chd.dispatch.web/chd.dispatch.web.esproj">
+  <Folder Name="/ChdMessageBrokersDemo/">
+    <Project Path="MessageBrokers/Chd.Dispatch.Api/Chd.Dispatch.Api.csproj" />
+    <Project Path="MessageBrokers/chd.dispatch.web/chd.dispatch.web.esproj">
       <Build />
       <Deploy />
     </Project>

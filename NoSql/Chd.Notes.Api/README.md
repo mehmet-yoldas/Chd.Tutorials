@@ -1,6 +1,6 @@
 # Notes
 
-A Chd.Mongo.Client demo. Notes are documents in MongoDB. The screen has no login.
+A [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) demo. It shows `AddMongoDB` opening MongoDB from the `MongoDB` section, then the same note inserted, replaced, and deleted through `GetTable<Note>()` or `GetTable<Note>("notes")`. The screen has no login.
 
 English readers of the repository README continue here. The Turkish page is [README.tr.md](README.tr.md).
 

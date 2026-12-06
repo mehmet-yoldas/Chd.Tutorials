@@ -1,6 +1,6 @@
-# Dispatch
+# MessageBrokers
 
-A Chd.Kafka and Chd.MQ demo. One screen sends a note and shows it again when the consumer receives it. The screen has no login.
+A [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) demo. It shows that a note leaves the screen, waits on a broker, and comes back only when that broker's consumer receives it. Kafka and RabbitMQ stay in separate columns, so the bus is visible. The screen has no login.
 
 English readers of the repository README continue here. The Turkish page is [README.tr.md](README.tr.md).
 
@@ -10,7 +10,7 @@ Start Docker Desktop, run `Chd.Demo.Launcher`, and choose **6**.
 
 | What | Address |
 |---|---|
-| Dispatch | http://localhost:3353 |
+| MessageBrokers | http://localhost:3353 |
 | API | http://localhost:3352 |
 | Kafka | localhost:9094 |
 | RabbitMQ | localhost:5673 |
@@ -31,15 +31,15 @@ RabbitMQ user `rabbitadmin`, password `rabbitadmin`. Kafka has no user. Topic an
 ## Run it yourself
 
 ```bash
-docker compose -f Messaging/Chd.Dispatch.Api/docker-compose.yml up -d
-cd Messaging/Chd.Dispatch.Api
+docker compose -f MessageBrokers/Chd.Dispatch.Api/docker-compose.yml up -d
+cd MessageBrokers/Chd.Dispatch.Api
 dotnet run --urls http://localhost:3352
 ```
 
 In another terminal:
 
 ```bash
-npm run dev --prefix Messaging/chd.dispatch.web
+npm run dev --prefix MessageBrokers/chd.dispatch.web
 ```
 
-`AddKafkaProducer` and `AddMQ` read `appsettings.json` from the current directory, so run the API from `Messaging/Chd.Dispatch.Api`. Visual Studio and the launcher already do that.
+`AddKafkaProducer` and `AddMQ` read `appsettings.json` from the current directory, so run the API from `MessageBrokers/Chd.Dispatch.Api`. Visual Studio and the launcher already do that.

@@ -1,6 +1,6 @@
-# Dispatch
+# MessageBrokers
 
-Chd.Kafka ve Chd.MQ demosu. Ekran bir not gönderir; tüketici aldığında aynı not listede görünür. Ekranda giriş yoktur.
+[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) demosu. Not ekrandan çıkar, broker'da bekler ve ancak o broker'ın tüketicisi alınca geri gelir. Kafka ve RabbitMQ ayrı sütunlardadır; notun hangi hatta gittiği görünür. Ekranda giriş yoktur.
 
 Türkçe okuyanlar depo README'sinden buraya gelir. İngilizce sayfa [README.md](README.md).
 
@@ -10,7 +10,7 @@ Docker Desktop'ı başlatın, `Chd.Demo.Launcher`'ı çalıştırın ve **6**'y�
 
 | Ne | Adres |
 |---|---|
-| Dispatch | http://localhost:3353 |
+| MessageBrokers | http://localhost:3353 |
 | API | http://localhost:3352 |
 | Kafka | localhost:9094 |
 | RabbitMQ | localhost:5673 |
@@ -31,15 +31,15 @@ RabbitMQ kullanıcısı `rabbitadmin`, şifre `rabbitadmin`. Kafka'da kullanıc�
 ## Kendiniz çalıştırın
 
 ```bash
-docker compose -f Messaging/Chd.Dispatch.Api/docker-compose.yml up -d
-cd Messaging/Chd.Dispatch.Api
+docker compose -f MessageBrokers/Chd.Dispatch.Api/docker-compose.yml up -d
+cd MessageBrokers/Chd.Dispatch.Api
 dotnet run --urls http://localhost:3352
 ```
 
 Başka bir terminalde:
 
 ```bash
-npm run dev --prefix Messaging/chd.dispatch.web
+npm run dev --prefix MessageBrokers/chd.dispatch.web
 ```
 
-`AddKafkaProducer` ve `AddMQ`, `appsettings.json` dosyasını geçerli klasörden okur. API'yi `Messaging/Chd.Dispatch.Api` klasöründen çalıştırın. Visual Studio ve launcher bunu zaten yapar.
+`AddKafkaProducer` ve `AddMQ`, `appsettings.json` dosyasını geçerli klasörden okur. API'yi `MessageBrokers/Chd.Dispatch.Api` klasöründen çalıştırın. Visual Studio ve launcher bunu zaten yapar.

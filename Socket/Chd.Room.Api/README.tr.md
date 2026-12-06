@@ -1,6 +1,6 @@
 # Oda
 
-Chd.Web.Socket demosu. İki kişi bağlı kalır; birinin yazdığı mesaj ikisinde de görünür. Ekranda giriş yoktur.
+[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) demosu. Soketin açık kaldığını gösterir: bir gönderim `OnMessage` ile açık olan her masaya geri gelir, `BroadcastMessage` ise API'nin o soketlere konuşmasıdır. Ekranda giriş yoktur.
 
 Türkçe okuyanlar depo README'sinden buraya gelir. İngilizce sayfa [README.md](README.md).
 

@@ -12,6 +12,10 @@
 | Version database structure and seed data | C# migrations with explicit `Up` and `Down` methods | POS PostgreSQL schema and sample data |
 | Change approval processes without redeploying code | Stored workflow definitions with guards and actions | Purchase approval demo |
 | Produce consistent CRUD screens quickly | C# metadata consumed by an API and React UI | POS administration panel |
+| Store pictures and files without standing up S3 | MinIO uploads, an image pipeline, and a folder beside the API | Media gallery |
+| Keep notes as documents | A MongoDB collection addressed by type or by name | NoSQL notes |
+| Hand a note to Kafka or RabbitMQ and see which one took it | Produce, SendMessage, and MQUtils.Send, each column its own broker | MessageBrokers |
+| Let every open browser hear the next sentence | A socket that stays open, and a push from the API | WebSocket room |
 
 ## Contents
 
@@ -26,13 +30,18 @@
 - [Chd.Migrations](#chdmigrations)
 - [Chd.Workflow](#chdworkflow)
 - [Chd.AutoUI](#chdautoui)
+- [Chd.Min.IO](#chdminio)
+- [Chd.Mongo.Client](#chdmongoclient)
+- [Chd.Kafka](#chdkafka)
+- [Chd.MQ](#chdmq)
+- [Chd.Web.Socket](#chdwebsocket)
 - [License](#license)
 
 ## Start with a working demo
 
 The easiest way to understand this repository is to run `Chd.Demo.Launcher`:
 
-1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Media gallery**, **NoSQL notes**, and **Dispatch**. **Workflow Before** uses SQLite and does not require Docker.
+1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Media gallery**, **NoSQL notes**, and **MessageBrokers**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room** does not require Docker.
 2. In Visual Studio, set `Chd.Demo.Launcher` as the startup project.
 3. Press F5 and choose a demo from the menu.
 4. Try the user-facing flow first, then inspect the API and source code behind the decision.
@@ -46,13 +55,13 @@ The difference is not just visual: in Before, the approval route is maintained i
 
 The launcher menu includes **Chd Auto UI**, a working POS demo.
 
-**Media gallery** is menu 4. The screen is at http://localhost:3349/ and the API is at http://localhost:3348/. MinIO console is http://localhost:9011/ with user `minioadmin` and password `minioadmin`, bucket `gallery`. From the screen you can run the image pipeline, store a file as-is, resize while reading, replace and delete with the previous copy kept, and write to a local folder. The walkthrough is [Gallery/Chd.Gallery.Api/README.md](Gallery/Chd.Gallery.Api/README.md).
+**Media gallery** is menu 4 and uses [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). The screen is at http://localhost:3349/ and the API is at http://localhost:3348/. It shows the image pipeline, a file stored as-is, a resized read, a replace that keeps the previous object, a delete that keeps a copy, a permanent delete, and a write to a local folder. MinIO console is http://localhost:9011/ with user `minioadmin` and password `minioadmin`, bucket `gallery`. The calls are in [Gallery/Chd.Gallery.Api/README.md](Gallery/Chd.Gallery.Api/README.md).
 
-**NoSQL notes** is menu 5. The screen is at http://localhost:3351/ and the API is at http://localhost:3350/. MongoDB is on port 27018 with user `mongoadmin` and password `mongoadmin`, database `notes`. The walkthrough is [NoSql/Chd.Notes.Api/README.md](NoSql/Chd.Notes.Api/README.md).
+**NoSQL notes** is menu 5 and uses [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). The screen is at http://localhost:3351/ and the API is at http://localhost:3350/. It shows `AddMongoDB` reading the `MongoDB` section, then the same note inserted, replaced, and deleted through `GetTable<Note>()` or `GetTable<Note>("notes")`. MongoDB is on port 27018 with user `mongoadmin` and password `mongoadmin`, database `notes`. The calls are in [NoSql/Chd.Notes.Api/README.md](NoSql/Chd.Notes.Api/README.md).
 
-**Dispatch** is menu 6. The React screen is at http://localhost:3353/ and the API is at http://localhost:3352/. Kafka is on port 9094. RabbitMQ is on port 5673 with user `rabbitadmin` and password `rabbitadmin`; the management screen is http://localhost:15673/. The walkthrough is [Messaging/Chd.Dispatch.Api/README.md](Messaging/Chd.Dispatch.Api/README.md).
+**MessageBrokers** is menu 6 and uses [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). The screen is at http://localhost:3353/ and the API is at http://localhost:3352/. It shows `MessageProducer.Produce` on Kafka, and `Producer.SendMessage` plus `MQUtils.Send` on RabbitMQ. The note comes back in that broker's column only after the consumer receives it. Kafka is on port 9094. RabbitMQ is on port 5673 with user `rabbitadmin` and password `rabbitadmin`; the management screen is http://localhost:15673/. The calls are in [MessageBrokers/Chd.Dispatch.Api/README.md](MessageBrokers/Chd.Dispatch.Api/README.md).
 
-**WebSocket room** is menu 7. The React screen is at http://localhost:3355/ and the API is at http://localhost:3354/. The socket is `ws://localhost:6502/room`. Docker is not required. The walkthrough is [Socket/Chd.Room.Api/README.md](Socket/Chd.Room.Api/README.md).
+**WebSocket room** is menu 7 and uses [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). The screen is at http://localhost:3355/ and the API is at http://localhost:3354/. It shows a socket that stays open: one send is delivered to every open desk, and `BroadcastMessage` lets the API speak as well. The socket is `ws://localhost:6502/room`. Docker is not required. The calls are in [Socket/Chd.Room.Api/README.md](Socket/Chd.Room.Api/README.md).
 
 **Working examples for reducing infrastructure code and shipping safer, faster .NET business applications with CHD libraries.**
 
@@ -81,10 +90,10 @@ Set either project as the startup project in Visual Studio, right-click it, choo
 | **Chd Auto UI** | http://localhost:4000 | API at http://localhost:5218; data in `chd_pos` |
 | **Workflow Before** | http://localhost:3337 | API at http://localhost:3336; standalone SQLite database |
 | **Workflow After** | http://localhost:3339 | API at http://localhost:3338; workflow data in `chd_purchasing_workflow` |
-| **Media gallery** | http://localhost:3349 | API at http://localhost:3348; pictures and videos in MinIO on port 9010 |
-| **NoSQL notes** | http://localhost:3351 | API at http://localhost:3350; documents in MongoDB on port 27018 |
-| **Dispatch** | http://localhost:3353 | API at http://localhost:3352; Kafka on port 9094 and RabbitMQ on port 5673 |
-| **WebSocket room** | http://localhost:3355 | API at http://localhost:3354; socket at ws://localhost:6502/room |
+| **Media gallery** | http://localhost:3349 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). API at http://localhost:3348; pictures and videos in MinIO on port 9010. [Walkthrough](Gallery/Chd.Gallery.Api/README.md) |
+| **NoSQL notes** | http://localhost:3351 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). API at http://localhost:3350; documents in MongoDB on port 27018. [Walkthrough](NoSql/Chd.Notes.Api/README.md) |
+| **MessageBrokers** | http://localhost:3353 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). API at http://localhost:3352; Kafka on port 9094 and RabbitMQ on port 5673. [Walkthrough](MessageBrokers/Chd.Dispatch.Api/README.md) |
+| **WebSocket room** | http://localhost:3355 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). API at http://localhost:3354; socket at ws://localhost:6502/room. [Walkthrough](Socket/Chd.Room.Api/README.md) |
 
 Docker Desktop must be running for the PostgreSQL-based demos. The launcher creates PostgreSQL on port 3333 and creates missing databases during startup. The POS demo also starts Redis on port 3334 and sends Graylog events to port 3335.
 
@@ -105,6 +114,11 @@ docker run -d -p 6379:6379 redis:7-alpine
 | [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Version database schemas and seed data in C# | POS PostgreSQL setup |
 | [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Replace hard-coded approval branches with a stored, editable definition | Leave, support, and purchase processes |
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | Generate consistent forms and grids from one metadata model | POS and CRUD administration screens |
+| [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | Store files in MinIO, run an image pipeline, and write the same upload to a local folder | [Media gallery](Gallery/Chd.Gallery.Api/README.md) |
+| [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | Open MongoDB from the `MongoDB` section and read a collection by type or by name | [NoSQL notes](NoSql/Chd.Notes.Api/README.md) |
+| [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | Publish with `MessageProducer.Produce` and receive in `OnMessageDelivered` | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.md) |
+| [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | Publish with `SendMessage` or `MQUtils.Send` and receive in `ReceiveAction` | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.md) |
+| [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) | Keep a socket open and deliver one send to every connected browser | [WebSocket room](Socket/Chd.Room.Api/README.md) |
 
 ## Chd.Coordination
 
@@ -346,6 +360,34 @@ The React package is [@mehmetyoldas/chd-auto-ui-react](https://www.npmjs.com/pac
 Set `Chd.Demo.Launcher` as the startup project, press F5, and choose Chd Auto UI. The screen opens at http://localhost:4000.
 
 For the full POS sample, see the [English guide](./AutoUI/Chd.Pos.Api/README.md).
+
+## Chd.Min.IO
+
+[Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) stores files in MinIO. `UseMinIO` reads the `Minio` section. Images go through `ImageUtils`. Other files go through `FileUtils`. The same upload can land in a folder beside the API.
+
+Menu 4 is the gallery at http://localhost:3349/. The screen runs the image pipeline, stores a file as-is, resizes while reading, replaces an object and keeps the previous one under `updated/`, deletes and keeps a copy under `deleted/`, and calls `FileUtils.Remove`, which leaves nothing. Each button is one library call. The list is in the [gallery walkthrough](./Gallery/Chd.Gallery.Api/README.md).
+
+## Chd.Mongo.Client
+
+[Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) opens MongoDB from configuration. `AddMongoDB` reads the `MongoDB` section, builds the connection string, and registers the server. `ConnectionManager.GetTable<Note>()` uses the class name as the collection. `GetTable<Note>("notes")` uses the name you pass. Insert, replace, and delete go through that table.
+
+Menu 5 is the notes screen at http://localhost:3351/. The **Call** list is the `GetTable` overload. Replace and delete use the same overload that saved the note. The calls are in the [notes walkthrough](./NoSql/Chd.Notes.Api/README.md).
+
+## Chd.Kafka
+
+[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) publishes and consumes JSON. `AddKafkaProducer` and `AddKafkaConsumer<T>(topic)` read the `Kafka` section. `MessageProducer.Produce` sends the note. `OnMessageDelivered` receives the JSON.
+
+## Chd.MQ
+
+[Chd.MQ](https://www.nuget.org/packages/Chd.MQ) is the RabbitMQ side. `AddMQ` and `AddMQProducer<T>` read the `MQ` section. `Producer<T>.SendMessage` publishes to the queue you name. `MQUtils.Send` publishes to `default`. `ConsumerBase<T>.ReceiveAction` receives the note.
+
+Menu 6 is MessageBrokers at http://localhost:3353/. Produce lands in the Kafka column. SendMessage and MQUtils.Send land in the RabbitMQ column. The screen draws the note after the consumer has it, so a send that never arrives stays off the list. The three calls are in the [MessageBrokers walkthrough](./MessageBrokers/Chd.Dispatch.Api/README.md).
+
+## Chd.Web.Socket
+
+[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) keeps a socket open. `AddWebSocketServices<RoomSocket>` reads `WebSocketConfig` and starts the server. A browser send hits `OnMessage`, and `Sessions.Broadcast` delivers that text to every open socket, including the sender. `WebSocketClient.BroadcastMessage` is the API speaking. The sender does not paint the line locally. The line appears when it comes back.
+
+Menu 7 is the room at http://localhost:3355/, socket `ws://localhost:6502/room`. Ada and Can are two open sockets on one page. A second browser window is a third socket. Docker is not required. The buttons are in the [room walkthrough](./Socket/Chd.Room.Api/README.md).
 
 ## License
 

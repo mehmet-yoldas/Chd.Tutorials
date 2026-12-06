@@ -1,6 +1,6 @@
 # Room
 
-A Chd.Web.Socket demo. Two people stay connected, and a message typed by one of them shows up for both. The screen has no login.
+A [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) demo. It shows that the socket stays open: one send comes back through `OnMessage` to every open desk, and `BroadcastMessage` is the API speaking to those sockets. The screen has no login.
 
 English readers of the repository README continue here. The Turkish page is [README.tr.md](README.tr.md).
 
