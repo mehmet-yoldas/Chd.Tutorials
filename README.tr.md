@@ -181,7 +181,7 @@ await coordinator.Saga.RunAsync("order:789", async saga =>
 Konsol menüsünden kilit, idempotency, saga örneklerinden birini veya üçünü birleştiren senaryoyu seçin.
 
 ```bash
-cd Coordination/Chd.Coordination.Examples
+cd Coordination
 dotnet run
 ```
 

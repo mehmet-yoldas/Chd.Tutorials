@@ -290,7 +290,7 @@ To add new tests or improvements:
 
 ## 📖 Related Resources
 
-- [Usage Examples](../../Coordination/Chd.Coordination.Examples/)
+- [Usage Examples](../../Coordination/)
 - [NuGet Package](https://www.nuget.org/packages/Chd.Coordination)
 - [Source Code](https://github.com/mehmet-yoldas/library-core)
 

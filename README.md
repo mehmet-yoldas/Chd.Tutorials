@@ -182,11 +182,11 @@ await coordinator.Saga.RunAsync("order:789", async saga =>
 Open the console and pick a lesson from the menu. The choices are lock, idempotency, saga, and one scenario that uses all three.
 
 ```bash
-cd Coordination/Chd.Coordination.Examples
+cd Coordination
 dotnet run
 ```
 
-The same calls are covered by `dotnet test` in `Chd.UnitTest`. Run the [English coordination examples](./Coordination/Chd.Coordination.Examples/README.md) to try the library.
+The same calls are covered by `dotnet test` in `Chd.UnitTest`. Run the [English coordination examples](./Coordination/README.md) to try the library.
 
 ## Chd.Mapping.Roslyn
 

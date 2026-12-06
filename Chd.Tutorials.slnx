@@ -5,7 +5,7 @@
     <Project Path="Benchmarks/Chd.UnitTest/Chd.UnitTest.csproj" Id="741e37d0-5efe-45f5-af42-70c8d99ce324" />
   </Folder>
   <Folder Name="/Chd.CoordinationDemo/">
-    <Project Path="Coordination/Chd.Coordination.Examples/Chd.Coordination.Examples.csproj" />
+    <Project Path="Coordination/Chd.Coordination.Examples.csproj" />
   </Folder>
   <Folder Name="/ChdAutoUIDemo/">
     <Project Path="AutoUI/Chd.Pos.Api/Chd.Pos.Api.csproj" />

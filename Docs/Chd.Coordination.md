@@ -61,7 +61,7 @@ await coordinator.Saga.RunAsync("user-onboarding-123", async saga =>
 Redis ayakta olsun.
 
 ```bash
-cd Coordination/Chd.Coordination.Examples
+cd Coordination
 dotnet run
 ```
 
