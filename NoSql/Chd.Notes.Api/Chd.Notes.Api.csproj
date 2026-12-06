@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\library-core\Chd.Mongo.Client\Chd.Mongo.Client.csproj" />
+    <PackageReference Include="Chd.Mongo.Client" Version="10.0.6" />
   </ItemGroup>
 
 </Project>

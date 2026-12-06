@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\library-core\Chd.Web.Socket\Chd.Web.Socket.csproj" />
+    <PackageReference Include="Chd.Web.Socket" Version="10.0.6" />
   </ItemGroup>
 
 </Project>

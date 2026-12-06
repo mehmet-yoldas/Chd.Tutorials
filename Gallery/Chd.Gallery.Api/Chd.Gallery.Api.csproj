@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\library-core\Chd.Min.IO\Chd.Min.IO.csproj" />
+    <PackageReference Include="Chd.Min.IO" Version="10.0.6" />
   </ItemGroup>
 
 </Project>

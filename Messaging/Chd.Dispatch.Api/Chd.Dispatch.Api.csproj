@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\library-core\Chd.Kafka\Chd.Kafka.csproj" />
-    <ProjectReference Include="..\..\..\library-core\Chd.MQ\Chd.MQ.csproj" />
+    <PackageReference Include="Chd.Kafka" Version="10.0.6" />
+    <PackageReference Include="Chd.MQ" Version="10.0.6" />
   </ItemGroup>
 
 </Project>
