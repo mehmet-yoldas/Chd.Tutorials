@@ -4,6 +4,9 @@
     <Project Path="Chd.Mapping.Bechmark/Chd.Mapping.Bechmark.csproj" />
     <Project Path="Chd.UnitTest/Chd.UnitTest.csproj" Id="741e37d0-5efe-45f5-af42-70c8d99ce324" />
   </Folder>
+  <Folder Name="/Chd.Coordination/">
+    <Project Path="Chd.Coordination.Examples/Chd.Coordination.Examples.csproj" />
+  </Folder>
   <Folder Name="/ChdAutoUIDemo/">
     <Project Path="Chd.Pos.Api/Chd.Pos.Api.csproj" />
     <Project Path="Chd.Pos.Core/Chd.Pos.Core.csproj" />
@@ -18,9 +21,31 @@
       <Deploy />
     </Project>
   </Folder>
+  <Folder Name="/ChdMinIODemo/">
+    <Project Path="Gallery/Chd.Gallery.Api/Chd.Gallery.Api.csproj" />
+    <Project Path="Gallery/chd.gallery.web/chd.gallery.web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
   <Folder Name="/ChdRoslynMappingDemo/">
     <Project Path="ChdRoslynMapping.Banchmark/ChdRoslynMapping.Banchmark.csproj" Id="443eeced-989c-430d-9816-298643812aca" />
     <Project Path="ChdRoslynMapping.Test/ChdRoslynMapping.Test.csproj" Id="1381cb32-a7f3-4f68-91bb-480d12927149" />
+  </Folder>
+  <Folder Name="/ChdWorkflowDemo/" />
+  <Folder Name="/ChdWorkflowDemo/AfterImplementing/">
+    <Project Path="Workflow/chd.purchasing.workflow.web/chd.purchasing.workflow.web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+    <Project Path="Workflow/Chd.Purchasing.Workflow/Chd.Purchasing.Workflow.csproj" />
+  </Folder>
+  <Folder Name="/ChdWorkflowDemo/BeforeImplementing/">
+    <Project Path="Workflow/chd.purchasing.web/chd.purchasing.web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+    <Project Path="Workflow/Chd.Purchasing/Chd.Purchasing.csproj" />
   </Folder>
   <Folder Name="/Docs/">
     <File Path="Docs/Chd.Coordination.md" />
@@ -42,27 +67,9 @@
     <File Path="Executables/start-monitoring.bat" />
     <File Path="Executables/test-metrics.bat" />
   </Folder>
-  <Folder Name="/RealWorldScenarios/">
-    <Project Path="Chd.Coordination.Examples/Chd.Coordination.Examples.csproj" />
-  </Folder>
   <Folder Name="/Solution Items/">
     <File Path="README.md" />
     <File Path="README.tr.md" />
-  </Folder>
-  <Folder Name="/WorkflowDemo/" />
-  <Folder Name="/WorkflowDemo/AfterImplementing/">
-    <Project Path="Workflow/chd.purchasing.workflow.web/chd.purchasing.workflow.web.esproj">
-      <Build />
-      <Deploy />
-    </Project>
-    <Project Path="Workflow/Chd.Purchasing.Workflow/Chd.Purchasing.Workflow.csproj" />
-  </Folder>
-  <Folder Name="/WorkflowDemo/BeforeImplementing/">
-    <Project Path="Workflow/chd.purchasing.web/chd.purchasing.web.esproj">
-      <Build />
-      <Deploy />
-    </Project>
-    <Project Path="Workflow/Chd.Purchasing/Chd.Purchasing.csproj" />
   </Folder>
   <Project Path="Chd.Demo.Launcher/Chd.Demo.Launcher.csproj" />
   <Project Path="Chd.LoadTests/Chd.LoadTests.csproj" />

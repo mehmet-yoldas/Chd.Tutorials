@@ -32,7 +32,7 @@
 
 The easiest way to understand this repository is to run `Chd.Demo.Launcher`:
 
-1. Start Docker Desktop for **Workflow After** and **Chd Auto UI**. **Workflow Before** uses SQLite and does not require Docker.
+1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, and **Media gallery**. **Workflow Before** uses SQLite and does not require Docker.
 2. In Visual Studio, set `Chd.Demo.Launcher` as the startup project.
 3. Press F5 and choose a demo from the menu.
 4. Try the user-facing flow first, then inspect the API and source code behind the decision.
@@ -45,6 +45,8 @@ For the purchase-approval comparison, open the two menu options:
 The difference is not just visual: in Before, the approval route is maintained in code; in After, an authorized user can change the route in Designer. Routing-rule changes do not require a code update or new application release.
 
 The launcher menu includes **Chd Auto UI**, a working POS demo.
+
+**Media gallery** is menu 4. The screen is at http://localhost:3349/ and the API is at http://localhost:3348/. MinIO console is http://localhost:9011/ with user `minioadmin` and password `minioadmin`, bucket `gallery`. From the screen you can run the image pipeline, store a file as-is, resize while reading, replace and delete with the previous copy kept, and write to a local folder. The walkthrough is [Gallery/Chd.Gallery.Api/README.md](Gallery/Chd.Gallery.Api/README.md).
 
 **Working examples for reducing infrastructure code and shipping safer, faster .NET business applications with CHD libraries.**
 
@@ -73,6 +75,7 @@ Set either project as the startup project in Visual Studio, right-click it, choo
 | **Chd Auto UI** | http://localhost:4000 | API at http://localhost:5218; data in `chd_pos` |
 | **Workflow Before** | http://localhost:3337 | API at http://localhost:3336; standalone SQLite database |
 | **Workflow After** | http://localhost:3339 | API at http://localhost:3338; workflow data in `chd_purchasing_workflow` |
+| **Media gallery** | http://localhost:3349 | API at http://localhost:3348; pictures and videos in MinIO on port 9010 |
 
 Docker Desktop must be running for the PostgreSQL-based demos. The launcher creates PostgreSQL on port 3333 and creates missing databases during startup. The POS demo also starts Redis on port 3334 and sends Graylog events to port 3335.
 

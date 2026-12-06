@@ -35,7 +35,7 @@ Bu yaklaşımın karşılığını DTO ile entity arasındaki alanları tek tek 
 
 Depoyu tanımanın en kolay yolu `Chd.Demo.Launcher` ile bir örneği çalıştırmak:
 
-1. **Workflow After** ve **Chd Auto UI** için Docker Desktop'ı açın; **Workflow Before** Docker gerektirmez.
+1. **Workflow After**, **Chd Auto UI** ve **Media gallery** için Docker Desktop'ı açın; **Workflow Before** Docker gerektirmez.
 2. Visual Studio'da `Chd.Demo.Launcher` projesini başlangıç projesi seçin.
 3. F5'e basıp menüden bir demo açın.
 4. Önce ekranı kullanarak işi deneyin; sonra kararın verildiği API ve kaynak kodunu inceleyin.
@@ -49,12 +49,14 @@ Bu fark yalnızca ekrandaki düğmelerde değil: Before sürümünde onay rotas�
 
 Menüde **Chd Auto UI** POS demosu bulunur.
 
+**Media gallery** menü 4'tür. Ekran http://localhost:3349/ , API http://localhost:3348/ adresindedir. MinIO konsolu http://localhost:9011/ , kullanıcı `minioadmin`, şifre `minioadmin`, bucket `gallery`. Ekrandan resim hattı, dosyayı olduğu gibi saklama, okurken boyutlandırma, eski kopyası duran değiştirme ve silme, yerel klasöre yazma çalışır. Anlatım [Gallery/Chd.Gallery.Api/README.tr.md](Gallery/Chd.Gallery.Api/README.tr.md) dosyasındadır.
+
 ## Örneklerde nasıl ilerlemeli?
 
 - **Coordination:** Aynı ödemenin iki kez işlenmesi veya iki sunucunun aynı stoğu güncellemesi senaryosuyla başlayın. Kilit, idempotency ve saga örneklerini `Chd.Coordination.Examples` içinde ayrı ayrı deneyin.
 - **Mapping:** `Chd.LoadTests` menüsünde 6'yı seçip 1.000 öğelik yük karşılaştırmasını Grafana'da izleyin; ardından `Chd.Mapping.Bechmark` içindeki DTO'yu ve derlemenin ürettiği kodu açın.
 - **POS:** AutoUI demosunda ürün ekleyip düzenleyin. C# modelindeki alan tanımlarının API üzerinden React formu ve tablosuna nasıl ulaştığını takip edin.
-- **Workflow:** Menü 3 ve 4'ü karşılaştırın. Birinde sırayı `Route`, diğerinde veritabanındaki workflow tanımı belirler.
+- **Workflow:** Menü 2 ve 3'ü karşılaştırın. Birinde sırayı `Route`, diğerinde veritabanındaki workflow tanımı belirler.
 
 ## Projeleri çalıştırma
 
@@ -72,6 +74,7 @@ Visual Studio'da aşağıdaki projelerden birini başlangıç projesi seçip F5'
 | **Chd Auto UI** | http://localhost:4000 | API http://localhost:5218 adresinde; veri `chd_pos` veritabanında |
 | **Workflow Before** | http://localhost:3337 | API http://localhost:3336 adresinde; SQLite kullanır |
 | **Workflow After** | http://localhost:3339 | API http://localhost:3338 adresinde; `chd_purchasing_workflow` veritabanını kullanır |
+| **Media gallery** | http://localhost:3349 | API http://localhost:3348 adresinde; resim ve video MinIO'da, port 9010 |
 
 PostgreSQL kullanan demolar için Docker Desktop açık olmalıdır. Launcher, PostgreSQL'i 3333 portunda başlatır ve eksik veritabanlarını oluşturur. POS demosu ayrıca Redis'i 3334 portunda kullanır; Graylog olayları 3335 portuna gönderilir.
 

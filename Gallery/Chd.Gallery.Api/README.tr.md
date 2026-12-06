@@ -1,0 +1,60 @@
+# Galeri
+
+Chd.Min.IO demosu. Resim ve dosya MinIO'ya ya da API'nin yanındaki klasöre yazılır. Galeri ekranında giriş yoktur. MinIO konsolunda vardır.
+
+Bu sayfa Türkçedir. İngilizce sayfa [README.md](README.md).
+
+## Açılış
+
+Docker Desktop açıkken `Chd.Demo.Launcher` çalıştırın ve **4** seçin.
+
+| Ne | Adres |
+|---|---|
+| Galeri | http://localhost:3349 |
+| API | http://localhost:3348 |
+| MinIO API | http://localhost:9010 |
+| MinIO konsolu | http://localhost:9011 |
+
+Konsol kullanıcı adı `minioadmin`, şifre `minioadmin`, bucket `gallery`.
+
+`Program.cs` yalnızca `app.UseMinIO()` çağırır. Bu, `appsettings.json` içindeki `Minio` bölümünü okur.
+
+## Ekranda çalışan çağrılar
+
+**Where** listesi kütüphane çağrısıdır:
+
+| Where | Çağrı |
+|---|---|
+| Image pipeline, tek dosya | `ImageUtils.SimpleUpload`, klasör `images/` |
+| Image pipeline, birden çok dosya | `ImageUtils.Upload`, prefix ile |
+| File as stored | `FileUtils.Upload`, klasör `videos/` veya `files/` |
+| Image on the local folder | `ImageUtils.UploadImageToFileServer` |
+| File on the local folder | `FileUtils.UploadToFileServer` |
+
+Resim hattı ve yerel resim klasörü format (Auto, JPEG, PNG, WebP), en fazla KB, genişlik, yükseklik, yüzde, density, depth ve en-boy oranını yok sayma alır. Auto, saydamlığı olan PNG'yi PNG bırakır; saydamlığı olmayan PNG'yi JPEG yapar.
+
+MinIO'daki resmin boyut düğmeleri `ImageUtils.Get` çağırır:
+
+| Düğme | Argüman |
+|---|---|
+| Original | `FileUtils.Get` |
+| 50% | `percentage: 50` |
+| 320×180 | `width: 320`, `height: 180` |
+| 16:9 | `aspectRatio: "16/9"` |
+| Square | `width: 240`, `height: 240`, `ignoreAspectRatio: true` |
+
+`ImageUtils.Get` bir nesnenin ilk dönüştürülmüş okumasını 20 saniye tutar. Bu süre içinde ikinci bir boyut, ilkinin görüntüsünü verebilir.
+
+**Replace**, `FileUtils.Update` çağırır. Eski nesne `updated/` altında kalır. **Keep a copy**, `FileUtils.Delete` çağırır ve nesneyi `deleted/` altında bırakır. **Delete permanently**, `FileUtils.Remove` çağırır; kopya kalmaz. Previous copies bölümünde yalnız kalıcı silme vardır; bir kopyayı silmek yeni bir `deleted/` klasörü açmaz. Yerel dosyayı kaldırmak o dosyayı siler; kütüphanenin dosya sunucusu klasörü için silme metodu yoktur.
+
+Yerel klasör `Gallery/Chd.Gallery.Api/file-server`.
+
+## Elle çalıştırma
+
+```bash
+docker compose -f Gallery/Chd.Gallery.Api/docker-compose.yml up -d
+dotnet run --project Gallery/Chd.Gallery.Api --urls http://localhost:3348
+npm run dev --prefix Gallery/chd.gallery.web
+```
+
+`appsettings.json`: `Host` `localhost:9010`, `AccessKey` ve `SecretKey` `minioadmin`, `BucketName` `gallery`.

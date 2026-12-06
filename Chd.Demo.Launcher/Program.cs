@@ -41,6 +41,20 @@ var demos = new Demo[]
         Path.Combine(root, "Workflow", "chd.purchasing.workflow.web"),
         "http://localhost:3338/api/requests",
         "Chd.Purchasing.Workflow"),
+    new(
+        "4",
+        "Media gallery",
+        "Chd.Min.IO. Image pipeline, plain files, resize on read, versioned replace and delete, and a local folder.",
+        "http://localhost:3349",
+        [
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3348", Path.Combine(root, "Gallery", "Chd.Gallery.Api"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "Gallery", "chd.gallery.web"), Spa: false),
+        ],
+        Path.Combine(root, "Gallery", "chd.gallery.web"),
+        "http://localhost:3348/api/media",
+        "Chd.Gallery.Api",
+        false,
+        true),
 };
 
 Console.WriteLine("Chd.Demo.Launcher");
@@ -65,6 +79,9 @@ if (selected.UiDirectory != null)
     EnsureNodeModules(selected.UiDirectory);
 
 if (selected.NeedsPostgres && !await EnsurePostgres(root))
+    return;
+
+if (selected.NeedsMinio && !await EnsureMinio(root))
     return;
 
 if (selected.PreviousProcess != null)
@@ -192,6 +209,37 @@ static async Task<bool> EnsurePostgres(string root)
     if (code != 0)
     {
         Console.WriteLine("Docker could not start PostgreSQL.");
+        Console.WriteLine(output);
+        return false;
+    }
+
+    return true;
+}
+
+static async Task<bool> EnsureMinio(string root)
+{
+    switch (await CheckDocker())
+    {
+        case DockerState.NotInstalled:
+            Console.WriteLine("Docker is not installed. Install Docker Desktop and run the demo again.");
+            Console.WriteLine("https://docs.docker.com/get-docker/");
+            return false;
+        case DockerState.NotRunning:
+            Console.WriteLine("Docker is installed, but it is not running. Start Docker Desktop and run the demo again.");
+            return false;
+    }
+
+    var composeFile = Path.Combine(root, "Gallery", "Chd.Gallery.Api", "docker-compose.yml");
+    var composeDirectory = Path.GetDirectoryName(composeFile)!;
+    Console.WriteLine("Starting MinIO...");
+    var (code, output) = await RunProcess(
+        "docker",
+        $"compose -f \"{composeFile}\" up -d",
+        composeDirectory,
+        TimeSpan.FromMinutes(5));
+    if (code != 0)
+    {
+        Console.WriteLine("Docker could not start MinIO.");
         Console.WriteLine(output);
         return false;
     }
@@ -346,7 +394,7 @@ static string FindRepoRoot()
     throw new InvalidOperationException("Run Chd.Demo.Launcher from the Chd.Tutorials repository.");
 }
 
-sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null, bool NeedsPostgres = true);
+sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null, bool NeedsPostgres = true, bool NeedsMinio = false);
 sealed record Step(string File, string Arguments, string Directory, bool Spa);
 
 enum DockerState
