@@ -398,6 +398,8 @@ Menü 5, http://localhost:3351/ adresindeki not ekranını açar. Bir notu sın�
 - **Tüketici geldiğinde her olay onu bekler.** Kafka mesajları saklar, yeni bir tüketici en eski mesajdan başlar. İşçiyi API'den sonra yayına alın, sürüm sırasında yeniden başlatın; yayınlanan her şeyi eksiksiz işler.
 - **Sıfır serileştirme kodu.** Nesne JSON olarak gider, JSON olarak gelir. Üretici ve tüketici, bakımı gereken özel bir serileştirici olmadan aynı sözleşmeyi paylaşır.
 
+Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Kafka sütunundan bir not gönderin; not, arka plandaki tüketici onu aldığı anda listede belirir. Üretici ve tüketici kurulumu [MessageBrokers anlatımında](./MessageBrokers/Chd.Dispatch.Api/README.tr.md) yer alır.
+
 ## Chd.MQ
 
 [Chd.MQ](https://www.nuget.org/packages/Chd.MQ), RabbitMQ'yu tipli, güvenli ve kısa bir API ile kullanmanızı sağlar. Fiş, depo pusulası ya da ertelenmiş dosya işleme tek satırda kuyruğa bırakılır; uygulama cevap verirken iş bir işçide yürür. RabbitMQ.Client pakete dahildir, bağlantı `MQ` bölümünden kurulur.

@@ -407,6 +407,8 @@ Menu 5 opens the notes screen at http://localhost:3351/. Write one note to the t
 - **Every event is waiting when the consumer arrives.** Kafka retains the messages, and a new consumer starts from the earliest one. Deploy the worker after the API, restart it during a release, and it picks up everything that was published.
 - **Zero serialization code.** Objects go out as JSON and arrive as JSON. Producer and consumer share a contract with no custom serializers to maintain.
 
+Menu 6 opens MessageBrokers at http://localhost:3353/. Send a note through the Kafka column and watch it appear the moment the hosted consumer receives it. The producer and consumer setup is in the [MessageBrokers walkthrough](./MessageBrokers/Chd.Dispatch.Api/README.md).
+
 ## Chd.MQ
 
 [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) gives RabbitMQ a typed, safe, and short API. Receipts, warehouse slips, and deferred file processing go to a queue in one line and run on a worker while the application responds. RabbitMQ.Client ships inside the package, and the connection comes from the `MQ` section.
