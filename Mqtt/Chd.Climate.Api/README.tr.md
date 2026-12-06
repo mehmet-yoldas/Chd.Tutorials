@@ -46,17 +46,13 @@ protected override Task ApplicationMessageReceivedAsync(string message)
 
 Ekran `GET /api/climate` ile sorar ve son mesajı çizer. Sayfadaki hiçbir değer yerelde uydurulmaz: termometre, damla, cümle ve gelen JSON o mesajdır.
 
-**Sensör**, aynı adres, port ve kimlik bilgisiyle bağlanır, ardından yayınlar:
+**Sensör**, aynı adres, port ve kimlik bilgisiyle yayınlar:
 
 ```csharp
-await client.ConnectAsync(options);
-await client.PublishAsync(new MqttApplicationMessageBuilder()
-    .WithTopic("sensors/room")
-    .WithPayload(payload)
-    .Build());
+using var client = await MQTTUtils.SendMessageAsync(config, "sensors/room", payload);
 ```
 
-`MQTTUtils.SendMessage` bu bağlantıyı ve yayını başlatır ve hemen döner. Simülatör her adımı bekler; okuma, broker sensörü kabul ettikten sonra yola çıkar.
+`SendMessageAsync`, broker sensörü kabul edene kadar bekler, sonra yayınlar. `SendMessage` aynı işi yayının bitmesini bekleyerek yapar; mevcut çağrılar derlenmeye devam eder.
 
 **Apply**, `PUT /api/climate/interval` adresine `{ "seconds": 2 }` gönderir. Sürmekte olan bekleme biter, sonraki okumalar yeni aralıkla gelir.
 

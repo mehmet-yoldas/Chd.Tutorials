@@ -46,17 +46,13 @@ protected override Task ApplicationMessageReceivedAsync(string message)
 
 The screen polls `GET /api/climate` and renders the latest message. Nothing on the page is invented locally: the thermometer, the drop, the sentence, and the incoming JSON are that message.
 
-**The sensor** connects with the same host, port, and credentials, then publishes:
+**The sensor** publishes with the same host, port, and credentials:
 
 ```csharp
-await client.ConnectAsync(options);
-await client.PublishAsync(new MqttApplicationMessageBuilder()
-    .WithTopic("sensors/room")
-    .WithPayload(payload)
-    .Build());
+using var client = await MQTTUtils.SendMessageAsync(config, "sensors/room", payload);
 ```
 
-`MQTTUtils.SendMessage` performs this connect and publish and returns immediately. The simulator waits for each step, so a reading leaves only after the broker has accepted the sensor.
+`SendMessageAsync` waits until the broker accepts the sensor, then publishes. `SendMessage` does the same work and blocks until the publish finishes, so existing calls keep compiling.
 
 **Apply** calls `PUT /api/climate/interval` with `{ "seconds": 2 }`. The wait currently in progress ends, and the following readings use the new interval.
 

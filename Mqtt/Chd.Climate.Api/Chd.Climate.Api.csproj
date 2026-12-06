@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Chd.MQTT" Version="10.0.5" />
+    <PackageReference Include="Chd.MQTT" Version="10.0.6" />
   </ItemGroup>
 
 </Project>
