@@ -1,6 +1,6 @@
 # Oda
 
-[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) demosu. Soketin açık kaldığını gösterir: bir gönderim `OnMessage` ile açık olan her masaya geri gelir, `BroadcastMessage` ise API'nin o soketlere konuşmasıdır. Ekranda giriş yoktur.
+[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) demosu. İki kişi bağlı kalır; bir cümle ikisine de gider, ekran zamanlayıcıyla yenilenmez. API önce konuşabilir: fiyat ya da uyarı, tarayıcının sormasını beklemez. Ekranda giriş yoktur.
 
 Türkçe okuyanlar depo README'sinden buraya gelir. İngilizce sayfa [README.md](README.md).
 

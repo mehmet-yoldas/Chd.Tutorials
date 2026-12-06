@@ -1,6 +1,6 @@
 # MessageBrokers
 
-A [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) demo. It shows that a note leaves the screen, waits on a broker, and comes back only when that broker's consumer receives it. Kafka and RabbitMQ stay in separate columns, so the bus is visible. The screen has no login.
+A [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) demo. The page can return while mail, stock, or a receipt runs later. Kafka is the choice when several services should hear the same fact. RabbitMQ is the choice when one worker should take the job. The two columns make that choice visible, and the note appears only after that side has it. The screen has no login.
 
 English readers of the repository README continue here. The Turkish page is [README.tr.md](README.tr.md).
 

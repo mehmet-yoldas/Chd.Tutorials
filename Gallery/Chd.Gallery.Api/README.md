@@ -1,6 +1,6 @@
 # Gallery
 
-A [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) demo. It shows pictures and files going to MinIO, or to a folder next to the API: the image pipeline, a file stored as-is, a resized read, replace, a delete that keeps a copy, and a permanent delete. The gallery screen has no login. The MinIO console does.
+A [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) demo. Upload a photo and the stored file is already smaller. Open it at another size, replace it without losing the previous one, or write the same file to a folder when MinIO is not what you have today. The gallery screen has no login. The MinIO console does.
 
 English readers of the repository README continue here. The Turkish page is [README.tr.md](README.tr.md).
 

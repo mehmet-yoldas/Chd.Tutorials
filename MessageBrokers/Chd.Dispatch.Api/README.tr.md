@@ -1,6 +1,6 @@
 # MessageBrokers
 
-[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) demosu. Not ekrandan çıkar, broker'da bekler ve ancak o broker'ın tüketicisi alınca geri gelir. Kafka ve RabbitMQ ayrı sütunlardadır; notun hangi hatta gittiği görünür. Ekranda giriş yoktur.
+[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) demosu. Sayfa dönerken e-posta, stok veya fiş daha sonra çalışabilir. Aynı olayı birkaç servis duyacaksa Kafka, işi tek bir işçi alacaksa RabbitMQ seçilir. İki sütun bu seçimi görünür kılar. Not, o taraf alınca belirir. Ekranda giriş yoktur.
 
 Türkçe okuyanlar depo README'sinden buraya gelir. İngilizce sayfa [README.md](README.md).
 
