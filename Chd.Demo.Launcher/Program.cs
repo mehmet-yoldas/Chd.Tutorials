@@ -61,7 +61,7 @@ var demos = new Demo[]
     new(
         "5",
         "NoSQL notes",
-        "Chd.Mongo.Client. AddMongoDB reads the MongoDB section. Notes are saved, replaced, and deleted through ConnectionManager.GetTable.",
+        "Chd.Mongo.Client. AddMongoDB reads the MongoDB section and registers IMongoDatabase. The controller receives it through dependency injection.",
         "http://localhost:3351",
         [
             new Step("dotnet", "run --no-launch-profile --urls http://localhost:3350", Path.Combine(root, "NoSql", "Chd.Notes.Api"), Spa: false),
@@ -105,6 +105,20 @@ var demos = new Demo[]
         "Chd.Room.Api",
         false,
         Libraries: "Chd.Web.Socket"),
+    new(
+        "8",
+        "Book search",
+        "Chd.ElasticSearch. Fifteen hadith books in Turkish and English are downloaded, paged, and indexed with Lucene on disk. Search in either language finds the book and the page.",
+        "http://localhost:3357",
+        [
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3356", Path.Combine(root, "Search", "Chd.Books.Api"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "Search", "chd.books.web"), Spa: false),
+        ],
+        Path.Combine(root, "Search", "chd.books.web"),
+        "http://localhost:3356/api/books",
+        "Chd.Books.Api",
+        false,
+        Libraries: "Chd.ElasticSearch"),
 };
 
 Console.WriteLine("Chd.Demo.Launcher");

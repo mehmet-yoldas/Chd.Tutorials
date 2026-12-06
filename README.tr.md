@@ -19,6 +19,7 @@ Bu yaklaşımın karşılığını DTO ile entity arasındaki alanları tek tek 
 | Sürekli değişen veriyi migration'sız tutmak | Paylaşılan MongoDB bağlantısı, dependency injection'a hazır `IMongoDatabase` | Yeni alan, sınıfa eklendiği anda belgeye yansır; bağlantı tek satırla hazırdır |
 | Kullanıcıya hızlı cevap verip ağır işi arkaya bırakmak | Kafka'ya tek çağrıyla yayın, arka plan tüketicisi; RabbitMQ'da tipli kuyruk | E-posta, stok ve fiş kullanıcıyı bekletmeden işlenir |
 | Değişikliği tüm ekranlara anında yansıtmak | Yapılandırmadan açılan WebSocket sunucusu, yayın ve sunucudan bildirim | Pano, destek masası ve fiyat ekranı yenilemeye ihtiyaç duymadan güncel kalır |
+| Kendi içeriğinizde arama sunucusu kurmadan tam metin arama yapmak | Diskte duran gömülü Lucene indeksi; yazma da arama da tek çağrı | Binlerce sayfalık içerikte aranan kelime, kitabı ve sayfasıyla bulunur |
 
 ## İçindekiler
 
@@ -38,13 +39,14 @@ Bu yaklaşımın karşılığını DTO ile entity arasındaki alanları tek tek 
 - [Chd.Kafka](#chdkafka)
 - [Chd.MQ](#chdmq)
 - [Chd.Web.Socket](#chdwebsocket)
+- [Chd.ElasticSearch](#chdelasticsearch)
 - [Lisans](#lisans)
 
 ## Önce çalışan demoyu görün
 
 Depoyu tanımanın en kolay yolu `Chd.Demo.Launcher` ile bir örneği çalıştırmak:
 
-1. **Workflow After**, **Chd Auto UI**, **Media gallery**, **NoSQL notes** ve **MessageBrokers** için Docker Desktop'ı açın. **Workflow Before** ve **WebSocket room** Docker gerektirmez.
+1. **Workflow After**, **Chd Auto UI**, **Media gallery**, **NoSQL notes** ve **MessageBrokers** için Docker Desktop'ı açın. **Workflow Before**, **WebSocket room** ve **Book search** Docker gerektirmez.
 2. Visual Studio'da `Chd.Demo.Launcher` projesini başlangıç projesi seçin.
 3. F5'e basıp menüden bir demo açın.
 4. Önce ekranı kullanarak işi deneyin; sonra kararın verildiği API ve kaynak kodunu inceleyin.
@@ -65,6 +67,8 @@ Menüde **Chd Auto UI** POS demosu bulunur.
 **MessageBrokers** (menü 6, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ)) işi Kafka'ya ve RabbitMQ'ya bırakır; notu, ilgili tüketici aldığı anda gösterir. Ekran http://localhost:3353/ , API http://localhost:3352/ , Kafka 9094, RabbitMQ 5673 (`rabbitadmin` / `rabbitadmin`, yönetim http://localhost:15673/). [MessageBrokers anlatımı](MessageBrokers/Chd.Dispatch.Api/README.tr.md).
 
 **WebSocket room** (menü 7, [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket)) iki istemciyi bağlı tutar, her mesajı ikisine birden yayınlar ve API'nin kendiliğinden bildirim göndermesini sağlar. Ekran http://localhost:3355/ , API http://localhost:3354/ , soket `ws://localhost:6502/room`. Docker gerekmez. [Oda anlatımı](Socket/Chd.Room.Api/README.tr.md).
+
+**Book search** (menü 8, [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch)) sekiz Türkçe ve yedi İngilizce hadis külliyatını canlı ilerleme göstergesiyle indirir, her dilin kendi analizörüyle Lucene kullanarak sayfa sayfa diske indeksler ve aranan kelimenin geçtiği her sayfayı kitap adı ve sayfa numarasıyla bulur; sayfalar arasında ileri geri gezilir. Ekran http://localhost:3357/ , API http://localhost:3356/ . Docker gerekmez. [Kitap arama anlatımı](Search/Chd.Books.Api/README.tr.md).
 
 ## Örneklerde nasıl ilerlemeli?
 
@@ -93,6 +97,7 @@ Visual Studio'da aşağıdaki projelerden birini başlangıç projesi seçip F5'
 | **NoSQL notes** | http://localhost:3351 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). API http://localhost:3350 adresinde; belgeler MongoDB'de, port 27018. [Anlatım](NoSql/Chd.Notes.Api/README.tr.md) |
 | **MessageBrokers** | http://localhost:3353 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). API http://localhost:3352 adresinde; Kafka port 9094, RabbitMQ port 5673. [Anlatım](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
 | **WebSocket room** | http://localhost:3355 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). API http://localhost:3354 adresinde; soket ws://localhost:6502/room. [Anlatım](Socket/Chd.Room.Api/README.tr.md) |
+| **Book search** | http://localhost:3357 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch). API http://localhost:3356 adresinde; Lucene indeksleri `Search/Chd.Books.Api/data` altında. [Anlatım](Search/Chd.Books.Api/README.tr.md) |
 
 PostgreSQL kullanan demolar için Docker Desktop açık olmalıdır. Launcher, PostgreSQL'i 3333 portunda başlatır ve eksik veritabanlarını oluşturur. POS demosu ayrıca Redis'i 3334 portunda kullanır; Graylog olayları 3335 portuna gönderilir.
 
@@ -118,6 +123,7 @@ docker run -d -p 6379:6379 redis:7-alpine
 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | Tek çağrıyla JSON yayını ve uygulamayla birlikte çalışan arka plan tüketicileri | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
 | [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | RabbitMQ için tipli üretici ve tüketici; başarılı işte onay, hatada kuyruğa geri dönüş | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) | Yapılandırmadan açılan WebSocket sunucusu; bağlantı olayları, yayın ve sunucudan bildirim | [WebSocket room](Socket/Chd.Room.Api/README.tr.md) |
+| [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) | Uygulamaya gömülü tam metin arama: her sınıfı tek çağrıda indeksler ve arar, arama sunucusu gerektirmez | [Book search](Search/Chd.Books.Api/README.tr.md) |
 
 ## Chd.Coordination
 
@@ -429,6 +435,26 @@ Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Ayn
 - **Her istemcinin konuşabildiği sözleşme.** Mesajlar sade `{ ClientId, Data }` JSON'udur; tarayıcı, mobil ve masaüstü istemciler için hazırdır.
 
 Menü 7, http://localhost:3355/ adresindeki odayı açar; soket `ws://localhost:6502/room`. Ada ve Can'ı bağlayın, bir masadan gönderin ve satırın iki masaya da ulaştığını görün. Ardından API'den duyuru yapın. Docker gerekmez. Ekran [oda anlatımında](./Socket/Chd.Room.Api/README.tr.md) açıklanır.
+
+## Chd.ElasticSearch
+
+[Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch), tam metin arama motorunu uygulamanızın içine yerleştirir. Elasticsearch tarzı aramanın arkasındaki motor olan Lucene.Net; analizörleri ve sorgu ayrıştırıcısıyla birlikte pakete dahildir. İndeks diskte bir klasörde durur; arama için küme, JVM, container ya da aylık fatura gerekmez.
+
+Kurulum bir klasör yolundan ibarettir. `new Indexer(path)` yapılandırmanın tamamıdır; ardından indeksi yazmak da aramak da tek çağrıdır.
+
+**Neden Chd.ElasticSearch**
+
+- **Sıfır altyapı.** Motor uygulamanızın sürecinde çalışır, indeks bir klasördür. Uygulamayı yayına aldığınızda arama da onunla birlikte gelir; sunucuda, masaüstünde ya da tek bir container'da.
+- **Her sınıf olduğu gibi indekslenir.** `WriteIndex(items, deleteAll)` her public özelliği aranabilir ve saklanan bir alana dönüştürür. Başına `_` konan özellik birebir eşleşen anahtar olarak tutulur. Eşleme dosyası, şema ya da attribute gerekmez.
+- **Tek satırda tipli arama.** `Search<BookPage>(text, page => page.Text)` alanı lambda ile belirtir; özelliğin adı değişirse derleme hatası alırsınız, sessizce boş sonuç dönmez.
+- **Gösterime hazır sonuçlar.** Her eşleşme, saklanan tüm alanlarıyla ve skoruyla gelir. Sonuç listesi doğrudan indeksten çizilir, veritabanına ikinci kez gidilmez.
+- **Türkçe ve İngilizce hazır.** `WriteIndex` ve `Search` çağrılarına `SearchLanguage.Turkish` verdiğinizde indeks Türkçe kurallarla küçük harfe çevirir: `ilim` araması *İlim*, `ışık` araması *Işık* kelimesini bulur; *ve*, *bir* gibi kelimeler indekse girmez. `SearchLanguage.English` İngilizce sık kelimeleri ayıklar. Dil parametresi bir overload'dur; mevcut çağrılar aynen çalışır.
+- **Kelimenin çekimleri kendiliğinden bulunur.** Her arama kelimenin başından eşleşir; `namaz` araması *namazı*, *namazını* ve *namazda* kelimelerini de bulur.
+- **Kullanıcı girdisine karşı güvenli.** Arama metni sorgu ayrıştırıcısına ulaşmadan önce kaçışlanır; kullanıcının yazdığı tırnak, iki nokta ya da parantez sorguyu bozmaz.
+- **Baştan kur ya da üzerine ekle.** `deleteAll: true` indeksi sıfırdan kurar, `false` yeni kayıtları mevcut indekse ekler. Büyük kaynaklar parça parça ve ilerleme göstererek indekslenir.
+- **Yeniden başlatmada kaybolmaz.** İndeks diskte kalır; uygulama yeniden açıldığı anda arama hazırdır.
+
+Menü 8, http://localhost:3357/ adresindeki kitap aramayı açar. Türkçe ve İngilizce, 6.500'den fazla sayfa ve 66.000'den fazla hadis içeren on beş külliyatı indeksleyin, arama dilini seçin, ardından bir kelime arayıp sayfalar arasında gezinin. Her düğme ve arkasındaki çağrı [kitap arama anlatımında](./Search/Chd.Books.Api/README.tr.md) yer alır.
 
 ## Lisans
 

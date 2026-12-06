@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Chd.Books.Api": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:3356",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

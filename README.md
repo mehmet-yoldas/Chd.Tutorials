@@ -16,6 +16,7 @@
 | Keep evolving data without migrations | A shared MongoDB connection with `IMongoDatabase` ready for dependency injection | NoSQL notes |
 | Respond quickly while follow-up work runs elsewhere | Kafka publishing with hosted consumers, and typed RabbitMQ queues | MessageBrokers |
 | Show changes on every screen the moment they happen | A configured WebSocket server with broadcast and server push | WebSocket room |
+| Full-text search over your own content without running a search cluster | An embedded Lucene index on disk, written and searched in one call each | Book search |
 
 ## Contents
 
@@ -35,13 +36,14 @@
 - [Chd.Kafka](#chdkafka)
 - [Chd.MQ](#chdmq)
 - [Chd.Web.Socket](#chdwebsocket)
+- [Chd.ElasticSearch](#chdelasticsearch)
 - [License](#license)
 
 ## Start with a working demo
 
 The easiest way to understand this repository is to run `Chd.Demo.Launcher`:
 
-1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Media gallery**, **NoSQL notes**, and **MessageBrokers**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room** does not require Docker.
+1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Media gallery**, **NoSQL notes**, and **MessageBrokers**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room** and **Book search** do not require Docker.
 2. In Visual Studio, set `Chd.Demo.Launcher` as the startup project.
 3. Press F5 and choose a demo from the menu.
 4. Try the user-facing flow first, then inspect the API and source code behind the decision.
@@ -62,6 +64,8 @@ The launcher menu includes **Chd Auto UI**, a working POS demo.
 **MessageBrokers** (menu 6, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ)) hands work to Kafka and RabbitMQ and shows each note when that broker's consumer receives it. Screen http://localhost:3353/, API http://localhost:3352/, Kafka on port 9094, RabbitMQ on port 5673 (`rabbitadmin` / `rabbitadmin`, management http://localhost:15673/). [MessageBrokers walkthrough](MessageBrokers/Chd.Dispatch.Api/README.md).
 
 **WebSocket room** (menu 7, [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket)) keeps two clients connected, broadcasts every message to both, and lets the API push on its own. Screen http://localhost:3355/, API http://localhost:3354/, socket `ws://localhost:6502/room`. Docker is not required. [Room walkthrough](Socket/Chd.Room.Api/README.md).
+
+**Book search** (menu 8, [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch)) downloads eight Turkish and seven English hadith collections with live progress, indexes them page by page with Lucene on disk using the analyzer of each language, and finds every page that contains a word, with the book name, the page number, and page-by-page navigation. Screen http://localhost:3357/, API http://localhost:3356/. Docker is not required. [Book search walkthrough](Search/Chd.Books.Api/README.md).
 
 **Working examples for reducing infrastructure code and shipping safer, faster .NET business applications with CHD libraries.**
 
@@ -94,6 +98,7 @@ Set either project as the startup project in Visual Studio, right-click it, choo
 | **NoSQL notes** | http://localhost:3351 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). API at http://localhost:3350; documents in MongoDB on port 27018. [Walkthrough](NoSql/Chd.Notes.Api/README.md) |
 | **MessageBrokers** | http://localhost:3353 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). API at http://localhost:3352; Kafka on port 9094 and RabbitMQ on port 5673. [Walkthrough](MessageBrokers/Chd.Dispatch.Api/README.md) |
 | **WebSocket room** | http://localhost:3355 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). API at http://localhost:3354; socket at ws://localhost:6502/room. [Walkthrough](Socket/Chd.Room.Api/README.md) |
+| **Book search** | http://localhost:3357 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch). API at http://localhost:3356; Lucene indexes in `Search/Chd.Books.Api/data`. [Walkthrough](Search/Chd.Books.Api/README.md) |
 
 Docker Desktop must be running for the PostgreSQL-based demos. The launcher creates PostgreSQL on port 3333 and creates missing databases during startup. The POS demo also starts Redis on port 3334 and sends Graylog events to port 3335.
 
@@ -119,6 +124,7 @@ docker run -d -p 6379:6379 redis:7-alpine
 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | JSON publishing in one call and consumers that run as hosted services | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.md) |
 | [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | Typed RabbitMQ producers and consumers with acknowledgement and requeue on failure | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.md) |
 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) | A WebSocket server from configuration, with lifecycle hooks, broadcast, and server push | [WebSocket room](Socket/Chd.Room.Api/README.md) |
+| [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) | Embedded full-text search: index any class and query it in one call, with no search server | [Book search](Search/Chd.Books.Api/README.md) |
 
 ## Chd.Coordination
 
@@ -438,6 +444,26 @@ Menu 6 opens MessageBrokers at http://localhost:3353/. Send the same note throug
 - **A contract any client can speak.** Messages are plain `{ ClientId, Data }` JSON, ready for browsers, mobile apps, and desktop clients alike.
 
 Menu 7 opens the room at http://localhost:3355/, socket `ws://localhost:6502/room`. Connect Ada and Can, send from one desk, and watch the line arrive on both. Then announce from the API. Docker is not required. The screen is explained in the [room walkthrough](./Socket/Chd.Room.Api/README.md).
+
+## Chd.ElasticSearch
+
+[Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) puts a full-text search engine inside your application. Lucene.Net, the engine behind Elasticsearch-style search, ships in the package together with its analyzers and query parser. The index lives in a folder on disk, so search works without a cluster, a JVM, a container, or a monthly bill.
+
+Setup is a folder path. `new Indexer(path)` is the whole configuration, and from there one call writes the index and one call searches it.
+
+**Why teams choose it**
+
+- **Zero infrastructure.** The engine runs in your process and the index is a folder. Deploy the application and search is deployed with it, on a server, a desktop, or a single container.
+- **Index any class as it is.** `WriteIndex(items, deleteAll)` turns every public property into a searchable, stored field. Prefix a property with `_` to keep it as an exact key. No mapping file, no schema, no attributes.
+- **Typed search in one line.** `Search<BookPage>(text, page => page.Text)` names the field with a lambda, so a renamed property is a compile error and never a silent empty result.
+- **Results ready to display.** Every hit carries all stored fields and its score. The result list renders straight from the index, with no second trip to the database.
+- **Turkish and English built in.** Pass `SearchLanguage.Turkish` to `WriteIndex` and `Search`, and the index lowercases with Turkish rules: `ilim` finds *İlim*, `ışık` finds *Işık*, and words such as *ve* and *bir* stay out of the index. `SearchLanguage.English` drops English stop words. Existing calls keep working; the language is an overload.
+- **Word forms found automatically.** Each search matches by prefix, so `namaz` also finds *namazı*, *namazını*, and *namazda*.
+- **Safe with raw user input.** Search text is escaped before it reaches the query parser; quotes, colons, and brackets typed by users never break the query.
+- **Rebuild or append.** `deleteAll: true` rebuilds an index from scratch; `false` adds new records to the existing one. Large sources can be indexed in batches with progress.
+- **Survives restarts.** The index stays on disk and is searchable the moment the application starts again.
+
+Menu 8 opens the book search at http://localhost:3357/. Index fifteen collections in Turkish and English, more than 6,500 pages and 66,000 hadiths, choose the search language, then search for a word and move through the pages. Every button and the call behind it are in the [book search walkthrough](./Search/Chd.Books.Api/README.md).
 
 ## License
 

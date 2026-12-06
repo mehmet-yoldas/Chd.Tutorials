@@ -365,3 +365,6 @@ FodyWeavers.xsd
 # Purchase approval local database
 Workflow/Chd.Purchasing/purchasing.db
 Workflow/Chd.Purchasing/purchasing.db-*
+
+# Book search downloads and Lucene indexes
+Search/Chd.Books.Api/data/
