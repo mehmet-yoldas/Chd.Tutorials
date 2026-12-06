@@ -31,7 +31,7 @@ The **Where** list is the library call:
 | Image on the local folder | `ImageUtils.UploadImageToFileServer` |
 | File on the local folder | `FileUtils.UploadToFileServer` |
 
-Image pipeline and the local image folder take format (Auto, JPEG, PNG, WebP), max KB, width, height, percent, density, depth, and ignore-aspect-ratio. Auto keeps a PNG that has transparency and turns a PNG without transparency into JPEG.
+Image pipeline and the local image folder take format (Auto, JPEG, PNG, WebP), max KB, width, height, percent, density, depth, and ignore-aspect-ratio. Leave the format on **Auto** and upload a screenshot: a PNG without transparency can weigh up to ten times its JPEG equivalent, so the library stores it as JPEG and keeps PNG only where transparency is real. The stored size on the card shows the saving, with no setting to touch.
 
 On a MinIO picture the size buttons call `ImageUtils.Get`:
 

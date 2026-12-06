@@ -354,71 +354,77 @@ React paketi [@mehmetyoldas/chd-auto-ui-react](https://www.npmjs.com/package/@me
 
 ## Chd.Min.IO
 
-[Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO), Amazon S3 protokolünü destekleyen, kullanımı kolay ve ihtiyaç duyduğu bütün kütüphaneleri içinde barındıran bir depolama ve medya kütüphanesidir. MinIO SDK'sı ve Magick.NET pakete dahildir; dosya saklamak ve görsel işlemek için projeye başka bir bağımlılık eklenmez.
+[Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO), tek satırlık kurulumla her .NET uygulamasına eksiksiz bir medya altyapısı kazandırır. Amazon S3 protokolünü destekler ve ihtiyaç duyduğu her şeyi içinde getirir: depolama için MinIO SDK'sı, görsel işleme için Magick.NET. Görsel, yükleme stream'i üzerinde bellekte işlenir ve son haliyle doğrudan bucket'a yazılır. Depolama alanınız şişmez, sayfalarınız hızlı açılır, ekibiniz tek satır görsel işleme kodu yazmaz.
 
-Görseller, yükleme stream'i üzerinde bellekte işlenir ve doğrudan bucket'a yazılır. Geçici dosya, ikinci bir okuma ya da ayrı bir medya servisi yoktur; performans kaybı oluşmaz. Kullanıcının seçtiği ham dosya depoya, uygulamanın istediği biçim, ölçü ve ağırlıkta girer. Ham veriyi istenen özelliklere getirmek için ayrıca uğraşmanız gerekmez.
+`app.UseMinIO()` `Minio` bölümünü okur ve mimari hazırdır: istemcinin yaşam döngüsü, bucket ve içerik türleri sizin yerinize kurulur. Bundan sonra `FileUtils` ve `ImageUtils`, ihtiyaç duyduğunuz her yerde tek çağrı uzaklığındadır.
 
-Kurulum tek satırdır. `app.UseMinIO()` çağrısı `Minio` bölümünü okur; bundan sonra `FileUtils` ve `ImageUtils` ihtiyaç duyulan her yerde doğrudan kullanılır. İstemcinin yaşam döngüsü, varsayılan bucket ve içerik türleri kütüphanede hazırdır. Proje mimarisiyle uğraşmazsınız; en uygun yapı kutudan çıkar, siz yalnızca kullanmak istediğiniz yerde çağırırsınız.
+**Neden Chd.Min.IO**
 
-**Özellikler**
-
-- **S3 uyumluluğu.** Kendi sunucunuzdaki MinIO ya da S3 uyumlu herhangi bir uç nokta. SSL ve sertifika doğrulaması yapılandırmadan yönetilir.
-- **Yüklerken görsel işleme.** Çıktı biçimi (otomatik, JPEG, PNG, WebP), görselin indirileceği KB üst sınırı, en-boy oranı korunarak ya da sabit kutuya göre genişlik ve yükseklik, yüzdeyle ölçekleme, çözünürlük yoğunluğu ve bit derinliği tek çağrıda verilir. Otomatik modda saydam PNG korunur, saydamlık içermeyen PNG JPEG'e dönüştürülür.
-- **Okurken görsel işleme.** `ImageUtils.Get` saklanan görseli yüzdeyle, piksel ölçüsüyle, `16/9` gibi bir oranla ya da tam kare olarak sunar. Tek bir orijinal, bütün küçük resim ve önizleme boyutlarını karşılar; yakın zamanda üretilen sonuçlar tekrar eden istekler için bellekte tutulur.
-- **Tek çağrıda dosya işlemleri.** Önekli tekli ve toplu yükleme, doğru içerik türüyle indirme, depolamaya uygun hale getirilen ve uzantısı korunan dosya adları.
-- **Geri alınabilir değişiklikler.** `Update` önceki nesneyi `updated/` altında saklar, `Delete` nesneyi `deleted/` altına taşır, `Remove` kalıcı olarak siler.
-- **Dosya sunucusu desteği.** Aynı yükleme çağrıları yerel klasöre ya da ağ paylaşımına da yazar; bucket kurulmadan önceki geliştirme sürecini de bu yol karşılar.
+- **Kendiliğinden on kata varan depolama ve bant genişliği tasarrufu.** Telefon ekran görüntüleri ve dışa aktarılan grafikler çoğu zaman hiç saydamlık içermeyen PNG dosyaları olarak gelir; bu dosyalar JPEG karşılıklarından on kata kadar ağırdır. Otomatik modda kütüphane her görseli inceler, PNG'yi yalnızca gerçekten saydamlık varsa korur, geri kalanını JPEG olarak saklar. Siz hiçbir ayar yapmadan her yükleme doğru ağırlıkta depoya girer.
+- **Garanti edilen boyut sınırı.** Bir KB sınırı verirsiniz, görsel o sınıra sığana kadar adım adım küçültülür. 6 MB'lık bir kamera fotoğrafı bucket'a ulaşmadan birkaç yüz KB'a iner. JPEG, GIF ve BMP varsayılan olarak 2 MB'ın altında tutulur.
+- **Aynı çağrıda kesin ölçüler.** Genişlik, yükseklik, yüzde, çözünürlük yoğunluğu ve bit derinliği; en-boy oranı korunarak ya da sabit bir çerçeveye oturtularak. Ürün kartları, profil fotoğrafları ve bannerlar ilk yüklemeden itibaren tek tip çıkar.
+- **Tek orijinal, istenen her boyut.** `ImageUtils.Get` saklanan görseli %50, 320×180, `16/9` ya da tam kare olarak sunar. Küçük resim üreten işler, boyutlandırma servisleri ve aynı görselin kopyaları projeden tamamen çıkar.
+- **Stream üzerinde işleme, daha az bellek ve gecikme.** Görsel gelen akış üzerinde dönüştürülür ve doğrudan yüklenir; sunucu geçici dosya tutmaz, veriyi ikinci kez okumaz.
+- **Geri alınabilen değişiklikler.** `Update` önceki sürümü `updated/` altında arşivler, `Delete` nesneyi `deleted/` altına taşır, `Remove` kalıcı olarak siler. Yanlış bir değişiklik tek adımda geri alınır.
+- **Temiz ve güvenli dosya adları.** Türkçe ve özel karakterler dönüştürülür, uzun adlar 80 karaktere kısaltılır, uzantı her zaman korunur. Her nesne URL'de sorunsuz kullanılan bir anahtar kazanır.
+- **Her S3 hedefi ve dosya sunucusu.** Kendi sunucunuzdaki MinIO, S3 uyumlu herhangi bir servis ya da aynı çağrılarla yerel klasör ve ağ paylaşımı. SSL ve sertifika doğrulaması yapılandırmadan yönetilir.
 
 Menü 4, http://localhost:3349/ adresindeki galeriyi açar. Telefondan bir fotoğrafı KB sınırıyla yükleyin, saklanan boyutu orijinaliyle karşılaştırın, ardından %50 ve 16:9 olarak açın. Her düğme ve arkasındaki çağrı [galeri anlatımında](./Gallery/Chd.Gallery.Api/README.tr.md) listelenir.
 
 ## Chd.Mongo.Client
 
-[Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client), uygulamaya doğru yapılandırılmış bir MongoDB bağlantısını tek satırda kazandırır. `AddMongoDB()` `MongoDB` bölümünü okur, bağlantı metnini oluşturur ve tek bir paylaşılan `MongoClient` ile `IMongoDatabase` örneğini kaydeder. Bu, MongoDB sürücüsünün önerdiği kullanım biçimidir. Sürücü ve sıkıştırma kütüphaneleri pakete dahildir.
+[Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client), uygulamanızı tek satırda MongoDB'ye bağlar ve yük altında da hızlı tutar. `AddMongoDB()` `MongoDB` bölümünü okur, bağlantı metnini oluşturur, paylaşılan tek bir `MongoClient` ile `IMongoDatabase` örneğini kaydeder. MongoDB sürücüsü ve sıkıştırma kütüphaneleri pakete dahildir.
 
-**Özellikler**
+**Neden Chd.Mongo.Client**
 
-- **Sınıfa göre koleksiyon.** `GetTable<Note>()` tipi aynı adlı koleksiyona bağlar. Birden fazla tip aynı veritabanını paylaşıyorsa `GetTable<Note>("notes")` ile koleksiyon adı açıkça verilir.
-- **Sürücünün tam gücü.** Her çağrı `IMongoCollection<T>` döndürür; filtre, projeksiyon, indeks ve aggregation sürücünün belgelediği haliyle kullanılır.
-- **DI ya da doğrudan erişim.** Servisler `IMongoDatabase` örneğini bağımlılık enjeksiyonuyla alır; diğer kodlar aynı bağlantıya `ConnectionManager` üzerinden ulaşır.
-- **Ürünle birlikte büyüyen şema.** Sınıfa eklenen alan belgeye de anında yansır; migration gerekmez.
+- **İlk günden canlı ortama hazır bağlantı.** Tek istemci, tek bağlantı havuzu demektir; MongoDB sürücüsünün önerdiği yapı budur. Yoğun trafikte hazır bağlantılar yeniden kullanılır, her istekte istemci açan kodun yarattığı bağlantı fırtınasından veritabanı korunur.
+- **Kimlik bilgileri yapılandırmada.** Sunucu, port, kullanıcı, parola ve veritabanı `appsettings` içinden gelir. Aynı derleme her ortamda çalışır, kodda tek bir bağlantı metni yer almaz.
+- **Tek çağrıda koleksiyon.** `GetTable<Note>()` tipin adını taşıyan koleksiyonu, `GetTable<Note>("notes")` seçtiğiniz adı açar. Tipli erişim servisin ilk satırında başlar.
+- **Sürücünün bütün gücü elinizde.** Her çağrı `IMongoCollection<T>` döndürür; filtre, projeksiyon, indeks, transaction ve aggregation resmi dokümantasyonda gösterildiği gibi çalışır. Ekibiniz bildiği her şeyi aynen kullanır.
+- **Yeni alan aynı gün canlıda.** Sınıfa bir özellik eklersiniz, belge bir sonraki yazmada onu taşır. Ürün değişiklikleri migration ve kesinti olmadan yayına çıkar.
+- **Her yerden erişim.** Servislere `IMongoDatabase` enjekte edilir; arka plan işleri ve araçlar aynı bağlantıya `ConnectionManager` üzerinden ulaşır.
 
 Menü 5, http://localhost:3351/ adresindeki not ekranını açar. Bir notu sınıf adlı koleksiyona, diğerini adlandırılmış koleksiyona yazın; ardından düzenleyip silin. Kurulum [not anlatımında](./NoSql/Chd.Notes.Api/README.tr.md) yer alır.
 
 ## Chd.Kafka
 
-[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka); e-posta, stok güncellemesi ve indeksleme gibi takip işlerini HTTP isteğinden çıkarıp iki kayıtla Kafka topic'ine taşır. Confluent.Kafka pakete dahildir; üretici ve tüketici ayarlarını `Kafka` bölümünden alır.
+[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka), servislerinizin milisaniyeler içinde cevap vermesini sağlar. E-posta, stok güncellemesi, indeksleme ve diğer bütün takip işleri iki kayıtla Kafka topic'ine taşınır; kullanıcı, olay yayınlandığı anda cevabını alır. Confluent.Kafka pakete dahildir, üretici ve tüketici ayarlarını `Kafka` bölümünden okur.
 
-**Özellikler**
+**Neden Chd.Kafka**
 
-- **Tek çağrıyla yayın.** `AddKafkaProducer()` paylaşılan bir `MessageProducer` kaydeder. `Produce(topic, value)` herhangi bir nesneyi JSON'a çevirip yayınlar; istek beklemeden döner.
-- **Arka plan servisi olarak tüketici.** `AddKafkaConsumer<T>(topic)` tüketiciyi uygulamayla birlikte kendi arka plan iş parçacığında başlatır. Tüketici yalnızca `OnMessageDelivered` metodunu yazar ve her mesajı JSON olarak alır.
-- **Kesintisiz okuma.** Broker hataları `OnErrorOccured` metoduna iletilir; tüketici okumaya devam eder.
-- **Açılış sırasından bağımsız teslim.** Tüketici, grubunun kaldığı yerden devam eder; ilk açılışta topic'te bekleyen mesajları da okur.
+- **Cevap süresi tek bir yayın kadar.** `Produce(topic, value)` herhangi bir nesneyi JSON'a çevirip Kafka'ya teslim eder. Zincirdeki en yavaş adım artık ödeme sayfanızın hızını belirlemez.
+- **Tüketici tek bir metot.** `AddKafkaConsumer<T>(topic)` tüketiciyi uygulamayla birlikte açılıp kapanan bir arka plan servisi olarak kendi iş parçacığında çalıştırır. Siz yalnızca `OnMessageDelivered` metodunu yazar, iş kuralına odaklanırsınız.
+- **Hataya dayanıklı yapı.** Broker hataları `OnErrorOccured` metoduna düşer, tüketici okumaya devam eder. Kısa bir ağ kesintisi akışınızı durdurmaz.
+- **Tüketici geldiğinde her olay onu bekler.** Kafka mesajları saklar, yeni bir tüketici en eski mesajdan başlar. İşçiyi API'den sonra yayına alın, sürüm sırasında yeniden başlatın; yayınlanan her şeyi eksiksiz işler.
+- **Sıfır serileştirme kodu.** Nesne JSON olarak gider, JSON olarak gelir. Üretici ve tüketici, bakımı gereken özel bir serileştirici olmadan aynı sözleşmeyi paylaşır.
 
 ## Chd.MQ
 
-[Chd.MQ](https://www.nuget.org/packages/Chd.MQ), RabbitMQ için tipli üretici ve tüketici sağlar; bağlantıyı `MQ` bölümünden kurar. RabbitMQ.Client pakete dahildir. Fiş, depo pusulası ya da ertelenmiş dosya işleme gibi tek sahibi olan işler kuyruğa bırakılır ve uygulama cevap verirken bir işçide çalışır.
+[Chd.MQ](https://www.nuget.org/packages/Chd.MQ), RabbitMQ'yu tipli, güvenli ve kısa bir API ile kullanmanızı sağlar. Fiş, depo pusulası ya da ertelenmiş dosya işleme tek satırda kuyruğa bırakılır; uygulama cevap verirken iş bir işçide yürür. RabbitMQ.Client pakete dahildir, bağlantı `MQ` bölümünden kurulur.
 
-**Özellikler**
+**Neden Chd.MQ**
 
-- **Yapılandırmadan bağlantı.** `AddMQ()` bağlantı fabrikasını asenkron tüketici dağıtımı açık olarak kaydeder.
-- **Tipli yayın.** `AddMQProducer<T>()` `Producer<T>` kaydeder. `SendMessage` nesneyi JSON olarak belirttiğiniz kuyruğa ya da bir exchange üzerinden yayınlar ve broker'ın mesajı kabul edip etmediğini döndürür.
-- **Tek satırda gönderim.** `MQUtils.Send(value)` üretici kaydı gerektirmeden varsayılan kuyruğa yayınlar ve başarı bilgisini içeren bir sonuç döndürür.
-- **Güvenilir tipli tüketici.** `ConsumerBase<T>` kuyruğunu tanımlar, her mesajı `T` tipine çözer ve `ReceiveAction` metodunu çağırır. İşlenen mesaj onaylanır; hata alan mesaj yeniden denenmek üzere kuyruğa geri döner.
+- **Hiçbir iş hatada kaybolmaz.** `ConsumerBase<T>` mesajı ancak kodunuz başarıyla bittiğinde onaylar. İşlem hata verirse mesaj kuyruğa geri döner ve yeniden denenir. Fiş yazılırken çöken bir işçi, fişi bir sonraki denemeye bırakır.
+- **Baştan sona kendi tipleriniz.** `Producer<T>` nesneyi yayınlar, `ReceiveAction` onu `T` olarak alır. Kanal, byte dizisi ve JSON dönüşümü kütüphanenin içinde kalır.
+- **Tek satırda gönderim.** `MQUtils.Send(value)` hiçbir kayıt gerektirmeden varsayılan kuyruğa yayınlar; yeni bir servisteki ilk iş için idealdir.
+- **Broker'ın kabulünü anında bilirsiniz.** `SendMessage` mesaj kabul edildiğinde `true` döndürür; API kullanıcıya hemen onay verir ya da alternatif yola geçer.
+- **Kuyruk ve exchange sizin elinizde.** Kuyruğu her çağrıda adlandırır ya da bir exchange üzerinden yayınlarsınız; başarısız gönderimde yeniden deneme de açılabilir.
+- **Yüksek hacme hazır.** `AddMQ()` asenkron tüketici dağıtımını açar; işçiler mesajları baştan sona asenkron kodla işler.
 
 Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Aynı notu Kafka ve RabbitMQ üzerinden gönderin. Her sütun, ilgili broker'ın tüketicisi notu aldığında dolar; ekran gerçek teslimi gösterir. Üç gönderim yolu [MessageBrokers anlatımında](./MessageBrokers/Chd.Dispatch.Api/README.tr.md) yer alır.
 
 ## Chd.Web.Socket
 
-[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket), ASP.NET Core uygulamasına tek kayıtla gerçek zamanlı bir kanal ekler. Sipariş panosu, destek masası ve fiyat ekranı değişikliği oluştuğu anda alır; sunucu, bir istek beklemeden bağlı tüm istemcilere bildirim gönderebilir. websocket-sharp pakete dahildir; soket sunucusu API'nin yanında kendi portunda çalışır.
+[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket), tek kayıtla bütün ekranlarınızı canlı hale getirir. Sipariş panosu, destek masası ve fiyat ekranı değişikliği oluştuğu anda gösterir; sunucu da yeni bir bilgi olduğunda bağlı her istemciye kendisi ulaşır. websocket-sharp pakete dahildir, soket sunucusu API'nin yanında kendi portunda çalışır.
 
-**Özellikler**
+**Neden Chd.Web.Socket**
 
-- **Tek satırda sunucu.** `AddWebSocketServices<T>()` `WebSocketConfig` bölümünü (adres, port, uç nokta) okur ve sunucuyu uygulamayla birlikte başlatır.
-- **Bağlantı yaşam döngüsü.** `WebSocketConnectionManager` sınıfından türetip `OnOpen`, `OnMessage` ve `OnClose` metotlarını ezersiniz. Temel sınıf her istemciyi `token` değeriyle tanır ve bağlı olanları izler.
-- **Varsayılan olarak yayın.** Gelen her mesaj, gönderen dahil bağlı tüm istemcilere iletilir; her ekran aynı ve teyit edilmiş satırı gösterir.
-- **Sunucudan bildirim.** `WebSocketClient` enjekte edilir ve herhangi bir controller ya da servisten `BroadcastMessage` çağrılır.
-- **Sade mesaj sözleşmesi.** Mesajlar `{ ClientId, Data }` biçiminde JSON'dur; her tarayıcı ve istemci kütüphanesi bunu üretebilir.
+- **Anlık güncelleme, çok daha az trafik.** Her istemci için açık tek bir bağlantı, periyodik yenilemenin yerini alır. Sunucu binlerce "yeni bir şey var mı?" isteğinden kurtulur, kullanıcı değişikliği gerçek zamanlı görür.
+- **Tek satırda gerçek zamanlı sunucu.** `AddWebSocketServices<T>()` `WebSocketConfig` bölümünü (adres, port, uç nokta) okur ve uygulamayla birlikte başlar. El sıkışma, oturumlar ve çerçeveleme sizin yerinize yönetilir.
+- **Her ekranda aynı gerçek.** Her mesaj, gönderen dahil bağlı tüm istemcilere yayınlanır. Kullanıcının kendi ekranında gördüğü satır, herkese ulaşan satırın ta kendisidir.
+- **Backend'in her yerinden bildirim.** `WebSocketClient` enjekte edilir, `BroadcastMessage` bir controller'dan, arka plan işinden ya da kuyruk tüketicisinden çağrılır. Fiyat değişikliği ya da yeni sipariş, bütün ekranlara aynı anda düşer.
+- **Kimin çevrimiçi olduğunu bilirsiniz.** Her istemci bir `token` ile bağlanır; `OnOpen`, `OnMessage` ve `OnClose` ile çevrimiçi listesi, denetim kaydı ya da oda yapısı kurmak için bütün yaşam döngüsü elinizdedir.
+- **Her istemcinin konuşabildiği sözleşme.** Mesajlar sade `{ ClientId, Data }` JSON'udur; tarayıcı, mobil ve masaüstü istemciler için hazırdır.
 
 Menü 7, http://localhost:3355/ adresindeki odayı açar; soket `ws://localhost:6502/room`. Ada ve Can'ı bağlayın, bir masadan gönderin ve satırın iki masaya da ulaştığını görün. Ardından API'den duyuru yapın. Docker gerekmez. Ekran [oda anlatımında](./Socket/Chd.Room.Api/README.tr.md) açıklanır.
 

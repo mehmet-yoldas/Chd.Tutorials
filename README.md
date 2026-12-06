@@ -363,69 +363,77 @@ For the full POS sample, see the [English guide](./AutoUI/Chd.Pos.Api/README.md)
 
 ## Chd.Min.IO
 
-[Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) is a complete storage and media layer for .NET on the Amazon S3 protocol. The MinIO SDK and Magick.NET ship inside the package, so storing files and processing images requires no further dependency. Images are processed on the upload stream, in memory, and written straight to the bucket. The raw file a user selects reaches storage already in the format, dimensions, and weight the application asked for, with no temporary file, no second pass, and no separate media service.
+[Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) turns any .NET application into a media platform with one line of setup. It speaks the Amazon S3 protocol and carries everything it needs inside the package: the MinIO SDK for storage and Magick.NET for imaging. Every image is shaped on the upload stream, in memory, and written straight to the bucket in its final form. Your storage stays lean, your pages load fast, and your team writes no imaging code at all.
 
-Setup is a single line. `app.UseMinIO()` reads the `Minio` section, and from that point `FileUtils` and `ImageUtils` are available wherever the application needs them. The client lifetime, bucket defaults, and content types are already handled, so the project keeps its own architecture and calls storage at the point of use.
+`app.UseMinIO()` reads the `Minio` section and the architecture is ready: client lifetime, bucket, and content types are handled for you. From then on, `FileUtils` and `ImageUtils` are one call away, wherever you need them.
 
-**Capabilities**
+**Why teams choose it**
 
-- **S3 compatibility.** Self-hosted MinIO or any S3-compatible endpoint, with SSL and certificate validation controlled from configuration.
-- **Processing on upload.** Output format (automatic, JPEG, PNG, WebP), a kilobyte ceiling the image is reduced to meet, target width and height with or without the aspect ratio, percentage scaling, density, and bit depth, all in one call. Automatic mode keeps transparent PNGs and converts opaque ones to JPEG.
-- **Processing on read.** `ImageUtils.Get` serves a stored image by percentage, by pixel size, by ratio such as `16/9`, or as an exact square. One original covers every thumbnail and preview size, and recent results are cached in memory for repeated requests.
-- **File operations in one call.** Single and batch upload with prefixes, download with the correct content type, and file names normalized for storage, with the extension preserved.
-- **Recoverable changes.** `Update` keeps the previous object under `updated/`, `Delete` keeps it under `deleted/`, and `Remove` deletes it permanently.
-- **File server target.** The same upload calls write to a local folder or a network share, which also serves development before a bucket is provisioned.
+- **Up to ten times less storage and bandwidth, automatically.** Phone screenshots and exported graphics often arrive as PNG files that carry no transparency at all, and such a file can weigh up to ten times its JPEG equivalent. In automatic mode the library inspects each image, keeps PNG only where transparency is real, and stores everything else as JPEG. Every upload lands at the right weight with zero configuration.
+- **A guaranteed size ceiling.** Give a kilobyte limit and the image is scaled down step by step until it fits. A 6 MB camera photo becomes a few hundred kilobytes before it ever touches the bucket. JPEG, GIF, and BMP stay under 2 MB by default.
+- **Exact dimensions in the same call.** Width, height, percentage, density, and bit depth, with the aspect ratio preserved or a fixed frame enforced. Product cards, avatars, and banners come out uniform from the first upload.
+- **One original, every size on demand.** `ImageUtils.Get` serves the stored image at 50%, at 320×180, at `16/9`, or as a perfect square. Thumbnail jobs, resize workers, and duplicate copies disappear from the project.
+- **Stream processing for lower memory and latency.** Images are transformed on the incoming stream and uploaded directly, so the server keeps no temporary files and makes no second pass.
+- **Changes you can undo.** `Update` archives the previous version under `updated/`, `Delete` moves the object to `deleted/`, and `Remove` erases it for good. A wrong replacement is one restore away.
+- **Clean, safe file names.** Turkish and special characters are normalized, long names are trimmed to 80 characters, and the extension is always kept, so every object has a URL-friendly key.
+- **Any S3 target, plus a file server.** Self-hosted MinIO, any S3-compatible service, or a local folder and network share through the same calls. SSL and certificate validation are set in configuration.
 
 Menu 4 opens the gallery at http://localhost:3349/. Upload a phone photo with a kilobyte limit, compare the stored size with the original, then open it at 50% and at 16:9. Each button and the call behind it are listed in the [gallery walkthrough](./Gallery/Chd.Gallery.Api/README.md).
 
 ## Chd.Mongo.Client
 
-[Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) gives an application a correctly configured MongoDB connection in one line. `AddMongoDB()` reads the `MongoDB` section, builds the connection string, and registers one shared `MongoClient` together with the `IMongoDatabase`, which is the lifetime the driver itself recommends. The MongoDB driver and its compression libraries are included.
+[Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) gets an application onto MongoDB in one line and keeps it fast under load. `AddMongoDB()` reads the `MongoDB` section, builds the connection string, and registers a single shared `MongoClient` with its `IMongoDatabase`. The MongoDB driver and its compression libraries ship inside the package.
 
-**Capabilities**
+**Why teams choose it**
 
-- **Convention-based collections.** `GetTable<Note>()` maps a type to the collection of the same name. `GetTable<Note>("notes")` names the collection explicitly when several types share a database.
-- **The full driver API.** Each call returns `IMongoCollection<T>`, so filters, projections, indexes, and aggregation are available exactly as the driver documents them.
-- **Injection or direct access.** Services can take `IMongoDatabase` through dependency injection, and any other code can reach the same connection through `ConnectionManager`.
-- **Schema that follows the product.** A document gains a field the moment the class does, with no migration.
+- **Production-grade connections from day one.** One shared client means one shared connection pool, the lifetime the MongoDB driver recommends. Traffic spikes reuse warm connections, and the database is spared the connection storms that per-request clients cause.
+- **Credentials live in configuration.** Host, port, user, password, and database come from `appsettings`, so the same build runs on every environment and no connection string is ever written in code.
+- **A collection in one call.** `GetTable<Note>()` opens the collection named after the type; `GetTable<Note>("notes")` opens any name you choose. Typed access starts on the first line of the service.
+- **The full power of the driver.** Every call returns `IMongoCollection<T>`, so filters, projections, indexes, transactions, and aggregation work exactly as the official documentation shows. Your team keeps everything it already knows.
+- **Ship new fields the same day.** Add a property to the class and the document carries it from the next write. Product changes reach production with no migration and no downtime.
+- **Available everywhere.** Inject `IMongoDatabase` into services, or reach the same connection through `ConnectionManager` from jobs and tools.
 
 Menu 5 opens the notes screen at http://localhost:3351/. Write one note to the type-named collection and one to the named collection, then edit and delete them. The setup is in the [notes walkthrough](./NoSql/Chd.Notes.Api/README.md).
 
 ## Chd.Kafka
 
-[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) moves follow-up work such as e-mail, stock updates, and indexing out of the HTTP request and onto a Kafka topic with two registrations. Confluent.Kafka is included, and both sides read the `Kafka` section.
+[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) makes your endpoints answer in milliseconds. E-mail, stock updates, indexing, and every other follow-up step move onto a Kafka topic with two registrations, and the user gets a response as soon as the event is published. Confluent.Kafka ships inside the package, and both sides read the `Kafka` section.
 
-**Capabilities**
+**Why teams choose it**
 
-- **Publishing in one call.** `AddKafkaProducer()` registers a shared `MessageProducer`. `Produce(topic, value)` serializes any object to JSON and publishes it, and the request returns immediately.
-- **Consumers as hosted services.** `AddKafkaConsumer<T>(topic)` starts the consumer with the application on its own background thread. The consumer implements `OnMessageDelivered` and receives each message as JSON.
-- **Continuous consumption.** Broker errors are reported to `OnErrorOccured` while the consumer keeps reading.
-- **Nothing published is lost to startup order.** A consumer resumes from its group position, and on its first start it reads the messages already retained on the topic.
+- **Response time drops to the cost of one publish.** `Produce(topic, value)` serializes any object to JSON and hands it to Kafka. The slowest step in the chain stops setting the speed of your checkout page.
+- **A consumer is a single method.** `AddKafkaConsumer<T>(topic)` runs the consumer as a hosted service on its own thread, started and stopped with the application. You write `OnMessageDelivered` and focus purely on the business logic.
+- **Resilient by design.** Broker errors arrive in `OnErrorOccured` and the consumer keeps reading, so a short network hiccup never stops your pipeline.
+- **Every event is waiting when the consumer arrives.** Kafka retains the messages, and a new consumer starts from the earliest one. Deploy the worker after the API, restart it during a release, and it picks up everything that was published.
+- **Zero serialization code.** Objects go out as JSON and arrive as JSON. Producer and consumer share a contract with no custom serializers to maintain.
 
 ## Chd.MQ
 
-[Chd.MQ](https://www.nuget.org/packages/Chd.MQ) brings typed producers and consumers to RabbitMQ, with the connection built from the `MQ` section. RabbitMQ.Client is included. Jobs with a single owner, such as receipts, warehouse slips, and deferred file processing, go to a queue and run on a worker while the application responds.
+[Chd.MQ](https://www.nuget.org/packages/Chd.MQ) gives RabbitMQ a typed, safe, and short API. Receipts, warehouse slips, and deferred file processing go to a queue in one line and run on a worker while the application responds. RabbitMQ.Client ships inside the package, and the connection comes from the `MQ` section.
 
-**Capabilities**
+**Why teams choose it**
 
-- **Connection from configuration.** `AddMQ()` registers the connection factory with asynchronous consumer dispatch enabled.
-- **Typed publishing.** `AddMQProducer<T>()` registers `Producer<T>`. `SendMessage` publishes the object as JSON to the queue you name, or through an exchange, and returns whether the broker accepted it.
-- **One-line sending.** `MQUtils.Send(value)` publishes to the default queue and returns a result with a success flag, with no producer to register.
-- **Reliable typed consumers.** `ConsumerBase<T>` declares its queue, deserializes each message into `T`, and calls `ReceiveAction`. A message is acknowledged after processing, and a message that fails is returned to the queue for another attempt.
+- **No job is lost to a failure.** `ConsumerBase<T>` acknowledges a message only after your code completes. If processing throws, the message returns to the queue and is retried. A crash in the middle of a receipt leaves the receipt waiting for the next attempt.
+- **Your own types end to end.** `Producer<T>` publishes the object and `ReceiveAction` receives it as `T`. Channels, byte arrays, and JSON plumbing stay inside the library.
+- **Send in one line.** `MQUtils.Send(value)` publishes to the default queue with nothing to register, perfect for the first job in a new service.
+- **Know at once whether the broker took it.** `SendMessage` returns `true` when the message is accepted, so the API can confirm to the user or fall back immediately.
+- **Queues and exchanges on your terms.** Name the queue per call or publish through an exchange, with retry on failed sends.
+- **Built for throughput.** `AddMQ()` enables asynchronous consumer dispatch, so workers process messages with async code end to end.
 
 Menu 6 opens MessageBrokers at http://localhost:3353/. Send the same note through Kafka and through RabbitMQ. Each column fills only when that broker's consumer has received the note, so the screen shows real delivery. The three send paths are in the [MessageBrokers walkthrough](./MessageBrokers/Chd.Dispatch.Api/README.md).
 
 ## Chd.Web.Socket
 
-[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) adds a real-time channel to an ASP.NET Core application with one registration. Order boards, support desks, and price screens receive changes the moment they happen, and the server can push to every connected client without waiting for a request. websocket-sharp is included, and the socket server runs on its own port beside the API.
+[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) makes every screen live with one registration. Order boards, support desks, and price tickers show a change the instant it happens, and the server speaks to every connected client whenever it has news. websocket-sharp ships inside the package, and the socket server runs on its own port beside the API.
 
-**Capabilities**
+**Why teams choose it**
 
-- **One-line server.** `AddWebSocketServices<T>()` reads `WebSocketConfig` (address, port, endpoint) and starts the server with the application.
-- **Connection lifecycle.** Derive from `WebSocketConnectionManager` and override `OnOpen`, `OnMessage`, and `OnClose`. The base class identifies each client by its `token` and tracks who is connected.
-- **Broadcast by default.** Every incoming message is delivered to all connected clients, including the sender, so every screen shows the same confirmed line.
-- **Server push.** Inject `WebSocketClient` and call `BroadcastMessage` from any controller or service.
-- **A simple contract.** Messages are `{ ClientId, Data }` JSON, which any browser or client library can produce.
+- **Instant updates, a fraction of the traffic.** One open connection per client replaces the polling timer. The server stops answering thousands of "anything new?" requests, and users see changes in real time.
+- **A real-time server in one line.** `AddWebSocketServices<T>()` reads `WebSocketConfig` (address, port, endpoint) and starts with the application. Handshake, sessions, and framing are handled for you.
+- **Every screen shows the same truth.** Each message is broadcast to all connected clients, the sender included, so what a user sees on their own screen is exactly what everyone else received.
+- **Push from anywhere in the backend.** Inject `WebSocketClient` and call `BroadcastMessage` from a controller, a background job, or a message consumer. A price change or a new order reaches every screen at once.
+- **Know who is online.** Each client connects with a `token`, and `OnOpen`, `OnMessage`, and `OnClose` give you the full lifecycle to build presence, auditing, or rooms.
+- **A contract any client can speak.** Messages are plain `{ ClientId, Data }` JSON, ready for browsers, mobile apps, and desktop clients alike.
 
 Menu 7 opens the room at http://localhost:3355/, socket `ws://localhost:6502/room`. Connect Ada and Can, send from one desk, and watch the line arrive on both. Then announce from the API. Docker is not required. The screen is explained in the [room walkthrough](./Socket/Chd.Room.Api/README.md).
 

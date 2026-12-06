@@ -31,7 +31,7 @@ Konsol kullanıcı adı `minioadmin`, şifre `minioadmin`, bucket `gallery`.
 | Image on the local folder | `ImageUtils.UploadImageToFileServer` |
 | File on the local folder | `FileUtils.UploadToFileServer` |
 
-Resim hattı ve yerel resim klasörü format (Auto, JPEG, PNG, WebP), en fazla KB, genişlik, yükseklik, yüzde, density, depth ve en-boy oranını yok sayma alır. Auto, saydamlığı olan PNG'yi PNG bırakır; saydamlığı olmayan PNG'yi JPEG yapar.
+Resim hattı ve yerel resim klasörü format (Auto, JPEG, PNG, WebP), en fazla KB, genişlik, yükseklik, yüzde, density, depth ve en-boy oranını yok sayma alır. Formatı **Auto** bırakıp bir ekran görüntüsü yükleyin: saydamlık içermeyen bir PNG, JPEG karşılığından on kata kadar ağır olabilir. Kütüphane bu dosyayı JPEG olarak saklar, PNG'yi yalnızca gerçekten saydamlık olan görsellerde korur. Kartta görünen saklanan boyut kazancı gösterir; sizin bir ayar yapmanıza gerek kalmaz.
 
 MinIO'daki resmin boyut düğmeleri `ImageUtils.Get` çağırır:
 
