@@ -1,8 +1,8 @@
 # MessageBrokers
 
-[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) demosu. Sayfa, işi bırakınca döner. Kafka'da nesne topic'e JSON olur, tüketici arka planda alır. RabbitMQ'da mesaj kendi tipiyle kuyruğa gider; kuyruk adı, kalıcılık ve exchange sizin seçiminizdir, işçi nesneyi hazır görür. İki sütun bu farkı gösterir. Not, o taraf gerçekten alınca belirir. Ekranda giriş yoktur.
+Bu demo, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) ile takip işlerinin HTTP isteğinden çıkarılmasını gösterir. API notu Kafka topic'ine, adlandırılmış bir RabbitMQ kuyruğuna ya da varsayılan kuyruğa bırakır ve hemen cevap verir. Notu arka planda çalışan Kafka tüketicisi ve tipli RabbitMQ tüketicisi alır; her sütun, kendi tüketicisi notu aldığında dolar. Ekran giriş gerektirmez.
 
-Türkçe okuyanlar depo README'sinden buraya gelir. İngilizce sayfa [README.md](README.md).
+[English](README.md)
 
 ## Aç
 

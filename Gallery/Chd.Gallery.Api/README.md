@@ -1,8 +1,8 @@
 # Gallery
 
-A [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) demo. Upload a photo and the stored file is already smaller. Open it at another size, replace it without losing the previous one, or write the same file to a folder when MinIO is not what you have today. The gallery screen has no login. The MinIO console does.
+This demo shows [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) as a complete media layer on S3-compatible MinIO. Images are processed on the upload stream to the requested format, size limit, and dimensions, then served from a single original at any size or ratio. Replacements keep the previous version, deletions remain recoverable, and the same calls write to a file server when needed. The gallery requires no login; the MinIO console does.
 
-English readers of the repository README continue here. The Turkish page is [README.tr.md](README.tr.md).
+[Türkçe](README.tr.md)
 
 ## Open it
 

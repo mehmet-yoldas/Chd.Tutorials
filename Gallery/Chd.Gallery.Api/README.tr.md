@@ -1,8 +1,8 @@
 # Galeri
 
-[Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) demosu. Telefondan seçtiğiniz fotoğraf yüklenirken biçimi, KB sınırı, eni boyu, yüzdesi ve yoğunluğu uygulanır. Açarken aynı dosyayı %50, 320×180, 16:9 veya kare istersiniz; her boyut için ayrı dosya tutmazsınız. Değiştirince eski kopya `updated/` altında kalır. MinIO yokken aynı iş klasöre yazılır. Galeri ekranında giriş yoktur. MinIO konsolunda vardır.
+Bu demo, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) kütüphanesini S3 uyumlu MinIO üzerinde eksiksiz bir medya katmanı olarak gösterir. Görsel, yükleme stream'i üzerinde istenen biçime, boyut sınırına ve ölçüye getirilir; tek bir orijinalden her boyutta ve oranda sunulur. Değiştirilen dosyanın önceki sürümü saklanır, silinen dosya geri alınabilir, aynı çağrılar gerektiğinde dosya sunucusuna yazar. Galeri ekranı giriş gerektirmez; MinIO konsolu gerektirir.
 
-Bu sayfa Türkçedir. İngilizce sayfa [README.md](README.md).
+[English](README.md)
 
 ## Açılış
 

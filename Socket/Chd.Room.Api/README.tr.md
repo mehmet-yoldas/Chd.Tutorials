@@ -1,8 +1,8 @@
 # Oda
 
-[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) demosu. Bağlantı sayfa açık kaldığı sürece durur. Biri yazınca cümle o an bağlı olan herkese gider, yazanın ekranına da soketten geri döner. Fiyat ya da uyarı için tarayıcının tekrar sormasına gerek yoktur; API `BroadcastMessage` ile kendisi basar. Sayfa kapanınca o kişi sonraki cümleyi duymaz. Ekranda giriş yoktur.
+Bu demo, [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) ile bir API'ye tek kayıtla gerçek zamanlı kanal eklenmesini gösterir. İki istemci bağlı kalır, her mesaj ikisine birden yayınlanır; API de bir istek beklemeden `BroadcastMessage` ile duyuru gönderir. Ekran giriş gerektirmez.
 
-Türkçe okuyanlar depo README'sinden buraya gelir. İngilizce sayfa [README.md](README.md).
+[English](README.md)
 
 ## Aç
 

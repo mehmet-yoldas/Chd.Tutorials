@@ -1,8 +1,8 @@
 # Notes
 
-A [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) demo. A note can gain a field without a migration, and this API does not rebuild the Mongo client to do it. `AddMongoDB` opens the database from the `MongoDB` section. Save, replace, and delete go through `GetTable<Note>()` or `GetTable<Note>("notes")`. The screen has no login.
+This demo shows [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) connecting an API to MongoDB with a single registration. `AddMongoDB()` reads the `MongoDB` section and provides one shared client and database. Notes are stored through `GetTable<Note>()` in the collection named after the type, or through `GetTable<Note>("notes")` in a named collection, using the full driver API. New fields require no migration. The screen requires no login.
 
-English readers of the repository README continue here. The Turkish page is [README.tr.md](README.tr.md).
+[Türkçe](README.tr.md)
 
 ## Open it
 

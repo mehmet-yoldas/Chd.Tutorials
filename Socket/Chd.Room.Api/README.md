@@ -1,8 +1,8 @@
 # Room
 
-A [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) demo. Two people stay connected, so one sentence reaches both without a refresh timer. The API can speak first: a price or a warning does not wait for the browser to ask. The screen has no login.
+This demo shows [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) adding a real-time channel to an API with a single registration. Two clients stay connected, every message is broadcast to both, and the API pushes announcements through `BroadcastMessage` without waiting for a request. The screen requires no login.
 
-English readers of the repository README continue here. The Turkish page is [README.tr.md](README.tr.md).
+[Türkçe](README.tr.md)
 
 ## Open it
 

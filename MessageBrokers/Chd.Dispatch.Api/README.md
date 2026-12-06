@@ -1,8 +1,8 @@
 # MessageBrokers
 
-A [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) demo. The page can return while mail, stock, or a receipt runs later. Kafka is the choice when several services should hear the same fact. RabbitMQ is the choice when one worker should take the job. The two columns make that choice visible, and the note appears only after that side has it. The screen has no login.
+This demo shows [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) moving follow-up work out of the HTTP request. The API publishes a note to a Kafka topic, to a named RabbitMQ queue, or to the default queue, and returns immediately. A hosted Kafka consumer and a typed RabbitMQ consumer receive the note, and each column fills only when its consumer has it. The screen requires no login.
 
-English readers of the repository README continue here. The Turkish page is [README.tr.md](README.tr.md).
+[Türkçe](README.tr.md)
 
 ## Open it
 
