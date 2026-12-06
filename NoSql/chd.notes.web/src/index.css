@@ -67,9 +67,4 @@ article { align-items: center; }
 
 article input { flex: 1; min-width: 160px; }
 
-.via {
-  flex-basis: 100%;
-  font-size: 13px;
-}
-
 .error { color: #b91c1c; margin-top: 12px; }

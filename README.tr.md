@@ -16,7 +16,7 @@ Bu yaklaşımın karşılığını DTO ile entity arasındaki alanları tek tek 
 | Karmaşık yönlendirme kuralları değiştikçe kodun farklı yerlerini güncellemek | Adımlar ve koşullu geçişler kayıtlı workflow tanımında; Designer'dan düzenlenir | Süreç sahibi, mevcut kurallar içinde akışı değiştirebilir; sırf yönlendirme kuralı için yeni sürüm gerekmez |
 | Her CRUD ekranı için form ve tabloyu baştan yazmak | C# modelindeki alan tanımlarını API üzerinden React ekranına taşımak | Alan ve sütun tanımı tekrar etmez; aynı CRUD arayüzü ortak biçimde üretilir |
 | Dosyaları saklamak, görselleri doğru boyut ve ağırlıkta sunmak | S3 uyumlu depolama; yüklerken ve okurken stream üzerinde görsel işleme | Kullanıcının yüklediği ham görsel, depoya istenen biçim ve boyutta girer; ayrı bir medya servisi gerekmez |
-| Sürekli değişen veriyi migration'sız tutmak | Paylaşılan MongoDB bağlantısı ve sınıfa göre koleksiyon | Yeni alan, sınıfa eklendiği anda belgeye yansır; bağlantı tek satırla hazırdır |
+| Sürekli değişen veriyi migration'sız tutmak | Paylaşılan MongoDB bağlantısı, dependency injection'a hazır `IMongoDatabase` | Yeni alan, sınıfa eklendiği anda belgeye yansır; bağlantı tek satırla hazırdır |
 | Kullanıcıya hızlı cevap verip ağır işi arkaya bırakmak | Kafka'ya tek çağrıyla yayın, arka plan tüketicisi; RabbitMQ'da tipli kuyruk | E-posta, stok ve fiş kullanıcıyı bekletmeden işlenir |
 | Değişikliği tüm ekranlara anında yansıtmak | Yapılandırmadan açılan WebSocket sunucusu, yayın ve sunucudan bildirim | Pano, destek masası ve fiyat ekranı yenilemeye ihtiyaç duymadan güncel kalır |
 
@@ -60,7 +60,7 @@ Menüde **Chd Auto UI** POS demosu bulunur.
 
 **Media gallery** (menü 4, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO)) dosyaları S3 uyumlu MinIO'da saklar, görselleri yükleme stream'i üzerinde işler: biçim, boyut sınırı, ölçü ve okurken yeniden boyutlandırma. Ekran http://localhost:3349/ , API http://localhost:3348/ , MinIO konsolu http://localhost:9011/ (`minioadmin` / `minioadmin`, bucket `gallery`). [Galeri anlatımı](Gallery/Chd.Gallery.Api/README.tr.md).
 
-**NoSQL notes** (menü 5, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client)) MongoDB'yi yapılandırmadan açar, tipli koleksiyonlarla sürücünün tüm imkânlarını kullanır. Ekran http://localhost:3351/ , API http://localhost:3350/ , MongoDB 27018 portunda (`mongoadmin` / `mongoadmin`, veritabanı `notes`). [Not anlatımı](NoSql/Chd.Notes.Api/README.tr.md).
+**NoSQL notes** (menü 5, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client)) MongoDB'yi yapılandırmadan açar; controller `IMongoDatabase`'i dependency injection ile alır ve sürücünün tüm imkânlarını kullanır. Ekran http://localhost:3351/ , API http://localhost:3350/ , MongoDB 27018 portunda (`mongoadmin` / `mongoadmin`, veritabanı `notes`). [Not anlatımı](NoSql/Chd.Notes.Api/README.tr.md).
 
 **MessageBrokers** (menü 6, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ)) işi Kafka'ya ve RabbitMQ'ya bırakır; notu, ilgili tüketici aldığı anda gösterir. Ekran http://localhost:3353/ , API http://localhost:3352/ , Kafka 9094, RabbitMQ 5673 (`rabbitadmin` / `rabbitadmin`, yönetim http://localhost:15673/). [MessageBrokers anlatımı](MessageBrokers/Chd.Dispatch.Api/README.tr.md).
 
@@ -114,7 +114,7 @@ docker run -d -p 6379:6379 redis:7-alpine
 | [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Koda gömülü adım seçimini düzenlenebilir workflow tanımına taşır | İzin, destek ve satın alma |
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | C# modelindeki alan tanımlarından form ve tablo üretir; ekran tanımını iki yerde tutma ihtiyacını azaltır | POS yönetim ekranları |
 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | S3 uyumlu depolama ve yükleme stream'i üzerinde görsel işleme; tek satırlık kurulum, ek paket yok | [Media gallery](Gallery/Chd.Gallery.Api/README.tr.md) |
-| [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | Doğru ömürle paylaşılan MongoDB bağlantısı ve yapılandırmadan gelen tipli koleksiyonlar | [NoSQL notes](NoSql/Chd.Notes.Api/README.tr.md) |
+| [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | Yapılandırmadan gelen, doğru ömürle paylaşılan MongoDB bağlantısı; `IMongoDatabase` ihtiyaç duyulan yere enjekte edilir | [NoSQL notes](NoSql/Chd.Notes.Api/README.tr.md) |
 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | Tek çağrıyla JSON yayını ve uygulamayla birlikte çalışan arka plan tüketicileri | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
 | [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | RabbitMQ için tipli üretici ve tüketici; başarılı işte onay, hatada kuyruğa geri dönüş | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) | Yapılandırmadan açılan WebSocket sunucusu; bağlantı olayları, yayın ve sunucudan bildirim | [WebSocket room](Socket/Chd.Room.Api/README.tr.md) |
@@ -379,12 +379,12 @@ Menü 4, http://localhost:3349/ adresindeki galeriyi açar. Telefondan bir foto�
 
 - **İlk günden canlı ortama hazır bağlantı.** Tek istemci, tek bağlantı havuzu demektir; MongoDB sürücüsünün önerdiği yapı budur. Yoğun trafikte hazır bağlantılar yeniden kullanılır, her istekte istemci açan kodun yarattığı bağlantı fırtınasından veritabanı korunur.
 - **Kimlik bilgileri yapılandırmada.** Sunucu, port, kullanıcı, parola ve veritabanı `appsettings` içinden gelir. Aynı derleme her ortamda çalışır, kodda tek bir bağlantı metni yer almaz.
-- **Tek çağrıda koleksiyon.** `GetTable<Note>()` tipin adını taşıyan koleksiyonu, `GetTable<Note>("notes")` seçtiğiniz adı açar. Tipli erişim servisin ilk satırında başlar.
-- **Sürücünün bütün gücü elinizde.** Her çağrı `IMongoCollection<T>` döndürür; filtre, projeksiyon, indeks, transaction ve aggregation resmi dokümantasyonda gösterildiği gibi çalışır. Ekibiniz bildiği her şeyi aynen kullanır.
+- **Dependency injection için tasarlandı.** `IMongoDatabase`, `Program.cs`'in ilk satırından itibaren container'dadır. Controller ve servisler onu constructor'da ister; testlerde aynı kolaylıkla mock ile değiştirilir.
+- **Sürücünün bütün gücü elinizde.** `database.GetCollection<Note>(nameof(Note))` `IMongoCollection<T>` döndürür; filtre, projeksiyon, indeks, transaction ve aggregation resmi dokümantasyonda gösterildiği gibi çalışır. Ekibiniz bildiği her şeyi aynen kullanır.
 - **Yeni alan aynı gün canlıda.** Sınıfa bir özellik eklersiniz, belge bir sonraki yazmada onu taşır. Ürün değişiklikleri migration ve kesinti olmadan yayına çıkar.
-- **Her yerden erişim.** Servislere `IMongoDatabase` enjekte edilir; arka plan işleri ve araçlar aynı bağlantıya `ConnectionManager` üzerinden ulaşır.
+- **Container dışından da erişim.** Konsol araçları ve eski yardımcı sınıflar gibi statik kodlar aynı paylaşılan bağlantıya `ConnectionManager` üzerinden ulaşır.
 
-Menü 5, http://localhost:3351/ adresindeki not ekranını açar. Bir notu sınıf adlı koleksiyona, diğerini adlandırılmış koleksiyona yazın; ardından düzenleyip silin. Kurulum [not anlatımında](./NoSql/Chd.Notes.Api/README.tr.md) yer alır.
+Menü 5, http://localhost:3351/ adresindeki not ekranını açar. Bir not kaydedin, düzenleyin ve silin; her çağrı, controller'ın constructor'da aldığı `IMongoDatabase` üzerinde çalışır. Kurulum [not anlatımında](./NoSql/Chd.Notes.Api/README.tr.md) yer alır.
 
 ## Chd.Kafka
 

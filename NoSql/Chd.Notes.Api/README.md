@@ -1,6 +1,6 @@
 # Notes
 
-This demo shows [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) connecting an API to MongoDB with a single registration. `AddMongoDB()` reads the `MongoDB` section and provides one shared client and database. Notes are stored through `GetTable<Note>()` in the collection named after the type, or through `GetTable<Note>("notes")` in a named collection, using the full driver API. New fields require no migration. The screen requires no login.
+This demo shows [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) connecting an API to MongoDB with a single registration. `AddMongoDB()` reads the `MongoDB` section and registers one shared client and `IMongoDatabase` in the container. The controller simply asks for `IMongoDatabase` in its constructor and works with the full driver API. New fields require no migration. The screen requires no login.
 
 [Türkçe](README.tr.md)
 
@@ -20,14 +20,22 @@ User `mongoadmin`, password `mongoadmin`, database `notes`, collection `Note`.
 
 ## What the screen runs
 
-The **Call** list is the library method. `AddMongoDB` already called `ConnectionStringHelper.BuildMongoDBConnectionString` and `ConnectionManager.RegisterMongoServer`.
+`AddMongoDB` builds the connection string and registers `MongoClient` and `IMongoDatabase` as singletons. `NotesController` receives `IMongoDatabase` through constructor injection and opens the `Note` collection once:
 
-| Call | What runs |
+```csharp
+public NotesController(IMongoDatabase database)
+{
+    _notes = database.GetCollection<Note>(nameof(Note));
+}
+```
+
+| Button | Driver call |
 |---|---|
-| GetTable&lt;Note&gt;().InsertOne | `ConnectionManager.GetTable<Note>()`. The collection name is the class name, `Note` |
-| GetTable&lt;Note&gt;("notes").InsertOne | `ConnectionManager.GetTable<Note>("notes")` |
+| InsertOne | `_notes.InsertOneAsync(note)` |
+| ReplaceOne | `_notes.ReplaceOneAsync(item => item.Id == id, note)` |
+| DeleteOne | `_notes.DeleteOneAsync(item => item.Id == id)` |
 
-**ReplaceOne** and **DeleteOne** use the same `GetTable` overload that saved the note. The list calls `Find` on both collections.
+The list calls `_notes.Find(FilterDefinition<Note>.Empty)`.
 
 ## Run it yourself
 

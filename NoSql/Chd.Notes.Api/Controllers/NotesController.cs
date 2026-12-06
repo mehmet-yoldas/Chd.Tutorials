@@ -1,4 +1,3 @@
-using Chd.Mongo.Client;
 using Chd.Notes.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Driver;
@@ -9,15 +8,21 @@ namespace Chd.Notes.Api.Controllers;
 [Route("api/notes")]
 public class NotesController : ControllerBase
 {
+    private readonly IMongoCollection<Note> _notes;
+
+    public NotesController(IMongoDatabase database)
+    {
+        _notes = database.GetCollection<Note>(nameof(Note));
+    }
+
     [HttpGet]
     public async Task<IActionResult> List()
     {
         try
         {
-            var fromClass = await ConnectionManager.GetTable<Note>().Find(FilterDefinition<Note>.Empty).ToListAsync();
-            var fromNamed = await ConnectionManager.GetTable<Note>("notes").Find(FilterDefinition<Note>.Empty).ToListAsync();
+            var notes = await _notes.Find(FilterDefinition<Note>.Empty).ToListAsync();
             Response.Headers.CacheControl = "no-store";
-            return Ok(fromClass.Concat(fromNamed));
+            return Ok(notes);
         }
         catch (MongoException exception)
         {
@@ -34,13 +39,12 @@ public class NotesController : ControllerBase
         var note = new Note
         {
             Title = input.Title.Trim(),
-            Body = input.Body?.Trim() ?? "",
-            Via = ViaName(input.Via)
+            Body = input.Body?.Trim() ?? ""
         };
 
         try
         {
-            await Table(input.Via).InsertOneAsync(note);
+            await _notes.InsertOneAsync(note);
             return Ok(note);
         }
         catch (MongoException exception)
@@ -59,13 +63,12 @@ public class NotesController : ControllerBase
         {
             Id = id,
             Title = input.Title.Trim(),
-            Body = input.Body?.Trim() ?? "",
-            Via = ViaName(input.Via)
+            Body = input.Body?.Trim() ?? ""
         };
 
         try
         {
-            var result = await Table(input.Via).ReplaceOneAsync(item => item.Id == id, note);
+            var result = await _notes.ReplaceOneAsync(item => item.Id == id, note);
             if (result.MatchedCount == 0)
                 return NotFound();
             return Ok(note);
@@ -77,11 +80,11 @@ public class NotesController : ControllerBase
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(string id, [FromQuery] string? via)
+    public async Task<IActionResult> Delete(string id)
     {
         try
         {
-            var result = await Table(via).DeleteOneAsync(item => item.Id == id);
+            var result = await _notes.DeleteOneAsync(item => item.Id == id);
             if (result.DeletedCount == 0)
                 return NotFound();
             return NoContent();
@@ -91,14 +94,4 @@ public class NotesController : ControllerBase
             return StatusCode(StatusCodes.Status503ServiceUnavailable, exception.Message);
         }
     }
-
-    private static IMongoCollection<Note> Table(string? via) =>
-        string.Equals(via, "named", StringComparison.OrdinalIgnoreCase)
-            ? ConnectionManager.GetTable<Note>("notes")
-            : ConnectionManager.GetTable<Note>();
-
-    private static string ViaName(string? via) =>
-        string.Equals(via, "named", StringComparison.OrdinalIgnoreCase)
-            ? "GetTable<Note>(\"notes\")"
-            : "GetTable<Note>()";
 }

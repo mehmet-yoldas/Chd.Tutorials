@@ -13,7 +13,7 @@
 | Change approval processes without redeploying code | Stored workflow definitions with guards and actions | Purchase approval demo |
 | Produce consistent CRUD screens quickly | C# metadata consumed by an API and React UI | POS administration panel |
 | Store files and deliver images at the right size and weight | S3-compatible storage with stream-based image processing on upload and on read | Media gallery |
-| Keep evolving data without migrations | A shared MongoDB connection and convention-based typed collections | NoSQL notes |
+| Keep evolving data without migrations | A shared MongoDB connection with `IMongoDatabase` ready for dependency injection | NoSQL notes |
 | Respond quickly while follow-up work runs elsewhere | Kafka publishing with hosted consumers, and typed RabbitMQ queues | MessageBrokers |
 | Show changes on every screen the moment they happen | A configured WebSocket server with broadcast and server push | WebSocket room |
 
@@ -57,7 +57,7 @@ The launcher menu includes **Chd Auto UI**, a working POS demo.
 
 **Media gallery** (menu 4, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO)) stores files on S3-compatible MinIO and processes images on the upload stream: format, size limit, dimensions, and resizing on read. Screen http://localhost:3349/, API http://localhost:3348/, MinIO console http://localhost:9011/ (`minioadmin` / `minioadmin`, bucket `gallery`). [Gallery walkthrough](Gallery/Chd.Gallery.Api/README.md).
 
-**NoSQL notes** (menu 5, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client)) opens MongoDB from configuration and works with typed collections through the full driver API. Screen http://localhost:3351/, API http://localhost:3350/, MongoDB on port 27018 (`mongoadmin` / `mongoadmin`, database `notes`). [Notes walkthrough](NoSql/Chd.Notes.Api/README.md).
+**NoSQL notes** (menu 5, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client)) opens MongoDB from configuration, and the controller receives `IMongoDatabase` through dependency injection and uses the full driver API. Screen http://localhost:3351/, API http://localhost:3350/, MongoDB on port 27018 (`mongoadmin` / `mongoadmin`, database `notes`). [Notes walkthrough](NoSql/Chd.Notes.Api/README.md).
 
 **MessageBrokers** (menu 6, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ)) hands work to Kafka and RabbitMQ and shows each note when that broker's consumer receives it. Screen http://localhost:3353/, API http://localhost:3352/, Kafka on port 9094, RabbitMQ on port 5673 (`rabbitadmin` / `rabbitadmin`, management http://localhost:15673/). [MessageBrokers walkthrough](MessageBrokers/Chd.Dispatch.Api/README.md).
 
@@ -115,7 +115,7 @@ docker run -d -p 6379:6379 redis:7-alpine
 | [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Replace hard-coded approval branches with a stored, editable definition | Leave, support, and purchase processes |
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | Generate consistent forms and grids from one metadata model | POS and CRUD administration screens |
 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | S3-compatible storage with built-in image processing on the upload stream; one-line setup, no extra packages | [Media gallery](Gallery/Chd.Gallery.Api/README.md) |
-| [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | A shared, correctly scoped MongoDB connection and typed collections from configuration | [NoSQL notes](NoSql/Chd.Notes.Api/README.md) |
+| [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | A shared, correctly scoped MongoDB connection from configuration, with `IMongoDatabase` injected where you need it | [NoSQL notes](NoSql/Chd.Notes.Api/README.md) |
 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | JSON publishing in one call and consumers that run as hosted services | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.md) |
 | [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | Typed RabbitMQ producers and consumers with acknowledgement and requeue on failure | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.md) |
 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) | A WebSocket server from configuration, with lifecycle hooks, broadcast, and server push | [WebSocket room](Socket/Chd.Room.Api/README.md) |
@@ -388,12 +388,12 @@ Menu 4 opens the gallery at http://localhost:3349/. Upload a phone photo with a 
 
 - **Production-grade connections from day one.** One shared client means one shared connection pool, the lifetime the MongoDB driver recommends. Traffic spikes reuse warm connections, and the database is spared the connection storms that per-request clients cause.
 - **Credentials live in configuration.** Host, port, user, password, and database come from `appsettings`, so the same build runs on every environment and no connection string is ever written in code.
-- **A collection in one call.** `GetTable<Note>()` opens the collection named after the type; `GetTable<Note>("notes")` opens any name you choose. Typed access starts on the first line of the service.
-- **The full power of the driver.** Every call returns `IMongoCollection<T>`, so filters, projections, indexes, transactions, and aggregation work exactly as the official documentation shows. Your team keeps everything it already knows.
+- **Built for dependency injection.** `IMongoDatabase` is in the container from the first line of `Program.cs`. Controllers and services ask for it in their constructor, and tests replace it with a mock just as easily.
+- **The full power of the driver.** `database.GetCollection<Note>(nameof(Note))` returns `IMongoCollection<T>`, so filters, projections, indexes, transactions, and aggregation work exactly as the official documentation shows. Your team keeps everything it already knows.
 - **Ship new fields the same day.** Add a property to the class and the document carries it from the next write. Product changes reach production with no migration and no downtime.
-- **Available everywhere.** Inject `IMongoDatabase` into services, or reach the same connection through `ConnectionManager` from jobs and tools.
+- **Reachable outside the container too.** Static code such as console tools and legacy helpers reaches the same shared connection through `ConnectionManager`.
 
-Menu 5 opens the notes screen at http://localhost:3351/. Write one note to the type-named collection and one to the named collection, then edit and delete them. The setup is in the [notes walkthrough](./NoSql/Chd.Notes.Api/README.md).
+Menu 5 opens the notes screen at http://localhost:3351/. Save a note, edit it, and delete it; every call runs on the `IMongoDatabase` the controller received through its constructor. The setup is in the [notes walkthrough](./NoSql/Chd.Notes.Api/README.md).
 
 ## Chd.Kafka
 

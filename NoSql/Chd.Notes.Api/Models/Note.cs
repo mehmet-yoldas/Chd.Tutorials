@@ -3,6 +3,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace Chd.Notes.Api.Models;
 
+[BsonIgnoreExtraElements]
 public class Note
 {
     [BsonId]
@@ -12,8 +13,6 @@ public class Note
     public string Title { get; set; } = "";
 
     public string Body { get; set; } = "";
-
-    public string Via { get; set; } = "";
 }
 
 public class NoteInput
@@ -21,6 +20,4 @@ public class NoteInput
     public string? Title { get; set; }
 
     public string? Body { get; set; }
-
-    public string? Via { get; set; }
 }

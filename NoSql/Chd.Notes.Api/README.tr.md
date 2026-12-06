@@ -1,6 +1,6 @@
 # Notlar
 
-Bu demo, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) ile bir API'nin MongoDB'ye tek kayıtla bağlanmasını gösterir. `AddMongoDB()` `MongoDB` bölümünü okur; paylaşılan tek bir istemci ve veritabanı sağlar. Notlar `GetTable<Note>()` ile tipin adını taşıyan koleksiyona, `GetTable<Note>("notes")` ile adlandırılmış koleksiyona yazılır; sürücünün tüm API'si kullanılabilir. Yeni alanlar migration gerektirmez. Ekran giriş gerektirmez.
+Bu demo, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) ile bir API'nin MongoDB'ye tek kayıtla bağlanmasını gösterir. `AddMongoDB()` `MongoDB` bölümünü okur; paylaşılan tek bir istemciyi ve `IMongoDatabase` örneğini DI container'a kaydeder. Controller, `IMongoDatabase`'i constructor'da istemesi yeterlidir; sürücünün tüm API'si elindedir. Yeni alanlar migration gerektirmez. Ekran giriş gerektirmez.
 
 [English](README.md)
 
@@ -20,14 +20,22 @@ Kullanıcı `mongoadmin`, şifre `mongoadmin`, veritabanı `notes`, koleksiyon `
 
 ## Ekranın çalıştırdığı çağrılar
 
-**Çağrı** listesi kütüphane metodudur. `AddMongoDB` açılışta `ConnectionStringHelper.BuildMongoDBConnectionString` ve `ConnectionManager.RegisterMongoServer` çağırır.
+`AddMongoDB` bağlantı metnini oluşturur, `MongoClient` ve `IMongoDatabase` örneklerini singleton olarak kaydeder. `NotesController`, `IMongoDatabase`'i constructor injection ile alır ve `Note` koleksiyonunu bir kez açar:
 
-| Çağrı | Ne çalışır |
+```csharp
+public NotesController(IMongoDatabase database)
+{
+    _notes = database.GetCollection<Note>(nameof(Note));
+}
+```
+
+| Düğme | Sürücü çağrısı |
 |---|---|
-| GetTable&lt;Note&gt;().InsertOne | `ConnectionManager.GetTable<Note>()`. Koleksiyon adı sınıf adıdır, `Note` |
-| GetTable&lt;Note&gt;("notes").InsertOne | `ConnectionManager.GetTable<Note>("notes")` |
+| InsertOne | `_notes.InsertOneAsync(note)` |
+| ReplaceOne | `_notes.ReplaceOneAsync(item => item.Id == id, note)` |
+| DeleteOne | `_notes.DeleteOneAsync(item => item.Id == id)` |
 
-**ReplaceOne** ve **DeleteOne** notu kaydeden aynı `GetTable` yüklemesini kullanır. Liste her iki koleksiyonda `Find` çağırır.
+Liste `_notes.Find(FilterDefinition<Note>.Empty)` çağırır.
 
 ## Kendiniz çalıştırın
 

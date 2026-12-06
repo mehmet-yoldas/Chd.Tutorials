@@ -4,7 +4,6 @@ type Note = {
   id: string
   title: string
   body: string
-  via: string
 }
 
 export default function App() {
@@ -34,8 +33,7 @@ export default function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         title: data.get('title'),
-        body: data.get('body'),
-        via: data.get('via')
+        body: data.get('body')
       })
     })
     if (!response.ok) {
@@ -56,11 +54,10 @@ export default function App() {
   }
 
   async function replace(note: Note, title: string, body: string) {
-    const via = note.via.includes('notes') ? 'named' : 'class'
     const response = await fetch(`/api/notes/${note.id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, body, via })
+      body: JSON.stringify({ title, body })
     })
     if (!response.ok) {
       setError(await response.text())
@@ -73,8 +70,7 @@ export default function App() {
 
   async function remove(note: Note) {
     setNotes(items => items.filter(item => item.id !== note.id))
-    const via = note.via.includes('notes') ? 'named' : 'class'
-    const response = await fetch(`/api/notes/${note.id}?via=${via}`, { method: 'DELETE' })
+    const response = await fetch(`/api/notes/${note.id}`, { method: 'DELETE' })
     if (!response.ok && response.status !== 204) {
       setError(await response.text())
       await load()
@@ -89,7 +85,7 @@ export default function App() {
     <main>
       <header>
         <h1>Notes</h1>
-        <p>Chd.Mongo.Client. AddMongoDB reads the MongoDB section. Save, replace, and delete go through ConnectionManager.GetTable.</p>
+        <p>Chd.Mongo.Client. AddMongoDB reads the MongoDB section and registers IMongoDatabase. The controller receives it through dependency injection.</p>
       </header>
       <form onSubmit={save}>
         <h2>Save</h2>
@@ -101,14 +97,7 @@ export default function App() {
           Text
           <input name="body" />
         </label>
-        <label>
-          Call
-          <select name="via" defaultValue="class">
-            <option value="class">GetTable&lt;Note&gt;().InsertOne</option>
-            <option value="named">GetTable&lt;Note&gt;("notes").InsertOne</option>
-          </select>
-        </label>
-        <button type="submit">Save</button>
+        <button type="submit">InsertOne</button>
       </form>
       {error ? <p className="error">{error}</p> : null}
       <section>
@@ -138,7 +127,6 @@ function NoteCard({
 
   return (
     <article>
-      <p className="via">{note.via}</p>
       <input value={title} onChange={event => setTitle(event.target.value)} />
       <input value={body} onChange={event => setBody(event.target.value)} />
       <div>
