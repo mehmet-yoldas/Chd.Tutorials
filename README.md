@@ -2,6 +2,17 @@
 
 [Read this page in Turkish](README.tr.md)
 
+**Every .NET project rebuilds the same foundation before the first feature ships. CHD turns that foundation into packages, so your team starts on the business problem.**
+
+- **Speed.** The time a project spends on plumbing goes to the product. A team reaches its first working feature in days, and every later feature starts from the same head start. *For example, a message broker is one line in `Program.cs`.*
+- **One way of doing things.** Caching, logging, configuration, and messaging follow the same pattern in every service. Code reviews focus on business logic, and anyone on the team can read anyone else's service. *For example, `[Cache]` looks the same on every method that uses it.*
+- **Architecture you do not have to design.** Dependency injection, configuration, and background services are already decided. A new developer is productive in the first week, and a new project starts with a structure the team already trusts. *For example, every consumer is a hosted service registered the same way.*
+- **Fewer production surprises.** The hard cases are handled inside the library: concurrent requests, retries, failed messages, and unsafe input. Bugs that usually appear under real load are closed before release. *For example, the same payment cannot be processed twice.*
+- **Lower running cost.** Less infrastructure to install, operate, and pay for. Some capabilities run inside your application, and stored data takes less space. *For example, full-text search runs from a folder on disk.*
+- **Business changes without releases.** Rules and screens that change often live in definitions. The business adapts in hours, and developers stay on new work. *For example, an approval route is edited in Designer.*
+
+Less code to write, less code to review, and fewer places for a bug to hide: that is how CHD makes delivery faster.
+
 ## What does this repository demonstrate?
 
 | Business need | CHD solution | Working example |
@@ -70,10 +81,6 @@ The launcher menu includes **Chd Auto UI**, a working POS demo.
 **Book search** (menu 8, [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch)) downloads eight Turkish and seven English hadith collections with live progress, indexes them page by page with Lucene on disk using the analyzer of each language, and finds every page that contains a word, with the book name, the page number, and page-by-page navigation. Screen http://localhost:3357/, API http://localhost:3356/. Docker is not required. [Book search walkthrough](Search/Chd.Books.Api/README.md).
 
 **Climate sensor** (menu 9, [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT)) hosts the broker inside the API and shows each temperature and humidity reading a simulated room sensor publishes, on a thermometer and a humidity drop and as text. The sensor sends every 5 seconds, and the interval can be changed from the screen. Screen http://localhost:3359/, API http://localhost:3358/, broker localhost:3360 (`sensor` / `sensor`). Docker is not required. [Climate sensor walkthrough](Mqtt/Chd.Climate.Api/README.md).
-
-**Working examples for reducing infrastructure code and shipping safer, faster .NET business applications with CHD libraries.**
-
-This repository is more than a collection of copyable API calls. It connects distributed locking to stock scenarios, source-generated mapping to a POS interface, approval decisions to mutable workflow definitions, and CRUD screens to C# metadata in complete applications.
 
 ## Recommended learning path
 

@@ -1,8 +1,15 @@
 # CHD Tutorials
 
-Bu depoda CHD kütüphanelerini tek başına API çağrıları olarak değil, gerçek uygulama akışlarının içinde görebilirsiniz. Amaç yalnızca bir paketin nasıl eklendiğini göstermek değil; tekrar eden kodu, çalışma zamanı riskini ve iş kuralı değişikliğinin maliyetini nerede azalttığını örneklemektir.
+**Her .NET projesi, ilk özellik çıkmadan önce aynı temeli yeniden kurar. CHD bu temeli pakete dönüştürür; ekibiniz doğrudan iş problemine başlar.**
 
-Bu yaklaşımın karşılığını DTO ile entity arasındaki alanları tek tek kopyalamadan eşlemede, Redis önbelleğini kısa bir tanımla kullanıp yazma sonrasında doğru grubu temizlemede ve aynı ödeme isteğinin iki kez işlenmesini önlemede görebilirsiniz. İş akışı tarafında aynı satın alma sürecinin iki sürümü yan yana duruyor: birinde sıradaki adım C# koşullarından seçiliyor, diğerinde yönlendirme kuralı Designer'dan düzenleniyor. Farkı çalışan demoda ve kodda kendiniz inceleyebilirsiniz.
+- **Hız.** Projenin altyapıya harcadığı zaman ürüne kalır. Ekip ilk çalışan özelliğe günler içinde ulaşır, sonraki her özellik de aynı avantajla başlar. *Örneğin mesaj broker'ı `Program.cs` içinde tek satırdır.*
+- **Tek bir çalışma biçimi.** Önbellek, log, yapılandırma ve mesajlaşma her serviste aynı düzeni izler. Kod incelemesi iş mantığına odaklanır, ekipte herkes herkesin servisini okuyabilir. *Örneğin `[Cache]` onu kullanan her metotta aynı görünür.*
+- **Tasarlamanız gerekmeyen mimari.** Dependency injection, yapılandırma ve arka plan servisleri baştan kararlaştırılmıştır. Yeni gelen geliştirici ilk haftasında verimli olur, yeni proje ekibin zaten güvendiği bir yapıyla başlar. *Örneğin her tüketici, aynı biçimde kaydedilen bir arka plan servisidir.*
+- **Üretimde daha az sürpriz.** Zor durumlar kütüphanenin içinde çözülür: eşzamanlı istekler, yeniden denemeler, başarısız mesajlar ve güvensiz girdi. Genelde gerçek yük altında ortaya çıkan hatalar yayından önce kapanır. *Örneğin aynı ödeme iki kez işlenemez.*
+- **Daha düşük işletme maliyeti.** Kurulacak, yönetilecek ve ödenecek altyapı azalır. Bazı yetenekler uygulamanın içinde çalışır, saklanan veri daha az yer tutar. *Örneğin tam metin arama diskteki bir klasörden çalışır.*
+- **Sürüm beklemeden değişen iş.** Sık değişen kurallar ve ekranlar tanımlarda durur. İş birimi saatler içinde uyum sağlar, geliştiriciler yeni işte kalır. *Örneğin onay rotası Designer'da düzenlenir.*
+
+Yazılacak daha az kod, incelenecek daha az kod ve hatanın saklanabileceği daha az yer: CHD teslimi böyle hızlandırır.
 
 ## Bu depoda hangi sorunlara çözüm bulabilirsiniz?
 
