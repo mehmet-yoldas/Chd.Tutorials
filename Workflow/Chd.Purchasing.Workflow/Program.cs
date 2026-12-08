@@ -18,7 +18,7 @@ builder.AddWorkflow(options =>
     options.DatabaseProvider = "PostgreSQL";
     options.ConnectionString = connectionString;
     options.AutoMigrate = true;
-    options.WorkflowDatabaseSchema = "Workflow";
+    options.WorkflowDatabaseSchema = "work_flow";
     options.RoutePrefix = "api/workflow";
 });
 

@@ -11,7 +11,7 @@ public sealed class PurchaseWorkflowConditions : Migration
     {
         var json = ReadJson();
         Execute.Sql($"""
-            UPDATE "Workflow".workflow_definitions
+            UPDATE work_flow.workflow_definitions
             SET root_node_json = '{json.Replace("'", "''")}',
                 description = 'Amount, department, urgency, international and revision rules are conditions on the arrows.',
                 version = version + 1,
@@ -26,7 +26,7 @@ public sealed class PurchaseWorkflowConditions : Migration
             select.Transaction = transaction;
             select.CommandText = """
                 SELECT id, definition_snapshot_json
-                FROM "Workflow".workflow_instances
+                FROM work_flow.workflow_instances
                 WHERE definition_id = 'purchase-approval'
                   AND definition_snapshot_json IS NOT NULL
                 """;
@@ -47,7 +47,7 @@ public sealed class PurchaseWorkflowConditions : Migration
                 using var update = connection.CreateCommand();
                 update.Transaction = transaction;
                 update.CommandText = """
-                    UPDATE "Workflow".workflow_instances
+                    UPDATE work_flow.workflow_instances
                     SET definition_snapshot_json = @json
                     WHERE id = @id
                     """;

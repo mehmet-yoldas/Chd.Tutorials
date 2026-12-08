@@ -274,18 +274,17 @@ static void EnsureNodeModules(string uiDirectory)
 
 static async Task<bool> EnsurePostgres(string root)
 {
-    switch (await CheckDocker())
-    {
-        case DockerState.NotInstalled:
-            Console.WriteLine("Docker is not installed. Install Docker Desktop and run the demo again.");
-            Console.WriteLine("https://docs.docker.com/get-docker/");
-            return false;
-        case DockerState.NotRunning:
-            Console.WriteLine("Docker is installed, but it is not running. Start Docker Desktop and run the demo again.");
-            return false;
-    }
+    if (!await EnsureDocker())
+        return false;
 
     var composeFile = Path.Combine(root, "Workflow", "Chd.Workflow.Sample", "docker-compose.yml");
+    if (!File.Exists(composeFile))
+    {
+        Console.WriteLine("The PostgreSQL compose file was not found.");
+        Console.WriteLine(composeFile);
+        return false;
+    }
+
     var composeDirectory = Path.GetDirectoryName(composeFile)!;
     Console.WriteLine("Starting PostgreSQL...");
     var (code, output) = await RunProcess(
@@ -300,21 +299,19 @@ static async Task<bool> EnsurePostgres(string root)
         return false;
     }
 
+    if (!await WaitForPort(3333, TimeSpan.FromMinutes(2)))
+    {
+        Console.WriteLine("PostgreSQL did not accept connections on port 3333.");
+        return false;
+    }
+
     return true;
 }
 
 static async Task<bool> EnsureMongo(string root)
 {
-    switch (await CheckDocker())
-    {
-        case DockerState.NotInstalled:
-            Console.WriteLine("Docker is not installed. Install Docker Desktop and run the demo again.");
-            Console.WriteLine("https://docs.docker.com/get-docker/");
-            return false;
-        case DockerState.NotRunning:
-            Console.WriteLine("Docker is installed, but it is not running. Start Docker Desktop and run the demo again.");
-            return false;
-    }
+    if (!await EnsureDocker())
+        return false;
 
     var composeFile = Path.Combine(root, "NoSql", "Chd.Notes.Api", "docker-compose.yml");
     var composeDirectory = Path.GetDirectoryName(composeFile)!;
@@ -336,16 +333,8 @@ static async Task<bool> EnsureMongo(string root)
 
 static async Task<bool> EnsureMessageBrokers(string root)
 {
-    switch (await CheckDocker())
-    {
-        case DockerState.NotInstalled:
-            Console.WriteLine("Docker is not installed. Install Docker Desktop and run the demo again.");
-            Console.WriteLine("https://docs.docker.com/get-docker/");
-            return false;
-        case DockerState.NotRunning:
-            Console.WriteLine("Docker is installed, but it is not running. Start Docker Desktop and run the demo again.");
-            return false;
-    }
+    if (!await EnsureDocker())
+        return false;
 
     var composeFile = Path.Combine(root, "MessageBrokers", "Chd.Dispatch.Api", "docker-compose.yml");
     var composeDirectory = Path.GetDirectoryName(composeFile)!;
@@ -367,16 +356,8 @@ static async Task<bool> EnsureMessageBrokers(string root)
 
 static async Task<bool> EnsureMinio(string root)
 {
-    switch (await CheckDocker())
-    {
-        case DockerState.NotInstalled:
-            Console.WriteLine("Docker is not installed. Install Docker Desktop and run the demo again.");
-            Console.WriteLine("https://docs.docker.com/get-docker/");
-            return false;
-        case DockerState.NotRunning:
-            Console.WriteLine("Docker is installed, but it is not running. Start Docker Desktop and run the demo again.");
-            return false;
-    }
+    if (!await EnsureDocker())
+        return false;
 
     var composeFile = Path.Combine(root, "Gallery", "Chd.Gallery.Api", "docker-compose.yml");
     var composeDirectory = Path.GetDirectoryName(composeFile)!;
@@ -396,24 +377,130 @@ static async Task<bool> EnsureMinio(string root)
     return true;
 }
 
+static async Task<bool> EnsureDocker()
+{
+    try
+    {
+        var state = await CheckDocker();
+        if (state == DockerState.Ready)
+            return true;
+
+        if (state == DockerState.NotInstalled)
+        {
+            if (!await TryInstallDockerDesktop())
+            {
+                Console.WriteLine("Docker Desktop is not installed. Install Docker Desktop and run the demo again.");
+                Console.WriteLine("https://docs.docker.com/get-docker/");
+                return false;
+            }
+        }
+
+        if (await CheckDocker() == DockerState.Ready)
+            return true;
+
+        Console.WriteLine("Docker Desktop is closed. Opening it...");
+        if (!StartDockerDesktop())
+        {
+            Console.WriteLine("Docker Desktop could not be opened. Start Docker Desktop and run the demo again.");
+            return false;
+        }
+
+        Console.WriteLine("Waiting for Docker Desktop...");
+        var deadline = DateTime.UtcNow.AddMinutes(3);
+        while (DateTime.UtcNow < deadline)
+        {
+            if (await CheckDocker() == DockerState.Ready)
+                return true;
+            await Task.Delay(TimeSpan.FromSeconds(3));
+        }
+
+        Console.WriteLine("Docker Desktop did not become ready. Open it, wait until it is running, and run the demo again.");
+        return false;
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine("Docker could not be started.");
+        Console.WriteLine(ex.Message);
+        return false;
+    }
+}
+
+static async Task<bool> TryInstallDockerDesktop()
+{
+    Console.WriteLine("Docker Desktop is not installed. Installing it...");
+    try
+    {
+        var (code, output) = await RunProcess(
+            "powershell",
+            "-NoProfile -Command \"Start-Process winget -Verb RunAs -Wait -ArgumentList 'install -e --id Docker.DockerDesktop --accept-package-agreements --accept-source-agreements'\"",
+            Environment.CurrentDirectory,
+            TimeSpan.FromMinutes(20));
+        if (code != 0)
+            Console.WriteLine(output);
+        return FindDockerDesktop() != null;
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex.Message);
+        return false;
+    }
+}
+
+static bool StartDockerDesktop()
+{
+    var exe = FindDockerDesktop();
+    if (exe == null)
+        return false;
+
+    Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true });
+    return true;
+}
+
+static string? FindDockerDesktop()
+{
+    var candidates = new[]
+    {
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Docker", "Docker", "Docker Desktop.exe"),
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Docker", "Docker", "Docker Desktop.exe"),
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Docker", "Docker Desktop.exe"),
+    };
+    return candidates.FirstOrDefault(File.Exists);
+}
+
 static async Task<DockerState> CheckDocker()
 {
     try
     {
-        var (code, output) = await RunProcess("docker", "info", Environment.CurrentDirectory, TimeSpan.FromSeconds(20));
+        var (code, _) = await RunProcess("docker", "info", Environment.CurrentDirectory, TimeSpan.FromSeconds(20));
         if (code == 0)
             return DockerState.Ready;
 
-        if (output.Contains("not recognized", StringComparison.OrdinalIgnoreCase) ||
-            output.Contains("No such file", StringComparison.OrdinalIgnoreCase))
-            return DockerState.NotInstalled;
-
-        return DockerState.NotRunning;
+        return FindDockerDesktop() == null ? DockerState.NotInstalled : DockerState.NotRunning;
     }
-    catch (System.ComponentModel.Win32Exception)
+    catch (Exception)
     {
-        return DockerState.NotInstalled;
+        return FindDockerDesktop() == null ? DockerState.NotInstalled : DockerState.NotRunning;
     }
+}
+
+static async Task<bool> WaitForPort(int port, TimeSpan timeout)
+{
+    var deadline = DateTime.UtcNow + timeout;
+    while (DateTime.UtcNow < deadline)
+    {
+        try
+        {
+            using var client = new System.Net.Sockets.TcpClient();
+            await client.ConnectAsync("127.0.0.1", port);
+            return true;
+        }
+        catch
+        {
+            await Task.Delay(TimeSpan.FromSeconds(2));
+        }
+    }
+
+    return false;
 }
 
 static async Task<(int ExitCode, string Output)> RunProcess(
@@ -436,7 +523,15 @@ static async Task<(int ExitCode, string Output)> RunProcess(
         }
     };
 
-    process.Start();
+    try
+    {
+        process.Start();
+    }
+    catch (Exception ex)
+    {
+        return (-1, ex.Message);
+    }
+
     var stdout = process.StandardOutput.ReadToEndAsync();
     var stderr = process.StandardError.ReadToEndAsync();
     using var timeoutCts = new CancellationTokenSource(timeout);

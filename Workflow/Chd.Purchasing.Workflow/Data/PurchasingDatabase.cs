@@ -31,7 +31,7 @@ public static class PurchasingDatabase
 
         await using var schema = new NpgsqlConnection(target.ConnectionString);
         await schema.OpenAsync(cancellationToken);
-        await using var command = new NpgsqlCommand("CREATE SCHEMA IF NOT EXISTS \"Workflow\"", schema);
+        await using var command = new NpgsqlCommand("CREATE SCHEMA IF NOT EXISTS work_flow", schema);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
@@ -42,9 +42,9 @@ public static class PurchasingDatabase
             BEGIN
               IF EXISTS (
                   SELECT 1 FROM information_schema.tables
-                  WHERE table_schema = 'Workflow' AND table_name = 'workflow_instances')
+                  WHERE table_schema = 'work_flow' AND table_name = 'workflow_instances')
               THEN
-                ALTER TABLE "Workflow".workflow_instances
+                ALTER TABLE work_flow.workflow_instances
                   ADD COLUMN IF NOT EXISTS definition_snapshot_json TEXT NULL;
               END IF;
 
@@ -78,13 +78,18 @@ public static class PurchasingDatabase
             if (process == null)
                 return "Docker is not installed. Install Docker Desktop, start it, and run the demo again: https://docs.docker.com/get-docker/";
 
+            var stdout = process.StandardOutput.ReadToEndAsync();
+            var stderr = process.StandardError.ReadToEndAsync();
             if (!process.WaitForExit(20000))
-                return "Docker is installed, but the Docker engine is not running. Start Docker Desktop and run the demo again.";
+            {
+                try { process.Kill(entireProcessTree: true); } catch { /* already exited */ }
+                return "Docker Desktop is closed. Open Docker Desktop and run the demo again.";
+            }
 
+            var error = stdout.GetAwaiter().GetResult() + stderr.GetAwaiter().GetResult();
             if (process.ExitCode == 0)
                 return $"PostgreSQL is not reachable at {host}:{port}. Start Docker Desktop and run the demo again.";
 
-            var error = process.StandardError.ReadToEnd();
             if (error.Contains("not recognized", StringComparison.OrdinalIgnoreCase))
                 return "Docker is not installed. Install Docker Desktop, start it, and run the demo again: https://docs.docker.com/get-docker/";
 

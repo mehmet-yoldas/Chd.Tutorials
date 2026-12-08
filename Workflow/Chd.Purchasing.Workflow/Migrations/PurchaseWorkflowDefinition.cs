@@ -10,7 +10,7 @@ public sealed class PurchaseWorkflowDefinition : Migration
     {
         var json = ReadJson().Replace("'", "''");
         Execute.Sql($"""
-            INSERT INTO "Workflow".workflow_definitions
+            INSERT INTO work_flow.workflow_definitions
                 (id, name, description, version, is_active, root_node_json, created_at, created_by)
             SELECT
                 'purchase-approval',
@@ -22,14 +22,14 @@ public sealed class PurchaseWorkflowDefinition : Migration
                 NOW(),
                 'GeneralManager'
             WHERE NOT EXISTS (
-                SELECT 1 FROM "Workflow".workflow_definitions WHERE id = 'purchase-approval'
+                SELECT 1 FROM work_flow.workflow_definitions WHERE id = 'purchase-approval'
             );
             """);
     }
 
     public override void Down()
     {
-        Execute.Sql("""DELETE FROM "Workflow".workflow_definitions WHERE id = 'purchase-approval';""");
+        Execute.Sql("""DELETE FROM work_flow.workflow_definitions WHERE id = 'purchase-approval';""");
     }
 
     private static string ReadJson()
