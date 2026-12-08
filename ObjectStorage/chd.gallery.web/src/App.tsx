@@ -31,14 +31,14 @@ export default function App() {
     try {
       const response = await fetch('/api/media', { cache: 'no-store' })
       if (!response.ok) {
-        setMessage('The gallery could not be loaded.')
+        setMessage('The object store could not be loaded.')
         return
       }
       const body = await response.json()
       setMessage('')
       setView(Array.isArray(body) ? { items: body, copies: [], disk: [] } : body)
     } catch {
-      setMessage('The gallery could not be loaded.')
+      setMessage('The object store could not be loaded.')
     }
   }
 
@@ -118,7 +118,7 @@ export default function App() {
     <main>
       <header>
         <div>
-          <h1>Gallery</h1>
+          <h1>Object storage</h1>
           <p>
             Chd.Min.IO on MinIO. Console <a href="http://localhost:9011">localhost:9011</a>,
             user minioadmin, password minioadmin, bucket gallery.

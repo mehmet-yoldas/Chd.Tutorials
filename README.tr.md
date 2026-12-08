@@ -55,7 +55,7 @@ Yazılacak daha az kod, incelenecek daha az kod ve hatanın saklanabileceği dah
 
 Depoyu tanımanın en kolay yolu `Chd.Demo.Launcher` ile bir örneği çalıştırmak:
 
-1. **Workflow After**, **Chd Auto UI**, **Media gallery**, **NoSQL notes** ve **MessageBrokers** için Docker Desktop'ı açın. **Workflow Before**, **WebSocket room**, **Book search** ve **Climate sensor** Docker gerektirmez.
+1. **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes** ve **MessageBrokers** için Docker Desktop'ı açın. **Workflow Before**, **WebSocket room**, **Book search** ve **Climate sensor** Docker gerektirmez.
 2. Visual Studio'da `Chd.Demo.Launcher` projesini başlangıç projesi seçin.
 3. F5'e basıp menüden bir demo açın.
 4. Önce ekranı kullanarak işi deneyin; sonra kararın verildiği API ve kaynak kodunu inceleyin.
@@ -69,7 +69,7 @@ Bu fark yalnızca ekrandaki düğmelerde değil: Before sürümünde onay rotas�
 
 Menüde **Chd Auto UI** POS demosu bulunur.
 
-**Media gallery** (menü 4, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO)) dosyaları S3 uyumlu MinIO'da saklar, görselleri yükleme stream'i üzerinde işler: biçim, boyut sınırı, ölçü ve okurken yeniden boyutlandırma. Ekran http://localhost:3349/ , API http://localhost:3348/ , MinIO konsolu http://localhost:9011/ (`minioadmin` / `minioadmin`, bucket `gallery`). [Galeri anlatımı](Gallery/Chd.Gallery.Api/README.tr.md).
+**Object storage** (menü 4, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO)) dosyaları S3 uyumlu MinIO'da saklar, görselleri yükleme stream'i üzerinde işler: biçim, boyut sınırı, ölçü ve okurken yeniden boyutlandırma. Ekran http://localhost:3349/ , API http://localhost:3348/ , MinIO konsolu http://localhost:9011/ (`minioadmin` / `minioadmin`, bucket `gallery`). [Anlatım](ObjectStorage/Chd.Gallery.Api/README.tr.md).
 
 **NoSQL notes** (menü 5, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client)) MongoDB'yi yapılandırmadan açar; controller `IMongoDatabase`'i dependency injection ile alır ve sürücünün tüm imkânlarını kullanır. Ekran http://localhost:3351/ , API http://localhost:3350/ , MongoDB 27018 portunda (`mongoadmin` / `mongoadmin`, veritabanı `notes`). [Not anlatımı](NoSql/Chd.Notes.Api/README.tr.md).
 
@@ -104,7 +104,7 @@ Visual Studio'da aşağıdaki projelerden birini başlangıç projesi seçip F5'
 | **Chd Auto UI** | http://localhost:4000 | API http://localhost:5218 adresinde; veri `chd_pos` veritabanında |
 | **Workflow Before** | http://localhost:3337 | API http://localhost:3336 adresinde; SQLite kullanır |
 | **Workflow After** | http://localhost:3339 | API http://localhost:3338 adresinde; `chd_purchasing_workflow` veritabanını kullanır |
-| **Media gallery** | http://localhost:3349 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). API http://localhost:3348 adresinde; resim ve video MinIO'da, port 9010. [Anlatım](Gallery/Chd.Gallery.Api/README.tr.md) |
+| **Object storage** | http://localhost:3349 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). API http://localhost:3348 adresinde; resim ve video MinIO'da, port 9010. [Anlatım](ObjectStorage/Chd.Gallery.Api/README.tr.md) |
 | **NoSQL notes** | http://localhost:3351 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). API http://localhost:3350 adresinde; belgeler MongoDB'de, port 27018. [Anlatım](NoSql/Chd.Notes.Api/README.tr.md) |
 | **MessageBrokers** | http://localhost:3353 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). API http://localhost:3352 adresinde; Kafka port 9094, RabbitMQ port 5673. [Anlatım](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
 | **WebSocket room** | http://localhost:3355 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). API http://localhost:3354 adresinde; soket ws://localhost:6502/room. [Anlatım](Socket/Chd.Room.Api/README.tr.md) |
@@ -130,7 +130,7 @@ docker run -d -p 6379:6379 redis:7-alpine
 | [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Şema ve veri değişikliklerini sürümlü, tekrarlanabilir C# adımlarıyla yönetir | POS PostgreSQL kurulumu |
 | [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Koda gömülü adım seçimini düzenlenebilir workflow tanımına taşır | İzin, destek ve satın alma |
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | C# modelindeki alan tanımlarından form ve tablo üretir; ekran tanımını iki yerde tutma ihtiyacını azaltır | POS yönetim ekranları |
-| [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | S3 uyumlu depolama ve yükleme stream'i üzerinde görsel işleme; tek satırlık kurulum, ek paket yok | [Media gallery](Gallery/Chd.Gallery.Api/README.tr.md) |
+| [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | S3 uyumlu depolama ve yükleme stream'i üzerinde görsel işleme; tek satırlık kurulum, ek paket yok | [Object storage](ObjectStorage/Chd.Gallery.Api/README.tr.md) |
 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | Yapılandırmadan gelen, doğru ömürle paylaşılan MongoDB bağlantısı; `IMongoDatabase` ihtiyaç duyulan yere enjekte edilir | [NoSQL notes](NoSql/Chd.Notes.Api/README.tr.md) |
 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | Tek çağrıyla JSON yayını ve uygulamayla birlikte çalışan arka plan tüketicileri | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
 | [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | RabbitMQ için tipli üretici ve tüketici; başarılı işte onay, hatada kuyruğa geri dönüş | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
@@ -388,7 +388,7 @@ React paketi [@mehmetyoldas/chd-auto-ui-react](https://www.npmjs.com/package/@me
 - **Temiz ve güvenli dosya adları.** Türkçe ve özel karakterler dönüştürülür, uzun adlar 80 karaktere kısaltılır, uzantı her zaman korunur. Her nesne URL'de sorunsuz kullanılan bir anahtar kazanır.
 - **Her S3 hedefi ve dosya sunucusu.** Kendi sunucunuzdaki MinIO, S3 uyumlu herhangi bir servis ya da aynı çağrılarla yerel klasör ve ağ paylaşımı. SSL ve sertifika doğrulaması yapılandırmadan yönetilir.
 
-Menü 4, http://localhost:3349/ adresindeki galeriyi açar. Telefondan bir fotoğrafı KB sınırıyla yükleyin, saklanan boyutu orijinaliyle karşılaştırın, ardından %50 ve 16:9 olarak açın. Her düğme ve arkasındaki çağrı [galeri anlatımında](./Gallery/Chd.Gallery.Api/README.tr.md) listelenir.
+Menü 4, http://localhost:3349/ adresindeki nesne deposunu açar. Telefondan bir fotoğrafı KB sınırıyla yükleyin, saklanan boyutu orijinaliyle karşılaştırın, ardından %50 ve 16:9 olarak açın. Her düğme ve arkasındaki çağrı [anlatımda](./ObjectStorage/Chd.Gallery.Api/README.tr.md) listelenir.
 
 ## Chd.Mongo.Client
 

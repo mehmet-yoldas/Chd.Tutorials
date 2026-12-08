@@ -45,14 +45,14 @@ var demos = new Demo[]
         Libraries: "Chd.Workflow, qp-workflow-react"),
     new(
         "4",
-        "Media gallery",
+        "Object storage",
         "Chd.Min.IO. Image pipeline, plain files, resize on read, versioned replace and delete, and a local folder.",
         "http://localhost:3349",
         [
-            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3348", Path.Combine(root, "Gallery", "Chd.Gallery.Api"), Spa: false),
-            new Step("npm", "run dev", Path.Combine(root, "Gallery", "chd.gallery.web"), Spa: false),
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3348", Path.Combine(root, "ObjectStorage", "Chd.Gallery.Api"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "ObjectStorage", "chd.gallery.web"), Spa: false),
         ],
-        Path.Combine(root, "Gallery", "chd.gallery.web"),
+        Path.Combine(root, "ObjectStorage", "chd.gallery.web"),
         "http://localhost:3348/api/media",
         "Chd.Gallery.Api",
         false,
@@ -359,7 +359,7 @@ static async Task<bool> EnsureMinio(string root)
     if (!await EnsureDocker())
         return false;
 
-    var composeFile = Path.Combine(root, "Gallery", "Chd.Gallery.Api", "docker-compose.yml");
+    var composeFile = Path.Combine(root, "ObjectStorage", "Chd.Gallery.Api", "docker-compose.yml");
     var composeDirectory = Path.GetDirectoryName(composeFile)!;
     Console.WriteLine("Starting MinIO...");
     var (code, output) = await RunProcess(

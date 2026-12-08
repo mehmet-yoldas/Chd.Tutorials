@@ -23,7 +23,7 @@ Less code to write, less code to review, and fewer places for a bug to hide: tha
 | Version database structure and seed data | C# migrations with explicit `Up` and `Down` methods | POS PostgreSQL schema and sample data |
 | Change approval processes without redeploying code | Stored workflow definitions with guards and actions | Purchase approval demo |
 | Produce consistent CRUD screens quickly | C# metadata consumed by an API and React UI | POS administration panel |
-| Store files and deliver images at the right size and weight | S3-compatible storage with stream-based image processing on upload and on read | Media gallery |
+| Store files and deliver images at the right size and weight | S3-compatible storage with stream-based image processing on upload and on read | Object storage |
 | Keep evolving data without migrations | A shared MongoDB connection with `IMongoDatabase` ready for dependency injection | NoSQL notes |
 | Respond quickly while follow-up work runs elsewhere | Kafka publishing with hosted consumers, and typed RabbitMQ queues | MessageBrokers |
 | Show changes on every screen the moment they happen | A configured WebSocket server with broadcast and server push | WebSocket room |
@@ -56,7 +56,7 @@ Less code to write, less code to review, and fewer places for a bug to hide: tha
 
 The easiest way to understand this repository is to run `Chd.Demo.Launcher`:
 
-1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Media gallery**, **NoSQL notes**, and **MessageBrokers**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room**, **Book search**, and **Climate sensor** do not require Docker.
+1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes**, and **MessageBrokers**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room**, **Book search**, and **Climate sensor** do not require Docker.
 2. In Visual Studio, set `Chd.Demo.Launcher` as the startup project.
 3. Press F5 and choose a demo from the menu.
 4. Try the user-facing flow first, then inspect the API and source code behind the decision.
@@ -70,7 +70,7 @@ The difference is not just visual: in Before, the approval route is maintained i
 
 The launcher menu includes **Chd Auto UI**, a working POS demo.
 
-**Media gallery** (menu 4, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO)) stores files on S3-compatible MinIO and processes images on the upload stream: format, size limit, dimensions, and resizing on read. Screen http://localhost:3349/, API http://localhost:3348/, MinIO console http://localhost:9011/ (`minioadmin` / `minioadmin`, bucket `gallery`). [Gallery walkthrough](Gallery/Chd.Gallery.Api/README.md).
+**Object storage** (menu 4, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO)) stores files on S3-compatible MinIO and processes images on the upload stream: format, size limit, dimensions, and resizing on read. Screen http://localhost:3349/, API http://localhost:3348/, MinIO console http://localhost:9011/ (`minioadmin` / `minioadmin`, bucket `gallery`). [Walkthrough](ObjectStorage/Chd.Gallery.Api/README.md).
 
 **NoSQL notes** (menu 5, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client)) opens MongoDB from configuration, and the controller receives `IMongoDatabase` through dependency injection and uses the full driver API. Screen http://localhost:3351/, API http://localhost:3350/, MongoDB on port 27018 (`mongoadmin` / `mongoadmin`, database `notes`). [Notes walkthrough](NoSql/Chd.Notes.Api/README.md).
 
@@ -105,7 +105,7 @@ Set either project as the startup project in Visual Studio, right-click it, choo
 | **Chd Auto UI** | http://localhost:4000 | API at http://localhost:5218; data in `chd_pos` |
 | **Workflow Before** | http://localhost:3337 | API at http://localhost:3336; standalone SQLite database |
 | **Workflow After** | http://localhost:3339 | API at http://localhost:3338; workflow data in `chd_purchasing_workflow` |
-| **Media gallery** | http://localhost:3349 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). API at http://localhost:3348; pictures and videos in MinIO on port 9010. [Walkthrough](Gallery/Chd.Gallery.Api/README.md) |
+| **Object storage** | http://localhost:3349 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). API at http://localhost:3348; pictures and videos in MinIO on port 9010. [Walkthrough](ObjectStorage/Chd.Gallery.Api/README.md) |
 | **NoSQL notes** | http://localhost:3351 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). API at http://localhost:3350; documents in MongoDB on port 27018. [Walkthrough](NoSql/Chd.Notes.Api/README.md) |
 | **MessageBrokers** | http://localhost:3353 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). API at http://localhost:3352; Kafka on port 9094 and RabbitMQ on port 5673. [Walkthrough](MessageBrokers/Chd.Dispatch.Api/README.md) |
 | **WebSocket room** | http://localhost:3355 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). API at http://localhost:3354; socket at ws://localhost:6502/room. [Walkthrough](Socket/Chd.Room.Api/README.md) |
@@ -131,7 +131,7 @@ docker run -d -p 6379:6379 redis:7-alpine
 | [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Version database schemas and seed data in C# | POS PostgreSQL setup |
 | [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Replace hard-coded approval branches with a stored, editable definition | Leave, support, and purchase processes |
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | Generate consistent forms and grids from one metadata model | POS and CRUD administration screens |
-| [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | S3-compatible storage with built-in image processing on the upload stream; one-line setup, no extra packages | [Media gallery](Gallery/Chd.Gallery.Api/README.md) |
+| [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | S3-compatible storage with built-in image processing on the upload stream; one-line setup, no extra packages | [Object storage](ObjectStorage/Chd.Gallery.Api/README.md) |
 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | A shared, correctly scoped MongoDB connection from configuration, with `IMongoDatabase` injected where you need it | [NoSQL notes](NoSql/Chd.Notes.Api/README.md) |
 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | JSON publishing in one call and consumers that run as hosted services | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.md) |
 | [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | Typed RabbitMQ producers and consumers with acknowledgement and requeue on failure | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.md) |
@@ -397,7 +397,7 @@ For the full POS sample, see the [English guide](./AutoUI/Chd.Pos.Api/README.md)
 - **Clean, safe file names.** Turkish and special characters are normalized, long names are trimmed to 80 characters, and the extension is always kept, so every object has a URL-friendly key.
 - **Any S3 target, plus a file server.** Self-hosted MinIO, any S3-compatible service, or a local folder and network share through the same calls. SSL and certificate validation are set in configuration.
 
-Menu 4 opens the gallery at http://localhost:3349/. Upload a phone photo with a kilobyte limit, compare the stored size with the original, then open it at 50% and at 16:9. Each button and the call behind it are listed in the [gallery walkthrough](./Gallery/Chd.Gallery.Api/README.md).
+Menu 4 opens object storage at http://localhost:3349/. Upload a phone photo with a kilobyte limit, compare the stored size with the original, then open it at 50% and at 16:9. Each button and the call behind it are listed in the [walkthrough](./ObjectStorage/Chd.Gallery.Api/README.md).
 
 ## Chd.Mongo.Client
 

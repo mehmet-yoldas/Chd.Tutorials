@@ -1,6 +1,6 @@
-# Galeri
+# Nesne deposu
 
-Bu demo, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) kütüphanesini S3 uyumlu MinIO üzerinde eksiksiz bir medya katmanı olarak gösterir. Görsel, yükleme stream'i üzerinde istenen biçime, boyut sınırına ve ölçüye getirilir; tek bir orijinalden her boyutta ve oranda sunulur. Değiştirilen dosyanın önceki sürümü saklanır, silinen dosya geri alınabilir, aynı çağrılar gerektiğinde dosya sunucusuna yazar. Galeri ekranı giriş gerektirmez; MinIO konsolu gerektirir.
+Bu demo, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) kütüphanesini S3 uyumlu MinIO üzerinde nesne deposu olarak gösterir. Görsel, yükleme stream'i üzerinde istenen biçime, boyut sınırına ve ölçüye getirilir; tek bir orijinalden her boyutta ve oranda sunulur. Değiştirilen dosyanın önceki sürümü saklanır, silinen dosya geri alınabilir, aynı çağrılar gerektiğinde dosya sunucusuna yazar. Ekran giriş gerektirmez; MinIO konsolu gerektirir.
 
 [English](README.md)
 
@@ -10,7 +10,7 @@ Docker Desktop açıkken `Chd.Demo.Launcher` çalıştırın ve **4** seçin.
 
 | Ne | Adres |
 |---|---|
-| Galeri | http://localhost:3349 |
+| Nesne deposu | http://localhost:3349 |
 | API | http://localhost:3348 |
 | MinIO API | http://localhost:9010 |
 | MinIO konsolu | http://localhost:9011 |
@@ -47,14 +47,14 @@ MinIO'daki resmin boyut düğmeleri `ImageUtils.Get` çağırır:
 
 **Replace**, `FileUtils.Update` çağırır. Eski nesne `updated/` altında kalır. **Keep a copy**, `FileUtils.Delete` çağırır ve nesneyi `deleted/` altında bırakır. **Delete permanently**, `FileUtils.Remove` çağırır; kopya kalmaz. Previous copies bölümünde yalnız kalıcı silme vardır; bir kopyayı silmek yeni bir `deleted/` klasörü açmaz. Yerel dosyayı kaldırmak o dosyayı siler; kütüphanenin dosya sunucusu klasörü için silme metodu yoktur.
 
-Yerel klasör `Gallery/Chd.Gallery.Api/file-server`.
+Yerel klasör `ObjectStorage/Chd.Gallery.Api/file-server`.
 
 ## Elle çalıştırma
 
 ```bash
-docker compose -f Gallery/Chd.Gallery.Api/docker-compose.yml up -d
-dotnet run --project Gallery/Chd.Gallery.Api --urls http://localhost:3348
-npm run dev --prefix Gallery/chd.gallery.web
+docker compose -f ObjectStorage/Chd.Gallery.Api/docker-compose.yml up -d
+dotnet run --project ObjectStorage/Chd.Gallery.Api --urls http://localhost:3348
+npm run dev --prefix ObjectStorage/chd.gallery.web
 ```
 
 `appsettings.json`: `Host` `localhost:9010`, `AccessKey` ve `SecretKey` `minioadmin`, `BucketName` `gallery`.
