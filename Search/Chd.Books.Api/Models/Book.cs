@@ -1,4 +1,4 @@
-using Chd.Common.Searching;
+using Chd.Searching;
 
 namespace Chd.Books.Api.Models;
 

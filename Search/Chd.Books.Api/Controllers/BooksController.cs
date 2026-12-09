@@ -1,5 +1,5 @@
 using Chd.Books.Api.Services;
-using Chd.Common.Searching;
+using Chd.Searching;
 using Lucene.Net.QueryParsers.Classic;
 using Microsoft.AspNetCore.Mvc;
 

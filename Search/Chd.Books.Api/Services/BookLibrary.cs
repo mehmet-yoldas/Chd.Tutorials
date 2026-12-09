@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.Json;
 using Chd.Books.Api.Models;
-using Chd.Common.Searching;
+using Chd.Searching;
 
 namespace Chd.Books.Api.Services;
 
