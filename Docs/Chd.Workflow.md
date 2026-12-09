@@ -80,20 +80,106 @@ Purchase -> IT Security
 Condition: category = IT AND (amount >= 15000 OR isInternational)
 ```
 
+Changing 15,000 to 20,000 means changing the transition condition and saving the definition. There is no application code change for that threshold. A request that opened before the save keeps its original snapshot.
+
+### Creating a tree with Designer
+
+Use **Add** to create a new definition. The name is marked **Unsaved** until it is saved. In a new tree, a `submit` transition runs from Start to Review, `approve` runs from Review to Approve, and `reject` runs from Review to Reject.
+
+Move the pointer over a node to reveal its name. The purple handle below the node is the starting point for a transition. The available clicks are:
+
+| Click | Result |
+|---|---|
+| Single click | Select the node without changing its transitions. |
+| Double click | Rename the node. |
+| Right click | Open the node menu. |
+
+The node menu contains the following sections:
+
+- **TRANSITIONS:** outgoing actions, their target nodes, and their **Rule Condition** buttons.
+- **Choose node action:** the source used to populate values for the step form.
+- **ADD CHILD NODE:** add a child node and a transition to it.
+- **Roles / groups:** the roles allowed to act at this step.
+- **Form:** fields that can be filled at this step. These field names are available to rule conditions.
+- **Rename Node:** change the node name.
+- **Delete:** remove the node.
+
+To connect two existing nodes, drag from the source handle and drop the line on the target node.
+
 ![Node context menu with transitions, child nodes, roles, and form](./images/designer-node-menu.png)
 
-Hover over a transition line and click it to open the Rule builder.
+### Editing a transition rule
+
+Move the pointer over a transition line. Its action and rule appear when the line is under the pointer. Click the line to open **Rule builder**. The title identifies the transition, for example `Transition: approve`.
+
+For a new transition, the rule is empty and no field is selected. The builder provides:
+
+- **Select rule...:** optionally select a prepared rule handler.
+- **Select field...:** select a field from the node form.
+- **Operator:** use `==`, `!=`, `<`, `>`, `<=`, or `>=`.
+- **+ AND:** require another condition in the same group.
+- **+ OR:** allow another condition in the same group.
+- **+ ( OR ):** add a second group joined with OR.
+- **+ ( AND ):** add a second group joined with AND.
+- **Clear:** remove the rule.
+- **Done** or Escape: close the builder.
+- **Save:** write the complete definition to the database.
+
+The same transition can also be opened from the node menu: right-click the node and select **Rule Condition** for one of its outgoing transitions.
 
 ![Empty Rule builder opened from the approve transition](./images/designer-line-click.png)
 
-![Rule builder with the first condition group and AND lines](./images/designer-rule-builder.png)
+An empty condition matches every request. When an action has several outgoing transitions, the engine evaluates them in order and selects the first matching transition. Put fallback transitions without conditions at the bottom.
 
-A second condition group can add separate OR or AND branches to the same transition.
+Text values use quotes, such as `department == 'Sales'`. Numbers and boolean values do not, such as `amount < 15000` and `isUrgent == false`.
+
+### Reading and building rule groups
+
+For the purchase definition, click the `approve` transition from Department Manager to Approved. The builder contains two condition groups. The first group represents the Sales department rules.
+
+Each row contains a field, an operator, and a value. Use **+ AND** when every row in the group must be true. Use **+ OR** when at least one row in the group must be true.
+
+Start the first group with:
+
+```text
+department == 'Sales'
+amount < 15000
+isInternational == false
+isUrgent == false
+```
+
+Use **+ ( OR )** to add a second group, then add:
+
+```text
+department != 'Sales'
+amount < 10000
+isInternational == false
+isUrgent == false
+```
+
+The two groups are combined with OR, and the green preview shows the rule that will be saved:
+
+```text
+(department == 'Sales' AND amount < 15000 AND isInternational == false AND isUrgent == false)
+OR
+(department != 'Sales' AND amount < 10000 AND isInternational == false AND isUrgent == false)
+```
+
+One outgoing transition with both groups can therefore reach Approved from a small local Sales request or a small local request from another department.
+
+![Rule builder with the first condition group and AND lines](./images/designer-rule-builder.png)
 
 ![Second condition group with rule buttons and green preview](./images/designer-rule-groups.png)
 
-Changing 15,000 to 20,000 means changing the transition condition and saving the definition.
-There is no application code change for that threshold. A request that opened before the save keeps its original snapshot.
+The IT purchase rule uses the same builder. Open the `submit` transition from Purchase Request to IT Security. The first group contains `category == 'IT'`. Use **+ ( AND )** to add a second group, then combine `amount >= 15000` and `isInternational == true` with **+ OR**:
+
+```text
+(category == 'IT')
+AND
+(amount >= 15000 OR isInternational == true)
+```
+
+A condition such as `amount >= 50000` may remain a single line. Click outside the builder or press Escape to close it. Press **Save** to persist the complete definition.
 
 ## React UI components
 
