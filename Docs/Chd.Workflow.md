@@ -6,6 +6,8 @@ In a business application, a few `if` statements often decide who acts next. As 
 
 To see the difference, start `Chd.Demo.Launcher` and choose **4. Workflow After Implementing Demo**. The purchase application opens at `http://localhost:3339/`; its API is at `http://localhost:3338/`. Select **General Manager**, then open **Designer**.
 
+![Purchase approval flow in the Flow view](./images/designer-flow.png)
+
 Related documents:
 
 - [Turkish overview](./Chd.Workflow.tr.md)
@@ -20,6 +22,8 @@ Chd.Workflow stores two separate things:
 - **An instance:** a running request that keeps the definition snapshot from the moment it started.
 
 If a node or condition is edited and saved, existing requests continue with their original snapshot. New requests start with the updated definition.
+
+![A new tree created with Add](./images/designer-new-tree.png)
 
 ```text
 Submitted
@@ -76,7 +80,20 @@ Purchase -> IT Security
 Condition: category = IT AND (amount >= 15000 OR isInternational)
 ```
 
-Changing 15,000 to 20,000 means changing the transition condition and saving the definition. There is no application code change for that threshold. A request that opened before the save keeps its original snapshot.
+![Node context menu with transitions, child nodes, roles, and form](./images/designer-node-menu.png)
+
+Hover over a transition line and click it to open the Rule builder.
+
+![Empty Rule builder opened from the approve transition](./images/designer-line-click.png)
+
+![Rule builder with the first condition group and AND lines](./images/designer-rule-builder.png)
+
+A second condition group can add separate OR or AND branches to the same transition.
+
+![Second condition group with rule buttons and green preview](./images/designer-rule-groups.png)
+
+Changing 15,000 to 20,000 means changing the transition condition and saving the definition.
+There is no application code change for that threshold. A request that opened before the save keeps its original snapshot.
 
 ## React UI components
 
