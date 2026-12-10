@@ -9,7 +9,6 @@ body { margin: 0; }
 
 .shell { min-height: 100%; display: flex; flex-direction: column; }
 .shell.design { height: 100%; }
-.header-tools { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 
 header {
   display: flex;
@@ -27,7 +26,7 @@ header p { margin: 6px 0 0; color: #d7c7a3; }
 .role { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #d7c7a3; }
 .role select { color: #1c2430; }
 
-nav { display: flex; gap: 8px; }
+nav { display: flex; gap: 8px; padding: 16px 28px 0; }
 nav a, .actions a {
   border: 1px solid #d7c7a3;
   background: #fff;
@@ -71,3 +70,18 @@ th { background: #f7f4ec; }
 [data-chd-wf-context-menu] select, [data-chd-wf-context-menu] option { color: #e2e8f0; background-color: #1a1a2a; color-scheme: dark; }
 .history li { background: white; padding: 10px 12px; border-radius: 8px; }
 .message { min-height: 1.2em; color: #8a3b3b; }
+
+.library-inbox { margin-top: 28px; padding-top: 20px; border-top: 1px solid #eee4d2; }
+.library-inbox h3 { margin: 0 0 8px; font-size: 16px; }
+.library-inbox p { margin: 0 0 12px; color: #5c5346; }
+.library-inbox details { margin-top: 12px; }
+.library-inbox summary { cursor: pointer; font-weight: 650; }
+.library-inbox pre {
+  margin: 8px 0 0;
+  padding: 12px;
+  overflow: auto;
+  background: #0c1e36;
+  color: #f7f4ec;
+  border-radius: 8px;
+  font-size: 13px;
+}
