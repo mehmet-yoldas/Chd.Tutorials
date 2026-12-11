@@ -43,7 +43,7 @@
                 "1": {
                   "text": "Lütfen bekleyin. CHD ile AutoMapper aynı sipariş satırlarını kopyalıyor.",
                   "index": 1,
-                  "color": "#5794F2"
+                  "color": "#E02F44"
                 }
               }
             }
@@ -52,7 +52,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "transparent",
+                "color": "#E02F44",
                 "value": null
               }
             ]
@@ -84,7 +84,7 @@
       },
       "targets": [
         {
-          "expr": "1 - (sum(chd_mapping_items_total) > bool 0)",
+          "expr": "1 - ((sum(rate(chd_mapping_items_total{status=\"success\"}[30s])) or vector(0)) > bool 0)",
           "refId": "A",
           "instant": true
         }
