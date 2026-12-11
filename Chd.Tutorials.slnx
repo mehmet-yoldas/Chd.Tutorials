@@ -23,8 +23,8 @@
     </Project>
   </Folder>
   <Folder Name="/ChdMinIODemo/">
-    <Project Path="Gallery/Chd.Gallery.Api/Chd.Gallery.Api.csproj" />
-    <Project Path="Gallery/chd.gallery.web/chd.gallery.web.esproj">
+    <Project Path="ObjectStorage/Chd.Gallery.Api/Chd.Gallery.Api.csproj" />
+    <Project Path="ObjectStorage/chd.gallery.web/chd.gallery.web.esproj">
       <Build />
       <Deploy />
     </Project>
