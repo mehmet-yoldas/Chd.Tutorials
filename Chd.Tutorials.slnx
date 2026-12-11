@@ -29,6 +29,13 @@
       <Deploy />
     </Project>
   </Folder>
+  <Folder Name="/ChdSecurityDemo/SampleApp/">
+    <Project Path="Security/Chd.Office.Api/Chd.Office.Api.csproj" />
+    <Project Path="Security/chd.office.web/chd.office.web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
   <Folder Name="/ChdWebSocketDemo/">
     <Project Path="Socket/Chd.Room.Api/Chd.Room.Api.csproj" />
     <Project Path="Socket/chd.room.web/chd.room.web.esproj">
@@ -86,11 +93,6 @@
   <Folder Name="/ChdSecurityDemo/">
     <Project Path="Security/Chd.Identity.Api/Chd.Identity.Api.csproj" />
     <Project Path="Security/chd.identity.web/chd.identity.web.esproj">
-      <Build />
-      <Deploy />
-    </Project>
-    <Project Path="Security/Chd.Office.Api/Chd.Office.Api.csproj" />
-    <Project Path="Security/chd.office.web/chd.office.web.esproj">
       <Build />
       <Deploy />
     </Project>
