@@ -147,7 +147,7 @@ Each iteration maps the same 1,000 `OrderDto` objects to `OrderEntity`, first wi
 2. In Visual Studio, right-click `Chd.LoadTests` and select **Set as Startup Project**.
 3. Select the **Release** configuration in the toolbar and press F5.
 4. Select **6** from the console menu. The scenario runs for 20 seconds at each concurrency level: 1, 2, and 4 copies.
-5. Open the [Grafana Mapping dashboard](http://localhost:3000/d/chd-mapping) and view **p95 slowdown (AutoMapper / CHD)**. NBomber writes its reports to the repository-root `reports` folder.
+5. Open the [Grafana Mapping dashboard](http://localhost:3000/d/chd-mapping) (`admin` / `admin`) and view **p95 slowdown (AutoMapper / CHD)**. NBomber writes its reports to the repository-root `reports` folder.
 
 Without Docker, the test's metrics and Grafana dashboard are unavailable. The next section explains what the panel's p95 ratio measures and its limitations.
 

@@ -1,3 +1,5 @@
+name: chd
+
 services:
   minio:
     image: pgsty/silo:RELEASE.2026-09-16T00-00-00Z
@@ -14,3 +16,8 @@ services:
 
 volumes:
   gallery-minio:
+    name: chd_gallery-minio
+
+networks:
+  default:
+    name: chd

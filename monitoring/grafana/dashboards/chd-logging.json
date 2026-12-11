@@ -1,179 +1,344 @@
 {
   "uid": "chd-logging",
   "title": "Logging — CHD vs Castle",
-  "tags": ["chd", "logging"],
+  "tags": [
+    "chd",
+    "logging"
+  ],
   "timezone": "browser",
   "schemaVersion": 39,
   "refresh": "5s",
-  "time": { "from": "now-15m", "to": "now" },
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
   "panels": [
     {
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "type": "stat",
       "id": 800,
       "title": "",
       "transparent": true,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
       "fieldConfig": {
         "defaults": {
-          "noValue": "Please wait",
+          "noValue": "Lütfen bekleyin. CHD ile Castle aynı metodu logluyor.",
           "mappings": [
             {
               "type": "value",
               "options": {
-                "0": { "text": " ", "index": 0, "color": "transparent" },
-                "1": { "text": "Please wait", "index": 1, "color": "#5794F2" }
+                "0": {
+                  "text": " ",
+                  "index": 0,
+                  "color": "transparent"
+                },
+                "1": {
+                  "text": "Lütfen bekleyin. CHD ile Castle aynı metodu logluyor.",
+                  "index": 1,
+                  "color": "#5794F2"
+                }
               }
             }
           ],
-          "thresholds": { "mode": "absolute", "steps": [{ "color": "transparent", "value": null }] },
-          "color": { "mode": "fixed", "fixedColor": "text" }
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
         },
         "overrides": []
       },
       "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
         "orientation": "auto",
         "textMode": "value",
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
         "wideLayout": true,
-        "text": { "valueSize": 14 }
-      },
-      "targets": [
-        { "expr": "absent(chd_logging_calls_total) or vector(0)", "refId": "A", "instant": true }
-      ]
-    },
-    {
-      "datasource": "Prometheus",
-      "type": "timeseries",
-      "id": 1,
-      "title": "Logged calls per second",
-      "gridPos": { "h": 8, "w": 16, "x": 0, "y": 1 },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ops",
-          "color": { "mode": "palette-classic" },
-          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "never", "spanNulls": true }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "lastNotNull"] },
-        "tooltip": { "mode": "multi" }
+        "text": {
+          "valueSize": 18
+        }
       },
       "targets": [
         {
-          "expr": "sum by (library, event) (rate(chd_logging_calls_total{status=\"success\"}[2m]))",
-          "legendFormat": "{{event}} {{library}}",
-          "refId": "A"
+          "expr": "1 - (sum(chd_logging_calls_total) > bool 0)",
+          "refId": "A",
+          "instant": true
         }
       ]
     },
     {
-      "datasource": "Prometheus",
+      "type": "text",
+      "id": 901,
+      "title": "Nasıl okunur",
+      "gridPos": {
+        "h": 19,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Castle bütün karmaşık enjeksiyonları yapar. Buna rağmen CHD’den bir tık yavaştır. CHD plug and play kurulur, enjeksiyon gerekmez. Metoda [Logged] yazmak ve kurulumda UseLogger çağırmak yeter.\n\nAynı iki metot iki kütüphaneyle loglanır. Biri iki sayıyı toplar, biri hata fırlatır. İki kütüphane de aynı alanları ayrı dosyaya yazar. Test 1 dakikadır: 20 saniye tek iş, 20 saniye iki iş, 20 saniye dört iş.\n\nchd: metodun üstündeki [Logged] işareti. castle: metodu dışarıdan saran Castle interceptor.\nentry: metot başlarken yazılan log. exception: metot hata verince yazılan log.\n\n**Logged calls per second.** Bir saniyede kaç log yazıldı. Dört çizgi vardır: entry chd, entry castle, exception chd, exception castle. Yüksek olan o işi daha çabuk bitirir. Çizgi son 30 saniyeye bakar; test 1 dakika olduğu için başta geç görünür.\n\n**p95 ratio (Castle / CHD).** Yavaş çağrıda Castle, CHD’ye göre kaç kat uzun. entry giriş logu, exception hata logu. 1 aynı hız. 1,5 görürsen Castle o çağrıda yaklaşık yüzde 50 uzun sürmüş.\n\n**Call latency p50 / p95 / p99.** Tek çağrının süresi, saniye. Alçak olan daha hızlıdır. p50 sıradan çağrı, p95 yavaş çağrı, p99 en yavaş çağrılar. Çizgi adı “p95 entry chd” biçimindedir: önce süre tipi, sonra entry veya exception, sonra kütüphane.\n\n**Batch p95 (100 calls).** 100 çağrının yavaş denemede toplam kaç saniye sürdüğü. Küçük sayı daha hızlıdır."
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 1,
+      "title": "Logged calls per second",
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (library, event) (rate(chd_logging_calls_total{status=\"success\"}[30s]))",
+          "legendFormat": "{{event}} {{library}}",
+          "refId": "A"
+        }
+      ],
+      "description": "Bir saniyede kaç log yazıldı. Yüksek çizgi daha hızlıdır."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "type": "stat",
       "id": 2,
       "title": "p95 ratio (Castle / CHD)",
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 1 },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 2
+      },
       "fieldConfig": {
         "defaults": {
           "unit": "short",
           "decimals": 2,
-          "color": { "mode": "thresholds" },
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 2 },
-              { "color": "red", "value": 5 }
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
             ]
           }
         },
         "overrides": []
       },
       "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
         "colorMode": "value",
         "graphMode": "none",
         "textMode": "auto"
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_logging_call_duration_seconds_bucket{library=\"castle\",event=\"entry\"}[2m]))) / histogram_quantile(0.95, sum by (le) (rate(chd_logging_call_duration_seconds_bucket{library=\"chd\",event=\"entry\"}[2m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_logging_call_duration_seconds_bucket{library=\"castle\",event=\"entry\"}[30s]))) / histogram_quantile(0.95, sum by (le) (rate(chd_logging_call_duration_seconds_bucket{library=\"chd\",event=\"entry\"}[30s])))",
           "legendFormat": "entry",
           "refId": "A"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_logging_call_duration_seconds_bucket{library=\"castle\",event=\"exception\"}[2m]))) / histogram_quantile(0.95, sum by (le) (rate(chd_logging_call_duration_seconds_bucket{library=\"chd\",event=\"exception\"}[2m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_logging_call_duration_seconds_bucket{library=\"castle\",event=\"exception\"}[30s]))) / histogram_quantile(0.95, sum by (le) (rate(chd_logging_call_duration_seconds_bucket{library=\"chd\",event=\"exception\"}[30s])))",
           "legendFormat": "exception",
           "refId": "B"
         }
-      ]
+      ],
+      "description": "Yavaş çağrıda Castle kaç kat uzun sürmüş. 1 aynı hız, 1,5 yaklaşık yüzde 50 uzun."
     },
     {
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "type": "timeseries",
       "id": 3,
       "title": "Call latency p50 / p95 / p99",
-      "gridPos": { "h": 9, "w": 16, "x": 0, "y": 9 },
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 10
+      },
       "fieldConfig": {
         "defaults": {
           "unit": "s",
-          "color": { "mode": "palette-classic" },
-          "custom": { "drawStyle": "line", "fillOpacity": 8, "lineWidth": 1, "showPoints": "never", "spanNulls": true }
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": true
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "lastNotNull"] },
-        "tooltip": { "mode": "multi" }
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.50, sum by (le, library, event) (rate(chd_logging_call_duration_seconds_bucket[2m])))",
+          "expr": "histogram_quantile(0.50, sum by (le, library, event) (rate(chd_logging_call_duration_seconds_bucket[30s])))",
           "legendFormat": "p50 {{event}} {{library}}",
           "refId": "A"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le, library, event) (rate(chd_logging_call_duration_seconds_bucket[2m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, library, event) (rate(chd_logging_call_duration_seconds_bucket[30s])))",
           "legendFormat": "p95 {{event}} {{library}}",
           "refId": "B"
         },
         {
-          "expr": "histogram_quantile(0.99, sum by (le, library, event) (rate(chd_logging_call_duration_seconds_bucket[2m])))",
+          "expr": "histogram_quantile(0.99, sum by (le, library, event) (rate(chd_logging_call_duration_seconds_bucket[30s])))",
           "legendFormat": "p99 {{event}} {{library}}",
           "refId": "C"
         }
-      ]
+      ],
+      "description": "Tek çağrının süresi, saniye. Alçak çizgi daha hızlıdır."
     },
     {
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "type": "timeseries",
       "id": 4,
       "title": "Batch p95 (100 calls)",
-      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 9 },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 10
+      },
       "fieldConfig": {
         "defaults": {
           "unit": "s",
-          "color": { "mode": "palette-classic" },
-          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "never", "spanNulls": true }
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": { "displayMode": "list", "placement": "bottom", "calcs": ["mean"] },
-        "tooltip": { "mode": "multi" }
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le, library, event) (rate(chd_logging_batch_duration_seconds_bucket[2m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, library, event) (rate(chd_logging_batch_duration_seconds_bucket[30s])))",
           "legendFormat": "{{event}} {{library}}",
           "refId": "A"
         }
-      ]
+      ],
+      "description": "100 çağrının yavaş denemede toplam süresi, saniye. Küçük sayı daha hızlıdır."
     }
   ],
-  "templating": { "list": [] }
+  "templating": {
+    "list": []
+  }
 }

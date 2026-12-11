@@ -1,3 +1,5 @@
+name: chd
+
 services:
   mongo:
     image: mongo:7
@@ -12,3 +14,8 @@ services:
 
 volumes:
   notes-mongo:
+    name: chd_notes-mongo
+
+networks:
+  default:
+    name: chd

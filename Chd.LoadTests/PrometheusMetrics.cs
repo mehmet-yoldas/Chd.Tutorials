@@ -11,6 +11,22 @@ public static class PrometheusMetrics
         new CounterConfiguration { LabelNames = new[] { "status", "contention" } }
     );
 
+    public static void PublishCoordinationSeries()
+    {
+        LockOperations.WithLabels("started", "own-key").Publish();
+        LockOperations.WithLabels("started", "shared-key").Publish();
+        LockOperations.WithLabels("success", "own-key").Publish();
+        LockOperations.WithLabels("success", "shared-key").Publish();
+        LockOperations.WithLabels("failed", "own-key").Publish();
+        LockOperations.WithLabels("failed", "shared-key").Publish();
+        IdempotencyOperations.WithLabels("started").Publish();
+        IdempotencyOperations.WithLabels("success").Publish();
+        IdempotencyOperations.WithLabels("failed").Publish();
+        SagaOperations.WithLabels("started").Publish();
+        SagaOperations.WithLabels("success").Publish();
+        SagaOperations.WithLabels("failed").Publish();
+    }
+
     public static readonly Counter IdempotencyOperations = Metrics.CreateCounter(
         "chd_idempotency_operations_total",
         "Total number of idempotency operations",

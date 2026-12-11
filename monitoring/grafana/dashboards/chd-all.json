@@ -1,426 +1,431 @@
 {
-    "uid":  "chd-all",
-    "title":  "All tests",
-    "tags":  [
-                 "chd",
-                 "coordination"
-             ],
-    "timezone":  "browser",
-    "schemaVersion":  39,
-    "refresh":  "5s",
-    "time":  {
-                 "from":  "now-15m",
-                 "to":  "now"
-             },
-    "panels":  [
-                   {
-                       "datasource":  "Prometheus",
-                       "type":  "stat",
-                       "id":  800,
-                       "title":  "",
-                       "transparent":  true,
-                       "gridPos":  {
-                                       "h":  1,
-                                       "w":  24,
-                                       "x":  0,
-                                       "y":  0
-                                   },
-                       "fieldConfig":  {
-                                           "defaults":  {
-                                                            "noValue":  "Please wait",
-                                                            "mappings":  [
-                                                                             {
-                                                                                 "type":  "value",
-                                                                                 "options":  {
-                                                                                                 "0":  {
-                                                                                                           "text":  " ",
-                                                                                                           "index":  0,
-                                                                                                           "color":  "transparent"
-                                                                                                       },
-                                                                                                 "1":  {
-                                                                                                           "text":  "Please wait",
-                                                                                                           "index":  1,
-                                                                                                           "color":  "#5794F2"
-                                                                                                       }
-                                                                                             }
-                                                                             }
-                                                                         ],
-                                                            "thresholds":  {
-                                                                               "mode":  "absolute",
-                                                                               "steps":  [
-                                                                                             {
-                                                                                                 "color":  "transparent",
-                                                                                                 "value":  null
-                                                                                             }
-                                                                                         ]
-                                                                           },
-                                                            "color":  {
-                                                                          "mode":  "fixed",
-                                                                          "fixedColor":  "text"
-                                                                      }
-                                                        },
-                                           "overrides":  [
-
-                                                         ]
-                                       },
-                       "options":  {
-                                       "reduceOptions":  {
-                                                             "calcs":  [
-                                                                           "lastNotNull"
-                                                                       ],
-                                                             "fields":  "",
-                                                             "values":  false
-                                                         },
-                                       "orientation":  "auto",
-                                       "textMode":  "value",
-                                       "colorMode":  "value",
-                                       "graphMode":  "none",
-                                       "justifyMode":  "center",
-                                       "wideLayout":  true,
-                                       "text":  {
-                                                    "valueSize":  14
-                                                }
-                                   },
-                       "targets":  [
-                                       {
-                                           "expr":  "(absent(chd_lock_operations_total) and absent(chd_idempotency_operations_total) and absent(chd_saga_operations_total)) or vector(0)",
-                                           "refId":  "A",
-                                           "instant":  true
-                                       }
-                                   ]
-                   },
-                   {
-                       "type":  "row",
-                       "id":  10,
-                       "title":  "Distributed lock — Chd.Coordination",
-                       "collapsed":  false,
-                       "gridPos":  {
-                                       "h":  1,
-                                       "w":  24,
-                                       "x":  0,
-                                       "y":  1
-                                   },
-                       "panels":  [
-
-                                  ]
-                   },
-                   {
-                       "datasource":  "Prometheus",
-                       "type":  "timeseries",
-                       "id":  11,
-                       "title":  "Lock operations per second",
-                       "gridPos":  {
-                                       "h":  8,
-                                       "w":  16,
-                                       "x":  0,
-                                       "y":  2
-                                   },
-                       "fieldConfig":  {
-                                           "defaults":  {
-                                                            "unit":  "ops",
-                                                            "color":  {
-                                                                          "mode":  "palette-classic"
-                                                                      },
-                                                            "custom":  {
-                                                                           "drawStyle":  "line",
-                                                                           "fillOpacity":  10,
-                                                                           "lineWidth":  2,
-                                                                           "showPoints":  "never",
-                                                                           "spanNulls":  true
-                                                                       }
-                                                        },
-                                           "overrides":  [
-
-                                                         ]
-                                       },
-                       "options":  {
-                                       "legend":  {
-                                                      "displayMode":  "table",
-                                                      "placement":  "bottom",
-                                                      "calcs":  [
-                                                                    "mean",
-                                                                    "lastNotNull"
-                                                                ]
-                                                  },
-                                       "tooltip":  {
-                                                       "mode":  "multi"
-                                                   }
-                                   },
-                       "targets":  [
-                                       {
-                                           "expr":  "sum(rate(chd_lock_operations_total{status=\"success\",contention=\"own-key\"}[2m]))",
-                                           "legendFormat":  "Own key",
-                                           "refId":  "A"
-                                       },
-                                       {
-                                           "expr":  "sum(rate(chd_lock_operations_total{status=\"success\",contention=\"shared-key\"}[2m]))",
-                                           "legendFormat":  "Shared key",
-                                           "refId":  "B"
-                                       }
-                                   ]
-                   },
-                   {
-                       "datasource":  "Prometheus",
-                       "type":  "stat",
-                       "id":  12,
-                       "title":  "Shared / own key p95",
-                       "gridPos":  {
-                                       "h":  8,
-                                       "w":  8,
-                                       "x":  16,
-                                       "y":  2
-                                   },
-                       "fieldConfig":  {
-                                           "defaults":  {
-                                                            "unit":  "short",
-                                                            "decimals":  1
-                                                        },
-                                           "overrides":  [
-
-                                                         ]
-                                       },
-                       "options":  {
-                                       "reduceOptions":  {
-                                                             "calcs":  [
-                                                                           "lastNotNull"
-                                                                       ],
-                                                             "fields":  "",
-                                                             "values":  false
-                                                         },
-                                       "colorMode":  "value",
-                                       "graphMode":  "none",
-                                       "textMode":  "auto"
-                                   },
-                       "targets":  [
-                                       {
-                                           "expr":  "histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"shared-key\"}[2m]))) / histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"own-key\"}[2m])))",
-                                           "legendFormat":  "times",
-                                           "refId":  "A"
-                                       }
-                                   ]
-                   },
-                   {
-                       "type":  "row",
-                       "id":  20,
-                       "title":  "Idempotency",
-                       "collapsed":  false,
-                       "gridPos":  {
-                                       "h":  1,
-                                       "w":  24,
-                                       "x":  0,
-                                       "y":  10
-                                   },
-                       "panels":  [
-
-                                  ]
-                   },
-                   {
-                       "datasource":  "Prometheus",
-                       "type":  "timeseries",
-                       "id":  21,
-                       "title":  "Idempotency operations per second",
-                       "gridPos":  {
-                                       "h":  8,
-                                       "w":  16,
-                                       "x":  0,
-                                       "y":  11
-                                   },
-                       "fieldConfig":  {
-                                           "defaults":  {
-                                                            "unit":  "ops",
-                                                            "color":  {
-                                                                          "mode":  "palette-classic"
-                                                                      },
-                                                            "custom":  {
-                                                                           "drawStyle":  "line",
-                                                                           "fillOpacity":  10,
-                                                                           "lineWidth":  2,
-                                                                           "showPoints":  "never",
-                                                                           "spanNulls":  true
-                                                                       }
-                                                        },
-                                           "overrides":  [
-
-                                                         ]
-                                       },
-                       "options":  {
-                                       "legend":  {
-                                                      "displayMode":  "table",
-                                                      "placement":  "bottom",
-                                                      "calcs":  [
-                                                                    "mean",
-                                                                    "lastNotNull"
-                                                                ]
-                                                  },
-                                       "tooltip":  {
-                                                       "mode":  "multi"
-                                                   }
-                                   },
-                       "targets":  [
-                                       {
-                                           "expr":  "sum(rate(chd_idempotency_operations_total{status=\"success\"}[2m]))",
-                                           "legendFormat":  "success",
-                                           "refId":  "A"
-                                       },
-                                       {
-                                           "expr":  "sum(rate(chd_idempotency_operations_total{status=\"failed\"}[2m]))",
-                                           "legendFormat":  "failed",
-                                           "refId":  "B"
-                                       }
-                                   ]
-                   },
-                   {
-                       "datasource":  "Prometheus",
-                       "type":  "stat",
-                       "id":  22,
-                       "title":  "Idempotency p95",
-                       "gridPos":  {
-                                       "h":  8,
-                                       "w":  8,
-                                       "x":  16,
-                                       "y":  11
-                                   },
-                       "fieldConfig":  {
-                                           "defaults":  {
-                                                            "unit":  "s"
-                                                        },
-                                           "overrides":  [
-
-                                                         ]
-                                       },
-                       "options":  {
-                                       "reduceOptions":  {
-                                                             "calcs":  [
-                                                                           "lastNotNull"
-                                                                       ],
-                                                             "fields":  "",
-                                                             "values":  false
-                                                         },
-                                       "colorMode":  "value",
-                                       "graphMode":  "area",
-                                       "textMode":  "auto"
-                                   },
-                       "targets":  [
-                                       {
-                                           "expr":  "histogram_quantile(0.95, sum by (le) (rate(chd_idempotency_duration_seconds_bucket[2m])))",
-                                           "legendFormat":  "p95",
-                                           "refId":  "A"
-                                       }
-                                   ]
-                   },
-                   {
-                       "type":  "row",
-                       "id":  30,
-                       "title":  "Saga",
-                       "collapsed":  false,
-                       "gridPos":  {
-                                       "h":  1,
-                                       "w":  24,
-                                       "x":  0,
-                                       "y":  19
-                                   },
-                       "panels":  [
-
-                                  ]
-                   },
-                   {
-                       "datasource":  "Prometheus",
-                       "type":  "timeseries",
-                       "id":  31,
-                       "title":  "Saga operations per second",
-                       "gridPos":  {
-                                       "h":  8,
-                                       "w":  16,
-                                       "x":  0,
-                                       "y":  20
-                                   },
-                       "fieldConfig":  {
-                                           "defaults":  {
-                                                            "unit":  "ops",
-                                                            "color":  {
-                                                                          "mode":  "palette-classic"
-                                                                      },
-                                                            "custom":  {
-                                                                           "drawStyle":  "line",
-                                                                           "fillOpacity":  10,
-                                                                           "lineWidth":  2,
-                                                                           "showPoints":  "never",
-                                                                           "spanNulls":  true
-                                                                       }
-                                                        },
-                                           "overrides":  [
-
-                                                         ]
-                                       },
-                       "options":  {
-                                       "legend":  {
-                                                      "displayMode":  "table",
-                                                      "placement":  "bottom",
-                                                      "calcs":  [
-                                                                    "mean",
-                                                                    "lastNotNull"
-                                                                ]
-                                                  },
-                                       "tooltip":  {
-                                                       "mode":  "multi"
-                                                   }
-                                   },
-                       "targets":  [
-                                       {
-                                           "expr":  "sum(rate(chd_saga_operations_total{status=\"success\"}[2m]))",
-                                           "legendFormat":  "success",
-                                           "refId":  "A"
-                                       },
-                                       {
-                                           "expr":  "sum(rate(chd_saga_operations_total{status=\"failed\"}[2m]))",
-                                           "legendFormat":  "failed",
-                                           "refId":  "B"
-                                       }
-                                   ]
-                   },
-                   {
-                       "datasource":  "Prometheus",
-                       "type":  "stat",
-                       "id":  32,
-                       "title":  "Saga p95",
-                       "gridPos":  {
-                                       "h":  8,
-                                       "w":  8,
-                                       "x":  16,
-                                       "y":  20
-                                   },
-                       "fieldConfig":  {
-                                           "defaults":  {
-                                                            "unit":  "s"
-                                                        },
-                                           "overrides":  [
-
-                                                         ]
-                                       },
-                       "options":  {
-                                       "reduceOptions":  {
-                                                             "calcs":  [
-                                                                           "lastNotNull"
-                                                                       ],
-                                                             "fields":  "",
-                                                             "values":  false
-                                                         },
-                                       "colorMode":  "value",
-                                       "graphMode":  "area",
-                                       "textMode":  "auto"
-                                   },
-                       "targets":  [
-                                       {
-                                           "expr":  "histogram_quantile(0.95, sum by (le) (rate(chd_saga_duration_seconds_bucket[2m])))",
-                                           "legendFormat":  "p95",
-                                           "refId":  "A"
-                                       }
-                                   ]
-                   }
-               ],
-    "templating":  {
-                       "list":  [
-
-                                ]
-                   }
+  "uid": "chd-all",
+  "title": "All tests",
+  "tags": [
+    "chd",
+    "coordination"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 800,
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Lütfen bekleyin. Kilit, tekrarlı ödeme, sipariş ve karışık yük sırayla ölçülüyor.",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": " ",
+                  "index": 0,
+                  "color": "transparent"
+                },
+                "1": {
+                  "text": "Lütfen bekleyin. Kilit, tekrarlı ödeme, sipariş ve karışık yük sırayla ölçülüyor.",
+                  "index": 1,
+                  "color": "#5794F2"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 18
+        }
+      },
+      "targets": [
+        {
+          "expr": "1 - ((sum(chd_lock_operations_total{status=~\"started|success\"}) + sum(chd_idempotency_operations_total{status=~\"started|success\"}) + sum(chd_saga_operations_total{status=~\"started|success\"})) > bool 0)",
+          "refId": "A",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": 901,
+      "title": "Nasıl okunur",
+      "gridPos": {
+        "h": 16,
+        "w": 24,
+        "x": 0,
+        "y": 29
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Dört test sırayla çalışır. Biri bitince diğeri başlar. Toplam yaklaşık 10 dakikadır. Grafik yarış değildir: soldan sağa zaman akar. Bir test bitince onun çizgisi düzleşir, sonraki testin çizgisi yükselir.\n\n1. Kilit, yaklaşık 1 dakika. Aynı 50 milisaniyelik iş. Own key her işe ayrı kapı verir. Shared key tek kapıdır, diğerleri dışarıda bekler.\n2. Tekrarlı ödeme, yaklaşık 1 dakika. Aynı numaraya tekrar “öde” denir. İlk çağrı 30 milisaniyelik işi yapar, sonrakiler Redis’teki kaydı okur.\n3. Sipariş, yaklaşık 2 dakika. Stok, ödeme, sevkiyat. Üçü bitmeden success olmaz.\n4. Üçü birden, yaklaşık 3 dakika. Bu bölümde ortak kilit yoktur.\n\n**Lock calls.** O ana kadar biriken kilit. Çizgi yükseldikçe yeni kilit bitmiş demektir.\n**Shared / own key p95.** Ortak kilit kaç kat yavaş. 1 aynı süredir. 3 yaklaşık üç kattır. Kilit testi bitince kutu son sayıyı tutar.\n**Idempotency** grafikleri ödeme testi başlayınca dolar. p95, çağrıların çoğunun altında kaldığı saniyedir.\n**Saga** grafikleri sipariş testi başlayınca dolar. p95, siparişlerin çoğunun altında kaldığı saniyedir.\nSüre kutuları son 30 saniyeye bakar. Çağrı sayıları testin başından beri birikir; yeni test başlayınca o çizgi yükselmeye devam eder."
+      }
+    },
+    {
+      "type": "row",
+      "id": 10,
+      "title": "Distributed lock — Chd.Coordination",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 2
+      },
+      "panels": []
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 11,
+      "title": "Lock calls",
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 3
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (contention, status) (chd_lock_operations_total)",
+          "legendFormat": "{{contention}} {{status}}",
+          "refId": "A"
+        }
+      ],
+      "description": "Test başından beri biriken kilit. own key ayrı kapı, shared key tek kapı. started başladı, success bitti, failed hata."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 12,
+      "title": "Shared / own key p95",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 3
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"shared-key\"}[30s]))) / histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"own-key\"}[30s])))",
+          "legendFormat": "times",
+          "refId": "A"
+        }
+      ],
+      "description": "Ortak kilit kaç kat uzun sürmüş. 1 aynı süre. Karışık yükte bu kutu boş kalır."
+    },
+    {
+      "type": "row",
+      "id": 20,
+      "title": "Idempotency",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 11
+      },
+      "panels": []
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 21,
+      "title": "Idempotency calls",
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 12
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (status) (chd_idempotency_operations_total)",
+          "legendFormat": "{{status}}",
+          "refId": "A"
+        }
+      ],
+      "description": "Test başından beri biriken çağrı. started başladı, success bitti, failed hata. Çizgi yükseldikçe yeni çağrı eklenir."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 22,
+      "title": "Idempotency p95",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 12
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_idempotency_duration_seconds_bucket[30s])))",
+          "legendFormat": "p95",
+          "refId": "A"
+        }
+      ],
+      "description": "Çağrıların çoğu bu süreden kısa biter. 0,04 = 40 milisaniye."
+    },
+    {
+      "type": "row",
+      "id": 30,
+      "title": "Saga",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 20
+      },
+      "panels": []
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 31,
+      "title": "Saga calls",
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (status) (chd_saga_operations_total)",
+          "legendFormat": "{{status}}",
+          "refId": "A"
+        }
+      ],
+      "description": "Test başından beri biriken sipariş. started başladı, success üç adım da bitti, failed bir adım bozuldu."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 32,
+      "title": "Saga p95",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_saga_duration_seconds_bucket[30s])))",
+          "legendFormat": "p95",
+          "refId": "A"
+        }
+      ],
+      "description": "Siparişlerin çoğu bu süreden kısa biter. Üç adımın kendisi 0,075 saniyedir."
+    }
+  ],
+  "templating": {
+    "list": []
+  }
 }

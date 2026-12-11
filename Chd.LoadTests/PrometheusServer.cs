@@ -1,56 +1,53 @@
 using Prometheus;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 
 namespace Chd.LoadTests;
 
-public class PrometheusServer
+public sealed class PrometheusServer : IDisposable
 {
-    private IHost? _host;
+    private readonly KestrelMetricServer _server;
     private readonly int _port;
 
     public PrometheusServer(int port = 9091)
     {
         _port = port;
+        _server = new KestrelMetricServer(port: port);
     }
 
     public void Start()
     {
-        _host = Host.CreateDefaultBuilder()
-            .ConfigureLogging(logging =>
-            {
-                // Suppress all Kestrel and ASP.NET Core logs
-                logging.ClearProviders();
-                logging.SetMinimumLevel(LogLevel.None);
-            })
-            .ConfigureWebHostDefaults(webBuilder =>
-            {
-                webBuilder
-                    .UseUrls($"http://0.0.0.0:{_port}")  // Listen on all interfaces (Docker can access)
-                    .Configure(app =>
-                    {
-                        // Prometheus metrics endpoint
-                        app.UseRouting();
-                        app.UseHttpMetrics(); // Track HTTP metrics
-                        app.UseEndpoints(endpoints =>
-                        {
-                            endpoints.MapMetrics(); // /metrics endpoint
-                        });
-                    })
-                    .SuppressStatusMessages(true); // Suppress startup messages
-            })
-            .Build();
-
-        _host.Start();
-        Console.WriteLine($"[Prometheus] Metrics server started at http://0.0.0.0:{_port}/metrics");
+        _server.Start();
+        PrometheusMetrics.PublishCoordinationSeries();
+        WaitUntilReady();
+        Console.WriteLine($"[Prometheus] Metrics server started at http://127.0.0.1:{_port}/metrics");
     }
 
     public void Stop()
     {
-        _host?.StopAsync().Wait();
-        _host?.Dispose();
+        _server.Stop();
         Console.WriteLine("[Prometheus] Metrics server stopped");
+    }
+
+    public void Dispose() => _server.Dispose();
+
+    private void WaitUntilReady()
+    {
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+        for (var i = 0; i < 20; i++)
+        {
+            try
+            {
+                var response = http.GetAsync($"http://127.0.0.1:{_port}/metrics").GetAwaiter().GetResult();
+                if (response.IsSuccessStatusCode)
+                    return;
+            }
+            catch
+            {
+                // still binding
+            }
+
+            Thread.Sleep(200);
+        }
+
+        Console.WriteLine($"[WARNING] http://127.0.0.1:{_port}/metrics did not answer yet. Prometheus may scrape empty until it does.");
     }
 }

@@ -54,10 +54,10 @@ Less code to write, less code to review, and fewer places for a bug to hide: tha
 
 ## Start with a working demo
 
-The easiest way to understand this repository is to run `Chd.Demo.Launcher`:
+The easiest way to understand this repository is to run `Chd.Tutorials.Launcher`:
 
 1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes**, and **MessageBrokers**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room**, **Book search**, and **Climate sensor** do not require Docker.
-2. In Visual Studio, set `Chd.Demo.Launcher` as the startup project.
+2. In Visual Studio, set `Chd.Tutorials.Launcher` as the startup project.
 3. Press F5 and choose a demo from the menu.
 4. Try the user-facing flow first, then inspect the API and source code behind the decision.
 
@@ -91,12 +91,11 @@ The launcher menu includes **Chd Auto UI**, a working POS demo.
 
 ## Run the projects
 
-Set either project as the startup project in Visual Studio, right-click it, choose **Set as Startup Project**, and press F5.
+Set `Chd.Tutorials.Launcher` as the startup project in Visual Studio, right-click it, choose **Set as Startup Project**, and press F5.
 
 | Startup project | Purpose |
 |---|---|
-| `Chd.Demo.Launcher` | Starts one of the integrated API and web demos and opens it in the browser. |
-| `Chd.LoadTests` | Runs load-test scenarios and exposes their metrics in Grafana. |
+| `Chd.Tutorials.Launcher` | **Launching Demos** (1–9) or **Benchmarks** (B1–B7). Grafana: http://localhost:3000 (`admin` / `admin`). |
 
 ### Demo launcher choices
 
@@ -240,7 +239,7 @@ ProductDto back = product;
 
 The POS sample does this in `Chd.Pos.Api`. `Product product = dto` creates the row. `ProductDto dto = product` fills the screen. A field that exists only on the DTO, such as `CategoryName`, is set on the next line.
 
-The build generates these operators as ordinary C#; the application calls them directly. You maintain neither a second set of property assignments nor a runtime mapper profile for this conversion. Generator-detectable mapping mistakes stop the build, and the generated assignments are available to inspect and debug. For a realistic batch comparison, run option 6 in `Chd.LoadTests`; it maps 1,000 objects with both libraries and reports latency in Grafana. The small BenchmarkDotNet copy test and the load test measure different work, so use the [comparison guide](./Docs/Chd.Mapping.Comparison.md) to choose and interpret them.
+The build generates these operators as ordinary C#; the application calls them directly. You maintain neither a second set of property assignments nor a runtime mapper profile for this conversion. Generator-detectable mapping mistakes stop the build, and the generated assignments are available to inspect and debug. For a realistic batch comparison, run option 6 in `Chd.LoadTests`; it maps 1,000 objects with both libraries and reports latency in Grafana (http://localhost:3000, `admin` / `admin`). The small BenchmarkDotNet copy test and the load test measure different work, so use the [comparison guide](./Docs/Chd.Mapping.Comparison.md) to choose and interpret them.
 
 A calculated field is one expression. `[MapProperty("Price * (Tax + 100) / 100 - Discount")]` with `Price = 100`, `Tax = 18`, and `Discount = 2` is `116`.
 
@@ -376,7 +375,7 @@ builder.UseAutoUI<UserRepoesitory>(typeof(ProductDto).Assembly);
 
 The React package is [@mehmetyoldas/chd-auto-ui-react](https://www.npmjs.com/package/@mehmetyoldas/chd-auto-ui-react). The NuGet package is [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI).
 
-Set `Chd.Demo.Launcher` as the startup project, press F5, and choose Chd Auto UI. The screen opens at http://localhost:4000.
+Set `Chd.Tutorials.Launcher` as the startup project, press F5, and choose Chd Auto UI. The screen opens at http://localhost:4000.
 
 For the full POS sample, see the [English guide](./AutoUI/Chd.Pos.Api/README.md).
 

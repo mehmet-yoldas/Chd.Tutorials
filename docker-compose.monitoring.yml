@@ -1,4 +1,4 @@
-version: '3.8'
+name: chd
 
 services:
   # Redis - Required for Chd.Coordination
@@ -20,6 +20,8 @@ services:
   prometheus:
     image: prom/prometheus:latest
     container_name: chd-prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "9090:9090"
     volumes:
@@ -37,7 +39,7 @@ services:
 
   # Grafana - Visualization
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:11.5.2
     container_name: chd-grafana
     ports:
       - "3000:3000"
@@ -46,7 +48,6 @@ services:
       - GF_SECURITY_ADMIN_PASSWORD=admin
       - GF_USERS_ALLOW_SIGN_UP=false
       - GF_SERVER_ROOT_URL=http://localhost:3000
-      - GF_INSTALL_PLUGINS=redis-datasource
     volumes:
       - grafana-data:/var/lib/grafana
       - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
@@ -55,8 +56,9 @@ services:
       - prometheus
     restart: unless-stopped
 
-  # Node Exporter - System metrics (optional)
+  # Host bind mounts hang Docker Desktop on Windows; start only with --profile linux-host
   node-exporter:
+    profiles: ["linux-host"]
     image: prom/node-exporter:latest
     container_name: chd-node-exporter
     ports:
@@ -73,9 +75,12 @@ services:
 
 volumes:
   redis-data:
+    name: chd_redis-data
   prometheus-data:
+    name: chd_prometheus-data
   grafana-data:
+    name: chd_grafana-data
 
 networks:
   default:
-    name: chd-monitoring
+    name: chd

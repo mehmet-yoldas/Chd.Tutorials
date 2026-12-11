@@ -135,20 +135,42 @@ var demos = new Demo[]
         Libraries: "Chd.MQTT"),
 };
 
-Console.WriteLine("Chd.Demo.Launcher");
+var benchmarks = new (string Key, string Title)[]
+{
+    ("B1", "Distributed Lock (Chd.Coordination)"),
+    ("B2", "Idempotency Performance Test"),
+    ("B3", "Saga Performance Test"),
+    ("B4", "Mixed Workload Test"),
+    ("B5", "Run ALL Lock, Idempotency, Saga and Mixed Tests"),
+    ("B6", "Mapping Comparison (CHD vs AutoMapper)"),
+    ("B7", "Logging Aspect Comparison (CHD vs Castle)"),
+};
+
+Console.WriteLine("Chd.Tutorials.Launcher");
 Console.WriteLine();
-Console.WriteLine("Pick a demo. This program starts every project that demo needs, then opens the screen.");
-Console.WriteLine();
+Console.WriteLine("Launching Demos");
 foreach (var demo in demos)
 {
     var libraries = string.IsNullOrWhiteSpace(demo.Libraries) ? "" : $" ({demo.Libraries})";
     Console.WriteLine($"  {demo.Key}. {demo.Title}{libraries}");
 }
+Console.WriteLine();
+Console.WriteLine("Benchmarks");
+foreach (var benchmark in benchmarks)
+    Console.WriteLine($"  {benchmark.Key}. {benchmark.Title}");
+Console.WriteLine();
 Console.WriteLine("  0. Exit");
 Console.WriteLine();
-Console.Write("Select demo: ");
+Console.Write("Select: ");
 
 var choice = Console.ReadLine()?.Trim();
+if (choice is not null && choice.StartsWith("B", StringComparison.OrdinalIgnoreCase))
+{
+    var scenario = choice[1..];
+    Chd.LoadTests.Program.Main([scenario]);
+    return;
+}
+
 var selected = demos.FirstOrDefault(demo => demo.Key == choice);
 if (selected == null)
 {
@@ -635,7 +657,7 @@ static string FindRepoRoot()
         directory = directory.Parent;
     }
 
-    throw new InvalidOperationException("Run Chd.Demo.Launcher from the Chd.Tutorials repository.");
+    throw new InvalidOperationException("Run Chd.Tutorials.Launcher from the Examples repository.");
 }
 
 sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null, bool NeedsPostgres = true, bool NeedsMinio = false, bool NeedsMongo = false, string? Libraries = null, bool NeedsMessageBrokers = false);

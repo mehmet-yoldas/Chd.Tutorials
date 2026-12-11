@@ -53,10 +53,10 @@ Yazılacak daha az kod, incelenecek daha az kod ve hatanın saklanabileceği dah
 
 ## Önce çalışan demoyu görün
 
-Depoyu tanımanın en kolay yolu `Chd.Demo.Launcher` ile bir örneği çalıştırmak:
+Depoyu tanımanın en kolay yolu `Chd.Tutorials.Launcher` ile bir örneği çalıştırmak:
 
 1. **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes** ve **MessageBrokers** için Docker Desktop'ı açın. **Workflow Before**, **WebSocket room**, **Book search** ve **Climate sensor** Docker gerektirmez.
-2. Visual Studio'da `Chd.Demo.Launcher` projesini başlangıç projesi seçin.
+2. Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçin.
 3. F5'e basıp menüden bir demo açın.
 4. Önce ekranı kullanarak işi deneyin; sonra kararın verildiği API ve kaynak kodunu inceleyin.
 
@@ -84,18 +84,17 @@ Menüde **Chd Auto UI** POS demosu bulunur.
 ## Örneklerde nasıl ilerlemeli?
 
 - **Coordination:** Aynı ödemenin iki kez işlenmesi veya iki sunucunun aynı stoğu güncellemesi senaryosuyla başlayın. Kilit, idempotency ve saga örneklerini `Chd.Coordination.Examples` içinde ayrı ayrı deneyin.
-- **Mapping:** `Chd.LoadTests` menüsünde 6'yı seçip 1.000 öğelik yük karşılaştırmasını Grafana'da izleyin; ardından `Chd.Mapping.Bechmark` içindeki DTO'yu ve derlemenin ürettiği kodu açın.
+- **Mapping:** `Chd.LoadTests` menüsünde 6'yı seçip 1.000 öğelik yük karşılaştırmasını Grafana'da izleyin (http://localhost:3000, `admin` / `admin`); ardından `Chd.Mapping.Bechmark` içindeki DTO'yu ve derlemenin ürettiği kodu açın.
 - **POS:** AutoUI demosunda ürün ekleyip düzenleyin. C# modelindeki alan tanımlarının API üzerinden React formu ve tablosuna nasıl ulaştığını takip edin.
 - **Workflow:** Menü 2 ve 3'ü karşılaştırın. Birinde sırayı `Route`, diğerinde veritabanındaki workflow tanımı belirler.
 
 ## Projeleri çalıştırma
 
-Visual Studio'da aşağıdaki projelerden birini başlangıç projesi seçip F5'e basın.
+Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçip F5'e basın.
 
 | Başlangıç projesi | Ne yapar? |
 |---|---|
-| `Chd.Demo.Launcher` | Seçilen API ve web demosunu başlatır, hazır olunca tarayıcıyı açar. |
-| `Chd.LoadTests` | Yük senaryolarını çalıştırır; ölçümleri Grafana'da gösterir. |
+| `Chd.Tutorials.Launcher` | **Launching Demos** (1–9) veya **Benchmarks** (B1–B7). Grafana: http://localhost:3000 (`admin` / `admin`). |
 
 ### POS ve satın alma demoları
 
@@ -239,7 +238,7 @@ ProductDto back = product;
 
 Bu kullanım `Chd.Pos.Api` içindeki ürün akışında yer alır: `Product product = dto` veritabanına yazılacak entity'yi, `ProductDto dto = product` ise ekrana dönecek modeli oluşturur. Yalnızca DTO'da bulunan `CategoryName` gibi alanlar dönüşümden sonra ayrıca doldurulur.
 
-Bu dönüşüm operatörleri derlemede üretilir ve uygulamada sıradan C# olarak doğrudan çağrılır. DTO'dan entity'ye dönüşüm `Product product = dto` kadar kısadır; alanları elle kopyalayıp iki yön için ayrı kod tutmazsınız. Bu dönüşüm için çalışma anında mapper profili veya reflection gerekmez. Jeneratörün yakalayabildiği eşleme hataları uygulama çalışırken değil build sırasında çıkar; üretilen atamaları açıp inceleyebilir, hata ayıklayabilirsiniz. 1.000 öğelik toplu karşılaştırmayı `Chd.LoadTests` menüsündeki 6. seçenekle Grafana'da deneyin. Kısa BenchmarkDotNet testi ile yük testi farklı işleri ölçer; ayrıntıları [karşılaştırma yazısında](./Docs/Chd.Mapping.Comparison.tr.md) anlattım.
+Bu dönüşüm operatörleri derlemede üretilir ve uygulamada sıradan C# olarak doğrudan çağrılır. DTO'dan entity'ye dönüşüm `Product product = dto` kadar kısadır; alanları elle kopyalayıp iki yön için ayrı kod tutmazsınız. Bu dönüşüm için çalışma anında mapper profili veya reflection gerekmez. Jeneratörün yakalayabildiği eşleme hataları uygulama çalışırken değil build sırasında çıkar; üretilen atamaları açıp inceleyebilir, hata ayıklayabilirsiniz. 1.000 öğelik toplu karşılaştırmayı `Chd.LoadTests` menüsündeki 6. seçenekle Grafana'da deneyin (http://localhost:3000, `admin` / `admin`). Kısa BenchmarkDotNet testi ile yük testi farklı işleri ölçer; ayrıntıları [karşılaştırma yazısında](./Docs/Chd.Mapping.Comparison.tr.md) anlattım.
 
 Hesaplanan alan için `[MapProperty("Price * (Tax + 100) / 100 - Discount")]` ifadesi kullanılabilir. `Price = 100`, `Tax = 18`, `Discount = 2` olduğunda sonuç `116` olur.
 

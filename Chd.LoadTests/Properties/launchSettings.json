@@ -38,7 +38,7 @@
         "AUTO_SELECT_SCENARIO": "4"
       }
     },
-    "Run All Tests": {
+    "Run ALL Lock, Idempotency, Saga and Mixed Tests": {
       "commandName": "Project",
       "commandLineArgs": "5",
       "environmentVariables": {

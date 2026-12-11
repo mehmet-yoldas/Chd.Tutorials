@@ -4,6 +4,7 @@ using Chd.Coordination;
 using Chd.Coordination.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
 using Chd.Coordination.Abstractions;
+using StackExchange.Redis;
 
 namespace Chd.LoadTests;
 
@@ -28,11 +29,11 @@ public class Program
         var dashboardUid = DashboardFor(choice);
         CheckAndStartMonitoring(dashboardUid);
 
-        // Start Prometheus metrics server
         _prometheusServer = new PrometheusServer(port: 9091);
         _prometheusServer.Start();
         Console.WriteLine("[INFO] Prometheus metrics available at: http://localhost:9091/metrics");
         Console.WriteLine();
+        MonitoringHelper.OpenGrafanaDashboard(dashboardUid);
 
         try
         {
@@ -75,7 +76,7 @@ public class Program
                 Console.WriteLine("========================================");
                 Console.WriteLine();
                 Console.WriteLine("📊 View your results:");
-                Console.WriteLine($"   • Grafana Dashboard: {MonitoringHelper.DashboardUrl(dashboardUid)}");
+                Console.WriteLine($"   • Grafana Dashboard: {MonitoringHelper.DashboardUrl(dashboardUid)} (admin / admin)");
                 Console.WriteLine("   • Prometheus Metrics: http://localhost:9091/metrics");
                 Console.WriteLine("   • NBomber HTML Report: Check the reports folder");
                 Console.WriteLine();
@@ -104,12 +105,16 @@ public class Program
         Console.WriteLine("   • Shared key: every request waits on the same lock.");
         Console.WriteLine();
 
+        ThreadPool.SetMinThreads(64, 64);
         var serviceProvider = CreateServiceProvider();
+        WarmUpLock(serviceProvider);
 
         NBomber.Contracts.ScenarioProps CreateLockScenario(string scenarioName, string contention, bool sharedKey)
         {
             return Scenario.Create(scenarioName, async context =>
             {
+                PrometheusMetrics.LockOperations.WithLabels("started", contention).Inc();
+
                 var coordinator = serviceProvider.GetRequiredService<ICoordinator>();
                 var resourceId = sharedKey
                     ? "resource:shared"
@@ -120,7 +125,7 @@ public class Program
                 {
                     await coordinator.Lock.RunAsync(
                         resourceId,
-                        ttl: TimeSpan.FromSeconds(5),
+                        ttl: TimeSpan.FromSeconds(2),
                         action: async ct =>
                         {
                             await Task.Delay(50, ct);
@@ -143,7 +148,7 @@ public class Program
             })
             .WithoutWarmUp()
             .WithLoadSimulations(
-                Simulation.KeepConstant(copies: 8, during: TimeSpan.FromSeconds(60))
+                Simulation.KeepConstant(copies: 4, during: TimeSpan.FromSeconds(60))
             );
         }
 
@@ -156,14 +161,74 @@ public class Program
         Console.WriteLine("\n[Completed] Lock test finished. Check HTML report.\n");
     }
 
+    private static void WarmUpLock(ServiceProvider serviceProvider)
+    {
+        try
+        {
+            var coordinator = serviceProvider.GetRequiredService<ICoordinator>();
+            coordinator.Lock.RunAsync(
+                    "resource:warmup",
+                    TimeSpan.FromSeconds(3),
+                    async ct => await Task.Delay(10, ct))
+                .GetAwaiter()
+                .GetResult();
+            PrometheusMetrics.LockOperations.WithLabels("success", "own-key").Inc();
+            Console.WriteLine("   Redis lock is ready.");
+            Console.WriteLine();
+        }
+        catch (Exception ex)
+        {
+            PrometheusMetrics.LockOperations.WithLabels("failed", "own-key").Inc();
+            Console.WriteLine($"   Redis lock warmup failed: {ex.Message}");
+            Console.WriteLine("   Grafana will still show started/failed counts. Check that Redis is on localhost:6379.");
+            Console.WriteLine();
+        }
+    }
+
+    private static void WarmUpIdempotency(ServiceProvider serviceProvider)
+    {
+        try
+        {
+            var coordinator = serviceProvider.GetRequiredService<ICoordinator>();
+            var finished = coordinator.Idempotency.RunAsync(
+                    "payment:warmup",
+                    TimeSpan.FromMinutes(1),
+                    async () => await Task.Delay(10))
+                .Wait(TimeSpan.FromSeconds(5));
+            if (!finished)
+            {
+                PrometheusMetrics.IdempotencyOperations.WithLabels("failed").Inc();
+                Console.WriteLine("   Redis idempotency did not answer in 5 seconds.");
+                Console.WriteLine();
+                return;
+            }
+
+            PrometheusMetrics.IdempotencyOperations.WithLabels("success").Inc();
+            Console.WriteLine("   Redis idempotency is ready.");
+            Console.WriteLine();
+        }
+        catch (Exception ex)
+        {
+            PrometheusMetrics.IdempotencyOperations.WithLabels("failed").Inc();
+            Console.WriteLine($"   Redis idempotency warmup failed: {ex.GetBaseException().Message}");
+            Console.WriteLine();
+        }
+    }
+
     private static void RunIdempotencyTest()
     {
         Console.WriteLine("\n[Running] Idempotency Load Test...\n");
+        Console.WriteLine("   60 seconds, 8 calls at a time.");
+        Console.WriteLine("   The same payment number is sent again. The first call does the work. The next calls read the Redis record.");
+        Console.WriteLine();
 
+        ThreadPool.SetMinThreads(64, 64);
         var serviceProvider = CreateServiceProvider();
+        WarmUpIdempotency(serviceProvider);
 
         var scenario = Scenario.Create("idempotency_test", async context =>
         {
+            PrometheusMetrics.IdempotencyOperations.WithLabels("started").Inc();
             var coordinator = serviceProvider.GetRequiredService<ICoordinator>();
             var operationId = $"payment:{context.ScenarioInfo.InstanceNumber}";
 
@@ -198,7 +263,7 @@ public class Program
         })
         .WithoutWarmUp()
         .WithLoadSimulations(
-            Simulation.RampingInject(rate: 50, interval: TimeSpan.FromSeconds(1), during: TimeSpan.FromMinutes(3))
+            Simulation.KeepConstant(copies: 8, during: TimeSpan.FromSeconds(60))
         );
 
         NBomberRunner
@@ -216,6 +281,7 @@ public class Program
 
         var scenario = Scenario.Create("saga_test", async context =>
         {
+            PrometheusMetrics.SagaOperations.WithLabels("started").Inc();
             var coordinator = serviceProvider.GetRequiredService<ICoordinator>();
             var sagaId = $"order:{context.ScenarioInfo.InstanceNumber}";
 
@@ -277,6 +343,7 @@ public class Program
 
         var lockScenario = Scenario.Create("mixed_lock", async context =>
         {
+            PrometheusMetrics.LockOperations.WithLabels("started", "own-key").Inc();
             var coordinator = serviceProvider.GetRequiredService<ICoordinator>();
             var resourceId = $"resource:{context.ScenarioInfo.InstanceNumber}";
 
@@ -306,6 +373,7 @@ public class Program
 
         var idempotencyScenario = Scenario.Create("mixed_idempotency", async context =>
         {
+            PrometheusMetrics.IdempotencyOperations.WithLabels("started").Inc();
             var coordinator = serviceProvider.GetRequiredService<ICoordinator>();
             var operationId = $"payment:{context.ScenarioInfo.InstanceNumber}";
 
@@ -335,6 +403,7 @@ public class Program
 
         var sagaScenario = Scenario.Create("mixed_saga", async context =>
         {
+            PrometheusMetrics.SagaOperations.WithLabels("started").Inc();
             var coordinator = serviceProvider.GetRequiredService<ICoordinator>();
             var sagaId = $"order:{context.ScenarioInfo.InstanceNumber}";
 
@@ -371,7 +440,7 @@ public class Program
 
     private static void RunAllTests()
     {
-        Console.WriteLine("\n[Running] ALL Performance Tests (this may take ~10 minutes)...\n");
+        Console.WriteLine("\n[Running] Lock, Idempotency, Saga and Mixed tests, one after another (about 10 minutes)...\n");
 
         RunLockTest();
         Thread.Sleep(2000);
@@ -387,6 +456,12 @@ public class Program
         Console.WriteLine("\n[Completed] All tests finished!\n");
     }
 
+    private sealed class RedisFencingTokens(IDatabase database) : IFencingTokenProvider
+    {
+        public async Task<long> NextAsync(string key) =>
+            (long)await database.StringIncrementAsync("fence:" + key);
+    }
+
     private static ServiceProvider CreateServiceProvider()
     {
         var services = new ServiceCollection();
@@ -394,8 +469,11 @@ public class Program
         // Add Chd.Coordination with Redis
         services.AddCoordination(opt =>
         {
-            opt.RedisConnectionString = "localhost:6379";
+            opt.RedisConnectionString = "localhost:6379,abortConnect=false,connectTimeout=3000,syncTimeout=3000";
         });
+        services.AddSingleton<IDatabase>(sp =>
+            sp.GetRequiredService<IConnectionMultiplexer>().GetDatabase());
+        services.AddSingleton<IFencingTokenProvider, RedisFencingTokens>();
 
         return services.BuildServiceProvider();
     }
@@ -414,7 +492,7 @@ public class Program
         Console.WriteLine("  2. Idempotency Performance Test");
         Console.WriteLine("  3. Saga Performance Test");
         Console.WriteLine("  4. Mixed Workload Test");
-        Console.WriteLine("  5. Run ALL Tests");
+        Console.WriteLine("  5. Run ALL Lock, Idempotency, Saga and Mixed Tests");
         Console.WriteLine("  6. Mapping Comparison (CHD vs AutoMapper)");
         Console.WriteLine("  7. Logging Aspect Comparison (CHD vs Castle)");
         Console.WriteLine();
@@ -479,11 +557,11 @@ public class Program
             Console.WriteLine("✅ Monitoring stack is already running");
             Console.WriteLine();
             Console.WriteLine("📊 Metrics available at:");
-            Console.WriteLine("   • Grafana:    http://localhost:3000 (admin/admin)");
+            Console.WriteLine("   • Grafana:    http://localhost:3000 (admin / admin)");
             Console.WriteLine($"   • Dashboard:  {MonitoringHelper.DashboardUrl(dashboardUid)}");
+            Console.WriteLine("   The lock test runs for 60 seconds. Grafana fills after the first scrape (~5s). Stay on that dashboard until the run finishes.");
             Console.WriteLine("   • Prometheus: http://localhost:9090");
             Console.WriteLine();
-            MonitoringHelper.OpenGrafanaDashboard(dashboardUid);
         }
         else
         {
@@ -524,7 +602,6 @@ public class Program
             {
                 Console.WriteLine("✅ Monitoring stack started successfully!");
                 Console.WriteLine();
-                MonitoringHelper.OpenGrafanaDashboard(dashboardUid);
             }
             else
             {

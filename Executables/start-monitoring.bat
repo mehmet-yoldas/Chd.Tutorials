@@ -15,7 +15,7 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 
-docker-compose --version >nul 2>&1
+docker compose version >nul 2>&1
 if %errorlevel% neq 0 (
     echo [ERROR] Docker Compose is not installed. Please install Docker Compose first.
     pause
@@ -31,7 +31,7 @@ if %errorlevel% equ 0 (
     if /i "%restart%"=="y" (
         echo.
         echo [INFO] Stopping existing stack...
-        docker-compose -f docker-compose.monitoring.yml down
+        docker compose -f docker-compose.monitoring.yml down
     ) else (
         echo.
         echo [OK] Keeping existing stack running.
@@ -54,7 +54,7 @@ echo   - Grafana
 echo   - Node Exporter
 echo.
 
-docker-compose -f docker-compose.monitoring.yml up -d
+docker compose -f docker-compose.monitoring.yml up -d
 
 REM Wait for services to be ready
 echo [INFO] Waiting for services to start...
@@ -112,6 +112,6 @@ echo Run load tests:
 echo   k6 run Executables\loadtest.js
 echo.
 echo To stop:
-echo   docker-compose -f docker-compose.monitoring.yml down
+echo   docker compose -f docker-compose.monitoring.yml down
 echo.
 pause

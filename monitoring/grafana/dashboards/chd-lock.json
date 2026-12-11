@@ -1,278 +1,293 @@
 {
-    "uid":  "chd-lock",
-    "title":  "Distributed Lock — Chd.Coordination",
-    "tags":  [
-                 "chd",
-                 "lock"
-             ],
-    "timezone":  "browser",
-    "schemaVersion":  39,
-    "refresh":  "5s",
-    "time":  {
-                 "from":  "now-15m",
-                 "to":  "now"
-             },
-    "panels":  [
-                   {
-                       "datasource":  "Prometheus",
-                       "type":  "stat",
-                       "id":  800,
-                       "title":  "",
-                       "transparent":  true,
-                       "gridPos":  {
-                                       "h":  1,
-                                       "w":  24,
-                                       "x":  0,
-                                       "y":  0
-                                   },
-                       "fieldConfig":  {
-                                           "defaults":  {
-                                                            "noValue":  "Please wait",
-                                                            "mappings":  [
-                                                                             {
-                                                                                 "type":  "value",
-                                                                                 "options":  {
-                                                                                                 "0":  {
-                                                                                                           "text":  " ",
-                                                                                                           "index":  0,
-                                                                                                           "color":  "transparent"
-                                                                                                       },
-                                                                                                 "1":  {
-                                                                                                           "text":  "Please wait",
-                                                                                                           "index":  1,
-                                                                                                           "color":  "#5794F2"
-                                                                                                       }
-                                                                                             }
-                                                                             }
-                                                                         ],
-                                                            "thresholds":  {
-                                                                               "mode":  "absolute",
-                                                                               "steps":  [
-                                                                                             {
-                                                                                                 "color":  "transparent",
-                                                                                                 "value":  null
-                                                                                             }
-                                                                                         ]
-                                                                           },
-                                                            "color":  {
-                                                                          "mode":  "fixed",
-                                                                          "fixedColor":  "text"
-                                                                      }
-                                                        },
-                                           "overrides":  [
-
-                                                         ]
-                                       },
-                       "options":  {
-                                       "reduceOptions":  {
-                                                             "calcs":  [
-                                                                           "lastNotNull"
-                                                                       ],
-                                                             "fields":  "",
-                                                             "values":  false
-                                                         },
-                                       "orientation":  "auto",
-                                       "textMode":  "value",
-                                       "colorMode":  "value",
-                                       "graphMode":  "none",
-                                       "justifyMode":  "center",
-                                       "wideLayout":  true,
-                                       "text":  {
-                                                    "valueSize":  14
-                                                }
-                                   },
-                       "targets":  [
-                                       {
-                                           "expr":  "absent(chd_lock_operations_total) or vector(0)",
-                                           "refId":  "A",
-                                           "instant":  true
-                                       }
-                                   ]
-                   },
-                   {
-                       "datasource":  "Prometheus",
-                       "type":  "timeseries",
-                       "id":  1,
-                       "title":  "Locks completed per second",
-                       "gridPos":  {
-                                       "h":  8,
-                                       "w":  16,
-                                       "x":  0,
-                                       "y":  1
-                                   },
-                       "fieldConfig":  {
-                                           "defaults":  {
-                                                            "unit":  "ops",
-                                                            "color":  {
-                                                                          "mode":  "palette-classic"
-                                                                      },
-                                                            "custom":  {
-                                                                           "drawStyle":  "line",
-                                                                           "fillOpacity":  10,
-                                                                           "lineWidth":  2,
-                                                                           "showPoints":  "never",
-                                                                           "spanNulls":  true
-                                                                       }
-                                                        },
-                                           "overrides":  [
-
-                                                         ]
-                                       },
-                       "options":  {
-                                       "legend":  {
-                                                      "displayMode":  "table",
-                                                      "placement":  "bottom",
-                                                      "calcs":  [
-                                                                    "mean",
-                                                                    "lastNotNull"
-                                                                ]
-                                                  },
-                                       "tooltip":  {
-                                                       "mode":  "multi"
-                                                   }
-                                   },
-                       "targets":  [
-                                       {
-                                           "expr":  "sum(rate(chd_lock_operations_total{status=\"success\",contention=\"own-key\"}[2m]))",
-                                           "legendFormat":  "Own key",
-                                           "refId":  "A"
-                                       },
-                                       {
-                                           "expr":  "sum(rate(chd_lock_operations_total{status=\"success\",contention=\"shared-key\"}[2m]))",
-                                           "legendFormat":  "Shared key",
-                                           "refId":  "B"
-                                       }
-                                   ]
-                   },
-                   {
-                       "datasource":  "Prometheus",
-                       "type":  "stat",
-                       "id":  2,
-                       "title":  "Shared key relative to own key (p95)",
-                       "gridPos":  {
-                                       "h":  8,
-                                       "w":  8,
-                                       "x":  16,
-                                       "y":  1
-                                   },
-                       "fieldConfig":  {
-                                           "defaults":  {
-                                                            "unit":  "short",
-                                                            "decimals":  1,
-                                                            "color":  {
-                                                                          "mode":  "thresholds"
-                                                                      },
-                                                            "thresholds":  {
-                                                                               "mode":  "absolute",
-                                                                               "steps":  [
-                                                                                             {
-                                                                                                 "color":  "green",
-                                                                                                 "value":  null
-                                                                                             },
-                                                                                             {
-                                                                                                 "color":  "yellow",
-                                                                                                 "value":  2
-                                                                                             },
-                                                                                             {
-                                                                                                 "color":  "red",
-                                                                                                 "value":  4
-                                                                                             }
-                                                                                         ]
-                                                                           }
-                                                        },
-                                           "overrides":  [
-
-                                                         ]
-                                       },
-                       "options":  {
-                                       "reduceOptions":  {
-                                                             "calcs":  [
-                                                                           "lastNotNull"
-                                                                       ],
-                                                             "fields":  "",
-                                                             "values":  false
-                                                         },
-                                       "colorMode":  "value",
-                                       "graphMode":  "none",
-                                       "textMode":  "auto"
-                                   },
-                       "targets":  [
-                                       {
-                                           "expr":  "histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"shared-key\"}[2m]))) / histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"own-key\"}[2m])))",
-                                           "legendFormat":  "times",
-                                           "refId":  "A"
-                                       }
-                                   ]
-                   },
-                   {
-                       "datasource":  "Prometheus",
-                       "type":  "timeseries",
-                       "id":  3,
-                       "title":  "Lock duration: own key and shared key",
-                       "gridPos":  {
-                                       "h":  9,
-                                       "w":  24,
-                                       "x":  0,
-                                       "y":  9
-                                   },
-                       "fieldConfig":  {
-                                           "defaults":  {
-                                                            "unit":  "s",
-                                                            "color":  {
-                                                                          "mode":  "palette-classic"
-                                                                      },
-                                                            "custom":  {
-                                                                           "drawStyle":  "line",
-                                                                           "fillOpacity":  8,
-                                                                           "lineWidth":  2,
-                                                                           "showPoints":  "never",
-                                                                           "spanNulls":  true
-                                                                       }
-                                                        },
-                                           "overrides":  [
-
-                                                         ]
-                                       },
-                       "options":  {
-                                       "legend":  {
-                                                      "displayMode":  "table",
-                                                      "placement":  "bottom",
-                                                      "calcs":  [
-                                                                    "mean",
-                                                                    "lastNotNull"
-                                                                ]
-                                                  },
-                                       "tooltip":  {
-                                                       "mode":  "multi"
-                                                   }
-                                   },
-                       "targets":  [
-                                       {
-                                           "expr":  "histogram_quantile(0.50, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"own-key\"}[2m])))",
-                                           "legendFormat":  "Own key, typical (p50)",
-                                           "refId":  "A"
-                                       },
-                                       {
-                                           "expr":  "histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"own-key\"}[2m])))",
-                                           "legendFormat":  "Own key, slow (p95)",
-                                           "refId":  "B"
-                                       },
-                                       {
-                                           "expr":  "histogram_quantile(0.50, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"shared-key\"}[2m])))",
-                                           "legendFormat":  "Shared key, typical (p50)",
-                                           "refId":  "C"
-                                       },
-                                       {
-                                           "expr":  "histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"shared-key\"}[2m])))",
-                                           "legendFormat":  "Shared key, slow (p95)",
-                                           "refId":  "D"
-                                       }
-                                   ]
-                   }
-               ],
-    "templating":  {
-                       "list":  [
-
-                                ]
-                   }
+  "uid": "chd-lock",
+  "title": "Distributed Lock — Chd.Coordination",
+  "tags": [
+    "chd",
+    "lock"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 800,
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Lütfen bekleyin. Ayrı kilit ile ortak kilit karşılaştırılıyor.",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": " ",
+                  "index": 0,
+                  "color": "transparent"
+                },
+                "1": {
+                  "text": "Lütfen bekleyin. Ayrı kilit ile ortak kilit karşılaştırılıyor.",
+                  "index": 1,
+                  "color": "#5794F2"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 18
+        }
+      },
+      "targets": [
+        {
+          "expr": "1 - (sum(chd_lock_operations_total{status=~\"started|success\"}) > bool 0)",
+          "refId": "A",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": 901,
+      "title": "Nasıl okunur",
+      "gridPos": {
+        "h": 16,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "60 saniye sürer. Her iş Redis’ten bir kilit alır, 50 milisaniye bekler, kilidi bırakır. 4 iş ayrı kilitte, 4 iş ortak kilitte aynı anda yürür.\n\nAyrı kilit, grafikte **own key**: her işin kendi kapısı vardır. Kimse sıra beklemez. Süre kabaca 50 milisaniyedir.\n\nOrtak kilit, grafikte **shared key**: tek kapı vardır. İçeride biri varken diğerleri dışarıda bekler. Süre uzarsa uzama bu bekleyişten gelir.\n\n**Locks completed.** Test başından beri kaç iş sayıldığı. Çizgi yükseldikçe yeni iş eklenmiş demektir. Saniyedeki hız değildir.\nstarted: iş kilit istemeye başladı. success: kilit alındı, 50 milisaniye bitti, kilit bırakıldı. failed: kilit alınamadı. failed yükseliyorsa Redis’e ulaşılamıyor veya kilit zaman aşımına düşüyordur.\n\n**Shared key relative to own key (p95).** Ortak kilidin yavaş işi, ayrı kilidin yavaş işine bölünür. 1 görürsen ikisi aynı sürede bitmiş. 3 görürsen ortak kilit yaklaşık 3 kat uzun sürmüş. Yeşil 2’nin altı, sarı 2 ile 4 arası, kırmızı 4 ve üstü.\n\n**Lock duration.** Bir işin süresi, saniye cinsinden. 0,05 = 50 milisaniye.\nOwn key, typical: ayrı kilitte sıradan iş. 0,05 civarı beklenir.\nOwn key, slow: ayrı kilitte geç kalan işler.\nShared key, typical: ortak kilitte sıradan iş. Own key typical’dan büyükse kapıda sıra vardır.\nShared key, slow: ortak kilitte en uzun bekleyenler."
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 1,
+      "title": "Locks completed",
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (contention, status) (chd_lock_operations_total)",
+          "legendFormat": "{{contention}} {{status}}",
+          "refId": "A"
+        }
+      ],
+      "description": "Test başından beri biriken adet. started başladı, success bitti, failed kilit alınamadı. Çizgi yükseldikçe yeni iş eklenir."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 2,
+      "title": "Shared key relative to own key (p95)",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 2
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 4
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"shared-key\"}[30s]))) / histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"own-key\"}[30s])))",
+          "legendFormat": "times",
+          "refId": "A"
+        }
+      ],
+      "description": "Ortak kilit kaç kat uzun sürmüş. 1 aynı süre, 3 yaklaşık üç kat."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 3,
+      "title": "Lock duration: own key and shared key",
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"own-key\"}[30s])))",
+          "legendFormat": "Own key, typical (p50)",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"own-key\"}[30s])))",
+          "legendFormat": "Own key, slow (p95)",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"shared-key\"}[30s])))",
+          "legendFormat": "Shared key, typical (p50)",
+          "refId": "C"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"shared-key\"}[30s])))",
+          "legendFormat": "Shared key, slow (p95)",
+          "refId": "D"
+        }
+      ],
+      "description": "Bir işin süresi, saniye. 0,05 = 50 milisaniye. typical sıradan iş, slow geç kalan iş."
+    }
+  ],
+  "templating": {
+    "list": []
+  }
 }

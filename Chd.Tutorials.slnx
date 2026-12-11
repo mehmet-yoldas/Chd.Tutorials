@@ -3,6 +3,7 @@
     <Project Path="Benchmarks/Chd.Coordination.Benchmark/Chd.Coordination.Benchmark.csproj" />
     <Project Path="Benchmarks/Chd.Mapping.Bechmark/Chd.Mapping.Bechmark.csproj" />
     <Project Path="Benchmarks/Chd.UnitTest/Chd.UnitTest.csproj" Id="741e37d0-5efe-45f5-af42-70c8d99ce324" />
+    <Project Path="Chd.LoadTests/Chd.LoadTests.csproj" />
   </Folder>
   <Folder Name="/Chd.CoordinationDemo/">
     <Project Path="Coordination/Chd.Coordination.Examples.csproj" />
@@ -106,6 +107,5 @@
     <File Path="README.md" />
     <File Path="README.tr.md" />
   </Folder>
-  <Project Path="Chd.Demo.Launcher/Chd.Demo.Launcher.csproj" />
-  <Project Path="Chd.LoadTests/Chd.LoadTests.csproj" />
+  <Project Path="Chd.Tutorials.Launcher/Chd.Tutorials.Launcher.csproj" />
 </Solution>

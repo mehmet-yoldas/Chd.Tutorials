@@ -17,7 +17,7 @@ if ! command -v docker &> /dev/null; then
     exit 1
 fi
 
-if ! command -v docker-compose &> /dev/null; then
+if ! docker compose version &> /dev/null; then
     echo "❌ Docker Compose is not installed. Please install Docker Compose first."
     exit 1
 fi
@@ -30,7 +30,7 @@ if docker ps | grep -q "chd-grafana"; then
     echo ""
     if [[ $REPLY =~ ^[Yy]$ ]]; then
         echo "🔄 Stopping existing stack..."
-        docker-compose -f docker-compose.monitoring.yml down
+        docker compose -f docker-compose.monitoring.yml down
     else
         echo "✅ Keeping existing stack running."
         echo ""
@@ -50,7 +50,7 @@ echo "  - Grafana"
 echo "  - Node Exporter"
 echo ""
 
-docker-compose -f docker-compose.monitoring.yml up -d
+docker compose -f docker-compose.monitoring.yml up -d
 
 # Wait for services to be ready
 echo "⏳ Waiting for services to start..."
@@ -102,5 +102,5 @@ echo "🧪 Run load tests:"
 echo "  k6 run Executables/loadtest.js"
 echo ""
 echo "🛑 To stop:"
-echo "  docker-compose -f docker-compose.monitoring.yml down"
+echo "  docker compose -f docker-compose.monitoring.yml down"
 echo ""

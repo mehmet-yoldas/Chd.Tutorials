@@ -34,7 +34,7 @@ These optional steps let you run the sample repository and see Chd.Mapping and A
 3. In Visual Studio, right-click the `Chd.LoadTests` project and select **Set as Startup Project**.
 4. Select the **Release** configuration in the toolbar and press F5.
 5. Choose **6** from the console menu. The test runs for 20 seconds at each concurrency level: 1, 2, and 4 copies.
-6. Follow the results in the [Grafana Mapping dashboard](http://localhost:3000/d/chd-mapping). NBomber writes reports to the `reports` folder in the repository root.
+6. Follow the results in the [Grafana Mapping dashboard](http://localhost:3000/d/chd-mapping) (`admin` / `admin`). NBomber writes reports to the `reports` folder in the repository root.
 
 See the [Comparison](./Chd.Mapping.Comparison.md) page for what the measurements mean and their limitations.
 

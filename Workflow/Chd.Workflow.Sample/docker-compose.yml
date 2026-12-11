@@ -1,3 +1,5 @@
+name: chd
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -12,3 +14,8 @@ services:
 
 volumes:
   chd-postgres:
+    name: chd_postgres
+
+networks:
+  default:
+    name: chd

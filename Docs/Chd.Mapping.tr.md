@@ -34,7 +34,7 @@ Bu isteğe bağlı adımlar, örnek depoyu indirip Chd.Mapping ile AutoMapper'ı
 3. `Chd.LoadTests` projesine sağ tıklayın ve **Set as Startup Project** (Türkçe arayüzde **Başlangıç Projesi Olarak Ayarla**) seçin.
 4. Araç çubuğundan **Release** yapılandırmasını seçip F5'e basın.
 5. Konsol menüsünden **6**'yı seçin. Test 1, 2 ve 4 eşzamanlı kopya seviyelerinde 20'şer saniye çalışır.
-6. Sonuçları [Grafana Mapping panosunda](http://localhost:3000/d/chd-mapping) izleyin. NBomber raporları deponun kökündeki `reports` klasörüne yazar.
+6. Sonuçları [Grafana Mapping panosunda](http://localhost:3000/d/chd-mapping) izleyin (`admin` / `admin`). NBomber raporları deponun kökündeki `reports` klasörüne yazar.
 
 Ölçümün ne anlattığını ve sınırlarını [karşılaştırma yazısında](./Chd.Mapping.Comparison.tr.md) açıkladım.
 

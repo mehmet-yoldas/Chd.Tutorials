@@ -47,7 +47,7 @@ public static class MappingComparisonTest
         Console.WriteLine("\n[Running] Mapping comparison (CHD vs AutoMapper)...\n");
         Console.WriteLine($"   Batch size: {BatchSize} items");
         Console.WriteLine($"   Duration:   {Duration.TotalSeconds:0} seconds");
-        Console.WriteLine("   Grafana:    http://localhost:3000/d/chd-mapping");
+        Console.WriteLine("   Grafana:    http://localhost:3000/d/chd-mapping (admin / admin)");
         Console.WriteLine();
 
         var orders = CreateOrders();
@@ -92,7 +92,7 @@ public static class MappingComparisonTest
             .Run();
 
         Console.WriteLine("\n[Completed] Mapping comparison finished.");
-        Console.WriteLine("   Dashboard: http://localhost:3000/d/chd-mapping\n");
+        Console.WriteLine("   Dashboard: http://localhost:3000/d/chd-mapping (admin / admin)\n");
     }
 
     private static bool Measure(string mapper, Action map)

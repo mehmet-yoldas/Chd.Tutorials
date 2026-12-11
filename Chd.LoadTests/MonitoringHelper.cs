@@ -78,52 +78,98 @@ public static class MonitoringHelper
 
             RemoveStoppedStackContainers();
 
-            var process = new Process
-            {
-                StartInfo = new ProcessStartInfo
-                {
-                    FileName = "docker-compose",
-                    Arguments = $"-f \"{composeFile}\" up -d",
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                }
-            };
-
-            process.Start();
-            var output = process.StandardOutput.ReadToEnd();
-            var error = process.StandardError.ReadToEnd();
-            process.WaitForExit();
-
-            if (process.ExitCode == 0)
+            var (ok, error) = RunComposeUp(composeFile);
+            if (ok)
             {
                 Console.WriteLine("[SUCCESS] Monitoring stack started!");
-                Console.WriteLine("          - Grafana:    http://localhost:3000 (admin/admin)");
+                Console.WriteLine("          - Grafana:    http://localhost:3000 (admin / admin)");
                 Console.WriteLine("          - Prometheus: http://localhost:9090");
-                Console.WriteLine("          - Grafana home: http://localhost:3000");
                 Console.WriteLine();
-                
-                // Wait for services to be ready
-                Console.WriteLine("[INFO] Waiting for services to be ready...");
-                Thread.Sleep(10000);
-                Console.WriteLine("[INFO] Services should be ready now!");
-                Console.WriteLine();
-                
+                WaitUntilGrafanaReady();
                 return true;
             }
-            else
-            {
-                Console.WriteLine("[ERROR] Failed to start monitoring stack:");
-                Console.WriteLine(error);
-                return false;
-            }
+
+            Console.WriteLine("[ERROR] Failed to start monitoring stack:");
+            Console.WriteLine(error);
+            return false;
         }
         catch (Exception ex)
         {
             Console.WriteLine($"[ERROR] Exception while starting monitoring stack: {ex.Message}");
             return false;
         }
+    }
+
+    private static (bool Ok, string Error) RunComposeUp(string composeFile)
+    {
+        var process = new Process
+        {
+            StartInfo = new ProcessStartInfo
+            {
+                FileName = "docker",
+                Arguments = $"compose -f \"{composeFile}\" up -d --pull missing redis prometheus grafana",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            }
+        };
+
+        var log = new System.Text.StringBuilder();
+        process.OutputDataReceived += (_, e) =>
+        {
+            if (e.Data is null) return;
+            log.AppendLine(e.Data);
+            Console.WriteLine("   " + e.Data);
+        };
+        process.ErrorDataReceived += (_, e) =>
+        {
+            if (e.Data is null) return;
+            log.AppendLine(e.Data);
+            Console.WriteLine("   " + e.Data);
+        };
+
+        process.Start();
+        process.BeginOutputReadLine();
+        process.BeginErrorReadLine();
+
+        if (!process.WaitForExit(180_000))
+        {
+            try { process.Kill(entireProcessTree: true); } catch { /* ignore */ }
+            return (false, "docker compose timed out after 3 minutes.\n" + log);
+        }
+
+        return process.ExitCode == 0
+            ? (true, log.ToString())
+            : (false, log.ToString());
+    }
+
+    private static void WaitUntilGrafanaReady()
+    {
+        Console.WriteLine("[INFO] Waiting for Grafana on http://localhost:3000 ...");
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+        for (var i = 0; i < 45; i++)
+        {
+            try
+            {
+                var response = http.GetAsync("http://localhost:3000/api/health").GetAwaiter().GetResult();
+                if (response.IsSuccessStatusCode)
+                {
+                    Console.WriteLine("[INFO] Grafana is ready. Login: admin / admin");
+                    Console.WriteLine();
+                    return;
+                }
+            }
+            catch
+            {
+                // still starting
+            }
+
+            Thread.Sleep(1000);
+        }
+
+        Console.WriteLine("[WARNING] Grafana did not answer /api/health yet. Open http://localhost:3000 anyway.");
+        Console.WriteLine();
     }
 
     private static readonly string[] StackContainers = ["chd-redis", "chd-prometheus", "chd-grafana", "chd-node-exporter"];
@@ -227,7 +273,7 @@ public static class MonitoringHelper
     public static string GetSolutionDirectory()
     {
         // Start from current directory and go up to find solution
-        var currentDir = Directory.GetCurrentDirectory();
+        var currentDir = AppContext.BaseDirectory;
         var dir = new DirectoryInfo(currentDir);
 
         while (dir != null)
@@ -303,11 +349,10 @@ public static class MonitoringHelper
             if (!output.Contains("redis:7")) missing.Add("Redis 7");
             if (!output.Contains("prom/prometheus")) missing.Add("Prometheus");
             if (!output.Contains("grafana/grafana")) missing.Add("Grafana");
-            if (!output.Contains("prom/node-exporter")) missing.Add("Node Exporter");
         }
         catch
         {
-            missing.AddRange(new[] { "Redis 7", "Prometheus", "Grafana", "Node Exporter" });
+            missing.AddRange(new[] { "Redis 7", "Prometheus", "Grafana" });
         }
 
         return missing;
@@ -335,49 +380,20 @@ public static class MonitoringHelper
 
             RemoveStoppedStackContainers();
 
-            var process = new Process
-            {
-                StartInfo = new ProcessStartInfo
-                {
-                    FileName = "docker-compose",
-                    Arguments = $"-f \"{composeFile}\" up -d",
-                    RedirectStandardOutput = false,
-                    RedirectStandardError = false,
-                    UseShellExecute = false,
-                    CreateNoWindow = false // Show output so user sees progress
-                }
-            };
-
-            process.Start();
-            process.WaitForExit();
-
-            if (process.ExitCode == 0)
+            var (ok, error) = RunComposeUp(composeFile);
+            if (ok)
             {
                 Console.WriteLine();
-                Console.WriteLine("✅ [SETUP COMPLETE] All images downloaded and cached!");
-                Console.WriteLine("   Future startups will be instant.");
+                Console.WriteLine("✅ [SETUP COMPLETE] Redis, Prometheus, Grafana are up.");
                 Console.WriteLine();
-                Console.WriteLine("   Services started:");
-                Console.WriteLine("   ✅ Redis - Port 6379");
-                Console.WriteLine("   ✅ Prometheus - Port 9090");
-                Console.WriteLine("   ✅ Grafana - Port 3000");
-                Console.WriteLine("   ✅ Node Exporter - Port 9100");
-                Console.WriteLine();
-
-                // Wait for services to be ready
-                Console.WriteLine("   Waiting for services to initialize (10 seconds)...");
-                Thread.Sleep(10000);
-                Console.WriteLine("   ✅ All services ready!");
-                Console.WriteLine();
-
+                WaitUntilGrafanaReady();
                 return true;
             }
-            else
-            {
-                Console.WriteLine();
-                Console.WriteLine("❌ [ERROR] Failed to start monitoring stack");
-                return false;
-            }
+
+            Console.WriteLine();
+            Console.WriteLine("❌ [ERROR] Failed to start monitoring stack");
+            Console.WriteLine(error);
+            return false;
         }
         catch (Exception ex)
         {
