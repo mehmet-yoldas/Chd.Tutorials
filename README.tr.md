@@ -11,6 +11,26 @@
 
 Yazılacak daha az kod, incelenecek daha az kod ve hatanın saklanabileceği daha az yer: CHD teslimi böyle hızlandırır.
 
+## İki bölüm
+
+Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.Tutorials.Launcher` açar. Projeyi başlangıç projesi yapıp F5'e basın.
+
+**Demo uygulamalar, menü 1–9.** Bir ekran ve bir API. İşi ekranda yaparsınız, sonra o işi yapan koda bakarsınız.
+
+**Benchmark testleri, menü B1–B7.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3000 (`admin` / `admin`). İlk sayılar gelene kadar üst satır neyin ölçüldüğünü yazar. Grafiklerin okunuşu o ekranın en altındadır.
+
+### Her benchmark ne ölçer?
+
+| Menü | Ne çalışır? | Neyi karşılaştırır? | Bir sayı ne demektir? |
+|---|---|---|---|
+| **B1** Kilit | 60 saniye. Her çağrı Redis'ten kilit alır, 50 ms bekler, kilidi bırakır. Dört çağrının kendi kilidi vardır. Dört çağrı tek kilidi paylaşır. | **Own key:** her çağrının kendi kapısı vardır, kimse beklemez. **Shared key:** tek kapı. Diğerleri dışarıda bekler. İş aynı 50 ms'dir. | Shared/own üzerinde **3**, ortak kilidin yaklaşık üç kat uzun sürdüğünü gösterir. **0,05** saniye, 50 milisaniyedir. |
+| **B2** Idempotency | 60 saniye, aynı anda 8 çağrı. Aynı ödeme numarası tekrar gönderilir. İlk çağrı 30 ms'lik işi yapar ve Redis'e "yapıldı" yazar. Sonrakiler bu kaydı okur, işi yeniden yapmaz. | Tek iş. İki kütüphane yan yana değildir. | Çağrı sayısı, çağrılar bittikçe yükselir. **p50** sıradan çağrı, **p95** yavaş çağrıdır. **0,04** saniye, 40 milisaniyedir. İşin kendisi 30 milisaniyedir. |
+| **B3** Saga | 2 dakika, aynı anda 10 sipariş. Her sipariş üç adımı Redis'e yazar: stok ayır (20 ms), ödeme al (30 ms), sevkiyat aç (25 ms). | Tek iş. Grafik, bir siparişin ilk adımdan son adıma süresidir. | Üç adım **0,075** saniyedir. Bunun üstü Redis kaydıdır. |
+| **B4** Karışık | 3 dakika. Kilit, tekrarlı ödeme ve saga aynı anda yürür. | Üçü birlikteyken her birinin hızı. Bu çalışmada ortak kilit yoktur. | Shared key çizgisi boş kalır. Bu testte böyledir. |
+| **B5** Kilit, idempotency, saga ve karışık | Bu dördü sırayla çalışır. Yaklaşık 10 dakika. Mapping ve logging bu çalıştırmada yoktur. | Zaman çizelgesidir. Biri bitince çizgisi düzleşir, sonrakinin çizgisi yükselir. | Kilit bölümü B1 gibi okunur. Ödeme ve saga bölümleri kendi testleri başlayınca dolar. |
+| **B6** Mapping | Aynı 1.000 sipariş satırını iki kütüphane kopyalar. Fiyat, vergi, iskonto ve Active/Passive aynı formüldedir. 20 saniye 1 kopya, 20 saniye 2 kopya, 20 saniye 4 kopya. | **CHD:** kopya proje derlenirken üretilir. **AutoMapper:** kopya çalışma anında yapılır. Çizgisi yüksek olan saniyede daha çok satır kopyalar. | Yavaşlama **2** ise AutoMapper yavaş satırda yaklaşık iki kat uzun sürmüştür. Batch sayısı, yavaş 1.000 satırlık kopyanın saniyesidir. Küçük sayı daha hızlıdır. |
+| **B7** Logging | Aynı iki metot 60 saniye loglanır. Biri iki sayıyı toplar, biri hata fırlatır. İki kütüphane de aynı alanları ayrı dosyaya yazar. 20 saniye 1 kopya, 20 saniye 2, 20 saniye 4. | **Castle** interceptor enjeksiyonunun tamamını kurar. **CHD** metodun üstündeki `[Logged]` ve kurulumdaki `UseLogger` ile çalışır. Enjeksiyon yoktur. Castle bir tık yavaştır. | Castle/CHD oranı **1,5** ise Castle yavaş çağrıda yaklaşık yüzde 50 uzun sürmüştür. **entry** metot başlarken yazılan log, **exception** metot hata verince yazılan logdur. |
+
 ## Bu depoda hangi sorunlara çözüm bulabilirsiniz?
 
 | Uygulamada sık karşılaşılan ihtiyaç | CHD'nin yaklaşımı | Günlük geliştirmedeki karşılığı |
@@ -31,6 +51,7 @@ Yazılacak daha az kod, incelenecek daha az kod ve hatanın saklanabileceği dah
 
 ## İçindekiler
 
+- [İki bölüm](#iki-bölüm)
 - [Önce çalışan demoyu görün](#once-calisan-demoyu-gorun)
 - [Örneklerde nasıl ilerlemeli?](#orneklerde-nasil-ilerlemeli)
 - [Projeleri çalıştırma](#projeleri-calistirma)
@@ -53,7 +74,7 @@ Yazılacak daha az kod, incelenecek daha az kod ve hatanın saklanabileceği dah
 
 ## Önce çalışan demoyu görün
 
-Depoyu tanımanın en kolay yolu `Chd.Tutorials.Launcher` ile bir örneği çalıştırmak:
+Demolar menü 1–9'dur. Benchmark'lar B1–B7'dir; ne ölçtükleri yukarıdaki tablodadır. İkisini de `Chd.Tutorials.Launcher` açar:
 
 1. **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes** ve **MessageBrokers** için Docker Desktop'ı açın. **Workflow Before**, **WebSocket room**, **Book search** ve **Climate sensor** Docker gerektirmez.
 2. Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçin.
@@ -83,10 +104,17 @@ Menüde **Chd Auto UI** POS demosu bulunur.
 
 ## Örneklerde nasıl ilerlemeli?
 
-- **Coordination:** Aynı ödemenin iki kez işlenmesi veya iki sunucunun aynı stoğu güncellemesi senaryosuyla başlayın. Kilit, idempotency ve saga örneklerini `Chd.Coordination.Examples` içinde ayrı ayrı deneyin.
-- **Mapping:** `Chd.LoadTests` menüsünde 6'yı seçip 1.000 öğelik yük karşılaştırmasını Grafana'da izleyin (http://localhost:3000, `admin` / `admin`); ardından `Chd.Mapping.Bechmark` içindeki DTO'yu ve derlemenin ürettiği kodu açın.
-- **POS:** AutoUI demosunda ürün ekleyip düzenleyin. C# modelindeki alan tanımlarının API üzerinden React formu ve tablosuna nasıl ulaştığını takip edin.
-- **Workflow:** Menü 2 ve 3'ü karşılaştırın. Birinde sırayı `Route`, diğerinde veritabanındaki workflow tanımı belirler.
+Demolar:
+
+1. **Workflow Before** ile **Workflow After**'ı karşılaştırın. Birinde onay rotası koddadır. Diğerinde rota Designer'da düzenlenir.
+2. **Chd Auto UI** içinde önbellek, log, migration ve üretilen ekranı birlikte izleyin.
+3. Bir entegrasyon demosu açın: dosya saklama, notlar, mesaj kuyrukları, soket odası, kitap arama veya iklim sensörü.
+
+Benchmark'lar:
+
+1. **B1**'i çalıştırın. Aynı 50 ms'lik iş, ayrı kilitte ve tek ortak kilitte ölçülür.
+2. **B2** ve **B3** ile tekrarlı ödemeyi ve üç adımlı siparişi tek başına görün.
+3. **B6** ve **B7** ile CHD'yi AutoMapper'a ve Castle'a karşı görün.
 
 ## Projeleri çalıştırma
 

@@ -13,6 +13,26 @@
 
 Less code to write, less code to review, and fewer places for a bug to hide: that is how CHD makes delivery faster.
 
+## Two parts
+
+This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher` opens both. Set it as the startup project and press F5.
+
+**Demo applications, menu 1–9.** A screen and an API. You do the business task, then read the code that did it.
+
+**Benchmarks, menu B1–B7.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3000 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard.
+
+### What each benchmark measures
+
+| Menu | What runs | What it compares | How to read a number |
+|---|---|---|---|
+| **B1** Lock | 60 seconds. Each call takes a Redis lock, waits 50 ms, and releases it. Four calls have their own lock. Four calls share one lock. | **Own key:** each call has its own door and waits for nobody. **Shared key:** one door. The others wait outside. The work is the same 50 ms. | **3** on shared/own means the shared lock took about three times as long. **0.05** seconds is 50 ms. |
+| **B2** Idempotency | 60 seconds, 8 calls at a time. The same payment number is sent again. The first call does 30 ms of work and writes "done" in Redis. Later calls read that record and skip the work. | One workload. Two libraries are not side by side. | The call count climbs as calls finish. **p50** is a typical call, **p95** a slow one. **0.04** seconds is 40 ms. The work itself is 30 ms. |
+| **B3** Saga | 2 minutes, 10 orders at once. Each order writes three steps to Redis: reserve stock (20 ms), take payment (30 ms), open shipment (25 ms). | One workload. The chart is one order from the first step to the last. | The three steps are **0.075** seconds. Time above that is the Redis record. |
+| **B4** Mixed | 3 minutes. Lock, repeated payment, and saga run at the same time. | How fast each stays while the other two are also running. This run has no shared lock. | The shared-key line stays empty. That is this test. |
+| **B5** Lock, idempotency, saga, and mixed | Those four run one after another. About 10 minutes. Mapping and logging are not included. | A timeline. One test finishes, its line flattens, and the next test's line rises. | The lock section uses the B1 reading. Payment and saga sections fill when those tests start. |
+| **B6** Mapping | The same 1,000 order rows are copied by both libraries. Price, tax, discount, and Active/Passive use the same formula. The run is 20 seconds at 1 copy, 20 at 2, and 20 at 4. | **CHD:** the copy is generated when the project builds. **AutoMapper:** the copy is done at runtime. The higher line copies more rows per second. | A slowdown of **2** means AutoMapper took about twice as long on a slow row. A batch number is the slow 1,000-row copy, in seconds. The smaller number is faster. |
+| **B7** Logging | The same two methods run for 60 seconds: one adds two numbers, one throws. Both libraries write the same fields to separate files. The run is 20 seconds at 1 copy, 20 at 2, and 20 at 4. | **Castle** builds the full interceptor injection. **CHD** is the `[Logged]` attribute on the method and `UseLogger` in setup. No injection. Castle is a little slower. | A Castle/CHD ratio of **1.5** means Castle took about 50% longer on a slow call. **entry** is the log at method start. **exception** is the log when the method throws. |
+
 ## What does this repository demonstrate?
 
 | Business need | CHD solution | Working example |
@@ -32,6 +52,7 @@ Less code to write, less code to review, and fewer places for a bug to hide: tha
 
 ## Contents
 
+- [Two parts](#two-parts)
 - [Start with a working demo](#start-with-a-working-demo)
 - [Recommended learning path](#recommended-learning-path)
 - [Run the projects](#run-the-projects)
@@ -54,7 +75,7 @@ Less code to write, less code to review, and fewer places for a bug to hide: tha
 
 ## Start with a working demo
 
-The easiest way to understand this repository is to run `Chd.Tutorials.Launcher`:
+Demos are menu 1–9. Benchmarks are B1–B7, in the table above. The easiest way to open either one is `Chd.Tutorials.Launcher`:
 
 1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes**, and **MessageBrokers**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room**, **Book search**, and **Climate sensor** do not require Docker.
 2. In Visual Studio, set `Chd.Tutorials.Launcher` as the startup project.
@@ -84,10 +105,17 @@ The launcher menu includes **Chd Auto UI**, a working POS demo.
 
 ## Recommended learning path
 
-1. Run **Coordination** and observe the practical difference between a distributed lock and idempotency.
-2. Run option **6** in `Chd.LoadTests` to compare 1,000-item mapping batches; then inspect the generated conversion code instead of manually copying properties.
-3. Explore the **POS demo** to see caching, logging, migrations, and AutoUI working together.
-4. Compare **Purchasing Before/After** to understand the maintenance cost of changing a workflow.
+Demos:
+
+1. Compare **Workflow Before** and **Workflow After**. One approval route lives in code. The other is edited in Designer.
+2. Open **Chd Auto UI** and follow caching, logging, migrations, and the generated screen together.
+3. Open one integration demo: object storage, notes, message brokers, the socket room, book search, or the climate sensor.
+
+Benchmarks:
+
+1. Run **B1**. The same 50 ms of work is timed with a private lock and with one shared lock.
+2. Run **B2** and **B3** to see a repeated payment and a three-step order on their own.
+3. Run **B6** and **B7** to see CHD against AutoMapper and against Castle.
 
 ## Run the projects
 
