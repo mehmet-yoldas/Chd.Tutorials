@@ -104,7 +104,7 @@ Menüde **Chd Auto UI** POS demosu bulunur.
 
 **Climate sensor** (menü 9, [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT)) broker'ı API'nin içinde çalıştırır; simüle edilmiş oda sensörünün yayınladığı her sıcaklık ve nem okumasını termometre ve nem damlasının üzerinde ve yazıyla gösterir. Sensör 5 saniyede bir gönderir, aralık ekrandan değiştirilebilir. Ekran http://localhost:3359/ , API http://localhost:3358/ , broker localhost:3360 (`sensor` / `sensor`). Docker gerekmez. [İklim sensörü anlatımı](Mqtt/Chd.Climate.Api/README.tr.md).
 
-**Chd Identity Server** (menü 10, [Chd.Security](https://www.nuget.org/packages/Chd.Security) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations)) `service_authorization_db` içindeki kullanıcı, rol ve uygulamaları düzenler. Ofis ekranı token'ı bu API'den ister. Token'da rol varsa Orders, Payroll, Supplies ve Notices listesine satır eklenir. Tablolar http://localhost:3365/ , kimlik API'si http://localhost:3364/ , ofis ekranı http://localhost:3363/ . Parola adın aynısıdır. Hesaplar `admin`, `clerk`, `accountant`, `keeper`, `desk` ve `lead`, uygulama `Office`. Docker gerekir. [Chd Identity Server anlatımı](Security/Chd.Identity.Api/README.tr.md).
+**Chd Identity Server** (menü 10, [Chd.Security](https://www.nuget.org/packages/Chd.Security) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations)) `service_authorization_db` içindeki kullanıcı, rol ve uygulamaları düzenler. Ofis ekranı token'ı bu API'den ister. Token'da rol varsa Orders, Payroll, Supplies ve Notices listesine satır eklenir. Tablolar http://localhost:3365/ , kimlik API'si http://localhost:3364/ , ofis ekranı http://localhost:3363/ . Parola adın aynısıdır. Hesaplar `admin`, `selman`, `selim`, `taha` ve `munibe`, uygulama `Office`. Docker gerekir. [Chd Identity Server anlatımı](Security/Chd.Identity.Api/README.tr.md).
 
 ## Örneklerde nasıl ilerlemeli?
 
@@ -524,9 +524,9 @@ Menü 9, http://localhost:3359/ adresindeki iklim sensörünü açar. Bir oda se
 builder.Services.UseJwtTokenAuthorization(builder.Configuration);
 ```
 
-`AddMigration` ilk açılışta kimlik migration'larını uygular ve `admin`, `clerk`, `accountant`, `keeper`, `desk` ile `lead` hesaplarını, Orders, Payroll, Supplies ve Notices rollerini ve `Office` uygulamasını yazar.
+`AddMigration` ilk açılışta kimlik migration'larını uygular ve `admin`, `selman`, `selim`, `taha` ile `munibe` hesaplarını, Orders, Payroll, Supplies, Notices ve Reader rollerini ve `Office` uygulamasını yazar.
 
-Menü 10, http://localhost:3365/ adresindeki tabloları açar. http://localhost:3363/ adresindeki ofis ekranında `keeper` / `keeper`, uygulama `Office` ile girip bir malzeme satırı ekleyin. `clerk` / `clerk` ile girince diğer sayfalar kapalı kalır. Chd Identity Server'da bir rol ekleyip yeniden girin. Her çağrı [Chd Identity Server anlatımında](./Security/Chd.Identity.Api/README.tr.md) yer alır.
+Menü 10, http://localhost:3365/ adresindeki tabloları açar. http://localhost:3363/ adresindeki ofis ekranında `taha` / `taha`, uygulama `Office` ile girip bir malzeme satırı ekleyin. `selman` / `selman` ile girince diğer sayfalar kapalı kalır. Chd Identity Server'da bir rol ekleyip yeniden girin. Her çağrı [Chd Identity Server anlatımında](./Security/Chd.Identity.Api/README.tr.md) yer alır.
 
 ## Lisans
 

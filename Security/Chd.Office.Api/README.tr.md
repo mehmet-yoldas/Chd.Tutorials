@@ -18,12 +18,10 @@ Parola adın aynısıdır. Uygulama `Office`.
 | Ad | Ne açılır |
 |---|---|
 | admin | Her sayfa |
-| clerk | Orders |
-| accountant | Payroll |
-| keeper | Supplies |
-| desk | Notices |
-| lead | Orders ve Payroll |
-| reader | Notices, yalnız görüntüleme |
+| selman | Orders |
+| selim | Payroll |
+| taha | Supplies |
+| munibe | Notices, yalnız görüntüleme |
 
 ## API ne çağırır
 

@@ -105,7 +105,7 @@ The launcher menu includes **Chd Auto UI**, a working POS demo.
 
 **Climate sensor** (menu 9, [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT)) hosts the broker inside the API and shows each temperature and humidity reading a simulated room sensor publishes, on a thermometer and a humidity drop and as text. The sensor sends every 5 seconds, and the interval can be changed from the screen. Screen http://localhost:3359/, API http://localhost:3358/, broker localhost:3360 (`sensor` / `sensor`). Docker is not required. [Climate sensor walkthrough](Mqtt/Chd.Climate.Api/README.md).
 
-**Chd Identity Server** (menu 10, [Chd.Security](https://www.nuget.org/packages/Chd.Security) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations)) edits the users, roles, and applications in `service_authorization_db`. The office screen asks that API for a token. Orders, Payroll, Supplies, and Notices are lists you add to when the token carries that role. Tables http://localhost:3365/, identity API http://localhost:3364/, office screen http://localhost:3363/. The password matches the name. Accounts are `admin`, `clerk`, `accountant`, `keeper`, `desk`, and `lead`, application `Office`. Docker is required. [Chd Identity Server walkthrough](Security/Chd.Identity.Api/README.md).
+**Chd Identity Server** (menu 10, [Chd.Security](https://www.nuget.org/packages/Chd.Security) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations)) edits the users, roles, and applications in `service_authorization_db`. The office screen asks that API for a token. Orders, Payroll, Supplies, and Notices are lists you add to when the token carries that role. Tables http://localhost:3365/, identity API http://localhost:3364/, office screen http://localhost:3363/. The password matches the name. Accounts are `admin`, `selman`, `selim`, `taha`, and `munibe`, application `Office`. Docker is required. [Chd Identity Server walkthrough](Security/Chd.Identity.Api/README.md).
 
 ## Recommended learning path
 
@@ -533,9 +533,9 @@ The `Jwt` section holds the key, the issuer, and the audience. `UseJwtTokenAutho
 builder.Services.UseJwtTokenAuthorization(builder.Configuration);
 ```
 
-`AddMigration` applies the identity migrations on the first start and writes `admin`, `clerk`, `accountant`, `keeper`, `desk`, and `lead`, the roles Orders, Payroll, Supplies, and Notices, and the application `Office`.
+`AddMigration` applies the identity migrations on the first start and writes `admin`, `selman`, `selim`, `taha`, and `munibe`, the roles Orders, Payroll, Supplies, Notices, and Reader, and the application `Office`.
 
-Menu 10 opens the tables at http://localhost:3365/. Sign in on the office screen at http://localhost:3363/ as `keeper` / `keeper`, application `Office`, and add a supply row. Sign in as `clerk` / `clerk` and the other pages stay closed. Add a role on the Chd Identity Server, then sign in again. Every call is in the [Chd Identity Server walkthrough](./Security/Chd.Identity.Api/README.md).
+Menu 10 opens the tables at http://localhost:3365/. Sign in on the office screen at http://localhost:3363/ as `taha` / `taha`, application `Office`, and add a supply row. Sign in as `selman` / `selman` and the other pages stay closed. Add a role on the Chd Identity Server, then sign in again. Every call is in the [Chd Identity Server walkthrough](./Security/Chd.Identity.Api/README.md).
 
 ## License
 

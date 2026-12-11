@@ -2,7 +2,7 @@
 
 Bu ekran `service_authorization_db` içindeki satırları düzenler. Şema ve başlangıç satırları `Library.Security.IdentityServer` migration'larıdır. `AddMigration` bunları eğitimdeki PostgreSQL sunucusuna uygular (port 3333).
 
-`EntityGenerator.bat`, bu veritabanından `ServiceAuthorizationDBContext` üretir. Çalışan API, aynı context'i [Chd.Common](https://www.nuget.org/packages/Chd.Common) paketinden kullanır.
+`EntityGenerator.bat`, bu veritabanından `Entities` klasörüne `ServiceAuthorizationDBContext` üretir. API bu entity'leri okur ve düzenler.
 
 [English](README.md)
 
@@ -16,4 +16,4 @@ Bu ekran `service_authorization_db` içindeki satırları düzenler. Şema ve ba
 | Kimlik API | http://localhost:3364 |
 | Ofis kapıları | http://localhost:3363 |
 
-Parola adın aynısıdır. Uygulama `Office`. `admin` her sayfayı açar. `clerk` Orders, `accountant` Payroll, `keeper` Supplies, `desk` Notices, `lead` Orders ve Payroll. `reader` Notices satırlarını görür, ekleyemez ve değiştiremez. Ofis kapıları token için `POST /TokenBuilder/login` çağırır. Burada bir kullanıcı ekleyin veya bir rolü değiştirin, sonra ofis ekranında yeniden girin.
+Parola adın aynısıdır. Uygulama `Office`. `admin` her sayfayı açar. `selman` Orders, `selim` Payroll, `taha` Supplies. `munibe` Notices satırlarını görür, ekleyemez ve değiştiremez. Ofis kapıları token için `POST /TokenBuilder/login` çağırır. Burada bir kullanıcı ekleyin veya bir rolü değiştirin, sonra ofis ekranında yeniden girin.

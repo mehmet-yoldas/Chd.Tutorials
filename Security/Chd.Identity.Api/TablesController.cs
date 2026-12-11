@@ -1,162 +1,232 @@
-using Npgsql;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using Chd.Identity.Api.Entities;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Npgsql;
 
 [ApiController]
 [Route("api")]
 public class TablesController : ControllerBase
 {
-    private static readonly Table[] Tables =
-    [
-        new("user", "Users", ["id", "name", "email", "password", "description", "authentication_type_id", "actor"]),
-        new("role", "Roles", ["id", "name", "description"]),
-        new("application", "Applications", ["id", "name", "ip", "port", "description", "ticket_expiration_second"]),
-        new("application_user_role", "User roles", ["id", "user_id", "role_id", "application_id"]),
-        new("authentication_type", "Authentication types", ["id", "name"]),
-    ];
+    private readonly ServiceAuthorizationDBContext _db;
 
-    private readonly string _connectionString;
-
-    public TablesController(IConfiguration configuration)
-    {
-        _connectionString = configuration.GetConnectionString("MigratedConnection")
-            ?? throw new InvalidOperationException("ConnectionStrings:MigratedConnection is missing.");
-    }
+    public TablesController(ServiceAuthorizationDBContext db) => _db = db;
 
     [HttpGet("tables")]
     public IActionResult List()
     {
-        return Ok(Tables.Select(table => new
+        return Ok(Editable().Select(entity => new
         {
-            table.Name,
-            table.Title,
-            columns = table.Columns.Select(column => new { name = column, key = column == "id" }),
+            name = entity.GetTableName(),
+            title = Title(entity.ClrType.Name),
+            columns = Columns(entity).Select(column => new { name = column.Name, key = column.Key }),
         }));
     }
 
     [HttpGet("rows/{tableName}")]
-    public IActionResult Rows(string tableName)
+    public async Task<IActionResult> Rows(string tableName)
     {
-        var table = Find(tableName);
-        if (table == null)
+        var entity = Find(tableName);
+        if (entity == null)
             return NotFound();
 
-        var columns = string.Join(", ", table.Columns.Select(Quote));
-        using var connection = Open();
-        using var command = connection.CreateCommand();
-        command.CommandText = $"SELECT {columns} FROM {Quote(table.Name)} ORDER BY {Quote("id")}";
-        using var reader = command.ExecuteReader();
-        var rows = new List<Dictionary<string, object?>>();
-        while (reader.Read())
+        var columns = Columns(entity).ToList();
+        var key = entity.FindPrimaryKey()!.Properties[0].PropertyInfo!;
+        var items = await Load(entity);
+        items.Sort((left, right) => Comparer<object>.Default.Compare(key.GetValue(left), key.GetValue(right)));
+        var rows = items.Select(item =>
         {
             var row = new Dictionary<string, object?>();
-            foreach (var column in table.Columns)
-                row[column] = reader.IsDBNull(reader.GetOrdinal(column)) ? null : reader.GetValue(reader.GetOrdinal(column));
-            rows.Add(row);
-        }
+            foreach (var column in columns)
+                row[column.Name] = column.Property.PropertyInfo!.GetValue(item);
+            return row;
+        });
         return Ok(rows);
     }
 
     [HttpPost("rows/{tableName}")]
-    public IActionResult Insert(string tableName, [FromBody] Dictionary<string, string?> values)
+    public async Task<IActionResult> Insert(string tableName, [FromBody] Dictionary<string, string?> values)
     {
-        var table = Find(tableName);
-        if (table == null)
+        var entity = Find(tableName);
+        if (entity == null)
             return NotFound();
 
-        var columns = table.Columns.Where(column => column != "id").ToArray();
-        var names = string.Join(", ", columns.Select(Quote));
-        var parameters = string.Join(", ", columns.Select(column => "@" + column));
-        using var connection = Open();
-        using var command = connection.CreateCommand();
-        command.CommandText = $"INSERT INTO {Quote(table.Name)} ({names}) VALUES ({parameters}) RETURNING {Quote("id")}";
-        Bind(command, columns, values);
+        var row = Activator.CreateInstance(entity.ClrType)!;
         try
         {
-            var id = command.ExecuteScalar();
-            return Ok(new { id });
+            await Apply(row, entity, values);
+            _db.Add(row);
+            await _db.SaveChangesAsync();
         }
-        catch (PostgresException ex)
+        catch (ArgumentException ex)
         {
-            return BadRequest(ex.MessageText);
+            return BadRequest(ex.Message);
         }
+        catch (DbUpdateException ex)
+        {
+            return BadRequest(DbMessage(ex));
+        }
+
+        var id = entity.FindPrimaryKey()!.Properties[0].PropertyInfo!.GetValue(row);
+        return Ok(new { id });
     }
 
     [HttpPut("rows/{tableName}/{id:int}")]
-    public IActionResult Update(string tableName, int id, [FromBody] Dictionary<string, string?> values)
+    public async Task<IActionResult> Update(string tableName, int id, [FromBody] Dictionary<string, string?> values)
     {
-        var table = Find(tableName);
-        if (table == null)
+        var entity = Find(tableName);
+        if (entity == null)
             return NotFound();
 
-        var columns = table.Columns.Where(column => column != "id").ToArray();
-        var set = string.Join(", ", columns.Select(column => $"{Quote(column)} = @{column}"));
-        using var connection = Open();
-        using var command = connection.CreateCommand();
-        command.CommandText = $"UPDATE {Quote(table.Name)} SET {set} WHERE {Quote("id")} = @id";
-        Bind(command, columns, values);
-        command.Parameters.AddWithValue("id", id);
+        var row = await _db.FindAsync(entity.ClrType, id);
+        if (row == null)
+            return NotFound();
+
         try
         {
-            if (command.ExecuteNonQuery() == 0)
-                return NotFound();
+            await Apply(row, entity, values);
+            await _db.SaveChangesAsync();
             return Ok();
         }
-        catch (PostgresException ex)
+        catch (ArgumentException ex)
         {
-            return BadRequest(ex.MessageText);
+            return BadRequest(ex.Message);
+        }
+        catch (DbUpdateException ex)
+        {
+            return BadRequest(DbMessage(ex));
         }
     }
 
     [HttpDelete("rows/{tableName}/{id:int}")]
-    public IActionResult Delete(string tableName, int id)
+    public async Task<IActionResult> Delete(string tableName, int id)
     {
-        var table = Find(tableName);
-        if (table == null)
+        var entity = Find(tableName);
+        if (entity == null)
             return NotFound();
 
-        using var connection = Open();
-        using var command = connection.CreateCommand();
-        command.CommandText = $"DELETE FROM {Quote(table.Name)} WHERE {Quote("id")} = @id";
-        command.Parameters.AddWithValue("id", id);
+        var row = await _db.FindAsync(entity.ClrType, id);
+        if (row == null)
+            return NotFound();
+
+        _db.Remove(row);
         try
         {
-            if (command.ExecuteNonQuery() == 0)
-                return NotFound();
+            await _db.SaveChangesAsync();
             return Ok();
         }
-        catch (PostgresException ex)
+        catch (DbUpdateException ex)
         {
-            return Conflict(ex.MessageText);
+            return Conflict(DbMessage(ex));
         }
     }
 
-    private static Table? Find(string name) => Tables.FirstOrDefault(table => table.Name == name);
+    private IEnumerable<IEntityType> Editable()
+        => _db.Model.GetEntityTypes()
+            .Where(entity => entity.FindPrimaryKey()?.Properties.Count == 1 && entity.GetTableName() != null)
+            .OrderBy(entity => entity.GetTableName());
 
-    private static string Quote(string identifier) => "\"" + identifier + "\"";
+    private IEntityType? Find(string tableName)
+        => Editable().FirstOrDefault(entity => entity.GetTableName() == tableName);
 
-    private static void Bind(NpgsqlCommand command, IEnumerable<string> columns, Dictionary<string, string?> values)
+    private static IEnumerable<Column> Columns(IEntityType entity)
     {
-        foreach (var column in columns)
+        var store = StoreObjectIdentifier.Table(entity.GetTableName()!, entity.GetSchema());
+        foreach (var property in entity.GetProperties().OrderBy(property => property.PropertyInfo?.MetadataToken ?? int.MaxValue))
         {
-            values.TryGetValue(column, out var value);
-            if (string.IsNullOrWhiteSpace(value))
+            if (property.PropertyInfo == null)
+                continue;
+            var name = property.GetColumnName(store);
+            if (name == null)
+                continue;
+            yield return new Column(name, property.IsPrimaryKey(), property);
+        }
+    }
+
+    private async Task Apply(object row, IEntityType entity, Dictionary<string, string?> values)
+    {
+        foreach (var column in Columns(entity))
+        {
+            if (column.Key)
+                continue;
+
+            var foreignKey = column.Property.GetContainingForeignKeys().FirstOrDefault(key => key.Properties.Count == 1);
+            var navigation = foreignKey?.DependentToPrincipal;
+            if (navigation?.PropertyInfo != null && foreignKey != null)
             {
-                command.Parameters.AddWithValue(column, DBNull.Value);
+                var id = IntOrNull(values, column.Name);
+                if (id == null)
+                {
+                    if (foreignKey.IsRequired)
+                        throw new ArgumentException($"{column.Name} is required.");
+                    navigation.PropertyInfo.SetValue(row, null);
+                    continue;
+                }
+
+                var principal = await _db.FindAsync(navigation.TargetEntityType.ClrType, id.Value)
+                    ?? throw new ArgumentException($"Unknown {column.Name}.");
+                navigation.PropertyInfo.SetValue(row, principal);
                 continue;
             }
-            if (column.EndsWith("_id") || column == "ticket_expiration_second")
-                command.Parameters.AddWithValue(column, int.Parse(value));
-            else
-                command.Parameters.AddWithValue(column, value);
+
+            column.Property.PropertyInfo!.SetValue(row, ConvertValue(column.Property, values, column.Name));
         }
     }
 
-    private NpgsqlConnection Open()
+    private async Task<List<object>> Load(IEntityType entity)
     {
-        var connection = new NpgsqlConnection(_connectionString);
-        connection.Open();
-        return connection;
+        var set = typeof(DbContext).GetMethods()
+            .Single(method => method.Name == nameof(DbContext.Set) && method.IsGenericMethod && method.GetParameters().Length == 0)
+            .MakeGenericMethod(entity.ClrType)
+            .Invoke(_db, null);
+        var toList = typeof(EntityFrameworkQueryableExtensions).GetMethods()
+            .Single(method => method.Name == nameof(EntityFrameworkQueryableExtensions.ToListAsync) && method.GetParameters().Length == 2);
+        var task = (Task)toList.MakeGenericMethod(entity.ClrType).Invoke(null, [set, CancellationToken.None])!;
+        await task;
+        var result = (System.Collections.IEnumerable)task.GetType().GetProperty("Result")!.GetValue(task)!;
+        return result.Cast<object>().ToList();
     }
 
-    private sealed record Table(string Name, string Title, string[] Columns);
+    private static object? ConvertValue(IProperty property, Dictionary<string, string?> values, string column)
+    {
+        values.TryGetValue(column, out var value);
+        var blank = string.IsNullOrWhiteSpace(value);
+        var type = Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType;
+        if (type == typeof(string))
+            return blank ? (property.IsNullable ? null : "") : value!.Trim();
+        if (type == typeof(int))
+        {
+            if (blank)
+            {
+                if (property.IsNullable)
+                    return null;
+                throw new ArgumentException($"{column} is required.");
+            }
+            if (!int.TryParse(value, out var number))
+                throw new ArgumentException($"{column} must be a number.");
+            return number;
+        }
+
+        throw new ArgumentException($"{column} is not editable.");
+    }
+
+    private static int? IntOrNull(Dictionary<string, string?> values, string column)
+    {
+        values.TryGetValue(column, out var value);
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+        if (!int.TryParse(value, out var number))
+            throw new ArgumentException($"{column} must be a number.");
+        return number;
+    }
+
+    private static string Title(string name)
+        => Regex.Replace(name, "([a-z])([A-Z])", "$1 $2");
+
+    private static string DbMessage(DbUpdateException ex)
+        => ex.InnerException is PostgresException postgres ? postgres.MessageText : ex.GetBaseException().Message;
+
+    private sealed record Column(string Name, bool Key, IProperty Property);
 }

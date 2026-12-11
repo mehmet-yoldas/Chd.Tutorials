@@ -1,3 +1,4 @@
+using Chd.Identity.Api.Entities;
 using Chd.Security.DTOs;
 using Chd.Security.Interfaces;
 using Chd.Security.Models;
@@ -9,10 +10,10 @@ using Microsoft.EntityFrameworkCore;
 [Route("[controller]")]
 public class TokenBuilderController : ControllerBase
 {
-    private readonly Chd.Common.Entities.ServiceAuthorizationDBContext _db;
+    private readonly ServiceAuthorizationDBContext _db;
     private readonly ITokenService _tokens;
 
-    public TokenBuilderController(Chd.Common.Entities.ServiceAuthorizationDBContext db, ITokenService tokens)
+    public TokenBuilderController(ServiceAuthorizationDBContext db, ITokenService tokens)
     {
         _db = db;
         _tokens = tokens;

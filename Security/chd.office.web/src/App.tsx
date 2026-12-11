@@ -124,8 +124,8 @@ export default function App() {
             <h2 style={{ marginTop: 0 }}>Office doors</h2>
             <p style={{ color: '#3d4654', lineHeight: 1.5 }}>
               The password is the same as the name. Application <strong>Office</strong>.
-              <strong>admin</strong> opens every page. <strong>clerk</strong> Orders, <strong>accountant</strong> Payroll, <strong>keeper</strong> Supplies, <strong>desk</strong> Notices, <strong>lead</strong> Orders and Payroll.
-              <strong> reader</strong> can see Notices and cannot add or edit a row.
+              <strong>admin</strong> opens every page. <strong>selman</strong> Orders, <strong>selim</strong> Payroll, <strong>taha</strong> Supplies.
+              <strong>munibe</strong> can see Notices and cannot add or edit a row.
               Change a role at <a href="http://localhost:3365">Chd Identity Server</a>, then sign in again.
             </p>
             <form onSubmit={event => void signIn(event)} style={{ display: 'grid', gap: '10px', maxWidth: '320px' }}>

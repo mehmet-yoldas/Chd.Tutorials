@@ -104,7 +104,7 @@ export default function App() {
                 <button type="button" style={primary} onClick={() => { setMessage(''); setDraft(empty(selected, lookups)) }}>New row</button>
               </div>
               <p style={{ color: '#3d4654' }}>
-                These rows open the office pages. The password is the same as the name. <strong>admin</strong> opens every page. <strong>clerk</strong> Orders, <strong>accountant</strong> Payroll, <strong>keeper</strong> Supplies, <strong>desk</strong> Notices, <strong>lead</strong> Orders and Payroll. <strong>reader</strong> can see Notices and cannot add or edit a row. Application <strong>Office</strong>. Add a user or a role here, then sign in on the office screen again.
+                These rows open the office pages. The password is the same as the name. <strong>admin</strong> opens every page. <strong>selman</strong> Orders, <strong>selim</strong> Payroll, <strong>taha</strong> Supplies. <strong>munibe</strong> can see Notices and cannot add or edit a row. Application <strong>Office</strong>. Add a user or a role here, then sign in on the office screen again.
               </p>
               {message && <p style={{ color: '#9b2c2c' }}>{message}</p>}
               <table style={{ borderCollapse: 'collapse', background: 'white', minWidth: '640px' }}>

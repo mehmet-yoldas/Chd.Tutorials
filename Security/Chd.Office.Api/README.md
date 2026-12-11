@@ -18,12 +18,10 @@ The password is the same as the name. Application `Office`.
 | Name | What opens |
 |---|---|
 | admin | Every page |
-| clerk | Orders |
-| accountant | Payroll |
-| keeper | Supplies |
-| desk | Notices |
-| lead | Orders and Payroll |
-| reader | Notices, view only |
+| selman | Orders |
+| selim | Payroll |
+| taha | Supplies |
+| munibe | Notices, view only |
 
 ## What the API runs
 

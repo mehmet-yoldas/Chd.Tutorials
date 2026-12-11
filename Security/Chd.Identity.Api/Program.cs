@@ -1,4 +1,4 @@
-using Chd.Common.Entities;
+using Chd.Identity.Api.Entities;
 using Chd.Migrations.Enums;
 using Microsoft.EntityFrameworkCore;
 
