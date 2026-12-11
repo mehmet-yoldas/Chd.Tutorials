@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Chd.Office.Api": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:3366",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

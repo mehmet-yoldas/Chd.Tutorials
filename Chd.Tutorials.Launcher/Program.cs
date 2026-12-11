@@ -133,6 +133,22 @@ var demos = new Demo[]
         "Chd.Climate.Api",
         false,
         Libraries: "Chd.MQTT"),
+    new(
+        "10",
+        "Chd Identity Server",
+        "Chd.Identity stores users and roles. Chd.Security signs the token. The office screen reads that token.",
+        "http://localhost:3365",
+        [
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3364", Path.Combine(root, "Security", "Chd.Identity.Api"), Spa: false),
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3366", Path.Combine(root, "Security", "Chd.Office.Api"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "Security", "chd.identity.web"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "Security", "chd.office.web"), Spa: false),
+        ],
+        Path.Combine(root, "Security", "chd.identity.web"),
+        "http://localhost:3364/api/tables",
+        "Chd.Identity.Api",
+        true,
+        Libraries: "Chd.Security, Chd.Migrations"),
 };
 
 var benchmarks = new (string Key, string Title)[]

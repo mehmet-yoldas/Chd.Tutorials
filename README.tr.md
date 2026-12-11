@@ -15,7 +15,7 @@ Yazılacak daha az kod, incelenecek daha az kod ve hatanın saklanabileceği dah
 
 Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.Tutorials.Launcher` açar. Projeyi başlangıç projesi yapıp F5'e basın.
 
-**Demo uygulamalar, menü 1–9.** Bir ekran ve bir API. İşi ekranda yaparsınız, sonra o işi yapan koda bakarsınız.
+**Demo uygulamalar, menü 1–10.** Bir ekran ve bir API. İşi ekranda yaparsınız, sonra o işi yapan koda bakarsınız.
 
 **Benchmark testleri, menü B1–B7.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3000 (`admin` / `admin`). İlk sayılar gelene kadar üst satır neyin ölçüldüğünü yazar. Grafiklerin okunuşu o ekranın en altındadır.
 
@@ -48,6 +48,7 @@ Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.
 | Değişikliği tüm ekranlara anında yansıtmak | Yapılandırmadan açılan WebSocket sunucusu, yayın ve sunucudan bildirim | Pano, destek masası ve fiyat ekranı yenilemeye ihtiyaç duymadan güncel kalır |
 | Kendi içeriğinizde arama sunucusu kurmadan tam metin arama yapmak | Diskte duran gömülü Lucene indeksi; yazma da arama da tek çağrı | Binlerce sayfalık içerikte aranan kelime, kitabı ve sayfasıyla bulunur |
 | Sensör okumasını ayrı bir broker kurmadan toplamak | Uygulamayla birlikte başlayan MQTT broker'ı ve abonesi | İklim sensörü |
+| Bir sayfayı kimin açacağına karar vermek | Kimlik sunucusundan gelen token; role onun üzerinde taşınır | Chd Identity Server |
 
 ## İçindekiler
 
@@ -70,13 +71,14 @@ Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.
 - [Chd.Web.Socket](#chdwebsocket)
 - [Chd.ElasticSearch](#chdelasticsearch)
 - [Chd.MQTT](#chdmqtt)
+- [Chd.Security](#chdsecurity)
 - [Lisans](#lisans)
 
 ## Önce çalışan demoyu görün
 
-Demolar menü 1–9'dur. Benchmark'lar B1–B7'dir; ne ölçtükleri yukarıdaki tablodadır. İkisini de `Chd.Tutorials.Launcher` açar:
+Demolar menü 1–10'dur. Benchmark'lar B1–B7'dir; ne ölçtükleri yukarıdaki tablodadır. İkisini de `Chd.Tutorials.Launcher` açar:
 
-1. **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes** ve **MessageBrokers** için Docker Desktop'ı açın. **Workflow Before**, **WebSocket room**, **Book search** ve **Climate sensor** Docker gerektirmez.
+1. **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes**, **MessageBrokers** ve **Chd Identity Server** için Docker Desktop'ı açın. **Workflow Before**, **WebSocket room**, **Book search** ve **Climate sensor** Docker gerektirmez.
 2. Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçin.
 3. F5'e basıp menüden bir demo açın.
 4. Önce ekranı kullanarak işi deneyin; sonra kararın verildiği API ve kaynak kodunu inceleyin.
@@ -102,13 +104,15 @@ Menüde **Chd Auto UI** POS demosu bulunur.
 
 **Climate sensor** (menü 9, [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT)) broker'ı API'nin içinde çalıştırır; simüle edilmiş oda sensörünün yayınladığı her sıcaklık ve nem okumasını termometre ve nem damlasının üzerinde ve yazıyla gösterir. Sensör 5 saniyede bir gönderir, aralık ekrandan değiştirilebilir. Ekran http://localhost:3359/ , API http://localhost:3358/ , broker localhost:3360 (`sensor` / `sensor`). Docker gerekmez. [İklim sensörü anlatımı](Mqtt/Chd.Climate.Api/README.tr.md).
 
+**Chd Identity Server** (menü 10, [Chd.Security](https://www.nuget.org/packages/Chd.Security) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations)) `service_authorization_db` içindeki kullanıcı, rol ve uygulamaları düzenler. Ofis ekranı token'ı bu API'den ister. Token'da rol varsa Orders, Payroll, Supplies ve Notices listesine satır eklenir. Tablolar http://localhost:3365/ , kimlik API'si http://localhost:3364/ , ofis ekranı http://localhost:3363/ . Parola adın aynısıdır. Hesaplar `admin`, `clerk`, `accountant`, `keeper`, `desk` ve `lead`, uygulama `Office`. Docker gerekir. [Chd Identity Server anlatımı](Security/Chd.Identity.Api/README.tr.md).
+
 ## Örneklerde nasıl ilerlemeli?
 
 Demolar:
 
 1. **Workflow Before** ile **Workflow After**'ı karşılaştırın. Birinde onay rotası koddadır. Diğerinde rota Designer'da düzenlenir.
 2. **Chd Auto UI** içinde önbellek, log, migration ve üretilen ekranı birlikte izleyin.
-3. Bir entegrasyon demosu açın: dosya saklama, notlar, mesaj kuyrukları, soket odası, kitap arama veya iklim sensörü.
+3. Bir entegrasyon demosu açın: dosya saklama, notlar, mesaj kuyrukları, soket odası, kitap arama, iklim sensörü veya Chd Identity Server.
 
 Benchmark'lar:
 
@@ -122,7 +126,7 @@ Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçip 
 
 | Başlangıç projesi | Ne yapar? |
 |---|---|
-| `Chd.Tutorials.Launcher` | **Launching Demos** (1–9) veya **Benchmarks** (B1–B7). Grafana: http://localhost:3000 (`admin` / `admin`). |
+| `Chd.Tutorials.Launcher` | **Launching Demos** (1–10) veya **Benchmarks** (B1–B7). Grafana: http://localhost:3000 (`admin` / `admin`). |
 
 ### POS ve satın alma demoları
 
@@ -137,6 +141,7 @@ Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçip 
 | **WebSocket room** | http://localhost:3355 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). API http://localhost:3354 adresinde; soket ws://localhost:6502/room. [Anlatım](Socket/Chd.Room.Api/README.tr.md) |
 | **Book search** | http://localhost:3357 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch). API http://localhost:3356 adresinde; Lucene indeksleri `Search/Chd.Books.Api/data` altında. [Anlatım](Search/Chd.Books.Api/README.tr.md) |
 | **Climate sensor** | http://localhost:3359 | [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT). API http://localhost:3358 adresinde; broker localhost:3360. [Anlatım](Mqtt/Chd.Climate.Api/README.tr.md) |
+| **Chd Identity Server** | http://localhost:3365 | [Chd.Security](https://www.nuget.org/packages/Chd.Security) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations). Kimlik API'si http://localhost:3364 adresinde; satırlar `service_authorization_db` içindedir. Ofis ekranı http://localhost:3363. [Anlatım](Security/Chd.Identity.Api/README.tr.md) |
 
 PostgreSQL kullanan demolar için Docker Desktop açık olmalıdır. Launcher, PostgreSQL'i 3333 portunda başlatır ve eksik veritabanlarını oluşturur. POS demosu ayrıca Redis'i 3334 portunda kullanır; Graylog olayları 3335 portuna gönderilir.
 
@@ -164,6 +169,7 @@ docker run -d -p 6379:6379 redis:7-alpine
 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) | Yapılandırmadan açılan WebSocket sunucusu; bağlantı olayları, yayın ve sunucudan bildirim | [WebSocket room](Socket/Chd.Room.Api/README.tr.md) |
 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) | Uygulamaya gömülü tam metin arama: her sınıfı tek çağrıda indeksler ve arar, arama sunucusu gerektirmez | [Book search](Search/Chd.Books.Api/README.tr.md) |
 | [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT) | Uygulamayla birlikte başlayan MQTT broker'ı ve abonesi; sensör okuması doğrudan sürecinize yayınlanır | [İklim sensörü](Mqtt/Chd.Climate.Api/README.tr.md) |
+| [Chd.Security](https://www.nuget.org/packages/Chd.Security) | Tek kayıtla JWT. Role token üzerinde gider, sayfa onu okur. | [Chd Identity Server](Security/Chd.Identity.Api/README.tr.md) |
 
 ## Chd.Coordination
 
@@ -511,6 +517,20 @@ Kurulum, `appsettings.json` içindeki `MQTT` bölümüdür: adres, port, kullan�
 - **Gönderim sıklığı cihaza aittir.** Simülatör kendi sayacında yayınlar. Sıklığı değiştirmek broker'ı ya da aboneyi yeniden başlatmaz.
 
 Menü 9, http://localhost:3359/ adresindeki iklim sensörünü açar. Bir oda sensörü 5 saniyede bir sıcaklık ve nem yayınlar. Termometrenin ve nem damlasının güncellenişini izleyin, aynı sayıları yazıda okuyun ve aralığı değiştirin. Her çağrı [iklim sensörü anlatımında](./Mqtt/Chd.Climate.Api/README.tr.md) yer alır.
+
+## Chd.Security
+
+[Chd.Security](https://www.nuget.org/packages/Chd.Security), JWT'yi tek kayıtla açar. Kimlik API'si kullanıcıyı `service_authorization_db` içinde bulur ve `BuildToken` çağırır. Role, token üzerindeki bir claim'dir. Ofis ekranı bu token'ı geri gönderir ve üzerindeki rolleri okur.
+
+`Jwt` bölümü anahtarı, issuer'ı ve audience'ı tutar. `UseJwtTokenAuthorization` onu okur. Kimlik API'si ile ofis API'si aynı bölümü paylaşır; ofis API'si, kimlik API'sinin imzaladığı token'ı kabul eder.
+
+```csharp
+builder.Services.UseJwtTokenAuthorization(builder.Configuration);
+```
+
+`AddMigration` ilk açılışta kimlik migration'larını uygular ve `admin`, `clerk`, `accountant`, `keeper`, `desk` ile `lead` hesaplarını, Orders, Payroll, Supplies ve Notices rollerini ve `Office` uygulamasını yazar.
+
+Menü 10, http://localhost:3365/ adresindeki tabloları açar. http://localhost:3363/ adresindeki ofis ekranında `keeper` / `keeper`, uygulama `Office` ile girip bir malzeme satırı ekleyin. `clerk` / `clerk` ile girince diğer sayfalar kapalı kalır. Chd Identity Server'da bir rol ekleyip yeniden girin. Her çağrı [Chd Identity Server anlatımında](./Security/Chd.Identity.Api/README.tr.md) yer alır.
 
 ## Lisans
 

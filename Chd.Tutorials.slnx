@@ -83,6 +83,18 @@
     </Project>
     <Project Path="Workflow/Chd.Purchasing/Chd.Purchasing.csproj" />
   </Folder>
+  <Folder Name="/ChdSecurityDemo/">
+    <Project Path="Security/Chd.Identity.Api/Chd.Identity.Api.csproj" />
+    <Project Path="Security/chd.identity.web/chd.identity.web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+    <Project Path="Security/Chd.Office.Api/Chd.Office.Api.csproj" />
+    <Project Path="Security/chd.office.web/chd.office.web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
   <Folder Name="/Docs/">
     <File Path="Docs/Chd.Coordination.md" />
   </Folder>

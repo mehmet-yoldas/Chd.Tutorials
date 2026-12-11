@@ -17,7 +17,7 @@ Less code to write, less code to review, and fewer places for a bug to hide: tha
 
 This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher` opens both. Set it as the startup project and press F5.
 
-**Demo applications, menu 1–9.** A screen and an API. You do the business task, then read the code that did it.
+**Demo applications, menu 1–10.** A screen and an API. You do the business task, then read the code that did it.
 
 **Benchmarks, menu B1–B7.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3000 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard.
 
@@ -49,6 +49,7 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 | Show changes on every screen the moment they happen | A configured WebSocket server with broadcast and server push | WebSocket room |
 | Full-text search over your own content without running a search cluster | An embedded Lucene index on disk, written and searched in one call each | Book search |
 | Collect sensor readings without installing a broker | An MQTT broker and subscriber that start with the application | Climate sensor |
+| Decide who can open a page | A token from the identity server, with the role carried on it | Chd Identity Server |
 
 ## Contents
 
@@ -71,13 +72,14 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 - [Chd.Web.Socket](#chdwebsocket)
 - [Chd.ElasticSearch](#chdelasticsearch)
 - [Chd.MQTT](#chdmqtt)
+- [Chd.Security](#chdsecurity)
 - [License](#license)
 
 ## Start with a working demo
 
-Demos are menu 1–9. Benchmarks are B1–B7, in the table above. The easiest way to open either one is `Chd.Tutorials.Launcher`:
+Demos are menu 1–10. Benchmarks are B1–B7, in the table above. The easiest way to open either one is `Chd.Tutorials.Launcher`:
 
-1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes**, and **MessageBrokers**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room**, **Book search**, and **Climate sensor** do not require Docker.
+1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes**, **MessageBrokers**, and **Chd Identity Server**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room**, **Book search**, and **Climate sensor** do not require Docker.
 2. In Visual Studio, set `Chd.Tutorials.Launcher` as the startup project.
 3. Press F5 and choose a demo from the menu.
 4. Try the user-facing flow first, then inspect the API and source code behind the decision.
@@ -103,13 +105,15 @@ The launcher menu includes **Chd Auto UI**, a working POS demo.
 
 **Climate sensor** (menu 9, [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT)) hosts the broker inside the API and shows each temperature and humidity reading a simulated room sensor publishes, on a thermometer and a humidity drop and as text. The sensor sends every 5 seconds, and the interval can be changed from the screen. Screen http://localhost:3359/, API http://localhost:3358/, broker localhost:3360 (`sensor` / `sensor`). Docker is not required. [Climate sensor walkthrough](Mqtt/Chd.Climate.Api/README.md).
 
+**Chd Identity Server** (menu 10, [Chd.Security](https://www.nuget.org/packages/Chd.Security) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations)) edits the users, roles, and applications in `service_authorization_db`. The office screen asks that API for a token. Orders, Payroll, Supplies, and Notices are lists you add to when the token carries that role. Tables http://localhost:3365/, identity API http://localhost:3364/, office screen http://localhost:3363/. The password matches the name. Accounts are `admin`, `clerk`, `accountant`, `keeper`, `desk`, and `lead`, application `Office`. Docker is required. [Chd Identity Server walkthrough](Security/Chd.Identity.Api/README.md).
+
 ## Recommended learning path
 
 Demos:
 
 1. Compare **Workflow Before** and **Workflow After**. One approval route lives in code. The other is edited in Designer.
 2. Open **Chd Auto UI** and follow caching, logging, migrations, and the generated screen together.
-3. Open one integration demo: object storage, notes, message brokers, the socket room, book search, or the climate sensor.
+3. Open one integration demo: object storage, notes, message brokers, the socket room, book search, the climate sensor, or Chd Identity Server.
 
 Benchmarks:
 
@@ -123,7 +127,7 @@ Set `Chd.Tutorials.Launcher` as the startup project in Visual Studio, right-clic
 
 | Startup project | Purpose |
 |---|---|
-| `Chd.Tutorials.Launcher` | **Launching Demos** (1–9) or **Benchmarks** (B1–B7). Grafana: http://localhost:3000 (`admin` / `admin`). |
+| `Chd.Tutorials.Launcher` | **Launching Demos** (1–10) or **Benchmarks** (B1–B7). Grafana: http://localhost:3000 (`admin` / `admin`). |
 
 ### Demo launcher choices
 
@@ -138,6 +142,7 @@ Set `Chd.Tutorials.Launcher` as the startup project in Visual Studio, right-clic
 | **WebSocket room** | http://localhost:3355 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). API at http://localhost:3354; socket at ws://localhost:6502/room. [Walkthrough](Socket/Chd.Room.Api/README.md) |
 | **Book search** | http://localhost:3357 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch). API at http://localhost:3356; Lucene indexes in `Search/Chd.Books.Api/data`. [Walkthrough](Search/Chd.Books.Api/README.md) |
 | **Climate sensor** | http://localhost:3359 | [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT). API at http://localhost:3358; broker at localhost:3360. [Walkthrough](Mqtt/Chd.Climate.Api/README.md) |
+| **Chd Identity Server** | http://localhost:3365 | [Chd.Security](https://www.nuget.org/packages/Chd.Security) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations). Identity API at http://localhost:3364; rows in `service_authorization_db`. Office screen at http://localhost:3363. [Walkthrough](Security/Chd.Identity.Api/README.md) |
 
 Docker Desktop must be running for the PostgreSQL-based demos. The launcher creates PostgreSQL on port 3333 and creates missing databases during startup. The POS demo also starts Redis on port 3334 and sends Graylog events to port 3335.
 
@@ -165,6 +170,7 @@ docker run -d -p 6379:6379 redis:7-alpine
 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) | A WebSocket server from configuration, with lifecycle hooks, broadcast, and server push | [WebSocket room](Socket/Chd.Room.Api/README.md) |
 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) | Embedded full-text search: index any class and query it in one call, with no search server | [Book search](Search/Chd.Books.Api/README.md) |
 | [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT) | An MQTT broker and subscriber that start with the application, so a sensor can publish straight into your process | [Climate sensor](Mqtt/Chd.Climate.Api/README.md) |
+| [Chd.Security](https://www.nuget.org/packages/Chd.Security) | JWT from one registration. The role travels on the token, and a page reads it. | [Chd Identity Server](Security/Chd.Identity.Api/README.md) |
 
 ## Chd.Coordination
 
@@ -520,6 +526,20 @@ Setup is the `MQTT` section of `appsettings.json` — host, port, username, pass
 - **The interval belongs to the device.** The simulator publishes on its own timer. Changing it does not restart the broker or the subscriber.
 
 Menu 9 opens the climate sensor at http://localhost:3359/. A room sensor publishes temperature and humidity every 5 seconds. Watch the thermometer and the humidity drop update, read the same numbers as text, and change the interval. Every call is in the [climate sensor walkthrough](./Mqtt/Chd.Climate.Api/README.md).
+
+## Chd.Security
+
+[Chd.Security](https://www.nuget.org/packages/Chd.Security) turns on JWT with one registration. The identity API looks the user up in `service_authorization_db` and calls `BuildToken`. The role is a claim on the token. The office screen sends that token back and reads the roles on it.
+
+The `Jwt` section holds the key, the issuer, and the audience. `UseJwtTokenAuthorization` reads it. The identity API and the office API share the same section, so the office API accepts the token the identity API signed.
+
+```csharp
+builder.Services.UseJwtTokenAuthorization(builder.Configuration);
+```
+
+`AddMigration` applies the identity migrations on the first start and writes `admin`, `clerk`, `accountant`, `keeper`, `desk`, and `lead`, the roles Orders, Payroll, Supplies, and Notices, and the application `Office`.
+
+Menu 10 opens the tables at http://localhost:3365/. Sign in on the office screen at http://localhost:3363/ as `keeper` / `keeper`, application `Office`, and add a supply row. Sign in as `clerk` / `clerk` and the other pages stay closed. Add a role on the Chd Identity Server, then sign in again. Every call is in the [Chd Identity Server walkthrough](./Security/Chd.Identity.Api/README.md).
 
 ## License
 
