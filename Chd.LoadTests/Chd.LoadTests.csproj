@@ -8,13 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Chd.Logging" Version="10.0.5" />
+    <PackageReference Include="Chd.Logging" Version="10.1.1" />
     <PackageReference Include="NBomber" Version="6.0.0" />
     <PackageReference Include="NBomber.Http" Version="6.0.0" />
     <PackageReference Include="MessagePack" Version="2.5.303" />
     <PackageReference Include="AutoMapper" Version="16.3.0" />
-    <PackageReference Include="Chd.Coordination" Version="2.0.1" />
-    <PackageReference Include="Chd.Mapping.Roslyn.Advanced" Version="10.0.0" />
+    <PackageReference Include="Chd.Coordination" Version="2.1.6" />
+    <PackageReference Include="Chd.Mapping.Roslyn.Advanced" Version="10.0.6" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.11" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.11" />
     <PackageReference Include="prometheus-net" Version="8.2.1" />

@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Chd.Mapping.Roslyn" Version="8.3.7" />
+    <PackageReference Include="Chd.Mapping.Roslyn" Version="10.0.7" />
   </ItemGroup>
 
 </Project>

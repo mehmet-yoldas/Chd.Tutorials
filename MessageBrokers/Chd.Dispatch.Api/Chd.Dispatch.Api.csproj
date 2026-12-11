@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Chd.Kafka" Version="10.0.6" />
-    <PackageReference Include="Chd.MQ" Version="10.0.6" />
+    <PackageReference Include="Chd.Kafka" Version="10.0.8" />
+    <PackageReference Include="Chd.MQ" Version="10.0.8" />
   </ItemGroup>
 
 </Project>
