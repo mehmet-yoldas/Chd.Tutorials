@@ -120,7 +120,7 @@ export default function App() {
         <div>
           <h1>Object storage</h1>
           <p>
-            Chd.Min.IO on MinIO. Console <a href="http://localhost:9011">localhost:9011</a>,
+            Chd.Min.IO on MinIO. Console <a href="http://localhost:3341">localhost:3341</a>,
             user minioadmin, password minioadmin, bucket gallery.
             API <a href="http://localhost:3348/api/media">localhost:3348</a>.
           </p>

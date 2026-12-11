@@ -17,7 +17,7 @@ namespace Chd.UnitTest
             var services = new ServiceCollection();
             services.AddCoordination(opt =>
             {
-                opt.RedisConnectionString = "localhost:6379";
+                opt.RedisConnectionString = "localhost:3334";
             });
 
             var provider = services.BuildServiceProvider();
@@ -43,7 +43,7 @@ namespace Chd.UnitTest
             var services = new ServiceCollection();
             services.AddCoordination(opt =>
             {
-                opt.RedisConnectionString = "localhost:6379";
+                opt.RedisConnectionString = "localhost:3334";
             });
 
             var provider = services.BuildServiceProvider();
@@ -79,7 +79,7 @@ namespace Chd.UnitTest
             var services = new ServiceCollection();
             services.AddCoordination(opt =>
             {
-                opt.RedisConnectionString = "localhost:6379";
+                opt.RedisConnectionString = "localhost:3334";
             });
 
             var provider = services.BuildServiceProvider();

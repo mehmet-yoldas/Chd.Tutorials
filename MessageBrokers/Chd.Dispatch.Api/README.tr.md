@@ -12,9 +12,9 @@ Docker Desktop'ı başlatın, `Chd.Demo.Launcher`'ı çalıştırın ve **6**'y�
 |---|---|
 | MessageBrokers | http://localhost:3353 |
 | API | http://localhost:3352 |
-| Kafka | localhost:9094 |
-| RabbitMQ | localhost:5673 |
-| RabbitMQ yönetim | http://localhost:15673 |
+| Kafka | localhost:3343 |
+| RabbitMQ | localhost:3344 |
+| RabbitMQ yönetim | http://localhost:3345 |
 
 RabbitMQ kullanıcısı `rabbitadmin`, şifre `rabbitadmin`. Kafka'da kullanıcı yoktur. Topic ve kuyruk `orders`. `MQUtils.Send` `default` kuyruğunu kullanır.
 

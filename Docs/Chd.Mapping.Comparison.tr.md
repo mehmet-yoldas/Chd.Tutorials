@@ -148,7 +148,7 @@ Test aynı 1.000 `OrderDto` nesnesini önce Chd.Mapping, sonra AutoMapper ile `O
 2. Visual Studio'da `Chd.LoadTests` projesine sağ tıklayıp **Set as Startup Project** (Türkçe arayüzde **Başlangıç Projesi Olarak Ayarla**) seçin.
 3. Araç çubuğundan **Release** yapılandırmasını seçip F5'e basın.
 4. Konsol menüsünde **6**'yı seçin. Senaryo 1, 2 ve 4 eşzamanlı kopya seviyelerinde 20'şer saniye çalışır.
-5. [Grafana Mapping panosunu](http://localhost:3000/d/chd-mapping) açın (`admin` / `admin`) ve **p95 slowdown (AutoMapper / CHD)** panelini izleyin. NBomber raporları depo kökündeki `reports` klasörüne yazılır.
+5. [Grafana Mapping panosunu](http://localhost:3347/d/chd-mapping) açın (`admin` / `admin`) ve **p95 slowdown (AutoMapper / CHD)** panelini izleyin. NBomber raporları depo kökündeki `reports` klasörüne yazılır.
 
 Docker kullanılamıyorsa testin metrikleri ve Grafana panosu çalışmaz. Paneldeki p95 oranının neyi ölçtüğü ve sınırları bir sonraki bölümde açıklanmıştır.
 

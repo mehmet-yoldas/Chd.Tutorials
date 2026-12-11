@@ -17,7 +17,7 @@ Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.
 
 **Demo uygulamalar, menü 1–10.** Bir ekran ve bir API. İşi ekranda yaparsınız, sonra o işi yapan koda bakarsınız.
 
-**Benchmark testleri, menü B1–B7.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3000 (`admin` / `admin`). İlk sayılar gelene kadar üst satır neyin ölçüldüğünü yazar. Grafiklerin okunuşu o ekranın en altındadır.
+**Benchmark testleri, menü B1–B7.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3347 (`admin` / `admin`). İlk sayılar gelene kadar üst satır neyin ölçüldüğünü yazar. Grafiklerin okunuşu o ekranın en altındadır.
 
 ### Her benchmark ne ölçer?
 
@@ -92,11 +92,11 @@ Bu fark yalnızca ekrandaki düğmelerde değil: Before sürümünde onay rotas�
 
 Menüde **Chd Auto UI** POS demosu bulunur.
 
-**Object storage** (menü 4, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO)) dosyaları S3 uyumlu MinIO'da saklar, görselleri yükleme stream'i üzerinde işler: biçim, boyut sınırı, ölçü ve okurken yeniden boyutlandırma. Ekran http://localhost:3349/ , API http://localhost:3348/ , MinIO konsolu http://localhost:9011/ (`minioadmin` / `minioadmin`, bucket `gallery`). [Anlatım](ObjectStorage/Chd.Gallery.Api/README.tr.md).
+**Object storage** (menü 4, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO)) dosyaları S3 uyumlu MinIO'da saklar, görselleri yükleme stream'i üzerinde işler: biçim, boyut sınırı, ölçü ve okurken yeniden boyutlandırma. Ekran http://localhost:3349/ , API http://localhost:3348/ , MinIO konsolu http://localhost:3341/ (`minioadmin` / `minioadmin`, bucket `gallery`). [Anlatım](ObjectStorage/Chd.Gallery.Api/README.tr.md).
 
-**NoSQL notes** (menü 5, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client)) MongoDB'yi yapılandırmadan açar; controller `IMongoDatabase`'i dependency injection ile alır ve sürücünün tüm imkânlarını kullanır. Ekran http://localhost:3351/ , API http://localhost:3350/ , MongoDB 27018 portunda (`mongoadmin` / `mongoadmin`, veritabanı `notes`). [Not anlatımı](NoSql/Chd.Notes.Api/README.tr.md).
+**NoSQL notes** (menü 5, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client)) MongoDB'yi yapılandırmadan açar; controller `IMongoDatabase`'i dependency injection ile alır ve sürücünün tüm imkânlarını kullanır. Ekran http://localhost:3351/ , API http://localhost:3350/ , MongoDB 3342 portunda (`mongoadmin` / `mongoadmin`, veritabanı `notes`). [Not anlatımı](NoSql/Chd.Notes.Api/README.tr.md).
 
-**MessageBrokers** (menü 6, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ)) işi Kafka'ya ve RabbitMQ'ya bırakır; notu, ilgili tüketici aldığı anda gösterir. Ekran http://localhost:3353/ , API http://localhost:3352/ , Kafka 9094, RabbitMQ 5673 (`rabbitadmin` / `rabbitadmin`, yönetim http://localhost:15673/). [MessageBrokers anlatımı](MessageBrokers/Chd.Dispatch.Api/README.tr.md).
+**MessageBrokers** (menü 6, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ)) işi Kafka'ya ve RabbitMQ'ya bırakır; notu, ilgili tüketici aldığı anda gösterir. Ekran http://localhost:3353/ , API http://localhost:3352/ , Kafka 3343, RabbitMQ 3344 (`rabbitadmin` / `rabbitadmin`, yönetim http://localhost:3345/). [MessageBrokers anlatımı](MessageBrokers/Chd.Dispatch.Api/README.tr.md).
 
 **WebSocket room** (menü 7, [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket)) iki istemciyi bağlı tutar, her mesajı ikisine birden yayınlar ve API'nin kendiliğinden bildirim göndermesini sağlar. Ekran http://localhost:3355/ , API http://localhost:3354/ , soket `ws://localhost:6502/room`. Docker gerekmez. [Oda anlatımı](Socket/Chd.Room.Api/README.tr.md).
 
@@ -126,7 +126,7 @@ Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçip 
 
 | Başlangıç projesi | Ne yapar? |
 |---|---|
-| `Chd.Tutorials.Launcher` | **Launching Demos** (1–10) veya **Benchmarks** (B1–B7). Grafana: http://localhost:3000 (`admin` / `admin`). |
+| `Chd.Tutorials.Launcher` | **Launching Demos** (1–10) veya **Benchmarks** (B1–B7). Grafana: http://localhost:3347 (`admin` / `admin`). |
 
 ### POS ve satın alma demoları
 
@@ -135,9 +135,9 @@ Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçip 
 | **Chd Auto UI** | http://localhost:4000 | API http://localhost:5218 adresinde; veri `chd_pos` veritabanında |
 | **Workflow Before** | http://localhost:3337 | API http://localhost:3336 adresinde; SQLite kullanır |
 | **Workflow After** | http://localhost:3339 | API http://localhost:3338 adresinde; `chd_purchasing_workflow` veritabanını kullanır |
-| **Object storage** | http://localhost:3349 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). API http://localhost:3348 adresinde; resim ve video MinIO'da, port 9010. [Anlatım](ObjectStorage/Chd.Gallery.Api/README.tr.md) |
-| **NoSQL notes** | http://localhost:3351 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). API http://localhost:3350 adresinde; belgeler MongoDB'de, port 27018. [Anlatım](NoSql/Chd.Notes.Api/README.tr.md) |
-| **MessageBrokers** | http://localhost:3353 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). API http://localhost:3352 adresinde; Kafka port 9094, RabbitMQ port 5673. [Anlatım](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
+| **Object storage** | http://localhost:3349 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). API http://localhost:3348 adresinde; resim ve video MinIO'da, port 3340. [Anlatım](ObjectStorage/Chd.Gallery.Api/README.tr.md) |
+| **NoSQL notes** | http://localhost:3351 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). API http://localhost:3350 adresinde; belgeler MongoDB'de, port 3342. [Anlatım](NoSql/Chd.Notes.Api/README.tr.md) |
+| **MessageBrokers** | http://localhost:3353 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). API http://localhost:3352 adresinde; Kafka port 3343, RabbitMQ port 3344. [Anlatım](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
 | **WebSocket room** | http://localhost:3355 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). API http://localhost:3354 adresinde; soket ws://localhost:6502/room. [Anlatım](Socket/Chd.Room.Api/README.tr.md) |
 | **Book search** | http://localhost:3357 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch). API http://localhost:3356 adresinde; Lucene indeksleri `Search/Chd.Books.Api/data` altında. [Anlatım](Search/Chd.Books.Api/README.tr.md) |
 | **Climate sensor** | http://localhost:3359 | [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT). API http://localhost:3358 adresinde; broker localhost:3360. [Anlatım](Mqtt/Chd.Climate.Api/README.tr.md) |
@@ -145,11 +145,7 @@ Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçip 
 
 PostgreSQL kullanan demolar için Docker Desktop açık olmalıdır. Launcher, PostgreSQL'i 3333 portunda başlatır ve eksik veritabanlarını oluşturur. POS demosu ayrıca Redis'i 3334 portunda kullanır; Graylog olayları 3335 portuna gönderilir.
 
-Coordination ve yük testleri için Redis'i ayrıca 6379 portunda başlatın:
-
-```bash
-docker run -d -p 6379:6379 redis:7-alpine
-```
+Coordination ve yük testleri aynı Redis'i kullanır, port 3334.
 
 ## Kütüphaneler: hangi işte ne sağlar?
 
@@ -178,7 +174,7 @@ Paketi ekleyip servislere bir kez kaydedin; kullanacağınız yerde `ICoordinato
 ```csharp
 services.AddCoordination(opt =>
 {
-	opt.RedisConnectionString = "localhost:6379";
+	opt.RedisConnectionString = "localhost:3334";
 });
 ```
 
@@ -272,7 +268,7 @@ ProductDto back = product;
 
 Bu kullanım `Chd.Pos.Api` içindeki ürün akışında yer alır: `Product product = dto` veritabanına yazılacak entity'yi, `ProductDto dto = product` ise ekrana dönecek modeli oluşturur. Yalnızca DTO'da bulunan `CategoryName` gibi alanlar dönüşümden sonra ayrıca doldurulur.
 
-Bu dönüşüm operatörleri derlemede üretilir ve uygulamada sıradan C# olarak doğrudan çağrılır. DTO'dan entity'ye dönüşüm `Product product = dto` kadar kısadır; alanları elle kopyalayıp iki yön için ayrı kod tutmazsınız. Bu dönüşüm için çalışma anında mapper profili veya reflection gerekmez. Jeneratörün yakalayabildiği eşleme hataları uygulama çalışırken değil build sırasında çıkar; üretilen atamaları açıp inceleyebilir, hata ayıklayabilirsiniz. 1.000 öğelik toplu karşılaştırmayı `Chd.LoadTests` menüsündeki 6. seçenekle Grafana'da deneyin (http://localhost:3000, `admin` / `admin`). Kısa BenchmarkDotNet testi ile yük testi farklı işleri ölçer; ayrıntıları [karşılaştırma yazısında](./Docs/Chd.Mapping.Comparison.tr.md) anlattım.
+Bu dönüşüm operatörleri derlemede üretilir ve uygulamada sıradan C# olarak doğrudan çağrılır. DTO'dan entity'ye dönüşüm `Product product = dto` kadar kısadır; alanları elle kopyalayıp iki yön için ayrı kod tutmazsınız. Bu dönüşüm için çalışma anında mapper profili veya reflection gerekmez. Jeneratörün yakalayabildiği eşleme hataları uygulama çalışırken değil build sırasında çıkar; üretilen atamaları açıp inceleyebilir, hata ayıklayabilirsiniz. 1.000 öğelik toplu karşılaştırmayı `Chd.LoadTests` menüsündeki 6. seçenekle Grafana'da deneyin (http://localhost:3347, `admin` / `admin`). Kısa BenchmarkDotNet testi ile yük testi farklı işleri ölçer; ayrıntıları [karşılaştırma yazısında](./Docs/Chd.Mapping.Comparison.tr.md) anlattım.
 
 Hesaplanan alan için `[MapProperty("Price * (Tax + 100) / 100 - Discount")]` ifadesi kullanılabilir. `Price = 100`, `Tax = 18`, `Discount = 2` olduğunda sonuç `116` olur.
 

@@ -137,13 +137,13 @@ Original basic tests (kept for backward compatibility).
 ### Requirements
 
 - .NET 8 SDK
-- Redis server (`localhost:6379`)
+- Redis server (`localhost:3334`, container `chd-redis`)
 
 ### Redis Setup
 
 **With Docker:**
 ```bash
-docker run -d -p 6379:6379 redis:latest
+The shared container chd-redis listens on port 3334.
 ```
 
 **Local installation:**

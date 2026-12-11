@@ -12,8 +12,8 @@ Docker Desktop açıkken `Chd.Demo.Launcher` çalıştırın ve **4** seçin.
 |---|---|
 | Nesne deposu | http://localhost:3349 |
 | API | http://localhost:3348 |
-| MinIO API | http://localhost:9010 |
-| MinIO konsolu | http://localhost:9011 |
+| MinIO API | http://localhost:3340 |
+| MinIO konsolu | http://localhost:3341 |
 
 Konsol kullanıcı adı `minioadmin`, şifre `minioadmin`, bucket `gallery`.
 
@@ -57,4 +57,4 @@ dotnet run --project ObjectStorage/Chd.Gallery.Api --urls http://localhost:3348
 npm run dev --prefix ObjectStorage/chd.gallery.web
 ```
 
-`appsettings.json`: `Host` `localhost:9010`, `AccessKey` ve `SecretKey` `minioadmin`, `BucketName` `gallery`.
+`appsettings.json`: `Host` `localhost:3340`, `AccessKey` ve `SecretKey` `minioadmin`, `BucketName` `gallery`.

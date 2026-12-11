@@ -19,7 +19,7 @@ public class DistributedLockTests : IAsyncLifetime
         var services = new ServiceCollection();
         services.AddCoordination(opt =>
         {
-            opt.RedisConnectionString = "localhost:6379";
+            opt.RedisConnectionString = "localhost:3334";
         });
 
         _serviceProvider = services.BuildServiceProvider();

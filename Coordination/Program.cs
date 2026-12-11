@@ -19,7 +19,7 @@ class Program
             {
                 services.AddCoordination(opt =>
                 {
-                    opt.RedisConnectionString = "localhost:6379";
+                    opt.RedisConnectionString = "localhost:3334";
                 });
 
                 services.AddTransient<DistributedLockExample>();

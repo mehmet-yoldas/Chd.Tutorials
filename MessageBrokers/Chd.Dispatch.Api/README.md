@@ -12,9 +12,9 @@ Start Docker Desktop, run `Chd.Demo.Launcher`, and choose **6**.
 |---|---|
 | MessageBrokers | http://localhost:3353 |
 | API | http://localhost:3352 |
-| Kafka | localhost:9094 |
-| RabbitMQ | localhost:5673 |
-| RabbitMQ management | http://localhost:15673 |
+| Kafka | localhost:3343 |
+| RabbitMQ | localhost:3344 |
+| RabbitMQ management | http://localhost:3345 |
 
 RabbitMQ user `rabbitadmin`, password `rabbitadmin`. Kafka has no user. Topic and queue `orders`. `MQUtils.Send` uses the queue `default`.
 

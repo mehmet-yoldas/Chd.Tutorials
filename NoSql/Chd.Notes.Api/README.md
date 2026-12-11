@@ -12,7 +12,7 @@ Start Docker Desktop, run `Chd.Demo.Launcher`, and choose **5**.
 |---|---|
 | Notes | http://localhost:3351 |
 | API | http://localhost:3350 |
-| MongoDB | localhost:27018 |
+| MongoDB | localhost:3342 |
 
 User `mongoadmin`, password `mongoadmin`, database `notes`, collection `Note`.
 
@@ -51,4 +51,4 @@ In another terminal:
 npm run dev --prefix NoSql/chd.notes.web
 ```
 
-`AddMongoDB` reads `appsettings.json` from the current directory, so run the API from `NoSql/Chd.Notes.Api`. Visual Studio and the launcher already do that. `Host` is `localhost`, `Port` is `27018`, `UserName` and `Password` are `mongoadmin`, `Database` is `notes`.
+`AddMongoDB` reads `appsettings.json` from the current directory, so run the API from `NoSql/Chd.Notes.Api`. Visual Studio and the launcher already do that. `Host` is `localhost`, `Port` is `3342`, `UserName` and `Password` are `mongoadmin`, `Database` is `notes`.

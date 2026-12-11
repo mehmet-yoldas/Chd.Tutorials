@@ -52,7 +52,7 @@ export default function App() {
     <main>
       <header>
         <h1>MessageBrokers</h1>
-        <p>Chd.Kafka and Chd.MQ. Kafka is localhost:9094. RabbitMQ is localhost:5673, user rabbitadmin, password rabbitadmin.</p>
+        <p>Chd.Kafka and Chd.MQ. Kafka is localhost:3343. RabbitMQ is localhost:3344, user rabbitadmin, password rabbitadmin.</p>
       </header>
       <form onSubmit={send}>
         <h2>Send</h2>

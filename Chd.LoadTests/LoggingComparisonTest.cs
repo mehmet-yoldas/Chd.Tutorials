@@ -138,7 +138,7 @@ public static class LoggingComparisonTest
         Console.WriteLine("   Same method. Entry and exception. Same Serilog fields, separate files.");
         Console.WriteLine("   • CHD: [Logged(AspectType.OnEntry)] and [Logged(AspectType.OnException)]");
         Console.WriteLine("   • Castle: DynamicProxy interceptor");
-        Console.WriteLine("   Grafana: http://localhost:3000/d/chd-logging (admin / admin)");
+        Console.WriteLine("   Grafana: http://localhost:3347/d/chd-logging (admin / admin)");
         Console.WriteLine();
 
         EnsureWoven();
@@ -193,7 +193,7 @@ public static class LoggingComparisonTest
             .Run();
 
         Console.WriteLine("\n[Completed] Logging aspect comparison finished.");
-        Console.WriteLine("   Dashboard: http://localhost:3000/d/chd-logging (admin / admin)\n");
+        Console.WriteLine("   Dashboard: http://localhost:3347/d/chd-logging (admin / admin)\n");
     }
 
     private static void EnsureWoven()

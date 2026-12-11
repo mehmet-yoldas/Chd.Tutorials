@@ -5,12 +5,12 @@ services:
     image: apache/kafka:3.9.1
     container_name: chd-dispatch-kafka
     ports:
-      - "9094:9094"
+      - "3343:9094"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,EXTERNAL://0.0.0.0:9094
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:3343
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
@@ -20,16 +20,32 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
+    volumes:
+      - dispatch-kafka:/var/lib/kafka/data
+      - dispatch-kafka-secrets:/etc/kafka/secrets
+      - dispatch-kafka-config:/mnt/shared/config
 
   rabbitmq:
     image: rabbitmq:3-management
     container_name: chd-dispatch-rabbit
     ports:
-      - "5673:5672"
-      - "15673:15672"
+      - "3344:5672"
+      - "3345:15672"
     environment:
       RABBITMQ_DEFAULT_USER: rabbitadmin
       RABBITMQ_DEFAULT_PASS: rabbitadmin
+    volumes:
+      - dispatch-rabbit:/var/lib/rabbitmq
+
+volumes:
+  dispatch-kafka:
+    name: chd_dispatch-kafka
+  dispatch-kafka-secrets:
+    name: chd_dispatch-kafka-secrets
+  dispatch-kafka-config:
+    name: chd_dispatch-kafka-config
+  dispatch-rabbit:
+    name: chd_dispatch-rabbit
 
 networks:
   default:

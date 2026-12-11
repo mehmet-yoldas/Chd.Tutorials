@@ -7,13 +7,13 @@ This project contains comprehensive examples demonstrating all features of the [
 ### Requirements
 
 - .NET 8 SDK
-- Redis server (default: `localhost:6379`)
+- Redis server (default: `localhost:3334`)
 
 ### Redis Setup
 
 **Windows (Docker):**
 ```bash
-docker run -d -p 6379:6379 redis:latest
+The shared container chd-redis listens on port 3334.
 ```
 
 **macOS/Linux:**
@@ -23,7 +23,7 @@ brew install redis
 redis-server
 
 # With Docker
-docker run -d -p 6379:6379 redis:latest
+The shared container chd-redis listens on port 3334.
 ```
 
 ### Running
@@ -142,7 +142,7 @@ await coordinator.Saga.RunAsync("order-123", async saga =>
 services.AddCoordination(opt =>
 {
     // Redis connection string
-    opt.RedisConnectionString = "localhost:6379";
+    opt.RedisConnectionString = "localhost:3334";
     
     // Optional: Prefix
     opt.KeyPrefix = "myapp:";

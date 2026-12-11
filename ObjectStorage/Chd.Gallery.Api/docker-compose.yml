@@ -6,8 +6,8 @@ services:
     container_name: chd-gallery-minio
     command: server /data --console-address ":9001"
     ports:
-      - "9010:9000"
-      - "9011:9001"
+      - "3340:9000"
+      - "3341:9001"
     environment:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin

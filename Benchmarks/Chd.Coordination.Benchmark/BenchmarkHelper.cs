@@ -8,7 +8,7 @@ namespace Chd.Coordination.Benchmark;
 internal static class BenchmarkHelper
 {
     private static readonly Lazy<Task<ConnectionMultiplexer>> _redisConnection = new(
-        async () => await ConnectionMultiplexer.ConnectAsync("localhost:6379")
+        async () => await ConnectionMultiplexer.ConnectAsync("localhost:3334")
     );
 
     private static ConnectionMultiplexer? _redis;
@@ -53,7 +53,7 @@ internal static class BenchmarkHelper
         // Add Coordination services
         services.AddCoordination(opt =>
         {
-            opt.RedisConnectionString = "localhost:6379";
+            opt.RedisConnectionString = "localhost:3334";
         });
 
         var serviceProvider = services.BuildServiceProvider();

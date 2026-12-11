@@ -19,7 +19,7 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 
 **Demo applications, menu 1–10.** A screen and an API. You do the business task, then read the code that did it.
 
-**Benchmarks, menu B1–B7.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3000 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard.
+**Benchmarks, menu B1–B7.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3347 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard.
 
 ### What each benchmark measures
 
@@ -93,11 +93,11 @@ The difference is not just visual: in Before, the approval route is maintained i
 
 The launcher menu includes **Chd Auto UI**, a working POS demo.
 
-**Object storage** (menu 4, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO)) stores files on S3-compatible MinIO and processes images on the upload stream: format, size limit, dimensions, and resizing on read. Screen http://localhost:3349/, API http://localhost:3348/, MinIO console http://localhost:9011/ (`minioadmin` / `minioadmin`, bucket `gallery`). [Walkthrough](ObjectStorage/Chd.Gallery.Api/README.md).
+**Object storage** (menu 4, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO)) stores files on S3-compatible MinIO and processes images on the upload stream: format, size limit, dimensions, and resizing on read. Screen http://localhost:3349/, API http://localhost:3348/, MinIO console http://localhost:3341/ (`minioadmin` / `minioadmin`, bucket `gallery`). [Walkthrough](ObjectStorage/Chd.Gallery.Api/README.md).
 
-**NoSQL notes** (menu 5, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client)) opens MongoDB from configuration, and the controller receives `IMongoDatabase` through dependency injection and uses the full driver API. Screen http://localhost:3351/, API http://localhost:3350/, MongoDB on port 27018 (`mongoadmin` / `mongoadmin`, database `notes`). [Notes walkthrough](NoSql/Chd.Notes.Api/README.md).
+**NoSQL notes** (menu 5, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client)) opens MongoDB from configuration, and the controller receives `IMongoDatabase` through dependency injection and uses the full driver API. Screen http://localhost:3351/, API http://localhost:3350/, MongoDB on port 3342 (`mongoadmin` / `mongoadmin`, database `notes`). [Notes walkthrough](NoSql/Chd.Notes.Api/README.md).
 
-**MessageBrokers** (menu 6, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ)) hands work to Kafka and RabbitMQ and shows each note when that broker's consumer receives it. Screen http://localhost:3353/, API http://localhost:3352/, Kafka on port 9094, RabbitMQ on port 5673 (`rabbitadmin` / `rabbitadmin`, management http://localhost:15673/). [MessageBrokers walkthrough](MessageBrokers/Chd.Dispatch.Api/README.md).
+**MessageBrokers** (menu 6, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ)) hands work to Kafka and RabbitMQ and shows each note when that broker's consumer receives it. Screen http://localhost:3353/, API http://localhost:3352/, Kafka on port 3343, RabbitMQ on port 3344 (`rabbitadmin` / `rabbitadmin`, management http://localhost:3345/). [MessageBrokers walkthrough](MessageBrokers/Chd.Dispatch.Api/README.md).
 
 **WebSocket room** (menu 7, [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket)) keeps two clients connected, broadcasts every message to both, and lets the API push on its own. Screen http://localhost:3355/, API http://localhost:3354/, socket `ws://localhost:6502/room`. Docker is not required. [Room walkthrough](Socket/Chd.Room.Api/README.md).
 
@@ -127,7 +127,7 @@ Set `Chd.Tutorials.Launcher` as the startup project in Visual Studio, right-clic
 
 | Startup project | Purpose |
 |---|---|
-| `Chd.Tutorials.Launcher` | **Launching Demos** (1–10) or **Benchmarks** (B1–B7). Grafana: http://localhost:3000 (`admin` / `admin`). |
+| `Chd.Tutorials.Launcher` | **Launching Demos** (1–10) or **Benchmarks** (B1–B7). Grafana: http://localhost:3347 (`admin` / `admin`). |
 
 ### Demo launcher choices
 
@@ -136,9 +136,9 @@ Set `Chd.Tutorials.Launcher` as the startup project in Visual Studio, right-clic
 | **Chd Auto UI** | http://localhost:4000 | API at http://localhost:5218; data in `chd_pos` |
 | **Workflow Before** | http://localhost:3337 | API at http://localhost:3336; standalone SQLite database |
 | **Workflow After** | http://localhost:3339 | API at http://localhost:3338; workflow data in `chd_purchasing_workflow` |
-| **Object storage** | http://localhost:3349 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). API at http://localhost:3348; pictures and videos in MinIO on port 9010. [Walkthrough](ObjectStorage/Chd.Gallery.Api/README.md) |
-| **NoSQL notes** | http://localhost:3351 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). API at http://localhost:3350; documents in MongoDB on port 27018. [Walkthrough](NoSql/Chd.Notes.Api/README.md) |
-| **MessageBrokers** | http://localhost:3353 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). API at http://localhost:3352; Kafka on port 9094 and RabbitMQ on port 5673. [Walkthrough](MessageBrokers/Chd.Dispatch.Api/README.md) |
+| **Object storage** | http://localhost:3349 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). API at http://localhost:3348; pictures and videos in MinIO on port 3340. [Walkthrough](ObjectStorage/Chd.Gallery.Api/README.md) |
+| **NoSQL notes** | http://localhost:3351 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). API at http://localhost:3350; documents in MongoDB on port 3342. [Walkthrough](NoSql/Chd.Notes.Api/README.md) |
+| **MessageBrokers** | http://localhost:3353 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). API at http://localhost:3352; Kafka on port 3343 and RabbitMQ on port 3344. [Walkthrough](MessageBrokers/Chd.Dispatch.Api/README.md) |
 | **WebSocket room** | http://localhost:3355 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). API at http://localhost:3354; socket at ws://localhost:6502/room. [Walkthrough](Socket/Chd.Room.Api/README.md) |
 | **Book search** | http://localhost:3357 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch). API at http://localhost:3356; Lucene indexes in `Search/Chd.Books.Api/data`. [Walkthrough](Search/Chd.Books.Api/README.md) |
 | **Climate sensor** | http://localhost:3359 | [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT). API at http://localhost:3358; broker at localhost:3360. [Walkthrough](Mqtt/Chd.Climate.Api/README.md) |
@@ -146,11 +146,7 @@ Set `Chd.Tutorials.Launcher` as the startup project in Visual Studio, right-clic
 
 Docker Desktop must be running for the PostgreSQL-based demos. The launcher creates PostgreSQL on port 3333 and creates missing databases during startup. The POS demo also starts Redis on port 3334 and sends Graylog events to port 3335.
 
-Redis is also required by Coordination and the load-test project:
-
-```bash
-docker run -d -p 6379:6379 redis:7-alpine
-```
+Coordination and the load-test project use the same Redis, on port 3334.
 
 ## Libraries and use cases
 
@@ -179,7 +175,7 @@ Add the package, then register it once. After that, inject `ICoordinator`.
 ```csharp
 services.AddCoordination(opt =>
 {
-    opt.RedisConnectionString = "localhost:6379";
+    opt.RedisConnectionString = "localhost:3334";
 });
 ```
 
@@ -273,7 +269,7 @@ ProductDto back = product;
 
 The POS sample does this in `Chd.Pos.Api`. `Product product = dto` creates the row. `ProductDto dto = product` fills the screen. A field that exists only on the DTO, such as `CategoryName`, is set on the next line.
 
-The build generates these operators as ordinary C#; the application calls them directly. You maintain neither a second set of property assignments nor a runtime mapper profile for this conversion. Generator-detectable mapping mistakes stop the build, and the generated assignments are available to inspect and debug. For a realistic batch comparison, run option 6 in `Chd.LoadTests`; it maps 1,000 objects with both libraries and reports latency in Grafana (http://localhost:3000, `admin` / `admin`). The small BenchmarkDotNet copy test and the load test measure different work, so use the [comparison guide](./Docs/Chd.Mapping.Comparison.md) to choose and interpret them.
+The build generates these operators as ordinary C#; the application calls them directly. You maintain neither a second set of property assignments nor a runtime mapper profile for this conversion. Generator-detectable mapping mistakes stop the build, and the generated assignments are available to inspect and debug. For a realistic batch comparison, run option 6 in `Chd.LoadTests`; it maps 1,000 objects with both libraries and reports latency in Grafana (http://localhost:3347, `admin` / `admin`). The small BenchmarkDotNet copy test and the load test measure different work, so use the [comparison guide](./Docs/Chd.Mapping.Comparison.md) to choose and interpret them.
 
 A calculated field is one expression. `[MapProperty("Price * (Tax + 100) / 100 - Discount")]` with `Price = 100`, `Tax = 18`, and `Discount = 2` is `116`.
 

@@ -13,7 +13,7 @@ Workflow ve satın alma örnekleri özellikle "neden workflow" sorusuna cevap ve
 Redis isteyen dersler için:
 
 ```bash
-docker run -d -p 6379:6379 redis:7-alpine
+The shared Redis container `chd-redis` listens on port 3334.
 ```
 
 Yük testi ve Grafana, kütüphane dersi değildir. Ölçüm `Chd.LoadTests` içinden menüyle çalışır. İzleme `Executables/start-monitoring.bat` ile açılır.

@@ -25,8 +25,8 @@ try
         Console.WriteLine("  4. Exit                   - Close application");
         Console.WriteLine();
         Console.WriteLine("⚠️  Prerequisites:");
-        Console.WriteLine("  • Redis must be running (localhost:6379)");
-        Console.WriteLine("  • Docker: docker run -d -p 6379:6379 redis:7-alpine");
+        Console.WriteLine("  • Redis must be running (localhost:3334)");
+        Console.WriteLine("  • Docker: the shared container chd-redis on port 3334");
         Console.WriteLine();
         Console.Write("Select option (0-7): ");
 
@@ -229,7 +229,7 @@ static async Task AutoSetupRedisAsync()
         Console.WriteLine("   • Linux: sudo apt install docker.io");
         Console.WriteLine();
         Console.WriteLine("Or start Redis manually:");
-        Console.WriteLine("   docker run -d -p 6379:6379 redis:7-alpine");
+        Console.WriteLine("   The shared container chd-redis listens on port 3334.");
         Console.WriteLine();
         Console.Write("Press any key to exit...");
         Console.ReadKey();
@@ -247,7 +247,7 @@ static async Task AutoSetupRedisAsync()
     {
         Console.WriteLine("✅ Redis started successfully!");
         Console.WriteLine("   Container: chd-benchmark-redis");
-        Console.WriteLine("   Port: 6379");
+        Console.WriteLine("   Port: 3334");
         Console.WriteLine();
 
         // Wait for Redis to be ready
@@ -270,7 +270,7 @@ static async Task AutoSetupRedisAsync()
         Console.WriteLine("⚠️  Could not start Redis automatically");
         Console.WriteLine();
         Console.WriteLine("💡 Please start Redis manually:");
-        Console.WriteLine("   docker run -d -p 6379:6379 --name chd-benchmark-redis redis:7-alpine");
+        Console.WriteLine("   Start the shared container: docker start chd-redis");
         Console.WriteLine();
         Console.Write("Press any key to exit...");
         Console.ReadKey();
@@ -282,7 +282,7 @@ static async Task<bool> IsRedisRunningAsync()
 {
     try
     {
-        using var connection = await StackExchange.Redis.ConnectionMultiplexer.ConnectAsync("localhost:6379,connectTimeout=2000,abortConnect=false");
+        using var connection = await StackExchange.Redis.ConnectionMultiplexer.ConnectAsync("localhost:3334,connectTimeout=2000,abortConnect=false");
         var db = connection.GetDatabase();
         await db.PingAsync();
         return true;
@@ -366,7 +366,7 @@ static async Task<bool> StartRedisDockerAsync()
         var createPsi = new ProcessStartInfo
         {
             FileName = "docker",
-            Arguments = "run -d -p 6379:6379 --name chd-benchmark-redis redis:7-alpine",
+            Arguments = "start chd-redis",
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,

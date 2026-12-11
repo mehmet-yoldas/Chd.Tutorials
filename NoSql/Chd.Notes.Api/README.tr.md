@@ -12,7 +12,7 @@ Docker Desktop'ı başlatın, `Chd.Demo.Launcher`'ı çalıştırın ve **5**'i 
 |---|---|
 | Notlar | http://localhost:3351 |
 | API | http://localhost:3350 |
-| MongoDB | localhost:27018 |
+| MongoDB | localhost:3342 |
 
 Kullanıcı `mongoadmin`, şifre `mongoadmin`, veritabanı `notes`, koleksiyon `Note`.
 
@@ -51,4 +51,4 @@ Başka bir terminalde:
 npm run dev --prefix NoSql/chd.notes.web
 ```
 
-`AddMongoDB`, `appsettings.json` dosyasını geçerli klasörden okur. API'yi `NoSql/Chd.Notes.Api` klasöründen çalıştırın. Visual Studio ve launcher bunu zaten yapar. `Host` `localhost`, `Port` `27018`, `UserName` ve `Password` `mongoadmin`, `Database` `notes`.
+`AddMongoDB`, `appsettings.json` dosyasını geçerli klasörden okur. API'yi `NoSql/Chd.Notes.Api` klasöründen çalıştırın. Visual Studio ve launcher bunu zaten yapar. `Host` `localhost`, `Port` `3342`, `UserName` ve `Password` `mongoadmin`, `Database` `notes`.

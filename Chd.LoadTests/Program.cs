@@ -180,7 +180,7 @@ public class Program
         {
             PrometheusMetrics.LockOperations.WithLabels("failed", "own-key").Inc();
             Console.WriteLine($"   Redis lock warmup failed: {ex.Message}");
-            Console.WriteLine("   Grafana will still show started/failed counts. Check that Redis is on localhost:6379.");
+            Console.WriteLine("   Grafana will still show started/failed counts. Check that Redis is on localhost:3334.");
             Console.WriteLine();
         }
     }
@@ -469,7 +469,7 @@ public class Program
         // Add Chd.Coordination with Redis
         services.AddCoordination(opt =>
         {
-            opt.RedisConnectionString = "localhost:6379,abortConnect=false,connectTimeout=3000,syncTimeout=3000";
+            opt.RedisConnectionString = "localhost:3334,abortConnect=false,connectTimeout=3000,syncTimeout=3000";
         });
         services.AddSingleton<IDatabase>(sp =>
             sp.GetRequiredService<IConnectionMultiplexer>().GetDatabase());
@@ -557,10 +557,10 @@ public class Program
             Console.WriteLine("✅ Monitoring stack is already running");
             Console.WriteLine();
             Console.WriteLine("📊 Metrics available at:");
-            Console.WriteLine("   • Grafana:    http://localhost:3000 (admin / admin)");
+            Console.WriteLine("   • Grafana:    http://localhost:3347 (admin / admin)");
             Console.WriteLine($"   • Dashboard:  {MonitoringHelper.DashboardUrl(dashboardUid)}");
             Console.WriteLine("   The lock test runs for 60 seconds. Grafana fills after the first scrape (~5s). Stay on that dashboard until the run finishes.");
-            Console.WriteLine("   • Prometheus: http://localhost:9090");
+            Console.WriteLine("   • Prometheus: http://localhost:3346");
             Console.WriteLine();
         }
         else

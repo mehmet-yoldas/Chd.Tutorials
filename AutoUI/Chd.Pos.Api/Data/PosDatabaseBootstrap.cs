@@ -44,21 +44,22 @@ public static class PosDatabaseBootstrap
 
         await CreateDatabaseAsync(admin.ConnectionString, target.Database!, cancellationToken);
         Console.WriteLine($"PostgreSQL database '{target.Database}' is ready.");
-        await EnsureRedisAsync(cancellationToken);
+        await EnsureRedisAsync(contentRoot, cancellationToken);
     }
 
-    private static async Task EnsureRedisAsync(CancellationToken cancellationToken)
+    private static async Task EnsureRedisAsync(string contentRoot, CancellationToken cancellationToken)
     {
         const int redisPort = 3334;
         if (await PortOpenAsync(redisPort, cancellationToken))
             return;
 
         Console.WriteLine("Redis is not running. Starting chd-redis...");
-        await RunProcessAsync("docker", "rm -f chd-redis", Environment.CurrentDirectory, cancellationToken, TimeSpan.FromSeconds(30));
+        var composeFile = FindRepoFile(contentRoot, "docker-compose.monitoring.yml");
+        var composeDirectory = Path.GetDirectoryName(composeFile)!;
         var (runCode, output) = await RunProcessAsync(
             "docker",
-            "run -d --name chd-redis -p 3334:6379 redis:7-alpine",
-            Environment.CurrentDirectory,
+            $"compose -f \"{composeFile}\" up -d redis",
+            composeDirectory,
             cancellationToken,
             TimeSpan.FromMinutes(3));
         if (runCode != 0)
@@ -150,6 +151,21 @@ public static class PosDatabaseBootstrap
         {
             return DockerStatus.NotInstalled;
         }
+    }
+
+    private static string FindRepoFile(string contentRoot, string fileName)
+    {
+        var directory = new DirectoryInfo(contentRoot);
+        while (directory != null)
+        {
+            var candidate = Path.Combine(directory.FullName, fileName);
+            if (File.Exists(candidate))
+                return candidate;
+
+            directory = directory.Parent;
+        }
+
+        throw new InvalidOperationException($"'{fileName}' was not found.");
     }
 
     private static string FindComposeFile(string contentRoot)

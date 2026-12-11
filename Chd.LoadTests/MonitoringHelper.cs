@@ -82,8 +82,8 @@ public static class MonitoringHelper
             if (ok)
             {
                 Console.WriteLine("[SUCCESS] Monitoring stack started!");
-                Console.WriteLine("          - Grafana:    http://localhost:3000 (admin / admin)");
-                Console.WriteLine("          - Prometheus: http://localhost:9090");
+                Console.WriteLine("          - Grafana:    http://localhost:3347 (admin / admin)");
+                Console.WriteLine("          - Prometheus: http://localhost:3346");
                 Console.WriteLine();
                 WaitUntilGrafanaReady();
                 return true;
@@ -146,13 +146,13 @@ public static class MonitoringHelper
 
     private static void WaitUntilGrafanaReady()
     {
-        Console.WriteLine("[INFO] Waiting for Grafana on http://localhost:3000 ...");
+        Console.WriteLine("[INFO] Waiting for Grafana on http://localhost:3347 ...");
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
         for (var i = 0; i < 45; i++)
         {
             try
             {
-                var response = http.GetAsync("http://localhost:3000/api/health").GetAwaiter().GetResult();
+                var response = http.GetAsync("http://localhost:3347/api/health").GetAwaiter().GetResult();
                 if (response.IsSuccessStatusCode)
                 {
                     Console.WriteLine("[INFO] Grafana is ready. Login: admin / admin");
@@ -168,7 +168,7 @@ public static class MonitoringHelper
             Thread.Sleep(1000);
         }
 
-        Console.WriteLine("[WARNING] Grafana did not answer /api/health yet. Open http://localhost:3000 anyway.");
+        Console.WriteLine("[WARNING] Grafana did not answer /api/health yet. Open http://localhost:3347 anyway.");
         Console.WriteLine();
     }
 
@@ -230,7 +230,7 @@ public static class MonitoringHelper
     }
 
     public static string DashboardUrl(string uid) =>
-        $"http://localhost:3000/d/{uid}?from=now-15m&to=now&refresh=5s";
+        $"http://localhost:3347/d/{uid}?from=now-15m&to=now&refresh=5s";
 
     public static void OpenGrafanaDashboard(string uid)
     {
