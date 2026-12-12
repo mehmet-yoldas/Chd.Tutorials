@@ -45,16 +45,17 @@ The app runs on `http://localhost:3000`. API requests to `/api/*` are proxied to
 
 ## 🔄 Testing Local Package Changes
 
-The package is referenced from a local `.tgz` file, not the npm registry. When you change something in `chd-auto-ui-react/src`, you need to rebuild and reinstall:
+The package is referenced from the `.tgz` file in the `vendor/` folder of this project, not from the npm registry. The vendored build exports `authService` and a few component props that the published npm 1.0.5 does not, so this app needs that file. When you change something in `chd-auto-ui-react/src`, you need to rebuild and reinstall:
 
 ```powershell
 # Step 1 — rebuild the package
-cd C:\Projects\library-core\chd-auto-ui-react
+cd path/to/library-core/chd-auto-ui-react
 npm run build
 npm pack
+Copy-Item mehmetyoldas-chd-auto-ui-react-<version>.tgz path/to/Chd.Tutorials/AutoUI/Chd.Pos.Web.Local.Npm/vendor/mehmetyoldas-chd-auto-ui-react-1.0.5.tgz -Force
 
 # Step 2 — reinstall in the test app
-cd C:\Projects\library-core\Chd.Pos.Web.Local.Npm
+cd path/to/Chd.Tutorials/AutoUI/Chd.Pos.Web.Local.Npm
 Remove-Item package-lock.json -Force
 npm install
 ```

@@ -39,7 +39,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 app.UseHttpsRedirection();
-Directory.CreateDirectory(@"C:\Temp\logs");
+Directory.CreateDirectory("logs");
 app.UseLogger();
 app.UseRedis();
 app.MapControllers();

@@ -12,7 +12,7 @@
         "eject": "react-scripts eject"
     },
     "dependencies": {
-        "@mehmetyoldas/chd-auto-ui-react": "file:../chd-auto-ui-react/mehmetyoldas-chd-auto-ui-react-1.0.5.tgz",
+        "@mehmetyoldas/chd-auto-ui-react": "file:vendor/mehmetyoldas-chd-auto-ui-react-1.0.5.tgz",
         "@types/node": "^20.0.0",
         "@types/react": "^18.0.0",
         "@types/react-dom": "^18.0.0",

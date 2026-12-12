@@ -299,7 +299,7 @@ public async Task<ActionResult<List<ProductDto>>> GetAll()
 }
 ```
 
-Call `app.UseLogger()` once after the app is built. `LogConfig` names the application, the file, and the Graylog address. In this sample the file is `C:\Temp\logs\chd-pos.txt` and Graylog is `localhost:3335`.
+Call `app.UseLogger()` once after the app is built. `LogConfig` names the application, the file, and the Graylog address. In this sample the file is `logs/chd-pos.txt` and Graylog is `localhost:3335`.
 
 The log entry contains the method name, arguments, result, and elapsed time. The instrumentation is applied at build time, reducing repeated logging calls to a single attribute.
 
