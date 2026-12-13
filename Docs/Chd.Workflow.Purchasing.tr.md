@@ -204,7 +204,7 @@ Rol listesinden **General Manager** seçildiğinde Request ve Inbox sekmelerinin
 
 ## Demoyu çalıştırın
 
-Visual Studio'da `Chd.Demo.Launcher` projesini başlangıç projesi yapıp F5'e basın. Aynı satın alma sürecinin iki seçeneği menüdedir:
+Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi yapıp F5'e basın. Aynı satın alma sürecinin iki seçeneği menüdedir:
 
 | Menü seçeneği | Arayüz | API | Akış kararı |
 |---|---|---|---|

@@ -152,7 +152,7 @@ services.AddCoordination(opt =>
 ## 📖 Related Resources
 
 - [NuGet Package](https://www.nuget.org/packages/Chd.Coordination)
-- [Source Code](https://github.com/mehmet-yoldas/library-core)
+- [Source Code](https://github.com/mehmet-yoldas/Chd.Tutorials)
 - [Unit Tests](../Benchmarks/Chd.UnitTest/)
 
 ## 🤝 Contributing

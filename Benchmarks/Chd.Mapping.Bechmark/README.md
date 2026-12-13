@@ -1,6 +1,6 @@
 # CHD Mapping vs AutoMapper – Performance Benchmark
 
-> **[🇹🇷 Türkçe karşılaştırma](../Docs/Chd.Mapping.Comparison.tr.md)**
+> **[🇹🇷 Türkçe karşılaştırma](../../Docs/Chd.Mapping.Comparison.tr.md)**
 
 This project benchmarks **CHD Mapping** (source-generated at compile time) and **AutoMapper** (configured at runtime) using the same sample types and same-named property assignments. The timings show the mapping-call difference; the generated code and setup illustrate what changes in day-to-day development.
 

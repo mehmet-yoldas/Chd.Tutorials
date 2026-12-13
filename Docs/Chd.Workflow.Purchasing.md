@@ -87,7 +87,7 @@ The developer writes the side effect once: record the row, pass the fields. They
 
 ## Run the Before / After comparison
 
-Set `Chd.Demo.Launcher` as the startup project, press F5, and choose one of the two purchase demos:
+Set `Chd.Tutorials.Launcher` as the startup project, press F5, and choose one of the two purchase demos:
 
 | Menu | Screen | API | Routing decision |
 |---|---|---|---|

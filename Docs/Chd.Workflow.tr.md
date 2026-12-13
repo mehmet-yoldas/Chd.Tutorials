@@ -19,7 +19,7 @@ Satın alma onayının ilk halinde birkaç koşul yeterli olabilir. Sürece tuta
 
 [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow), **talebin hangi adımda devam edeceğini belirleyen geçişleri ve koşulları** saklanan bir iş akışı tanımında toplar. Yetkili kullanıcı mevcut akışı Designer'da görür ve koşullarını değiştirebilir. Uygulama talep verisini, doğrulamaları ve işi gerçekten yapan kodu çalıştırmaya devam eder. Böylece süreçteki yönlendirme kuralı değiştiğinde C# dallarını ve aynı kararın kopyalarını tek tek düzenlemek gerekmez.
 
-Farkı görmek için `Chd.Demo.Launcher`'ı başlatın. Menüde **2. Workflow Before Implementing Demo** kod içindeki `Route` kararlarını, **3. Workflow After Implementing Demo** ise veritabanındaki iş akışı tanımını kullanır. After uygulamasında **General Manager** rolünü seçip **Designer** sekmesinde **Flow** görünümünü açın. Adresler ve veritabanı gereksinimleri aşağıdaki tabloda.
+Farkı görmek için `Chd.Tutorials.Launcher`'ı başlatın. Menüde **2. Workflow Before Implementing Demo** kod içindeki `Route` kararlarını, **3. Workflow After Implementing Demo** ise veritabanındaki iş akışı tanımını kullanır. After uygulamasında **General Manager** rolünü seçip **Designer** sekmesinde **Flow** görünümünü açın. Adresler ve veritabanı gereksinimleri aşağıdaki tabloda.
 
 Aynı senaryonun kod farkı [satın alma Before/After incelemesinde](./Chd.Workflow.Purchasing.tr.md) gösterilmiştir.
 
@@ -272,7 +272,7 @@ Kodun Before/After farkı: [Satın alma akışının karşılaştırması](./Chd
 
 ## Before / After demolarını çalıştırın
 
-Visual Studio'da `Chd.Demo.Launcher`'ı başlangıç projesi yapıp F5'e basın. Aynı satın alma uygulamasının iki sürümü menüde ayrı seçeneklerdir:
+Visual Studio'da `Chd.Tutorials.Launcher`'ı başlangıç projesi yapıp F5'e basın. Aynı satın alma uygulamasının iki sürümü menüde ayrı seçeneklerdir:
 
 | Menü | Ekran | API | Akış kararı |
 |---|---|---|---|

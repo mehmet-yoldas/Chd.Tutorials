@@ -292,7 +292,7 @@ To add new tests or improvements:
 
 - [Usage Examples](../../Coordination/)
 - [NuGet Package](https://www.nuget.org/packages/Chd.Coordination)
-- [Source Code](https://github.com/mehmet-yoldas/library-core)
+- [Source Code](https://github.com/mehmet-yoldas/Chd.Tutorials)
 
 ## 📄 License
 
