@@ -135,7 +135,7 @@ var demos = new Demo[]
         Libraries: "Chd.MQTT"),
     new(
         "10",
-        "Chd Identity Server",
+        "Chd Identity Server (Symmetric)",
         "Chd.Identity stores users and roles. Chd.Security signs the token. The office screen reads that token.",
         "http://localhost:3365",
         [
@@ -147,6 +147,22 @@ var demos = new Demo[]
         Path.Combine(root, "Security", "chd.identity.web"),
         "http://localhost:3364/api/tables",
         "Chd.Identity.Api",
+        true,
+        Libraries: "Chd.Security, Chd.Migrations"),
+    new(
+        "11",
+        "Chd Identity Server (Asymmetric RSA)",
+        "Chd.Identity.Asymmetric.Api signs the token with the RSA private key. Chd.Office.Asymmetric.Api checks it with the public key only.",
+        "http://localhost:3365",
+        [
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3367", Path.Combine(root, "Security", "Chd.Identity.Asymmetric.Api"), Spa: false, WaitForFile: Path.Combine(root, "Security", "keys", "public.xml")),
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3368", Path.Combine(root, "Security", "Chd.Office.Asymmetric.Api"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "Security", "chd.identity.web"), Spa: false, Environment: new Dictionary<string, string> { ["VITE_IDENTITY_API_URL"] = "http://localhost:3367" }),
+            new Step("npm", "run dev", Path.Combine(root, "Security", "chd.office.web"), Spa: false, Environment: new Dictionary<string, string> { ["VITE_OFFICE_API_URL"] = "http://localhost:3368" }),
+        ],
+        Path.Combine(root, "Security", "chd.identity.web"),
+        "http://localhost:3367/api/tables",
+        "Chd.Identity.Asymmetric.Api",
         true,
         Libraries: "Chd.Security, Chd.Migrations"),
 };
@@ -223,7 +239,21 @@ Console.CancelKeyPress += (_, eventArgs) =>
 try
 {
     foreach (var step in selected.Steps)
+    {
         processes.Add(Start(step));
+
+        if (step.WaitForFile != null)
+        {
+            Console.WriteLine($"Waiting for {step.WaitForFile}");
+            if (!await WaitForFile(step.WaitForFile, TimeSpan.FromMinutes(3)))
+            {
+                Console.WriteLine("The RSA public key was not created in 3 minutes. The processes are still running.");
+                Console.WriteLine("Read the output above. Press Enter to stop them.");
+                Console.ReadLine();
+                return;
+            }
+        }
+    }
 
     Console.WriteLine();
     if (selected.ApiUrl != null)
@@ -282,6 +312,9 @@ static Process Start(Step step)
     }
 
     start.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
+    if (step.Environment != null)
+        foreach (var variable in step.Environment)
+            start.Environment[variable.Key] = variable.Value;
     if (step.Spa)
     {
         start.Environment["ASPNETCORE_URLS"] = "http://localhost:5088";
@@ -586,6 +619,19 @@ static async Task<(int ExitCode, string Output)> RunProcess(
     return (process.ExitCode, ((await stdout) + (await stderr)).Trim());
 }
 
+static async Task<bool> WaitForFile(string path, TimeSpan timeout)
+{
+    var deadline = DateTime.UtcNow + timeout;
+    while (DateTime.UtcNow < deadline)
+    {
+        if (File.Exists(path))
+            return true;
+
+        await Task.Delay(TimeSpan.FromMilliseconds(500));
+    }
+
+    return false;
+}
 static async Task<bool> WaitUntilReady(string url, TimeSpan timeout)
 {
     using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
@@ -677,7 +723,7 @@ static string FindRepoRoot()
 }
 
 sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null, bool NeedsPostgres = true, bool NeedsMinio = false, bool NeedsMongo = false, string? Libraries = null, bool NeedsMessageBrokers = false);
-sealed record Step(string File, string Arguments, string Directory, bool Spa);
+sealed record Step(string File, string Arguments, string Directory, bool Spa, string? WaitForFile = null, IReadOnlyDictionary<string, string>? Environment = null);
 
 enum DockerState
 {

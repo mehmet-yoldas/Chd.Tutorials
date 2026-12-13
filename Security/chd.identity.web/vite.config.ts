@@ -8,7 +8,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:3364',
+        target: process.env.VITE_IDENTITY_API_URL ?? 'http://localhost:3364',
         changeOrigin: true
       }
     }

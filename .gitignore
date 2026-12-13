@@ -370,3 +370,4 @@ Security/Chd.Office.Api/office.db-*
 
 # Book search downloads and Lucene indexes
 Search/Chd.Books.Api/data/
+# Generated RSA keys for the asymmetric JWT tutorial

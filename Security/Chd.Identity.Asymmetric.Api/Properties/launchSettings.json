@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Chd.Identity.Asymmetric.Api": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:3367",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

@@ -29,8 +29,15 @@
       <Deploy />
     </Project>
   </Folder>
-  <Folder Name="/ChdSecurityDemo/SampleApp/">
+  <Folder Name="/ChdSecurityDemo/Symmetric/">
+    <Project Path="Security/Chd.Identity.Api/Chd.Identity.Api.csproj" />
     <Project Path="Security/Chd.Office.Api/Chd.Office.Api.csproj" />
+  </Folder>
+  <Folder Name="/ChdSecurityDemo/UI/">
+    <Project Path="Security/chd.identity.web/chd.identity.web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
     <Project Path="Security/chd.office.web/chd.office.web.esproj">
       <Build />
       <Deploy />
@@ -90,12 +97,14 @@
     </Project>
     <Project Path="Workflow/Chd.Purchasing/Chd.Purchasing.csproj" />
   </Folder>
-  <Folder Name="/ChdSecurityDemo/">
-    <Project Path="Security/Chd.Identity.Api/Chd.Identity.Api.csproj" />
-    <Project Path="Security/chd.identity.web/chd.identity.web.esproj">
-      <Build />
-      <Deploy />
-    </Project>
+  <Folder Name="/ChdSecurityDemo/" />
+  <Folder Name="/ChdSecurityDemo/Asymmetric/">
+    <Project Path="Security/Chd.Identity.Asymmetric.Api/Chd.Identity.Asymmetric.Api.csproj" />
+    <Project Path="Security/Chd.Office.Asymmetric.Api/Chd.Office.Asymmetric.Api.csproj" />
+  </Folder>
+  <Folder Name="/ChdSecurityDemo/Asymmetric/keys/">
+    <File Path="Security/keys/private.xml" />
+    <File Path="Security/keys/public.xml" />
   </Folder>
   <Folder Name="/Docs/">
     <File Path="Docs/Chd.Coordination.md" />

@@ -8,7 +8,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:3366',
+        target: process.env.VITE_OFFICE_API_URL ?? 'http://localhost:3366',
         changeOrigin: true
       }
     }

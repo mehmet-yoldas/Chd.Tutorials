@@ -236,7 +236,7 @@ async function call(path: string, options?: { method?: string; json?: unknown })
     headers['Content-Type'] = 'application/json'
     body = JSON.stringify(options.json)
   }
-  return fetch('http://localhost:3366' + path, { method: options?.method ?? 'GET', headers, body })
+  return fetch(path, { method: options?.method ?? 'GET', headers, body })
 }
 
 function LibraryBanner() {
