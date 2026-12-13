@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Docs/images/logo.gif" alt="Project logo" width="200" />
+</p>
+
 # CHD Tutorials
 
 [Read this page in Turkish](README.tr.md)

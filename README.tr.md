@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Docs/images/logo.gif" alt="Project logo" width="200" />
+</p>
+
 # CHD Tutorials
 
 **Her .NET projesi, ilk özellik çıkmadan önce aynı temeli yeniden kurar. CHD bu temeli gevşek bağlı (loosely coupled) paketlere ayırır; ekibiniz doğrudan iş problemine odaklanır. Bir framework dayatması olmadan gerekli tüm araçları sunar — yalnızca ihtiyacınız olan paketi tek başına mevcut projenize ekleyip kullanabilirsiniz.**

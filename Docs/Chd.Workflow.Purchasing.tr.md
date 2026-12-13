@@ -31,7 +31,7 @@ Ekran `submit`, `approve`, `reject` veya `revise` gibi eylemleri göndermeye dev
 
 Örneğin IT alımlarının hangi tutardan sonra güvenlik onayına gideceği Designer'daki koşulda tanımlıdır. Yetkili kullanıcı bu eşiği değiştirip kaydeder; yalnızca yönlendirme kuralı değişiyorsa uygulama koduna veya yeni sürüme ihtiyaç yoktur.
 
-Yeni talepler güncel tanımla başlar. Açık talepler oluşturuldukları andaki tanım kopyasıyla (`DefinitionSnapshot`) devam eder. `[WorkflowLegacyAction]` ile işaretlenen mevcut servis metotları (`Submit`, `Approve`, `Reject`, `Revise`) uygulamada kalır ve `WorkflowActionContext` parametresi gerektirmez. Motor geçişi yaptıktan sonra `Act`, motorun vardığı düğümden yeni durumu ve işlem geçmişi satırını yazar. Aynı hedef seçimi için servis ve geçmiş notunda ikinci bir koşul ağacı tutulmaz.
+Yeni talepler güncel tanımla başlar. Açık talepler oluşturuldukları andaki tanım kopyasıyla (`DefinitionSnapshot`) devam eder. `[WorkflowLegacyAction]` ile işaretlenen mevcut servis metotları (`Submit`, `Approve`, `Reject`, `Revise`) kendi imzalarını koruyarak doğrudan Designer'a bağlanır. Motor geçişi yaptıktan sonra `Act`, motorun vardığı düğümden yeni durumu ve işlem geçmişi satırını yazar. Aynı hedef seçimi için servis ve geçmiş notunda ikinci bir koşul ağacı tutulmaz.
 
 Designer, uygulamanın tanıttığı alan ve eylemler arasındaki yönlendirmeyi değiştirir. Yeni bir alan, doğrulama, entegrasyon veya yan etki gerekiyorsa geliştirici kodu günceller.
 
@@ -137,7 +137,7 @@ public Task<ActionResult<RequestRow>> Approve(int id, Decision? decision) =>
 
 `reject` ve `revise` aynı kalıbı izler; `PurchasingSeed` de demo verisini aynı `approvals.Act(...)` çağrılarıyla oluşturur.
 
-Dört servis metodu Menü 2'deki adları ve parametreleriyle yerinde durur. `[WorkflowLegacyAction]` her birini Designer'ın listesine ekler; geçiş üzerinde bu metot seçilir. `WorkflowActionContext` parametresi de, ek bir `Record*` yardımcı metodu da yoktur.
+Dört servis metodu Menü 2'deki adları ve parametreleriyle yerinde durur. `[WorkflowLegacyAction]` her birini doğrudan Designer'ın listesine ekler ve geçişler bu metotları olduğu gibi çağırır.
 
 ```csharp
 [WorkflowLegacyAction("submit-purchase", DisplayName = "Submit purchase", Category = "Purchase")]

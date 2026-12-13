@@ -20,7 +20,7 @@ A process owner can edit and save a route in Designer without tracing the applic
 
 The service passes an action name and the request fields to `TransitionAsync`. Several transitions may share that action. The engine evaluates them by `Order` and selects the first whose condition is empty or true. An empty condition is the fallback and belongs last. Then the transition's action handler runs.
 
-`[WorkflowAction]` is for a step written for the workflow. `[WorkflowLegacyAction]` is for a method that already exists. The method keeps its name and parameters, and it appears in the Designer's list. It does not need a `WorkflowActionContext` parameter: the values it takes (`id`, `role`, `note`) come from the data the service passes to `TransitionAsync`.
+`[WorkflowAction]` is for a step written for the workflow. `[WorkflowLegacyAction]` is for a method that already exists. The method keeps its original name and parameters and appears directly in the Designer's list — its parameters (`id`, `role`, `note`) are bound automatically from the transition data passed to `TransitionAsync`.
 
 The application submits an action and its business data. The workflow definition selects the next step. The attributed method checks the actor and applies its side effect, and `Act` then writes the new status and the history row. The UI shows the current step and the actions available to the current role.
 
@@ -194,7 +194,7 @@ public Task<ActionResult<RequestRow>> Approve(int id, Decision? decision) =>
 
 `reject` and `revise` follow the same pattern, and `PurchasingSeed` fills the demo data with the same `approvals.Act(...)` calls.
 
-The four service methods stay, with the names and parameters they had in Menu 2. `[WorkflowLegacyAction]` puts each one on the Designer's list, and a transition selects it there. There is no `WorkflowActionContext` parameter and no extra `Record*` helper method.
+The four service methods keep the exact names and parameters they had in Menu 2. `[WorkflowLegacyAction]` registers each one directly in the Designer so any transition can invoke it as-is.
 
 ```csharp
 [WorkflowLegacyAction("submit-purchase", DisplayName = "Submit purchase", Category = "Purchase")]
