@@ -53,7 +53,7 @@ When `TransitionAsync` is called, the engine:
 2. Evaluates transitions for the action in `Order`.
 3. Selects the first transition whose condition is empty or true.
 4. Runs the transition guards.
-5. Runs the action handler and passes the target node through `WorkflowActionContext.TargetNode`.
+5. Runs the action handler. A handler that declares a `WorkflowActionContext` parameter can read the target node from `WorkflowActionContext.TargetNode`; a `[WorkflowLegacyAction]` method such as the purchase demo's `Submit(int id, AppRole role)` does not need it.
 6. Moves the instance to the target node and writes a history entry.
 
 The application invokes an action. The workflow definition decides the target step. The handler persists the business result.

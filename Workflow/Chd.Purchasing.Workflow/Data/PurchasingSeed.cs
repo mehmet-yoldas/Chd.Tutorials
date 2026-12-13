@@ -13,25 +13,25 @@ public static class PurchasingSeed
         var laptop = await approvals.Create(new SaveRequest("Dizüstü bilgisayar", "Saha ekibi için bir adet.", 8000, "IT", "IT", false, false));
 
         var stationery = await approvals.Create(new SaveRequest("Kırtasiye", "Çeyrek dönem kırtasiye.", 12000, "Sales", "Office", false, false));
-        await approvals.Submit(stationery.Id, AppRole.Employee);
+        await approvals.Act(stationery.Id, AppRole.Employee, "submit");
 
         var trip = await approvals.Create(new SaveRequest("Yurt dışı fuar", "İstanbul ekibi, Berlin.", 22000, "HR", "Travel", false, true));
-        await approvals.Submit(trip.Id, AppRole.Employee);
-        await approvals.Approve(trip.Id, AppRole.DeptManager, null);
+        await approvals.Act(trip.Id, AppRole.Employee, "submit");
+        await approvals.Act(trip.Id, AppRole.DeptManager, "approve");
 
         var servers = await approvals.Create(new SaveRequest("Sunucu alımı", "İki sunucu, yurt dışı tedarik.", 60000, "IT", "IT", true, true));
-        await approvals.Submit(servers.Id, AppRole.Employee);
-        await approvals.Approve(servers.Id, AppRole.ITSecurity, null);
-        await approvals.Approve(servers.Id, AppRole.Finance, null);
-        await approvals.Approve(servers.Id, AppRole.GeneralManager, null);
+        await approvals.Act(servers.Id, AppRole.Employee, "submit");
+        await approvals.Act(servers.Id, AppRole.ITSecurity, "approve");
+        await approvals.Act(servers.Id, AppRole.Finance, "approve");
+        await approvals.Act(servers.Id, AppRole.GeneralManager, "approve");
 
         var chairs = await approvals.Create(new SaveRequest("Ofis koltuğu", "İki koltuk.", 4000, "Sales", "Office", false, false));
-        await approvals.Submit(chairs.Id, AppRole.Employee);
-        await approvals.Approve(chairs.Id, AppRole.DeptManager, null);
+        await approvals.Act(chairs.Id, AppRole.Employee, "submit");
+        await approvals.Act(chairs.Id, AppRole.DeptManager, "approve");
 
         var training = await approvals.Create(new SaveRequest("Eğitim", "Satış eğitimi, tarih değişecek.", 9000, "Sales", "Services", false, false));
-        await approvals.Submit(training.Id, AppRole.Employee);
-        await approvals.Revise(training.Id, AppRole.DeptManager, "Tarihi netleştir.");
+        await approvals.Act(training.Id, AppRole.Employee, "submit");
+        await approvals.Act(training.Id, AppRole.DeptManager, "revise", "Tarihi netleştir.");
 
         _ = laptop;
     }

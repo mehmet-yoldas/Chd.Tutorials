@@ -31,7 +31,7 @@ Ekran `submit`, `approve`, `reject` veya `revise` gibi eylemleri göndermeye dev
 
 Örneğin IT alımlarının hangi tutardan sonra güvenlik onayına gideceği Designer'daki koşulda tanımlıdır. Yetkili kullanıcı bu eşiği değiştirip kaydeder; yalnızca yönlendirme kuralı değişiyorsa uygulama koduna veya yeni sürüme ihtiyaç yoktur.
 
-Yeni talepler güncel tanımla başlar. Açık talepler oluşturuldukları andaki tanım kopyasıyla (`DefinitionSnapshot`) devam eder. Talep satırını ve işlem geçmişini güncelleyen handler uygulamada kalır; motorun seçtiği `context.TargetNode` değerini kullanır. Aynı hedef seçimi için servis ve geçmiş notunda ikinci bir koşul ağacı tutulmaz.
+Yeni talepler güncel tanımla başlar. Açık talepler oluşturuldukları andaki tanım kopyasıyla (`DefinitionSnapshot`) devam eder. `[WorkflowLegacyAction]` ile işaretlenen mevcut servis metotları (`Submit`, `Approve`, `Reject`, `Revise`) uygulamada kalır ve `WorkflowActionContext` parametresi gerektirmez. Motor geçişi yaptıktan sonra `Act`, motorun vardığı düğümden yeni durumu ve işlem geçmişi satırını yazar. Aynı hedef seçimi için servis ve geçmiş notunda ikinci bir koşul ağacı tutulmaz.
 
 Designer, uygulamanın tanıttığı alan ve eylemler arasındaki yönlendirmeyi değiştirir. Yeni bir alan, doğrulama, entegrasyon veya yan etki gerekiyorsa geliştirici kodu günceller.
 
@@ -124,42 +124,66 @@ private static RequestStatus Route(PurchaseRequest request, RequestStatus from)
 
 ## Sonraki kod
 
+Ekran yine `submit`, `approve`, `reject` ve `revise` eylemlerini çağırır. Controller her çağrıyı tek bir metoda, `Act`'e verir; `Act` da motordan tek bir adım ister.
+
 ```csharp
-public async Task<PurchaseRequest> Submit(int id, AppRole role)
-{
-    var request = await Find(id);
-    await Move(request.WorkflowInstanceId, "submit", Fields(request), role, null);
-    return await Find(id);
-}
+[HttpPost("requests/{id:int}/submit")]
+public Task<ActionResult<RequestRow>> Submit(int id) => Act(id, role => _approvals.Act(id, role, "submit"));
 
-public async Task<PurchaseRequest> Approve(int id, AppRole role, string? note)
-{
-    var request = await Find(id);
-    await Move(request.WorkflowInstanceId, "approve", Fields(request), role, note);
-    return await Find(id);
-}
-
-private async Task Move(string? instanceId, string action, Dictionary<string, object?> data, AppRole role, string? note)
-{
-    await _engine.TransitionAsync(instanceId, action, data, ActorName(role), note, userRoles: [role.ToString()]);
-}
+[HttpPost("requests/{id:int}/approve")]
+public Task<ActionResult<RequestRow>> Approve(int id, Decision? decision) =>
+    Act(id, role => _approvals.Act(id, role, "approve", decision?.Note));
 ```
 
-Satın alma satırını güncelleyen metotlar durur. `[WorkflowLegacyAction]` onları tasarımcının listesine koyar.
+`reject` ve `revise` aynı kalıbı izler; `PurchasingSeed` de demo verisini aynı `approvals.Act(...)` çağrılarıyla oluşturur.
+
+Dört servis metodu Menü 2'deki adları ve parametreleriyle yerinde durur. `[WorkflowLegacyAction]` her birini Designer'ın listesine ekler; geçiş üzerinde bu metot seçilir. `WorkflowActionContext` parametresi de, ek bir `Record*` yardımcı metodu da yoktur.
 
 ```csharp
 [WorkflowLegacyAction("submit-purchase", DisplayName = "Submit purchase", Category = "Purchase")]
-public Task RecordSubmit(WorkflowActionContext context) => Record(context, "Submitted", false);
+public Task Submit(int id, AppRole role) => Check(id, role);
 
 [WorkflowLegacyAction("approve-purchase", DisplayName = "Approve purchase", Category = "Purchase")]
-public Task RecordApprove(WorkflowActionContext context) => Record(context, "Approved", false);
+public Task Approve(int id, AppRole role, string? note) => Check(id, role);
 
 [WorkflowLegacyAction("reject-purchase", DisplayName = "Reject purchase", Category = "Purchase")]
-public Task RecordReject(WorkflowActionContext context) => Record(context, "Rejected", false);
+public Task Reject(int id, AppRole role, string? note) => Check(id, role);
 
 [WorkflowLegacyAction("revise-purchase", DisplayName = "Revise purchase", Category = "Purchase")]
-public Task RecordRevise(WorkflowActionContext context) => Record(context, "RevisionRequested", true);
+public async Task Revise(int id, AppRole role, string? note)
+{
+    await Check(id, role);
+    var request = await Find(id);
+    request.IsRevision = true;
+    request.RevisionCount += 1;
+    await _db.SaveChangesAsync();
+}
 ```
+
+`Check`, dört metodun paylaştığı tek özel yardımcıdır: eylemi yapan rol, mevcut durumun beklediği rol değilse hata fırlatır. Menü 2'de bu metotlar `Task<PurchaseRequest>` döndürüyordu; burada `Task` döndürürler, güncellenen talebi `Act` verir.
+
+`Act` geçişi başlatan tek yerdir. Talep alanlarını ve `id`, `role`, `note` değerlerini `TransitionAsync`'e verir, motorun vardığı düğümden yeni durumu bulur ve durumla işlem geçmişi satırını yazar. Aşağıda metodun yalnızca başı ve sonu var.
+
+```csharp
+public async Task<PurchaseRequest> Act(int id, AppRole role, string action, string? note = null)
+{
+    var request = await Find(id);
+    var from = request.Status;
+    var data = new Dictionary<string, object?>(Fields(request)) { ["id"] = id, ["role"] = role, ["note"] = note };
+    var instance = await Send(request.WorkflowInstanceId, action, data, role, note);
+    await _db.Entry(request).ReloadAsync();
+
+    var to = StatusOf(instance.CurrentNodeId);
+    request.Status = to;
+    // ... from -> to için ApprovalHistory satırını ekler, ardından SaveChangesAsync()
+    return request;
+}
+
+// Send içinde:
+return await _engine.TransitionAsync(instanceId, action, data, ActorName(role), note, userRoles: [role.ToString()]);
+```
+
+`PurchaseApprovalService.cs` Menü 3'te **253 satır**, Menü 2'de **275 satırdır**. Menü 3 dosyası, geçerli adımı diyagramda işaretleyen canlı `Flow` yardımcısını (19 satır) da içerir. Menü 2'deki `Route` (64 satır) ve `Explain` (38 satır) metotları kalkmıştır.
 
 Rol listesinden **General Manager** seçildiğinde Request ve Inbox sekmelerinin yanında **Designer** görünür.
 
@@ -184,8 +208,8 @@ Visual Studio'da `Chd.Demo.Launcher` projesini başlangıç projesi yapıp F5'e 
 
 | Menü seçeneği | Arayüz | API | Akış kararı |
 |---|---|---|---|
-| **3. Workflow Before Implementing Demo** | http://localhost:3337/ | http://localhost:3336/ | `Chd.Purchasing`; `Route` içindeki C# koşulları; SQLite |
-| **4. Workflow After Implementing Demo** | http://localhost:3339/ | http://localhost:3338/ | `Chd.Purchasing.Workflow`; PostgreSQL'deki `chd_purchasing_workflow` tanımı |
+| **2. Workflow Before Implementing Demo** | http://localhost:3337/ | http://localhost:3336/ | `Chd.Purchasing`; `Route` içindeki C# koşulları; SQLite |
+| **3. Workflow After Implementing Demo** | http://localhost:3339/ | http://localhost:3338/ | `Chd.Purchasing.Workflow`; PostgreSQL'deki `chd_purchasing_workflow` tanımı |
 
 Before demosu Docker gerektirmez. After için Docker Desktop açık olmalıdır; PostgreSQL veritabanı launcher tarafından hazırlanır.
 

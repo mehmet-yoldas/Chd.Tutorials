@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Chd.Purchasing.Workflow.Data;
 using Chd.Purchasing.Workflow.Models;
 using Chd.Workflow.Attributes;
@@ -62,10 +61,7 @@ public class PurchaseApprovalService
 
     public async Task<FlowNode?> Flow(string? instanceId)
     {
-        if (string.IsNullOrWhiteSpace(instanceId))
-            return null;
-
-        var instance = await _workflows.GetInstanceAsync(instanceId);
+        var instance = string.IsNullOrWhiteSpace(instanceId) ? null : await _workflows.GetInstanceAsync(instanceId);
         if (instance == null)
             return null;
 
@@ -74,47 +70,14 @@ public class PurchaseApprovalService
             return null;
 
         var visited = instance.History.Select(entry => entry.ToNodeId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var nodes = new Dictionary<string, Node>(StringComparer.OrdinalIgnoreCase);
-        Collect(definition.RootNode, nodes);
-        return Build(definition.RootNode.Id, instance.CurrentNodeId, visited, nodes, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
-    }
-
-    private static void Collect(Node node, Dictionary<string, Node> nodes)
-    {
-        nodes[node.Id] = node;
-        foreach (var child in node.Children)
-            Collect(child, nodes);
-    }
-
-    private static FlowNode Build(string id, string currentId, HashSet<string> visited, Dictionary<string, Node> nodes, HashSet<string> path)
-    {
-        var node = nodes[id];
-        var next = new List<FlowNode>();
-        if (!path.Add(id))
-        {
-            return new FlowNode(
-                node.Id,
-                string.IsNullOrWhiteSpace(node.Title) ? node.Name : node.Title,
-                string.Equals(node.Id, currentId, StringComparison.OrdinalIgnoreCase),
-                visited.Contains(node.Id),
-                next);
-        }
-
-        foreach (var child in node.Children)
-        {
-            if (nodes.ContainsKey(child.Id))
-                next.Add(Build(child.Id, currentId, visited, nodes, path));
-        }
-        path.Remove(id);
-
-        return new FlowNode(
+        FlowNode Build(Node node) => new(
             node.Id,
             string.IsNullOrWhiteSpace(node.Title) ? node.Name : node.Title,
-            string.Equals(node.Id, currentId, StringComparison.OrdinalIgnoreCase),
+            string.Equals(node.Id, instance.CurrentNodeId, StringComparison.OrdinalIgnoreCase),
             visited.Contains(node.Id),
-            next);
+            node.Children.Select(Build).ToList());
+        return Build(definition.RootNode);
     }
-
     public async Task<List<PurchaseRequest>> Inbox(AppRole role)
     {
         var requests = await _db.Requests.OrderByDescending(request => request.UpdatedAt).ToListAsync();
@@ -145,7 +108,7 @@ public class PurchaseApprovalService
         var instance = await _engine.CreateInstanceAsync("purchase-approval", Fields(request), EmployeeName);
         request.WorkflowInstanceId = instance.Id;
         await _db.SaveChangesAsync();
-        await Move(request.WorkflowInstanceId, "start", Fields(request), AppRole.Employee, null);
+        await Send(request.WorkflowInstanceId, "start", Fields(request), AppRole.Employee, null);
         return request;
     }
 
@@ -171,76 +134,42 @@ public class PurchaseApprovalService
         return request;
     }
 
-    public async Task<PurchaseRequest> Submit(int id, AppRole role)
-    {
-        var request = await Find(id);
-        await Move(request.WorkflowInstanceId, "submit", Fields(request), role, null);
-        return await Find(id);
-    }
-
-    public async Task<PurchaseRequest> Approve(int id, AppRole role, string? note)
-    {
-        var request = await Find(id);
-        await Move(request.WorkflowInstanceId, "approve", Fields(request), role, note);
-        return await Find(id);
-    }
-
-    public async Task<PurchaseRequest> Reject(int id, AppRole role, string? note)
-    {
-        var request = await Find(id);
-        await Move(request.WorkflowInstanceId, "reject", Fields(request), role, note);
-        return await Find(id);
-    }
-
-    public async Task<PurchaseRequest> Revise(int id, AppRole role, string? note)
-    {
-        var request = await Find(id);
-        await Move(request.WorkflowInstanceId, "revise", Fields(request), role, note);
-        return await Find(id);
-    }
-
+    // The engine picks the next step, so Menu 2's Route and Explain are gone.
+    // These four keep their Menu 2 names and parameters. The attribute makes each one a workflow action:
+    // the engine calls it by name ("id", "role", "note" are filled in by Act) right before the request moves.
     [WorkflowLegacyAction("submit-purchase", DisplayName = "Submit purchase", Category = "Purchase")]
-    public Task RecordSubmit(WorkflowActionContext context) => Record(context, "Submitted", false);
+    public Task Submit(int id, AppRole role) => Check(id, role);
 
     [WorkflowLegacyAction("approve-purchase", DisplayName = "Approve purchase", Category = "Purchase")]
-    public Task RecordApprove(WorkflowActionContext context) => Record(context, "Approved", false);
+    public Task Approve(int id, AppRole role, string? note) => Check(id, role);
 
     [WorkflowLegacyAction("reject-purchase", DisplayName = "Reject purchase", Category = "Purchase")]
-    public Task RecordReject(WorkflowActionContext context) => Record(context, "Rejected", false);
+    public Task Reject(int id, AppRole role, string? note) => Check(id, role);
 
     [WorkflowLegacyAction("revise-purchase", DisplayName = "Revise purchase", Category = "Purchase")]
-    public Task RecordRevise(WorkflowActionContext context) => Record(context, "RevisionRequested", true);
-
-    private async Task Move(string? instanceId, string action, Dictionary<string, object?> data, AppRole role, string? note)
+    public async Task Revise(int id, AppRole role, string? note)
     {
-        if (string.IsNullOrWhiteSpace(instanceId))
-            throw new InvalidOperationException("This request has no workflow.");
-
-        try
-        {
-            await _engine.TransitionAsync(instanceId, action, data, ActorName(role), note, userRoles: [role.ToString()]);
-        }
-        catch (WorkflowException ex)
-        {
-            throw new InvalidOperationException(ex.Message);
-        }
+        await Check(id, role);
+        var request = await Find(id);
+        request.IsRevision = true;
+        request.RevisionCount += 1;
+        await _db.SaveChangesAsync();
     }
 
-    private async Task Record(WorkflowActionContext context, string action, bool revision)
+    // Starts the transition. The engine runs the action above, then Act writes the status and the history row.
+    public async Task<PurchaseRequest> Act(int id, AppRole role, string action, string? note = null)
     {
-        var request = await Find(ReadInt(context.Instance.Data, "requestId"));
+        var request = await Find(id);
         var from = request.Status;
-        var to = StatusOf(context.TargetNode?.Id);
-        if (revision)
-        {
-            request.IsRevision = true;
-            request.RevisionCount += 1;
-        }
+        var data = new Dictionary<string, object?>(Fields(request)) { ["id"] = id, ["role"] = role, ["note"] = note };
+        var instance = await Send(request.WorkflowInstanceId, action, data, role, note);
+        await _db.Entry(request).ReloadAsync();
 
-        var reason = action switch
+        var to = StatusOf(instance.CurrentNodeId);
+        var reason = to switch
         {
-            "Rejected" => "The request was rejected.",
-            "RevisionRequested" => "The request was sent back for revision.",
+            RequestStatus.Rejected => "The request was rejected.",
+            RequestStatus.RevisionRequested => "The request was sent back for revision.",
             _ => "The workflow moved the request."
         };
         request.Status = to;
@@ -248,17 +177,39 @@ public class PurchaseApprovalService
         _db.History.Add(new ApprovalHistory
         {
             PurchaseRequestId = request.Id,
-            ActorName = string.IsNullOrWhiteSpace(context.UserId) ? ActorName(RoleOf(context)) : context.UserId,
-            ActorRole = RoleOf(context),
-            Action = action,
+            ActorName = ActorName(role),
+            ActorRole = role,
+            Action = action switch { "submit" => "Submitted", "approve" => "Approved", "reject" => "Rejected", _ => "RevisionRequested" },
             FromStatus = from,
             ToStatus = to,
-            Note = string.IsNullOrWhiteSpace(context.Comment) ? reason : context.Comment.Trim() + " " + reason,
+            Note = string.IsNullOrWhiteSpace(note) ? reason : note.Trim() + " " + reason,
             CreatedAt = request.UpdatedAt
         });
         await _db.SaveChangesAsync();
+        return request;
     }
 
+    private async Task Check(int id, AppRole role)
+    {
+        var from = (await Find(id)).Status;
+        if (RequiredRole(from) != role)
+            throw new InvalidOperationException($"{role} cannot act on a request that is {from}.");
+    }
+
+    private async Task<WorkflowInstance> Send(string? instanceId, string action, Dictionary<string, object?> data, AppRole role, string? note)
+    {
+        if (string.IsNullOrWhiteSpace(instanceId))
+            throw new InvalidOperationException("This request has no workflow.");
+
+        try
+        {
+            return await _engine.TransitionAsync(instanceId, action, data, ActorName(role), note, userRoles: [role.ToString()]);
+        }
+        catch (WorkflowException ex)
+        {
+            throw new InvalidOperationException(ex.Message);
+        }
+    }
     private static RequestStatus StatusOf(string? nodeId) => nodeId switch
     {
         "draft" => RequestStatus.Draft,
@@ -272,25 +223,6 @@ public class PurchaseApprovalService
         "rejected" => RequestStatus.Rejected,
         _ => throw new InvalidOperationException($"Unknown workflow step '{nodeId}'.")
     };
-
-    private static AppRole RoleOf(WorkflowActionContext context)
-    {
-        foreach (var role in context.UserRoles)
-        {
-            if (Enum.TryParse<AppRole>(role, out var parsed))
-                return parsed;
-        }
-        return AppRole.Employee;
-    }
-
-    private static int ReadInt(IDictionary<string, object?> data, string key)
-    {
-        if (!data.TryGetValue(key, out var raw) || raw == null)
-            throw new InvalidOperationException("The workflow is missing the purchase request.");
-        if (raw is JsonElement json)
-            return json.ValueKind == JsonValueKind.Number ? json.GetInt32() : int.Parse(json.GetString() ?? "0");
-        return Convert.ToInt32(raw);
-    }
 
     private static Dictionary<string, object?> Fields(PurchaseRequest request) => new()
     {

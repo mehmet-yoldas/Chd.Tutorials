@@ -106,19 +106,19 @@ public class RequestsController : ControllerBase
     }
 
     [HttpPost("requests/{id:int}/submit")]
-    public Task<ActionResult<RequestRow>> Submit(int id) => Act(id, (role) => _approvals.Submit(id, role));
+    public Task<ActionResult<RequestRow>> Submit(int id) => Act(id, role => _approvals.Act(id, role, "submit"));
 
     [HttpPost("requests/{id:int}/approve")]
     public Task<ActionResult<RequestRow>> Approve(int id, Decision? decision) =>
-        Act(id, role => _approvals.Approve(id, role, decision?.Note));
+        Act(id, role => _approvals.Act(id, role, "approve", decision?.Note));
 
     [HttpPost("requests/{id:int}/reject")]
     public Task<ActionResult<RequestRow>> Reject(int id, Decision? decision) =>
-        Act(id, role => _approvals.Reject(id, role, decision?.Note));
+        Act(id, role => _approvals.Act(id, role, "reject", decision?.Note));
 
     [HttpPost("requests/{id:int}/revise")]
     public Task<ActionResult<RequestRow>> Revise(int id, Decision? decision) =>
-        Act(id, role => _approvals.Revise(id, role, decision?.Note));
+        Act(id, role => _approvals.Act(id, role, "revise", decision?.Note));
 
     private async Task<ActionResult<RequestRow>> Act(int id, Func<AppRole, Task<PurchaseRequest>> run)
     {

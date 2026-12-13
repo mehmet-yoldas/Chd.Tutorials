@@ -14,15 +14,15 @@ The two shapes of the purchase code are on this page, under [The code before](#t
 
 Purchase is a concrete example of a broader problem: changing business processes are often encoded as long conditional paths inside an application. Menu 2 puts that logic in `Route`; `Explain` repeats conditions to describe the history, and the screen keeps its own understanding of status and roles. In a larger system, answering "why did this request go there?" can mean reading hundreds of lines across multiple layers.
 
-Menu 3 removes the routing branches from the service. The application sends an action and the request data to `TransitionAsync`; the engine reads the stored definition and chooses the next node. The transition handler records the business side effect, but it does not calculate the route. The service becomes easier to follow, and the same decision is no longer reimplemented in routing code and history explanations.
+Menu 3 removes the routing branches from the service. The application sends an action and the request data to `TransitionAsync`; the engine reads the stored definition and chooses the next node. The attributed methods hold the business checks and side effects, and `Act` writes the status and the history row, but none of them calculates the route. The service becomes easier to follow, and the same decision is no longer reimplemented in routing code and history explanations.
 
 A process owner can edit and save a route in Designer without tracing the application code or shipping a code release for that policy change. Validation, persistence, payments, and other business side effects remain in the application. Chd.Workflow moves the **process sequence and conditional routing policy** to an editable definition; it does not move all business logic into a screen.
 
 The service passes an action name and the request fields to `TransitionAsync`. Several transitions may share that action. The engine evaluates them by `Order` and selects the first whose condition is empty or true. An empty condition is the fallback and belongs last. Then the transition's action handler runs.
 
-`[WorkflowAction]` is for a step written for the workflow. `[WorkflowLegacyAction]` is for a method that already exists. The method signature stays, and the method appears in the designer's list. The handler reads the node the engine reached from `WorkflowActionContext.TargetNode` and writes the row for that node.
+`[WorkflowAction]` is for a step written for the workflow. `[WorkflowLegacyAction]` is for a method that already exists. The method keeps its name and parameters, and it appears in the Designer's list. It does not need a `WorkflowActionContext` parameter: the values it takes (`id`, `role`, `note`) come from the data the service passes to `TransitionAsync`.
 
-The application submits an action and its business data. The workflow definition selects the next step. The handler records the business change and history. The UI shows the current step and the actions available to the current role.
+The application submits an action and its business data. The workflow definition selects the next step. The attributed method checks the actor and applies its side effect, and `Act` then writes the new status and the history row. The UI shows the current step and the actions available to the current role.
 
 Each running request keeps the definition snapshot it started with. The detail screen can show that same definition and highlight the current node; a process owner edits the current definition in Designer.
 
@@ -46,7 +46,7 @@ This does not remove application responsibilities. Validation, persistence, paym
 
 ## The application code after the change
 
-The screen still calls submit, approve, reject, and revise. The service still saves the request and passes its fields to the engine; it no longer selects the next status. That routing logic has moved out of the service, which is why the application code is shorter and easier to follow.
+The screen still calls submit, approve, reject, and revise. The service still saves the request and passes its fields to the engine; it no longer selects the next status. That routing logic has moved out of the service, which is why the application code is shorter and easier to follow: `PurchaseApprovalService.cs` is 253 lines in Menu 3 against 275 in Menu 2.
 
 For an action, the engine evaluates its transitions in `Order` and selects the first whose condition is empty or true. An empty condition is the fallback and belongs last. If no transition matches, the action is rejected.
 
@@ -54,7 +54,7 @@ For an action, the engine evaluates its transitions in `Order` and selects the f
 
 A request already walking carries the definition from the moment it opened. The new drawing applies to the next request. You can tell the manager that without writing an exception inside the method.
 
-The record method stays. It reads the node the engine reached from `context.TargetNode` and writes the history row for that node. The note and the path do not each build a condition. The path is the arrow. The note is the node that was reached.
+`Act` reads the node the engine reached (`instance.CurrentNodeId`) and writes the history row for that node. The note and the path do not each build a condition. The path is the arrow. The note is the node that was reached.
 
 A new fact (“framework contract”) is still a field. The service writes it, and the condition can see it. The chair and the threshold stay on the arrow.
 
@@ -70,7 +70,7 @@ The role sits on the node. A person who is not on that list does not see the act
 
 [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) stores the definition, the running copy, the history, and the choice of arrow. [qp-workflow-react](https://www.npmjs.com/package/qp-workflow-react) supplies the screens: designer, inbox, runner, forms, and notification settings. An application that does not want to build those screens takes them.
 
-This sample wrote its own Request, Inbox, and detail, so menu 3 and menu 4 look like the same application. The ready screens stay in the package. The next process (leave, support) does not open a second `Route` method. It uses the same engine and the same designer.
+This sample wrote its own Request, Inbox, and detail, so menu 2 and menu 3 look like the same application. The ready screens stay in the package. The next process (leave, support) does not open a second `Route` method. It uses the same engine and the same designer.
 
 The developer writes the side effect once: record the row, pass the fields. They stop being the editor of the org chart. The policy is a version of the definition. It is not the git history of `Route`.
 
@@ -82,7 +82,7 @@ The developer writes the side effect once: record the row, pass the fields. They
 2. It orders the arrows of that action by `Order` and takes the first whose `Guard` is empty or true. An empty guard is the remaining case and belongs last. If none match, the action is rejected.
 3. It runs `GuardHandlers` on the chosen arrow. The output is written on `instance.Data` under the guard's name. The guard may stop the transition or name another target node.
 4. `RuleHandler`, `ActionCondition`, and `RuleMappings` may still change the target. The designer edits the arrow condition and does not draw a second condition box.
-5. `ActionHandler` runs. In the purchase demo this is the record method marked with `[WorkflowLegacyAction]`.
+5. `ActionHandler` runs. In the purchase demo this is the method marked with `[WorkflowLegacyAction]`: `Submit`, `Approve`, `Reject`, or `Revise`.
 6. The current node becomes the target, and a history row is written.
 
 ## Run the Before / After comparison
@@ -91,8 +91,8 @@ Set `Chd.Demo.Launcher` as the startup project, press F5, and choose one of the 
 
 | Menu | Screen | API | Routing decision |
 |---|---|---|---|
-| **3. Workflow Before Implementing Demo** | http://localhost:3337/ | http://localhost:3336/ | C# conditions in `Route` |
-| **4. Workflow After Implementing Demo** | http://localhost:3339/ | http://localhost:3338/ | Workflow definition stored in PostgreSQL |
+| **2. Workflow Before Implementing Demo** | http://localhost:3337/ | http://localhost:3336/ | C# conditions in `Route` |
+| **3. Workflow After Implementing Demo** | http://localhost:3339/ | http://localhost:3338/ | Workflow definition stored in PostgreSQL |
 
 Menu 2 uses SQLite. Menu 3 requires Docker Desktop and uses the `chd_purchasing_workflow` database. Select **General Manager**, open **Designer**, and edit a transition from the purchase node. Save it and test the changed route with a new request.
 
@@ -181,46 +181,66 @@ private static RequestStatus Route(PurchaseRequest request, RequestStatus from)
 
 ## The code after
 
-The screen still calls submit, approve, reject, and revise. Those methods ask the engine for one step.
+The screen still calls submit, approve, reject, and revise. The controller hands each call to one method, `Act`, and `Act` asks the engine for one step.
 
 ```csharp
-public async Task<PurchaseRequest> Submit(int id, AppRole role)
-{
-    var request = await Find(id);
-    await Move(request.WorkflowInstanceId, "submit", Fields(request), role, null);
-    return await Find(id);
-}
+[HttpPost("requests/{id:int}/submit")]
+public Task<ActionResult<RequestRow>> Submit(int id) => Act(id, role => _approvals.Act(id, role, "submit"));
 
-public async Task<PurchaseRequest> Approve(int id, AppRole role, string? note)
-{
-    var request = await Find(id);
-    await Move(request.WorkflowInstanceId, "approve", Fields(request), role, note);
-    return await Find(id);
-}
-
-private async Task Move(string? instanceId, string action, Dictionary<string, object?> data, AppRole role, string? note)
-{
-    await _engine.TransitionAsync(instanceId, action, data, ActorName(role), note, userRoles: [role.ToString()]);
-}
+[HttpPost("requests/{id:int}/approve")]
+public Task<ActionResult<RequestRow>> Approve(int id, Decision? decision) =>
+    Act(id, role => _approvals.Act(id, role, "approve", decision?.Note));
 ```
 
-The methods that update the purchase row stay. `[WorkflowLegacyAction]` puts them on the designer’s list. The designer selects them on a transition.
+`reject` and `revise` follow the same pattern, and `PurchasingSeed` fills the demo data with the same `approvals.Act(...)` calls.
+
+The four service methods stay, with the names and parameters they had in Menu 2. `[WorkflowLegacyAction]` puts each one on the Designer's list, and a transition selects it there. There is no `WorkflowActionContext` parameter and no extra `Record*` helper method.
 
 ```csharp
 [WorkflowLegacyAction("submit-purchase", DisplayName = "Submit purchase", Category = "Purchase")]
-public Task RecordSubmit(WorkflowActionContext context) => Record(context, "Submitted", false);
+public Task Submit(int id, AppRole role) => Check(id, role);
 
 [WorkflowLegacyAction("approve-purchase", DisplayName = "Approve purchase", Category = "Purchase")]
-public Task RecordApprove(WorkflowActionContext context) => Record(context, "Approved", false);
+public Task Approve(int id, AppRole role, string? note) => Check(id, role);
 
 [WorkflowLegacyAction("reject-purchase", DisplayName = "Reject purchase", Category = "Purchase")]
-public Task RecordReject(WorkflowActionContext context) => Record(context, "Rejected", false);
+public Task Reject(int id, AppRole role, string? note) => Check(id, role);
 
 [WorkflowLegacyAction("revise-purchase", DisplayName = "Revise purchase", Category = "Purchase")]
-public Task RecordRevise(WorkflowActionContext context) => Record(context, "RevisionRequested", true);
+public async Task Revise(int id, AppRole role, string? note)
+{
+    await Check(id, role);
+    var request = await Find(id);
+    request.IsRevision = true;
+    request.RevisionCount += 1;
+    await _db.SaveChangesAsync();
+}
 ```
 
-`Record` writes the history row for the node the engine reached. It reads that node from `context.TargetNode`. It does not choose it.
+`Check` is the one private helper the four share. It throws when the role is not the one the current status requires. Menu 2 returned `Task<PurchaseRequest>` from these methods; here they return `Task`, and `Act` returns the updated request.
+
+`Act` is the one place that starts a transition. It passes the request fields plus `id`, `role`, and `note` to `TransitionAsync`, then reads the node the engine reached and writes the status and the history row. Only the start and the end of the method are shown.
+
+```csharp
+public async Task<PurchaseRequest> Act(int id, AppRole role, string action, string? note = null)
+{
+    var request = await Find(id);
+    var from = request.Status;
+    var data = new Dictionary<string, object?>(Fields(request)) { ["id"] = id, ["role"] = role, ["note"] = note };
+    var instance = await Send(request.WorkflowInstanceId, action, data, role, note);
+    await _db.Entry(request).ReloadAsync();
+
+    var to = StatusOf(instance.CurrentNodeId);
+    request.Status = to;
+    // ... adds the ApprovalHistory row for from -> to, then SaveChangesAsync()
+    return request;
+}
+
+// inside Send:
+return await _engine.TransitionAsync(instanceId, action, data, ActorName(role), note, userRoles: [role.ToString()]);
+```
+
+`PurchaseApprovalService.cs` is **253 lines** in Menu 3 and **275 lines** in Menu 2, and the Menu 3 file also holds the live `Flow` helper (19 lines) that marks the current step on the diagram. `Route` (64 lines in Menu 2) and `Explain` (38 lines) are gone.
 
 Choose **General Manager** in the role list. **Designer** sits beside Request and Inbox. That screen is `TreeDesigner`. The purchase flow is already open. Change a node or a transition and press Save. The save writes the workflow to the database.
 
@@ -239,4 +259,4 @@ Choose **General Manager** in the role list. **Designer** sits beside Request an
 />
 ```
 
-Open both menus for the same purchase. A server purchase still goes through IT security, finance, compliance, and the general manager. In menu 3, `Route` returns each next status. In menu 4, the stored workflow definition selects the next node.
+Open both menus for the same purchase. A server purchase still goes through IT security, finance, compliance, and the general manager. In menu 2, `Route` returns each next status. In menu 3, the stored workflow definition selects the next node.

@@ -264,7 +264,7 @@ Bu düzenleme yeni bir iş alanı eklemez, ödeme veya veri doğrulaması gibi y
 
 ## Önce ve sonra: kod farkı
 
-Önceki uygulamada sıradaki adımı `Route` belirler; `Explain` benzer koşulları geçmiş notu için yeniden kurar. Sonraki uygulamada servis eylemi motora gönderir, `Record` ise motorun seçtiği `context.TargetNode` değerini kaydeder. İş kuralları ortadan kalkmaz; yönlendirme, uygulama kodu yerine düzenlenebilir iş akışı tanımında tutulur.
+Önceki uygulamada sıradaki adımı `Route` belirler; `Explain` benzer koşulları geçmiş notu için yeniden kurar. Sonraki uygulamada `Act` eylemi motora gönderir; mevcut `Submit`, `Approve`, `Reject` ve `Revise` metotlarına yalnızca `[WorkflowLegacyAction]` eklenir ve `WorkflowActionContext` parametresi gerekmez. `Act`, motorun vardığı düğümden yeni durumu ve işlem geçmişi satırını yazar; `PurchaseApprovalService.cs` 275 satırdan 253 satıra iner. İş kuralları ortadan kalkmaz; yönlendirme, uygulama kodu yerine düzenlenebilir iş akışı tanımında tutulur.
 
 Kodun Before/After farkı: [Satın alma akışının karşılaştırması](./Chd.Workflow.Purchasing.tr.md).
 
