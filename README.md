@@ -2,7 +2,7 @@
 
 [Read this page in Turkish](README.tr.md)
 
-**Every .NET project rebuilds the same foundation before the first feature ships. CHD turns that foundation into packages, so your team starts on the business problem.**
+**Every .NET project rebuilds the same foundation before the first feature ships. CHD breaks that foundation into loosely coupled packages so your team can focus directly on the business problem. It is not an all-in-one framework — it gives you the building blocks, and you can use any single package on its own in an existing project.**
 
 - **Speed.** The time a project spends on plumbing goes to the product. A team reaches its first working feature in days, and every later feature starts from the same head start. *For example, a message broker is one line in `Program.cs`.*
 - **One way of doing things.** Caching, logging, configuration, and messaging follow the same pattern in every service. Code reviews focus on business logic, and anyone on the team can read anyone else's service. *For example, `[Cache]` looks the same on every method that uses it.*

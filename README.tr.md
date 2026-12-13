@@ -1,6 +1,6 @@
 # CHD Tutorials
 
-**Her .NET projesi, ilk özellik çıkmadan önce aynı temeli yeniden kurar. CHD bu temeli pakete dönüştürür; ekibiniz doğrudan iş problemine başlar.**
+**Her .NET projesi, ilk özellik çıkmadan önce aynı temeli yeniden kurar. CHD bu temeli gevşek bağlı (loosely coupled) paketlere ayırır; ekibiniz doğrudan iş problemine odaklanır. Bir framework dayatması olmadan gerekli tüm araçları sunar — yalnızca ihtiyacınız olan paketi tek başına mevcut projenize ekleyip kullanabilirsiniz.**
 
 - **Hız.** Projenin altyapıya harcadığı zaman ürüne kalır. Ekip ilk çalışan özelliğe günler içinde ulaşır, sonraki her özellik de aynı avantajla başlar. *Örneğin mesaj broker'ı `Program.cs` içinde tek satırdır.*
 - **Tek bir çalışma biçimi.** Önbellek, log, yapılandırma ve mesajlaşma her serviste aynı düzeni izler. Kod incelemesi iş mantığına odaklanır, ekipte herkes herkesin servisini okuyabilir. *Örneğin `[Cache]` onu kullanan her metotta aynı görünür.*
