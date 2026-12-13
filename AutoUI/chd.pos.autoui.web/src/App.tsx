@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { DynamicForm, DynamicGrid } from '@mehmetyoldas/chd-auto-ui-react';
-import type { EntityMetadata } from '@mehmetyoldas/chd-auto-ui-react';
+import { DynamicForm, DynamicGrid } from 'qp-auto-ui-react';
+import type { EntityMetadata } from 'qp-auto-ui-react';
 import axios from 'axios';
 
 const API_BASE = 'http://localhost:5218/api';

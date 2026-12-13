@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { DynamicForm, DynamicGrid, Login, authService } from '@mehmetyoldas/chd-auto-ui-react';
-import type { EntityMetadata, CurrentUser } from '@mehmetyoldas/chd-auto-ui-react';
+import { DynamicForm, DynamicGrid, Login, authService } from 'qp-auto-ui-react';
+import type { EntityMetadata, CurrentUser } from 'qp-auto-ui-react';
 import axios from 'axios';
 import MetadataDemo from './pages/MetadataDemo';
 

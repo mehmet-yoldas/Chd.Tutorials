@@ -1,6 +1,6 @@
 ﻿# Chd.Pos.Api – Point of Sale Demo
 
-A real-world demo showing [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI), [Chd.AutoUI.EF](https://www.nuget.org/packages/Chd.AutoUI.EF), and [@mehmetyoldas/chd-auto-ui-react](https://www.npmjs.com/package/@mehmetyoldas/chd-auto-ui-react) working together in a complete application.
+A real-world demo showing [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI), [Chd.AutoUI.EF](https://www.nuget.org/packages/Chd.AutoUI.EF), and [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react) working together in a complete application.
 
 ---
 
@@ -363,7 +363,7 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=...;..."
 |---|---|
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | NuGet package providing metadata generation and authentication |
 | [Chd.AutoUI.EF](https://www.nuget.org/packages/Chd.AutoUI.EF) | Generic EF Core repository used in the controllers |
-| [chd-auto-ui-react](https://www.npmjs.com/package/@mehmetyoldas/chd-auto-ui-react) | React package that renders the UI from the metadata |
+| [chd-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react) | React package that renders the UI from the metadata |
 | [CHD Tutorials](https://github.com/mehmet-yoldas/Chd.Tutorials) | All CHD tutorials, benchmarks, and test projects |
 
 ---

@@ -1,6 +1,6 @@
 ﻿# Chd.Pos.Web.Local.Npm – React Frontend for the POS Demo
 
-A minimal React application for testing the [@mehmetyoldas/chd-auto-ui-react](https://www.npmjs.com/package/@mehmetyoldas/chd-auto-ui-react) npm package with the [Chd.Pos.Api](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/AutoUI/Chd.Pos.Api) backend.
+A minimal React application for testing the [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react) npm package with the [Chd.Pos.Api](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/AutoUI/Chd.Pos.Api) backend.
 
 ---
 
@@ -45,25 +45,14 @@ The app runs on `http://localhost:3000`. API requests to `/api/*` are proxied to
 
 ## 🔄 Testing Local Package Changes
 
-The package is referenced from the `.tgz` file in the `vendor/` folder of this project, not from the npm registry. The vendored build exports `authService` and a few component props that the published npm 1.0.5 does not, so this app needs that file. When you change something in `chd-auto-ui-react/src`, you need to rebuild and reinstall:
+The package is installed from the npm registry as [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react). When you change something in the `qp-auto-ui-react` source and publish a new version, update this app with:
 
 ```powershell
-# Step 1 — rebuild the package
-cd path/to/library-core/chd-auto-ui-react
-npm run build
-npm pack
-Copy-Item mehmetyoldas-chd-auto-ui-react-<version>.tgz path/to/Chd.Tutorials/AutoUI/Chd.Pos.Web.Local.Npm/vendor/mehmetyoldas-chd-auto-ui-react-1.0.5.tgz -Force
-
-# Step 2 — reinstall in the test app
 cd path/to/Chd.Tutorials/AutoUI/Chd.Pos.Web.Local.Npm
-Remove-Item package-lock.json -Force
-npm install
+npm install qp-auto-ui-react@latest
 ```
 
 Then restart `npm start`. The browser will reload with the updated components.
-
-> **Why delete package-lock.json?**
-> npm caches `.tgz` files by their hash. If the file content changes but the filename stays the same, npm may skip reinstalling. Deleting the lock file forces a clean resolution.
 
 ---
 
@@ -102,7 +91,7 @@ Chd.Pos.Web.Local.Npm/
 | Project | Description |
 |---|---|
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | .NET package behind the metadata API |
-| [chd-auto-ui-react](https://www.npmjs.com/package/@mehmetyoldas/chd-auto-ui-react) | The npm package being tested here |
+| [chd-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react) | The npm package being tested here |
 | [AutoUI Demo](https://github.com/mehmet-yoldas/Chd.Tutorials/tree/master/AutoUI/Chd.Pos.Api) | Backend API this app connects to |
 | [CHD Tutorials](https://github.com/mehmet-yoldas/Chd.Tutorials) | All CHD tutorials, benchmarks, and test projects |
 

@@ -403,7 +403,7 @@ Register the assembly that contains those classes.
 builder.UseAutoUI<UserRepoesitory>(typeof(ProductDto).Assembly);
 ```
 
-The React package is [@mehmetyoldas/chd-auto-ui-react](https://www.npmjs.com/package/@mehmetyoldas/chd-auto-ui-react). The NuGet package is [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI).
+The React package is [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react). The NuGet package is [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI).
 
 Set `Chd.Tutorials.Launcher` as the startup project, press F5, and choose Chd Auto UI. The screen opens at http://localhost:4000.
 
