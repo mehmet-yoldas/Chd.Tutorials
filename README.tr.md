@@ -15,7 +15,7 @@
 
 Yazılacak daha az kod, incelenecek daha az kod ve hatanın saklanabileceği daha az yer: CHD teslimi böyle hızlandırır.
 
-## İki bölüm
+## Demolar ve Benchmarklar
 
 Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.Tutorials.Launcher` açar. Projeyi başlangıç projesi yapıp F5'e basın.
 

@@ -17,7 +17,7 @@
 
 Less code to write, less code to review, and fewer places for a bug to hide: that is how CHD makes delivery faster.
 
-## Two parts
+## Demos & Benchmarks
 
 This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher` opens both. Set it as the startup project and press F5.
 
