@@ -147,7 +147,7 @@ Read the [Chd.Workflow guide](./Docs/Chd.Workflow.md) and the [Before/After code
 
 Photos, videos, and files go to S3-compatible MinIO through [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). Images are processed on the upload stream: format, size limit, and dimensions, with resizing on read.
 
-**How to run:** menu **4**. Screen http://localhost:3349/, API http://localhost:3348/, MinIO console http://localhost:3341/ (`minioadmin` / `minioadmin`, bucket `gallery`). Docker Desktop must be running. [Object storage walkthrough](ObjectStorage/Chd.Gallery.Api/README.md).
+**How to run:** menu **4**. Screen http://localhost:3349/, API http://localhost:3348/, pictures and videos stored in MinIO on port 3340, MinIO console http://localhost:3341/ (`minioadmin` / `minioadmin`, bucket `gallery`). Docker Desktop must be running. [Object storage walkthrough](ObjectStorage/Chd.Gallery.Api/README.md).
 
 **What you gain:**
 
@@ -208,7 +208,7 @@ Two clients stay connected, every message reaches both, and the API can push an 
 
 Full-text search over fifteen hadith books, eight Turkish and seven English, using [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch). The books are downloaded with live progress, indexed page by page with Lucene on disk, and every page that contains the word is found with its book name and page number.
 
-**How to run:** menu **8**. Screen http://localhost:3357/, API http://localhost:3356/. Docker is not required. [Book search walkthrough](Search/Chd.Books.Api/README.md).
+**How to run:** menu **8**. Screen http://localhost:3357/, API http://localhost:3356/, Lucene indexes in `Search/Chd.Books.Api/data`. Docker is not required. [Book search walkthrough](Search/Chd.Books.Api/README.md).
 
 **What you gain:**
 
@@ -286,21 +286,6 @@ Set `Chd.Tutorials.Launcher` as the startup project in Visual Studio, right-clic
 | Startup project | Purpose |
 |---|---|
 | `Chd.Tutorials.Launcher` | **Launching Demos** (1–11) or **Benchmarks** (B1–B7). Grafana: http://localhost:3347 (`admin` / `admin`). |
-
-### Demo launcher choices
-
-| Menu choice | Browser | API and data |
-|---|---|---|
-| **Chd Auto UI** | http://localhost:4000 | API at http://localhost:5218; data in `chd_pos` |
-| **Workflow Before** | http://localhost:3337 | API at http://localhost:3336; standalone SQLite database |
-| **Workflow After** | http://localhost:3339 | API at http://localhost:3338; workflow data in `chd_purchasing_workflow` |
-| **Object storage** | http://localhost:3349 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). API at http://localhost:3348; pictures and videos in MinIO on port 3340. [Walkthrough](ObjectStorage/Chd.Gallery.Api/README.md) |
-| **NoSQL notes** | http://localhost:3351 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). API at http://localhost:3350; documents in MongoDB on port 3342. [Walkthrough](NoSql/Chd.Notes.Api/README.md) |
-| **MessageBrokers** | http://localhost:3353 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). API at http://localhost:3352; Kafka on port 3343 and RabbitMQ on port 3344. [Walkthrough](MessageBrokers/Chd.Dispatch.Api/README.md) |
-| **WebSocket room** | http://localhost:3355 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket). API at http://localhost:3354; socket at ws://localhost:6502/room. [Walkthrough](Socket/Chd.Room.Api/README.md) |
-| **Book search** | http://localhost:3357 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch). API at http://localhost:3356; Lucene indexes in `Search/Chd.Books.Api/data`. [Walkthrough](Search/Chd.Books.Api/README.md) |
-| **Climate sensor** | http://localhost:3359 | [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT). API at http://localhost:3358; broker at localhost:3360. [Walkthrough](Mqtt/Chd.Climate.Api/README.md) |
-| **Chd Identity Server** | http://localhost:3365 | [Chd.Security](https://www.nuget.org/packages/Chd.Security) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations). Identity API at http://localhost:3364; rows in `service_authorization_db`. Office screen at http://localhost:3363. [Walkthrough](Security/Chd.Identity.Api/README.md) |
 
 Docker Desktop must be running for the PostgreSQL-based demos. The launcher creates PostgreSQL on port 3333 and creates missing databases during startup. The POS demo also starts Redis on port 3334 and sends Graylog events to port 3335.
 
