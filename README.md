@@ -17,7 +17,9 @@
 
 Less code to write, less code to review, and fewer places for a bug to hide: that is how CHD makes delivery faster.
 
-## Demos & Benchmarks
+<details>
+<summary><h2><a id="demos--benchmarks"></a>Demos &amp; Benchmarks</h2></summary>
+
 
 This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher` opens both. Set it as the startup project and press F5.
 
@@ -25,7 +27,8 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 
 **Benchmarks, menu B1–B7.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3347 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard.
 
-### What each benchmark measures
+<details>
+<summary><h3><a id="what-each-benchmark-measures"></a>What each benchmark measures</h3></summary>
 
 | Menu | What runs | What it compares | How to read a number |
 |---|---|---|---|
@@ -37,7 +40,10 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 | **B6** Mapping | The same 1,000 order rows are copied by both libraries. Price, tax, discount, and Active/Passive use the same formula. The run is 20 seconds at 1 copy, 20 at 2, and 20 at 4. | **CHD:** the copy is generated when the project builds. **AutoMapper:** the copy is done at runtime. The higher line copies more rows per second. | A slowdown of **2** means AutoMapper took about twice as long on a slow row. A batch number is the slow 1,000-row copy, in seconds. The smaller number is faster. |
 | **B7** Logging | The same two methods run for 60 seconds: one adds two numbers, one throws. Both libraries write the same fields to separate files. The run is 20 seconds at 1 copy, 20 at 2, and 20 at 4. | **Castle** builds the full interceptor injection. **CHD** is the `[Logged]` attribute on the method and `UseLogger` in setup. No injection. Castle is a little slower. | A Castle/CHD ratio of **1.5** means Castle took about 50% longer on a slow call. **entry** is the log at method start. **exception** is the log when the method throws. |
 
-## What does this repository demonstrate?
+</details>
+
+<details>
+<summary><h2><a id="what-does-this-repository-demonstrate"></a>What does this repository demonstrate?</h2></summary>
 
 | Business need | CHD solution | Working example |
 |---|---|---|
@@ -54,6 +60,10 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 | Full-text search over your own content without running a search cluster | An embedded Lucene index on disk, written and searched in one call each | Book search |
 | Collect sensor readings without installing a broker | An MQTT broker and subscriber that start with the application | Climate sensor |
 | Decide who can open a page | A token from the identity server, with the role carried on it | Chd Identity Server |
+
+</details>
+
+</details>
 
 ## Contents
 

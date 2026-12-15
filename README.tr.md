@@ -15,7 +15,9 @@
 
 Yazılacak daha az kod, incelenecek daha az kod ve hatanın saklanabileceği daha az yer: CHD teslimi böyle hızlandırır.
 
-## Demolar ve Benchmarklar
+<details>
+<summary><h2><a id="demolar-ve-benchmarklar"></a>Demolar ve Benchmarklar</h2></summary>
+
 
 Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.Tutorials.Launcher` açar. Projeyi başlangıç projesi yapıp F5'e basın.
 
@@ -23,7 +25,8 @@ Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.
 
 **Benchmark testleri, menü B1–B7.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3347 (`admin` / `admin`). İlk sayılar gelene kadar üst satır neyin ölçüldüğünü yazar. Grafiklerin okunuşu o ekranın en altındadır.
 
-### Her benchmark ne ölçer?
+<details>
+<summary><h3><a id="her-benchmark-ne-ölçer"></a>Her benchmark ne ölçer?</h3></summary>
 
 | Menü | Ne çalışır? | Neyi karşılaştırır? | Bir sayı ne demektir? |
 |---|---|---|---|
@@ -35,7 +38,10 @@ Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.
 | **B6** Mapping | Aynı 1.000 sipariş satırını iki kütüphane kopyalar. Fiyat, vergi, iskonto ve Active/Passive aynı formüldedir. 20 saniye 1 kopya, 20 saniye 2 kopya, 20 saniye 4 kopya. | **CHD:** kopya proje derlenirken üretilir. **AutoMapper:** kopya çalışma anında yapılır. Çizgisi yüksek olan saniyede daha çok satır kopyalar. | Yavaşlama **2** ise AutoMapper yavaş satırda yaklaşık iki kat uzun sürmüştür. Batch sayısı, yavaş 1.000 satırlık kopyanın saniyesidir. Küçük sayı daha hızlıdır. |
 | **B7** Logging | Aynı iki metot 60 saniye loglanır. Biri iki sayıyı toplar, biri hata fırlatır. İki kütüphane de aynı alanları ayrı dosyaya yazar. 20 saniye 1 kopya, 20 saniye 2, 20 saniye 4. | **Castle** interceptor enjeksiyonunun tamamını kurar. **CHD** metodun üstündeki `[Logged]` ve kurulumdaki `UseLogger` ile çalışır. Enjeksiyon yoktur. Castle bir tık yavaştır. | Castle/CHD oranı **1,5** ise Castle yavaş çağrıda yaklaşık yüzde 50 uzun sürmüştür. **entry** metot başlarken yazılan log, **exception** metot hata verince yazılan logdur. |
 
-## Bu depoda hangi sorunlara çözüm bulabilirsiniz?
+</details>
+
+<details>
+<summary><h2><a id="bu-depoda-hangi-sorunlara-çözüm-bulabilirsiniz"></a>Bu depoda hangi sorunlara çözüm bulabilirsiniz?</h2></summary>
 
 | Uygulamada sık karşılaşılan ihtiyaç | CHD'nin yaklaşımı | Günlük geliştirmedeki karşılığı |
 |---|---|---|
@@ -53,6 +59,10 @@ Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.
 | Kendi içeriğinizde arama sunucusu kurmadan tam metin arama yapmak | Diskte duran gömülü Lucene indeksi; yazma da arama da tek çağrı | Binlerce sayfalık içerikte aranan kelime, kitabı ve sayfasıyla bulunur |
 | Sensör okumasını ayrı bir broker kurmadan toplamak | Uygulamayla birlikte başlayan MQTT broker'ı ve abonesi | İklim sensörü |
 | Bir sayfayı kimin açacağına karar vermek | Kimlik sunucusundan gelen token; role onun üzerinde taşınır | Chd Identity Server |
+
+</details>
+
+</details>
 
 ## İçindekiler
 
