@@ -101,11 +101,14 @@ Demos are menu 1–11. Benchmarks are B1–B7, in the table above. The easiest w
 3. Press F5 and choose a demo from the menu.
 4. Try the user-facing flow first, then inspect the API and source code behind the decision.
 
-## Demo Information
+<details>
+<summary><h2><a id="demo-information"></a>Demo Information</h2></summary>
 
 Set `Chd.Tutorials.Launcher` as the startup project and press **F5**, then choose the menu number shown under each demo.
 
-### 1. Chd Auto UI
+
+<details>
+<summary><h3>1. Chd Auto UI</h3></summary>
 
 A point-of-sale application with product, category, customer, supplier, sales, and stock movement screens. Every form and grid comes from attributes on a C# class: the API publishes that description and one React package draws it.
 
@@ -117,7 +120,10 @@ A point-of-sale application with product, category, customer, supplier, sales, a
 - Every module gets the same form and grid, drawn by one React package, [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react).
 - The same application shows [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) (DTO and entity assignments generated when the project builds), [Chd.Logging](https://www.nuget.org/packages/Chd.Logging), [Chd.Caching](https://www.nuget.org/packages/Chd.Caching), and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) working together.
 
-### 2–3. Workflow: purchase approval
+</details>
+
+<details>
+<summary><h3>2–3. Workflow: purchase approval</h3></summary>
 
 The same purchase-request screens, built twice. A request passes through IT security, the department manager, finance, compliance, and the general manager, and the next approver depends on the amount, department, category, urgency, and whether the purchase is international.
 
@@ -134,7 +140,10 @@ The same purchase-request screens, built twice. A request passes through IT secu
 
 Read the [Chd.Workflow guide](./Docs/Chd.Workflow.md) and the [Before/After code comparison](./Docs/Chd.Workflow.Purchasing.md) for the details.
 
-### 4. Object storage
+</details>
+
+<details>
+<summary><h3>4. Object storage</h3></summary>
 
 Photos, videos, and files go to S3-compatible MinIO through [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). Images are processed on the upload stream: format, size limit, and dimensions, with resizing on read.
 
@@ -147,7 +156,10 @@ Photos, videos, and files go to S3-compatible MinIO through [Chd.Min.IO](https:/
 - A screenshot saved as PNG without transparency is stored as JPEG, and PNG is kept only where transparency is real. The stored size on the card shows the saving.
 - A replaced file keeps its previous version, a deleted file stays recoverable, and the same calls can write to a local file server folder.
 
-### 5. NoSQL notes
+</details>
+
+<details>
+<summary><h3>5. NoSQL notes</h3></summary>
 
 A notes screen on MongoDB through [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). The controller receives `IMongoDatabase` through dependency injection and works with the full driver API.
 
@@ -159,7 +171,10 @@ A notes screen on MongoDB through [Chd.Mongo.Client](https://www.nuget.org/packa
 - Filters, projections, and every other driver feature stay available, because you work with the driver itself.
 - New fields appear on a document the moment you add them to the class, so no migration is needed.
 
-### 6. MessageBrokers
+</details>
+
+<details>
+<summary><h3>6. MessageBrokers</h3></summary>
 
 Work is handed to Kafka and RabbitMQ with [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). The API returns at once, and each note appears on the screen when its consumer receives it.
 
@@ -171,7 +186,10 @@ Work is handed to Kafka and RabbitMQ with [Chd.Kafka](https://www.nuget.org/pack
 - A Kafka consumer is one method that runs as a hosted service, and publishing is one call.
 - RabbitMQ producers and consumers are typed, and a message is acknowledged only after your code finishes. If processing fails, the message goes back to the queue.
 
-### 7. WebSocket room
+</details>
+
+<details>
+<summary><h3>7. WebSocket room</h3></summary>
 
 Two clients stay connected, every message reaches both, and the API can push an announcement on its own. It uses [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket).
 
@@ -183,7 +201,10 @@ Two clients stay connected, every message reaches both, and the API can push an 
 - `OnOpen`, `OnMessage`, and `OnClose` hooks, with broadcast to every open connection.
 - Server push with `BroadcastMessage`, so the API can notify every screen without waiting for a request.
 
-### 8. Book search
+</details>
+
+<details>
+<summary><h3>8. Book search</h3></summary>
 
 Full-text search over fifteen hadith books, eight Turkish and seven English, using [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch). The books are downloaded with live progress, indexed page by page with Lucene on disk, and every page that contains the word is found with its book name and page number.
 
@@ -195,7 +216,10 @@ Full-text search over fifteen hadith books, eight Turkish and seven English, usi
 - Each language is indexed and searched with its own analyzer.
 - You index a class and query it in one call each, and the results can be browsed page by page.
 
-### 9. Climate sensor
+</details>
+
+<details>
+<summary><h3>9. Climate sensor</h3></summary>
 
 A simulated room sensor publishes temperature and humidity, and the screen draws each reading on a thermometer and a humidity drop and as text. It uses [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT).
 
@@ -207,7 +231,10 @@ A simulated room sensor publishes temperature and humidity, and the screen draws
 - One registration, `AddMQTTServer<ClimateHandler, MQTTServerServiceBase>("sensors/room")`, sets up both.
 - Your handler receives every message as plain text and decides what to do with it.
 
-### 10. Chd Identity Server (symmetric)
+</details>
+
+<details>
+<summary><h3>10. Chd Identity Server (symmetric)</h3></summary>
 
 Users, roles, and applications are edited in `service_authorization_db`. The office screen asks the identity API for a token and opens Orders, Payroll, Supplies, and Notices according to the role on that token. It uses [Chd.Security](https://www.nuget.org/packages/Chd.Security) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations).
 
@@ -219,7 +246,10 @@ Users, roles, and applications are edited in `service_authorization_db`. The off
 - The role travels on the token, so each page reads it and decides what the user can open.
 - The schema and the starting rows are migrations, so the database is created the same way every time.
 
-### 11. Chd Identity Server (asymmetric RSA)
+</details>
+
+<details>
+<summary><h3>11. Chd Identity Server (asymmetric RSA)</h3></summary>
 
 The same screens, with a different way of trusting the token. The identity API signs it with an RSA private key, and the office API checks it with the public key only. It uses [Chd.Security](https://www.nuget.org/packages/Chd.Security) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations).
 
@@ -230,6 +260,10 @@ The same screens, with a different way of trusting the token. The identity API s
 - The service that validates tokens never holds the private key. Only the public key is given to it.
 - The office code stays the same single line, `builder.Services.UseJwtTokenAuthorization(builder.Configuration);`, and only the `Jwt` section changes to `"Mode": "Asymmetric"`.
 - Several services can validate the same tokens without being able to issue them.
+
+</details>
+
+</details>
 
 ## Recommended learning path
 

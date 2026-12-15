@@ -100,11 +100,14 @@ Demolar menü 1–11'dir. Benchmark'lar B1–B7'dir; ne ölçtükleri yukarıdak
 3. F5'e basıp menüden bir demo açın.
 4. Önce ekranı kullanarak işi deneyin; sonra kararın verildiği API ve kaynak kodunu inceleyin.
 
-## Demo Bilgileri
+<details>
+<summary><h2><a id="demo-bilgileri"></a>Demo Bilgileri</h2></summary>
 
 `Chd.Tutorials.Launcher` projesini başlangıç projesi yapıp **F5**'e basın; sonra her demonun altında yazan menü numarasını seçin.
 
-### 1. Chd Auto UI
+
+<details>
+<summary><h3>1. Chd Auto UI</h3></summary>
 
 Ürün, kategori, müşteri, tedarikçi, satış ve stok hareketi ekranları olan bir satış noktası uygulaması. Her form ve tablo, bir C# sınıfı üzerindeki attribute'lardan gelir: API bu tanımı yayınlar, tek bir React paketi de ekrana çizer.
 
@@ -116,7 +119,10 @@ Demolar menü 1–11'dir. Benchmark'lar B1–B7'dir; ne ölçtükleri yukarıdak
 - Her modül aynı form ve tabloyu alır; hepsini tek bir React paketi, [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react), çizer.
 - Aynı uygulamada [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) (DTO ve entity atamaları proje derlenirken üretilir), [Chd.Logging](https://www.nuget.org/packages/Chd.Logging), [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) birlikte çalışır.
 
-### 2–3. Workflow: satın alma onayı
+</details>
+
+<details>
+<summary><h3>2–3. Workflow: satın alma onayı</h3></summary>
 
 Aynı satın alma talebi ekranları iki kez yapılmıştır. Talep; IT güvenliği, departman yöneticisi, finans, uyumluluk ve genel müdür adımlarından geçer. Sıradaki onaylayıcı; tutara, departmana, kategoriye, aciliyete ve alımın yurt dışı olup olmadığına göre belirlenir.
 
@@ -133,7 +139,10 @@ Aynı satın alma talebi ekranları iki kez yapılmıştır. Talep; IT güvenli�
 
 Ayrıntılar için [Chd.Workflow rehberine](./Docs/Chd.Workflow.tr.md) ve [öncesi/sonrası kod karşılaştırmasına](./Docs/Chd.Workflow.Purchasing.tr.md) bakın.
 
-### 4. Object storage
+</details>
+
+<details>
+<summary><h3>4. Object storage</h3></summary>
 
 Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) ile S3 uyumlu MinIO'ya gider. Görseller yükleme stream'i üzerinde işlenir: biçim, boyut sınırı ve ölçüler; okurken de yeniden boyutlandırılır.
 
@@ -146,7 +155,10 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 - Saydamlığı olmayan PNG ekran görüntüsü JPEG olarak saklanır; PNG yalnızca saydamlık gerçekten varsa korunur. Kartta görünen saklanan boyut kazancı gösterir.
 - Değiştirilen dosyanın önceki sürümü kalır, silinen dosya geri alınabilir durumda durur ve aynı çağrılar yerel bir dosya sunucusu klasörüne de yazabilir.
 
-### 5. NoSQL notes
+</details>
+
+<details>
+<summary><h3>5. NoSQL notes</h3></summary>
 
 [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) ile MongoDB üzerinde çalışan bir not ekranı. Controller `IMongoDatabase`'i dependency injection ile alır ve sürücünün tüm imkânlarını kullanır.
 
@@ -158,7 +170,10 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 - Filtre, projeksiyon ve sürücünün diğer tüm özellikleri açıktır, çünkü doğrudan sürücüyle çalışırsınız.
 - Yeni alan, sınıfa eklendiği anda belgeye yansır; migration gerekmez.
 
-### 6. MessageBrokers
+</details>
+
+<details>
+<summary><h3>6. MessageBrokers</h3></summary>
 
 İş, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) ile Kafka'ya ve RabbitMQ'ya bırakılır. API hemen cevap verir; her not, ilgili tüketici aldığı anda ekranda görünür.
 
@@ -170,7 +185,10 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 - Kafka tüketicisi, arka plan servisi olarak çalışan tek bir metottur; yayın da tek çağrıdır.
 - RabbitMQ üreticileri ve tüketicileri tiplidir; mesaj ancak kodunuz başarıyla bittiğinde onaylanır. İşlem hata verirse mesaj kuyruğa geri döner.
 
-### 7. WebSocket room
+</details>
+
+<details>
+<summary><h3>7. WebSocket room</h3></summary>
 
 İki istemci bağlı kalır, her mesaj ikisine de ulaşır ve API kendiliğinden duyuru gönderebilir. [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) kullanılır.
 
@@ -182,7 +200,10 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 - `OnOpen`, `OnMessage` ve `OnClose` kancaları ve açık her bağlantıya yayın.
 - `BroadcastMessage` ile sunucudan bildirim: API, istek beklemeden her ekrana haber verebilir.
 
-### 8. Book search
+</details>
+
+<details>
+<summary><h3>8. Book search</h3></summary>
 
 [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) ile sekiz Türkçe ve yedi İngilizce hadis külliyatında tam metin arama. Kitaplar canlı ilerleme göstergesiyle indirilir, Lucene ile sayfa sayfa diske indekslenir; aranan kelimenin geçtiği her sayfa kitap adı ve sayfa numarasıyla bulunur.
 
@@ -194,7 +215,10 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 - Her dil, kendi analizörüyle indekslenir ve aranır.
 - Bir sınıfı indekslemek ve sorgulamak birer çağrıdır; sonuçlar sayfa sayfa gezilir.
 
-### 9. Climate sensor
+</details>
+
+<details>
+<summary><h3>9. Climate sensor</h3></summary>
 
 Simüle edilmiş bir oda sensörü sıcaklık ve nem yayınlar; ekran her okumayı termometre ve nem damlası üzerinde ve yazıyla gösterir. [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT) kullanılır.
 
@@ -206,7 +230,10 @@ Simüle edilmiş bir oda sensörü sıcaklık ve nem yayınlar; ekran her okumay
 - Tek kayıt, `AddMQTTServer<ClimateHandler, MQTTServerServiceBase>("sensors/room")`, ikisini de kurar.
 - Handler'ınız her mesajı düz metin olarak alır ve ne yapılacağına siz karar verirsiniz.
 
-### 10. Chd Identity Server (simetrik)
+</details>
+
+<details>
+<summary><h3>10. Chd Identity Server (simetrik)</h3></summary>
 
 Kullanıcılar, roller ve uygulamalar `service_authorization_db` içinde düzenlenir. Ofis ekranı token'ı kimlik API'sinden ister ve Orders, Payroll, Supplies ve Notices sayfalarını token'daki role göre açar. [Chd.Security](https://www.nuget.org/packages/Chd.Security) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) kullanılır.
 
@@ -218,7 +245,10 @@ Kullanıcılar, roller ve uygulamalar `service_authorization_db` içinde düzenl
 - Rol token'ın üzerinde taşınır; her sayfa onu okuyup kullanıcının neyi açabileceğine karar verir.
 - Şema ve başlangıç satırları migration'dır; veritabanı her seferinde aynı şekilde kurulur.
 
-### 11. Chd Identity Server (asimetrik RSA)
+</details>
+
+<details>
+<summary><h3>11. Chd Identity Server (asimetrik RSA)</h3></summary>
 
 Aynı ekranlar, token'a güvenmenin farklı bir yoluyla. Kimlik API'si token'ı RSA private key ile imzalar; ofis API'si yalnızca public key ile doğrular. [Chd.Security](https://www.nuget.org/packages/Chd.Security) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) kullanılır.
 
@@ -229,6 +259,10 @@ Aynı ekranlar, token'a güvenmenin farklı bir yoluyla. Kimlik API'si token'ı 
 - Token'ı doğrulayan servis private key'i hiç taşımaz; ona yalnızca public key verilir.
 - Ofis kodu aynı tek satır olarak kalır, `builder.Services.UseJwtTokenAuthorization(builder.Configuration);`, yalnızca `Jwt` bölümü `"Mode": "Asymmetric"` olur.
 - Birden çok servis aynı token'ları doğrulayabilir, ama token üretemez.
+
+</details>
+
+</details>
 
 ## Örneklerde nasıl ilerlemeli?
 
