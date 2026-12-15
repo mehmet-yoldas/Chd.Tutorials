@@ -18,8 +18,8 @@ Yazılacak daha az kod, incelenecek daha az kod ve hatanın saklanabileceği dah
 ## İçindekiler
 
 - [Demo Uygulamalar ve Performans Testleri](#demolar-benchmarklar)
-  - [Her benchmark ne ölçer?](#benchmark-olcumleri)
-  - [Bu depoda hangi sorunlara çözüm bulabilirsiniz?](#cozumler)
+  - [Her benchmark ne ölçer?](#demolar-benchmarklar)
+  - [Bu depoda hangi sorunlara çözüm bulabilirsiniz?](#demolar-benchmarklar)
 - [Önce çalışan demoyu görün](#önce-çalışan-demoyu-görün)
 - [Örneklerde nasıl ilerlemeli?](#örneklerde-nasıl-ilerlemeli)
 - [Projeleri çalıştırma](#projeleri-çalıştırma)

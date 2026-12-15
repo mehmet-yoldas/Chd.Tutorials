@@ -20,8 +20,8 @@ Less code to write, less code to review, and fewer places for a bug to hide: tha
 ## Contents
 
 - [Demo Applications & Performance Tests](#demos-benchmarks)
-  - [What each benchmark measures](#benchmark-measures)
-  - [What does this repository demonstrate?](#repository-demonstrates)
+  - [What each benchmark measures](#demos-benchmarks)
+  - [What does this repository demonstrate?](#demos-benchmarks)
 - [Start with a working demo](#start-with-a-working-demo)
 - [Recommended learning path](#recommended-learning-path)
 - [Run the projects](#run-the-projects)
