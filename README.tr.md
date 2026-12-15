@@ -52,7 +52,7 @@ Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.
 **Benchmark testleri, menü B1–B7.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3347 (`admin` / `admin`). İlk sayılar gelene kadar üst satır neyin ölçüldüğünü yazar. Grafiklerin okunuşu o ekranın en altındadır.
 
 <details>
-<summary><h3><a id="benchmark-olcumleri"></a>Her benchmark ne ölçer?</h3></summary>
+<summary><h2><a id="benchmark-olcumleri"></a>Her benchmark ne ölçer?</h2></summary>
 
 | Menü | Ne çalışır? | Neyi karşılaştırır? | Bir sayı ne demektir? |
 |---|---|---|---|

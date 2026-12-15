@@ -54,7 +54,7 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 **Benchmarks, menu B1–B7.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3347 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard.
 
 <details>
-<summary><h3><a id="benchmark-measures"></a>What each benchmark measures</h3></summary>
+<summary><h2><a id="benchmark-measures"></a>What each benchmark measures</h2></summary>
 
 | Menu | What runs | What it compares | How to read a number |
 |---|---|---|---|
