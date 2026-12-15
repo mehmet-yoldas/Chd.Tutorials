@@ -43,7 +43,7 @@ Daha az kod yazarsınız, daha az kod incelersiniz, hatanın saklanacağı yer d
 - [Lisans](#lisans)
 
 <details>
-<summary><h2><a id="demolar-benchmarklar"></a>Demo Uygulamalar ve Performans Testleri</h2></summary>
+<summary><h2><a id="demolar-benchmarklar"></a>➕ Demo Uygulamalar ve Performans Testleri</h2></summary>
 
 
 Bu eğitim, demo uygulamalardan ve benchmark testlerinden oluşur. İkisini de `Chd.Tutorials.Launcher` açar. Projeyi başlangıç projesi yapıp F5'e basın.
@@ -53,7 +53,7 @@ Bu eğitim, demo uygulamalardan ve benchmark testlerinden oluşur. İkisini de `
 **Benchmark testleri, menü B1–B7.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3347 (`admin` / `admin`). İlk sayılar gelene kadar ekranın üst satırında neyin ölçüldüğü yazar. Grafiklerin nasıl okunacağı, ekranın en altında anlatılır.
 
 <details>
-<summary><h2><a id="benchmark-olcumleri"></a>Her benchmark ne ölçer?</h2></summary>
+<summary><h2><a id="benchmark-olcumleri"></a>➕ Her benchmark ne ölçer?</h2></summary>
 
 | Menü | Ne çalışır? | Neyi karşılaştırır? | Bir sayı ne demektir? |
 |---|---|---|---|
@@ -68,7 +68,7 @@ Bu eğitim, demo uygulamalardan ve benchmark testlerinden oluşur. İkisini de `
 </details>
 
 <details>
-<summary><h2><a id="cozumler"></a>Bu depoda hangi sorunlara çözüm bulabilirsiniz?</h2></summary>
+<summary><h2><a id="cozumler"></a>➕ Bu depoda hangi sorunlara çözüm bulabilirsiniz?</h2></summary>
 
 | Uygulamada sık karşılaşılan ihtiyaç | CHD'nin yaklaşımı | Günlük geliştirmedeki karşılığı |
 |---|---|---|
@@ -101,13 +101,13 @@ Demolar menü 1–11, benchmark'lar B1–B7 arasındadır; benchmark'ların neyi
 4. Önce ekranda işi kendiniz deneyin; sonra kararı veren API'ye ve kaynak koduna bakın.
 
 <details>
-<summary><h2><a id="demo-bilgileri"></a>Demo Bilgileri</h2></summary>
+<summary><h2><a id="demo-bilgileri"></a>➕ Demo Bilgileri</h2></summary>
 
 `Chd.Tutorials.Launcher` projesini başlangıç projesi yapıp **F5**'e basın; ardından her demonun altında yazan menü numarasını seçin.
 
 
 <details>
-<summary><h3>1. Chd Auto UI</h3></summary>
+<summary><h3>➕ 1. Chd Auto UI</h3></summary>
 
 Ürün, kategori, müşteri, tedarikçi, satış ve stok hareketi ekranları olan bir satış noktası (POS) uygulaması. Formların ve tabloların hepsi C# sınıfları üzerindeki attribute'lardan gelir: API bu tanımı yayınlar, tek bir React paketi de ekrana çizer.
 
@@ -122,9 +122,9 @@ Demolar menü 1–11, benchmark'lar B1–B7 arasındadır; benchmark'ların neyi
 </details>
 
 <details>
-<summary><h3>2–3. Workflow: satın alma onayı</h3></summary>
+<summary><h3>➕ 2–3. Workflow: satın alma onayı</h3></summary>
 
-Aynı satın alma talebi uygulaması iki ayrı biçimde yazılmıştır. Talep; IT güvenliği, departman yöneticisi, finans, uyumluluk ve genel müdür adımlarından geçer. Hangi onaylayana gideceği; talebin tutarına, departmanına, kategorisine, aciliyetine ve alımın yurt dışı olup olmadığına bağlıdır.
+Aynı satın alma talebi uygulaması iki ayrı biçimde yazılmıştır. Talep; IT güvenliği, departman yöneticisi, finans, uyumluluk ve genel müdür adımlarından geçer. Hangi onaylayıcıya gideceği; talebin tutarına, departmanına, kategorisine, aciliyetine ve alımın yurt dışı olup olmadığına bağlıdır.
 
 **Nasıl çalıştırılır:** menüden iki seçeneği de açıp karşılaştırın.
 
@@ -142,23 +142,23 @@ Ayrıntılar için [Chd.Workflow rehberine](./Docs/Chd.Workflow.tr.md) ve [önce
 </details>
 
 <details>
-<summary><h3>4. Object storage</h3></summary>
+<summary><h3>➕ 4. Object storage</h3></summary>
 
 Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) ile S3 uyumlu MinIO'ya yüklenir. Görseller yükleme stream'i üzerinde işlenir (biçim, boyut sınırı ve ölçüler); okurken de yeniden boyutlandırılabilir.
 
-**Nasıl çalıştırılır:** menü **4**. Ekran http://localhost:3349/ , API http://localhost:3348/ , resim ve video MinIO'da 3340 portunda tutulur; MinIO konsolu http://localhost:3341/ (`minioadmin` / `minioadmin`, bucket `gallery`). Docker Desktop açık olmalıdır. [Object storage anlatımı](ObjectStorage/Chd.Gallery.Api/README.tr.md).
+**Nasıl çalıştırılır:** menü **4**. Ekran http://localhost:3349/ , API http://localhost:3348/ , resimler ve videolar MinIO'da, 3340 portunda tutulur; MinIO konsolu http://localhost:3341/ (`minioadmin` / `minioadmin`, bucket `gallery`). Docker Desktop açık olmalıdır. [Object storage anlatımı](ObjectStorage/Chd.Gallery.Api/README.tr.md).
 
 **Ne kazanırsınız:**
 
 - Görseller son haliyle saklanır; depolama alanı şişmez, sayfalar hızlı açılır ve görsel işleme kodu yazmazsınız.
 - Depoda tek bir orijinal durur; okurken istediğiniz boyutu ve en-boy oranını seçersiniz.
-- Saydamlığı olmayan PNG ekran görüntüsü JPEG olarak saklanır; PNG yalnızca gerçekten saydamlık varsa korunur. Kazancı, kartta görünen saklanan boyuttan hemen görürsünüz.
+- Saydamlığı olmayan PNG ekran görüntüsü JPEG olarak saklanır; PNG yalnızca gerçekten saydamlık varsa korunur. Ne kadar kazandığınızı, kartta görünen saklanan boyuttan hemen görürsünüz.
 - Değiştirdiğiniz dosyanın önceki sürümü saklanır, sildiğiniz dosya geri alınabilir kalır. Aynı çağrılarla yerel bir dosya sunucusu klasörüne de yazabilirsiniz.
 
 </details>
 
 <details>
-<summary><h3>5. NoSQL notes</h3></summary>
+<summary><h3>➕ 5. NoSQL notes</h3></summary>
 
 [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) ile MongoDB üzerinde çalışan bir not ekranı. Controller, `IMongoDatabase`'i dependency injection ile alır ve sürücünün bütün özelliklerini kullanır.
 
@@ -167,13 +167,13 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 **Ne kazanırsınız:**
 
 - Tek çağrı olan `AddMongoDB()`, `MongoDB` bölümünü okur ve paylaşılan bir istemciyle `IMongoDatabase`'i kaydeder.
-- Doğrudan sürücüyle çalıştığınız için filtre, projection ve sürücünün diğer tüm özellikleri emrinizdedir.
+- Doğrudan sürücüyle çalıştığınız için filtre, projeksiyon ve sürücünün diğer tüm özellikleri emrinizdedir.
 - Sınıfa yeni bir alan eklediğinizde belgeye de yansır; migration yazmanız gerekmez.
 
 </details>
 
 <details>
-<summary><h3>6. MessageBrokers</h3></summary>
+<summary><h3>➕ 6. MessageBrokers</h3></summary>
 
 İş, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) ile Kafka'ya ve RabbitMQ'ya devredilir. API hemen cevap verir; her not, ilgili consumer onu aldığında ekranda belirir.
 
@@ -188,7 +188,7 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 </details>
 
 <details>
-<summary><h3>7. WebSocket room</h3></summary>
+<summary><h3>➕ 7. WebSocket room</h3></summary>
 
 İki istemci bağlı kalır, her mesaj ikisine de ulaşır ve API isterse kendiliğinden duyuru gönderir. [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) kullanılır.
 
@@ -203,7 +203,7 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 </details>
 
 <details>
-<summary><h3>8. Book search</h3></summary>
+<summary><h3>➕ 8. Book search</h3></summary>
 
 [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) ile sekiz Türkçe ve yedi İngilizce hadis külliyatında tam metin arama yapılır. Kitaplar canlı ilerleme göstergesiyle indirilir ve Lucene ile sayfa sayfa diske indekslenir; aranan kelimenin geçtiği her sayfa, kitap adı ve sayfa numarasıyla bulunur.
 
@@ -218,7 +218,7 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 </details>
 
 <details>
-<summary><h3>9. Climate sensor</h3></summary>
+<summary><h3>➕ 9. Climate sensor</h3></summary>
 
 Simüle edilmiş bir oda sensörü sıcaklık ve nem bilgisini yayınlar; ekran her okumayı termometre ve nem damlası üzerinde, bir de yazıyla gösterir. [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT) kullanılır.
 
@@ -233,7 +233,7 @@ Simüle edilmiş bir oda sensörü sıcaklık ve nem bilgisini yayınlar; ekran 
 </details>
 
 <details>
-<summary><h3>10. Chd Identity Server (simetrik)</h3></summary>
+<summary><h3>➕ 10. Chd Identity Server (simetrik)</h3></summary>
 
 Kullanıcılar, roller ve uygulamalar `service_authorization_db` içinde düzenlenir. Ofis ekranı token'ı kimlik API'sinden ister ve Orders, Payroll, Supplies ve Notices sayfalarını token'daki role göre açar. [Chd.Security](https://www.nuget.org/packages/Chd.Security) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) kullanılır.
 
@@ -248,7 +248,7 @@ Kullanıcılar, roller ve uygulamalar `service_authorization_db` içinde düzenl
 </details>
 
 <details>
-<summary><h3>11. Chd Identity Server (asimetrik RSA)</h3></summary>
+<summary><h3>➕ 11. Chd Identity Server (asimetrik RSA)</h3></summary>
 
 Aynı ekranlar, farklı bir güven modeliyle çalışır. Kimlik API'si token'ı RSA private key ile imzalar; ofis API'si yalnızca public key ile doğrular. [Chd.Security](https://www.nuget.org/packages/Chd.Security) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) kullanılır.
 
@@ -256,7 +256,7 @@ Aynı ekranlar, farklı bir güven modeliyle çalışır. Kimlik API'si token'ı
 
 **Ne kazanırsınız:**
 
-- Token'ı doğrulayan servise private key hiç verilmez; yalnızca public key'i bilir.
+- Token'ı doğrulayan servise private key hiç verilmez; bu servis yalnızca public key'i bilir.
 - Ofis kodu yine aynı tek satırdır (`builder.Services.UseJwtTokenAuthorization(builder.Configuration);`); değişen tek şey `Jwt` bölümünün `"Mode": "Asymmetric"` olmasıdır.
 - Birden çok servis aynı token'ları doğrulayabilir ama token üretemez.
 
@@ -270,11 +270,11 @@ Demolar:
 
 1. **Workflow Before** ile **Workflow After**'ı karşılaştırın. Birinde onay rotası kodun içindedir, diğerinde Designer'dan düzenlenir.
 2. **Chd Auto UI** içinde önbelleği, logu, migration'ı ve üretilen ekranı birlikte inceleyin.
-3. Bir entegrasyon demosu açın: dosya saklama, notlar, mesaj kuyrukları, socket odası, kitap arama, iklim sensörü veya Chd Identity Server.
+3. Bir entegrasyon demosu açın: dosya saklama, notlar, mesaj kuyrukları, soket odası, kitap arama, iklim sensörü veya Chd Identity Server.
 
 Benchmark'lar:
 
-1. **B1**'i çalıştırın: aynı 50 ms'lik iş önce ayrı kilitlerle, sonra tek ortak kilitle ölçülür.
+1. **B1**'i çalıştırın: aynı 50 ms'lik iş hem ayrı kilitlerle hem de tek ortak kilitle ölçülür.
 2. **B2** ve **B3** ile tekrarlı ödemeyi ve üç adımlı siparişi ayrı ayrı izleyin.
 3. **B6** ve **B7** ile CHD'yi AutoMapper ve Castle ile karşılaştırın.
 
@@ -288,7 +288,7 @@ Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçip 
 
 PostgreSQL kullanan demolar için Docker Desktop açık olmalıdır. Launcher, PostgreSQL'i 3333 portunda başlatır ve eksik veritabanlarını oluşturur. POS demosu ayrıca Redis'i 3334 portunda kullanır; Graylog olayları 3335 portuna gönderilir.
 
-Coordination ve yük testleri aynı Redis'i kullanır, port 3334.
+Coordination ve yük testleri de 3334 portundaki aynı Redis'i kullanır.
 
 ## Kütüphaneler: hangi işte ne sağlar?
 
@@ -545,9 +545,9 @@ React paketi [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react),
 
 ## Chd.Min.IO
 
-[Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO), tek satırlık kurulumla her .NET uygulamasına eksiksiz bir medya altyapısı kazandırır. Amazon S3 protokolünü konuşur ve ihtiyaç duyduğu her şeyi pakette getirir: depolama için MinIO SDK'sı, görsel işleme için Magick.NET. Görsel, yükleme stream'i üzerinde bellekte işlenir ve son haliyle doğrudan bucket'a yazılır. Depolama alanınız şişmez, sayfalarınız hızlı açılır, ekibiniz tek satır görsel işleme kodu yazmaz.
+[Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO), tek satırlık kurulumla her .NET uygulamasına eksiksiz bir medya altyapısı kazandırır. Amazon S3 protokolünü kullanır ve ihtiyaç duyduğu her şeyi pakette getirir: depolama için MinIO SDK'sı, görsel işleme için Magick.NET. Görsel, yükleme stream'i üzerinde bellekte işlenir ve son haliyle doğrudan bucket'a yazılır. Depolama alanınız şişmez, sayfalarınız hızlı açılır, ekibiniz tek satır görsel işleme kodu yazmaz.
 
-`app.UseMinIO()` `Minio` bölümünü okur; istemcinin yaşam döngüsü, bucket ve içerik türleri sizin yerinize hazırlanır. Sonrasında `FileUtils` ve `ImageUtils` ile ihtiyaç duyduğunuz her yerde tek çağrıyla çalışırsınız.
+`app.UseMinIO()`, `Minio` bölümünü okur; istemcinin yaşam döngüsü, bucket ve içerik türleri sizin yerinize hazırlanır. Sonrasında `FileUtils` ve `ImageUtils` ile ihtiyaç duyduğunuz her yerde tek çağrıyla çalışırsınız.
 
 **Neden Chd.Min.IO**
 

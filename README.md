@@ -45,7 +45,7 @@ Less code to write, less code to review, and fewer places for a bug to hide: tha
 - [License](#license)
 
 <details>
-<summary><h2><a id="demos-benchmarks"></a>Demo Applications &amp; Performance Tests</h2></summary>
+<summary><h2><a id="demos-benchmarks"></a>➕ Demo Applications &amp; Performance Tests</h2></summary>
 
 
 This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher` opens both. Set it as the startup project and press F5.
@@ -55,7 +55,7 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 **Benchmarks, menu B1–B7.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3347 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard.
 
 <details>
-<summary><h2><a id="benchmark-measures"></a>What each benchmark measures</h2></summary>
+<summary><h2><a id="benchmark-measures"></a>➕ What each benchmark measures</h2></summary>
 
 | Menu | What runs | What it compares | How to read a number |
 |---|---|---|---|
@@ -70,7 +70,7 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 </details>
 
 <details>
-<summary><h2><a id="repository-demonstrates"></a>What does this repository demonstrate?</h2></summary>
+<summary><h2><a id="repository-demonstrates"></a>➕ What does this repository demonstrate?</h2></summary>
 
 | Business need | CHD solution | Working example |
 |---|---|---|
@@ -102,13 +102,13 @@ Demos are menu 1–11. Benchmarks are B1–B7, in the table above. The easiest w
 4. Try the user-facing flow first, then inspect the API and source code behind the decision.
 
 <details>
-<summary><h2><a id="demo-information"></a>Demo Information</h2></summary>
+<summary><h2><a id="demo-information"></a>➕ Demo Information</h2></summary>
 
 Set `Chd.Tutorials.Launcher` as the startup project and press **F5**, then choose the menu number shown under each demo.
 
 
 <details>
-<summary><h3>1. Chd Auto UI</h3></summary>
+<summary><h3>➕ 1. Chd Auto UI</h3></summary>
 
 A point-of-sale application with product, category, customer, supplier, sales, and stock movement screens. Every form and grid comes from attributes on a C# class: the API publishes that description and one React package draws it.
 
@@ -123,7 +123,7 @@ A point-of-sale application with product, category, customer, supplier, sales, a
 </details>
 
 <details>
-<summary><h3>2–3. Workflow: purchase approval</h3></summary>
+<summary><h3>➕ 2–3. Workflow: purchase approval</h3></summary>
 
 The same purchase-request screens, built twice. A request passes through IT security, the department manager, finance, compliance, and the general manager, and the next approver depends on the amount, department, category, urgency, and whether the purchase is international.
 
@@ -143,7 +143,7 @@ Read the [Chd.Workflow guide](./Docs/Chd.Workflow.md) and the [Before/After code
 </details>
 
 <details>
-<summary><h3>4. Object storage</h3></summary>
+<summary><h3>➕ 4. Object storage</h3></summary>
 
 Photos, videos, and files go to S3-compatible MinIO through [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). Images are processed on the upload stream: format, size limit, and dimensions, with resizing on read.
 
@@ -159,7 +159,7 @@ Photos, videos, and files go to S3-compatible MinIO through [Chd.Min.IO](https:/
 </details>
 
 <details>
-<summary><h3>5. NoSQL notes</h3></summary>
+<summary><h3>➕ 5. NoSQL notes</h3></summary>
 
 A notes screen on MongoDB through [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). The controller receives `IMongoDatabase` through dependency injection and works with the full driver API.
 
@@ -174,7 +174,7 @@ A notes screen on MongoDB through [Chd.Mongo.Client](https://www.nuget.org/packa
 </details>
 
 <details>
-<summary><h3>6. MessageBrokers</h3></summary>
+<summary><h3>➕ 6. MessageBrokers</h3></summary>
 
 Work is handed to Kafka and RabbitMQ with [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). The API returns at once, and each note appears on the screen when its consumer receives it.
 
@@ -189,7 +189,7 @@ Work is handed to Kafka and RabbitMQ with [Chd.Kafka](https://www.nuget.org/pack
 </details>
 
 <details>
-<summary><h3>7. WebSocket room</h3></summary>
+<summary><h3>➕ 7. WebSocket room</h3></summary>
 
 Two clients stay connected, every message reaches both, and the API can push an announcement on its own. It uses [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket).
 
@@ -204,7 +204,7 @@ Two clients stay connected, every message reaches both, and the API can push an 
 </details>
 
 <details>
-<summary><h3>8. Book search</h3></summary>
+<summary><h3>➕ 8. Book search</h3></summary>
 
 Full-text search over fifteen hadith books, eight Turkish and seven English, using [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch). The books are downloaded with live progress, indexed page by page with Lucene on disk, and every page that contains the word is found with its book name and page number.
 
@@ -219,7 +219,7 @@ Full-text search over fifteen hadith books, eight Turkish and seven English, usi
 </details>
 
 <details>
-<summary><h3>9. Climate sensor</h3></summary>
+<summary><h3>➕ 9. Climate sensor</h3></summary>
 
 A simulated room sensor publishes temperature and humidity, and the screen draws each reading on a thermometer and a humidity drop and as text. It uses [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT).
 
@@ -234,7 +234,7 @@ A simulated room sensor publishes temperature and humidity, and the screen draws
 </details>
 
 <details>
-<summary><h3>10. Chd Identity Server (symmetric)</h3></summary>
+<summary><h3>➕ 10. Chd Identity Server (symmetric)</h3></summary>
 
 Users, roles, and applications are edited in `service_authorization_db`. The office screen asks the identity API for a token and opens Orders, Payroll, Supplies, and Notices according to the role on that token. It uses [Chd.Security](https://www.nuget.org/packages/Chd.Security) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations).
 
@@ -249,7 +249,7 @@ Users, roles, and applications are edited in `service_authorization_db`. The off
 </details>
 
 <details>
-<summary><h3>11. Chd Identity Server (asymmetric RSA)</h3></summary>
+<summary><h3>➕ 11. Chd Identity Server (asymmetric RSA)</h3></summary>
 
 The same screens, with a different way of trusting the token. The identity API signs it with an RSA private key, and the office API checks it with the public key only. It uses [Chd.Security](https://www.nuget.org/packages/Chd.Security) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations).
 
