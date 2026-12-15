@@ -17,57 +17,11 @@
 
 Less code to write, less code to review, and fewer places for a bug to hide: that is how CHD makes delivery faster.
 
-<details>
-<summary><h2><a id="demos--benchmarks"></a>Demos &amp; Benchmarks</h2></summary>
-
-
-This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher` opens both. Set it as the startup project and press F5.
-
-**Demo applications, menu 1–10.** A screen and an API. You do the business task, then read the code that did it.
-
-**Benchmarks, menu B1–B7.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3347 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard.
-
-<details>
-<summary><h3><a id="what-each-benchmark-measures"></a>What each benchmark measures</h3></summary>
-
-| Menu | What runs | What it compares | How to read a number |
-|---|---|---|---|
-| **B1** Lock | 60 seconds. Each call takes a Redis lock, waits 50 ms, and releases it. Four calls have their own lock. Four calls share one lock. | **Own key:** each call has its own door and waits for nobody. **Shared key:** one door. The others wait outside. The work is the same 50 ms. | **3** on shared/own means the shared lock took about three times as long. **0.05** seconds is 50 ms. |
-| **B2** Idempotency | 60 seconds, 8 calls at a time. The same payment number is sent again. The first call does 30 ms of work and writes "done" in Redis. Later calls read that record and skip the work. | One workload. Two libraries are not side by side. | The call count climbs as calls finish. **p50** is a typical call, **p95** a slow one. **0.04** seconds is 40 ms. The work itself is 30 ms. |
-| **B3** Saga | 2 minutes, 10 orders at once. Each order writes three steps to Redis: reserve stock (20 ms), take payment (30 ms), open shipment (25 ms). | One workload. The chart is one order from the first step to the last. | The three steps are **0.075** seconds. Time above that is the Redis record. |
-| **B4** Mixed | 3 minutes. Lock, repeated payment, and saga run at the same time. | How fast each stays while the other two are also running. This run has no shared lock. | The shared-key line stays empty. That is this test. |
-| **B5** Lock, idempotency, saga, and mixed | Those four run one after another. About 10 minutes. Mapping and logging are not included. | A timeline. One test finishes, its line flattens, and the next test's line rises. | The lock section uses the B1 reading. Payment and saga sections fill when those tests start. |
-| **B6** Mapping | The same 1,000 order rows are copied by both libraries. Price, tax, discount, and Active/Passive use the same formula. The run is 20 seconds at 1 copy, 20 at 2, and 20 at 4. | **CHD:** the copy is generated when the project builds. **AutoMapper:** the copy is done at runtime. The higher line copies more rows per second. | A slowdown of **2** means AutoMapper took about twice as long on a slow row. A batch number is the slow 1,000-row copy, in seconds. The smaller number is faster. |
-| **B7** Logging | The same two methods run for 60 seconds: one adds two numbers, one throws. Both libraries write the same fields to separate files. The run is 20 seconds at 1 copy, 20 at 2, and 20 at 4. | **Castle** builds the full interceptor injection. **CHD** is the `[Logged]` attribute on the method and `UseLogger` in setup. No injection. Castle is a little slower. | A Castle/CHD ratio of **1.5** means Castle took about 50% longer on a slow call. **entry** is the log at method start. **exception** is the log when the method throws. |
-
-</details>
-
-<details>
-<summary><h2><a id="what-does-this-repository-demonstrate"></a>What does this repository demonstrate?</h2></summary>
-
-| Business need | CHD solution | Working example |
-|---|---|---|
-| Prevent conflicting operations across multiple instances | Redis-based distributed lock, idempotency, and saga coordination | Stock, payment, and order scenarios |
-| Remove repetitive DTO/entity conversion code | Compile-time generated, strongly typed C# mappings | POS models and mapping benchmark |
-| Apply logging and caching consistently | Attribute-based cross-cutting concerns | Product API operations |
-| Version database structure and seed data | C# migrations with explicit `Up` and `Down` methods | POS PostgreSQL schema and sample data |
-| Change approval processes without redeploying code | Stored workflow definitions with guards and actions | Purchase approval demo |
-| Produce consistent CRUD screens quickly | C# metadata consumed by an API and React UI | POS administration panel |
-| Store files and deliver images at the right size and weight | S3-compatible storage with stream-based image processing on upload and on read | Object storage |
-| Keep evolving data without migrations | A shared MongoDB connection with `IMongoDatabase` ready for dependency injection | NoSQL notes |
-| Respond quickly while follow-up work runs elsewhere | Kafka publishing with hosted consumers, and typed RabbitMQ queues | MessageBrokers |
-| Show changes on every screen the moment they happen | A configured WebSocket server with broadcast and server push | WebSocket room |
-| Full-text search over your own content without running a search cluster | An embedded Lucene index on disk, written and searched in one call each | Book search |
-| Collect sensor readings without installing a broker | An MQTT broker and subscriber that start with the application | Climate sensor |
-| Decide who can open a page | A token from the identity server, with the role carried on it | Chd Identity Server |
-
-</details>
-
-</details>
-
 ## Contents
 
-- [Two parts](#two-parts)
+- [Demo Applications & Performance Tests](#demos-benchmarks)
+  - [What each benchmark measures](#benchmark-measures)
+  - [What does this repository demonstrate?](#repository-demonstrates)
 - [Start with a working demo](#start-with-a-working-demo)
 - [Recommended learning path](#recommended-learning-path)
 - [Run the projects](#run-the-projects)
@@ -88,6 +42,54 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 - [Chd.MQTT](#chdmqtt)
 - [Chd.Security](#chdsecurity)
 - [License](#license)
+
+<details>
+<summary><h2><a id="demos-benchmarks"></a>Demo Applications &amp; Performance Tests</h2></summary>
+
+
+This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher` opens both. Set it as the startup project and press F5.
+
+**Demo applications, menu 1–10.** A screen and an API. You do the business task, then read the code that did it.
+
+**Benchmarks, menu B1–B7.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3347 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard.
+
+<details>
+<summary><h3><a id="benchmark-measures"></a>What each benchmark measures</h3></summary>
+
+| Menu | What runs | What it compares | How to read a number |
+|---|---|---|---|
+| **B1** Lock | 60 seconds. Each call takes a Redis lock, waits 50 ms, and releases it. Four calls have their own lock. Four calls share one lock. | **Own key:** each call has its own door and waits for nobody. **Shared key:** one door. The others wait outside. The work is the same 50 ms. | **3** on shared/own means the shared lock took about three times as long. **0.05** seconds is 50 ms. |
+| **B2** Idempotency | 60 seconds, 8 calls at a time. The same payment number is sent again. The first call does 30 ms of work and writes "done" in Redis. Later calls read that record and skip the work. | One workload. Two libraries are not side by side. | The call count climbs as calls finish. **p50** is a typical call, **p95** a slow one. **0.04** seconds is 40 ms. The work itself is 30 ms. |
+| **B3** Saga | 2 minutes, 10 orders at once. Each order writes three steps to Redis: reserve stock (20 ms), take payment (30 ms), open shipment (25 ms). | One workload. The chart is one order from the first step to the last. | The three steps are **0.075** seconds. Time above that is the Redis record. |
+| **B4** Mixed | 3 minutes. Lock, repeated payment, and saga run at the same time. | How fast each stays while the other two are also running. This run has no shared lock. | The shared-key line stays empty. That is this test. |
+| **B5** Lock, idempotency, saga, and mixed | Those four run one after another. About 10 minutes. Mapping and logging are not included. | A timeline. One test finishes, its line flattens, and the next test's line rises. | The lock section uses the B1 reading. Payment and saga sections fill when those tests start. |
+| **B6** Mapping | The same 1,000 order rows are copied by both libraries. Price, tax, discount, and Active/Passive use the same formula. The run is 20 seconds at 1 copy, 20 at 2, and 20 at 4. | **CHD:** the copy is generated when the project builds. **AutoMapper:** the copy is done at runtime. The higher line copies more rows per second. | A slowdown of **2** means AutoMapper took about twice as long on a slow row. A batch number is the slow 1,000-row copy, in seconds. The smaller number is faster. |
+| **B7** Logging | The same two methods run for 60 seconds: one adds two numbers, one throws. Both libraries write the same fields to separate files. The run is 20 seconds at 1 copy, 20 at 2, and 20 at 4. | **Castle** builds the full interceptor injection. **CHD** is the `[Logged]` attribute on the method and `UseLogger` in setup. No injection. Castle is a little slower. | A Castle/CHD ratio of **1.5** means Castle took about 50% longer on a slow call. **entry** is the log at method start. **exception** is the log when the method throws. |
+
+</details>
+
+<details>
+<summary><h2><a id="repository-demonstrates"></a>What does this repository demonstrate?</h2></summary>
+
+| Business need | CHD solution | Working example |
+|---|---|---|
+| Prevent conflicting operations across multiple instances | Redis-based distributed lock, idempotency, and saga coordination | Stock, payment, and order scenarios |
+| Remove repetitive DTO/entity conversion code | Compile-time generated, strongly typed C# mappings | POS models and mapping benchmark |
+| Apply logging and caching consistently | Attribute-based cross-cutting concerns | Product API operations |
+| Version database structure and seed data | C# migrations with explicit `Up` and `Down` methods | POS PostgreSQL schema and sample data |
+| Change approval processes without redeploying code | Stored workflow definitions with guards and actions | Purchase approval demo |
+| Produce consistent CRUD screens quickly | C# metadata consumed by an API and React UI | POS administration panel |
+| Store files and deliver images at the right size and weight | S3-compatible storage with stream-based image processing on upload and on read | Object storage |
+| Keep evolving data without migrations | A shared MongoDB connection with `IMongoDatabase` ready for dependency injection | NoSQL notes |
+| Respond quickly while follow-up work runs elsewhere | Kafka publishing with hosted consumers, and typed RabbitMQ queues | MessageBrokers |
+| Show changes on every screen the moment they happen | A configured WebSocket server with broadcast and server push | WebSocket room |
+| Full-text search over your own content without running a search cluster | An embedded Lucene index on disk, written and searched in one call each | Book search |
+| Collect sensor readings without installing a broker | An MQTT broker and subscriber that start with the application | Climate sensor |
+| Decide who can open a page | A token from the identity server, with the role carried on it | Chd Identity Server |
+
+</details>
+
+</details>
 
 ## Start with a working demo
 

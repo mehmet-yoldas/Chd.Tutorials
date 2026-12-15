@@ -15,8 +15,34 @@
 
 Yazılacak daha az kod, incelenecek daha az kod ve hatanın saklanabileceği daha az yer: CHD teslimi böyle hızlandırır.
 
+## İçindekiler
+
+- [Demo Uygulamalar ve Performans Testleri](#demolar-benchmarklar)
+  - [Her benchmark ne ölçer?](#benchmark-olcumleri)
+  - [Bu depoda hangi sorunlara çözüm bulabilirsiniz?](#cozumler)
+- [Önce çalışan demoyu görün](#önce-çalışan-demoyu-görün)
+- [Örneklerde nasıl ilerlemeli?](#örneklerde-nasıl-ilerlemeli)
+- [Projeleri çalıştırma](#projeleri-çalıştırma)
+- [Kütüphaneler ve kullanım alanları](#kütüphaneler-hangi-işte-ne-sağlar)
+- [Chd.Coordination](#chdcoordination)
+- [Chd.Mapping.Roslyn](#chdmappingroslyn)
+- [Chd.Logging](#chdlogging)
+- [Chd.Caching](#chdcaching)
+- [Chd.Migrations](#chdmigrations)
+- [Chd.Workflow](#chdworkflow)
+- [Chd.AutoUI](#chdautoui)
+- [Chd.Min.IO](#chdminio)
+- [Chd.Mongo.Client](#chdmongoclient)
+- [Chd.Kafka](#chdkafka)
+- [Chd.MQ](#chdmq)
+- [Chd.Web.Socket](#chdwebsocket)
+- [Chd.ElasticSearch](#chdelasticsearch)
+- [Chd.MQTT](#chdmqtt)
+- [Chd.Security](#chdsecurity)
+- [Lisans](#lisans)
+
 <details>
-<summary><h2><a id="demolar-ve-benchmarklar"></a>Demolar ve Benchmarklar</h2></summary>
+<summary><h2><a id="demolar-benchmarklar"></a>Demo Uygulamalar ve Performans Testleri</h2></summary>
 
 
 Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.Tutorials.Launcher` açar. Projeyi başlangıç projesi yapıp F5'e basın.
@@ -26,7 +52,7 @@ Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.
 **Benchmark testleri, menü B1–B7.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3347 (`admin` / `admin`). İlk sayılar gelene kadar üst satır neyin ölçüldüğünü yazar. Grafiklerin okunuşu o ekranın en altındadır.
 
 <details>
-<summary><h3><a id="her-benchmark-ne-ölçer"></a>Her benchmark ne ölçer?</h3></summary>
+<summary><h3><a id="benchmark-olcumleri"></a>Her benchmark ne ölçer?</h3></summary>
 
 | Menü | Ne çalışır? | Neyi karşılaştırır? | Bir sayı ne demektir? |
 |---|---|---|---|
@@ -41,7 +67,7 @@ Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.
 </details>
 
 <details>
-<summary><h2><a id="bu-depoda-hangi-sorunlara-çözüm-bulabilirsiniz"></a>Bu depoda hangi sorunlara çözüm bulabilirsiniz?</h2></summary>
+<summary><h2><a id="cozumler"></a>Bu depoda hangi sorunlara çözüm bulabilirsiniz?</h2></summary>
 
 | Uygulamada sık karşılaşılan ihtiyaç | CHD'nin yaklaşımı | Günlük geliştirmedeki karşılığı |
 |---|---|---|
@@ -63,30 +89,6 @@ Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.
 </details>
 
 </details>
-
-## İçindekiler
-
-- [İki bölüm](#iki-bölüm)
-- [Önce çalışan demoyu görün](#once-calisan-demoyu-gorun)
-- [Örneklerde nasıl ilerlemeli?](#orneklerde-nasil-ilerlemeli)
-- [Projeleri çalıştırma](#projeleri-calistirma)
-- [Kütüphaneler ve kullanım alanları](#kutuphaneler-ve-kullanim-alanlari)
-- [Chd.Coordination](#chdcoordination)
-- [Chd.Mapping.Roslyn](#chdmappingroslyn)
-- [Chd.Logging](#chdlogging)
-- [Chd.Caching](#chdcaching)
-- [Chd.Migrations](#chdmigrations)
-- [Chd.Workflow](#chdworkflow)
-- [Chd.AutoUI](#chdautoui)
-- [Chd.Min.IO](#chdminio)
-- [Chd.Mongo.Client](#chdmongoclient)
-- [Chd.Kafka](#chdkafka)
-- [Chd.MQ](#chdmq)
-- [Chd.Web.Socket](#chdwebsocket)
-- [Chd.ElasticSearch](#chdelasticsearch)
-- [Chd.MQTT](#chdmqtt)
-- [Chd.Security](#chdsecurity)
-- [Lisans](#lisans)
 
 ## Önce çalışan demoyu görün
 
