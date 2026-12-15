@@ -23,6 +23,7 @@ Less code to write, less code to review, and fewer places for a bug to hide: tha
   - [What each benchmark measures](#demos-benchmarks)
   - [What does this repository demonstrate?](#demos-benchmarks)
 - [Start with a working demo](#start-with-a-working-demo)
+- [Demo Information](#demo-information)
 - [Recommended learning path](#recommended-learning-path)
 - [Run the projects](#run-the-projects)
 - [Libraries and use cases](#libraries-and-use-cases)
@@ -49,7 +50,7 @@ Less code to write, less code to review, and fewer places for a bug to hide: tha
 
 This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher` opens both. Set it as the startup project and press F5.
 
-**Demo applications, menu 1–10.** A screen and an API. You do the business task, then read the code that did it.
+**Demo applications, menu 1–11.** A screen and an API. You do the business task, then read the code that did it.
 
 **Benchmarks, menu B1–B7.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3347 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard.
 
@@ -93,35 +94,142 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 
 ## Start with a working demo
 
-Demos are menu 1–10. Benchmarks are B1–B7, in the table above. The easiest way to open either one is `Chd.Tutorials.Launcher`:
+Demos are menu 1–11. Benchmarks are B1–B7, in the table above. The easiest way to open either one is `Chd.Tutorials.Launcher`:
 
 1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes**, **MessageBrokers**, and **Chd Identity Server**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room**, **Book search**, and **Climate sensor** do not require Docker.
 2. In Visual Studio, set `Chd.Tutorials.Launcher` as the startup project.
 3. Press F5 and choose a demo from the menu.
 4. Try the user-facing flow first, then inspect the API and source code behind the decision.
 
-For the purchase-approval comparison, open the two menu options:
+## Demo Information
 
-- **Workflow Before:** the next approval step is decided by `Route` conditions in the API source code. The UI is at `http://localhost:3337/` and the API is at `http://localhost:3336/`.
-- **Workflow After:** the next approval step comes from an editable workflow definition in the database. The UI is at `http://localhost:3339/` and the API is at `http://localhost:3338/`.
+Set `Chd.Tutorials.Launcher` as the startup project and press **F5**, then choose the menu number shown under each demo.
 
-The difference is not just visual: in Before, the approval route is maintained in code; in After, an authorized user can change the route in Designer. Routing-rule changes do not require a code update or new application release.
+### 1. Chd Auto UI
 
-The launcher menu includes **Chd Auto UI**, a working POS demo.
+A point-of-sale application with product, category, customer, supplier, sales, and stock movement screens. Every form and grid comes from attributes on a C# class: the API publishes that description and one React package draws it.
 
-**Object storage** (menu 4, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO)) stores files on S3-compatible MinIO and processes images on the upload stream: format, size limit, dimensions, and resizing on read. Screen http://localhost:3349/, API http://localhost:3348/, MinIO console http://localhost:3341/ (`minioadmin` / `minioadmin`, bucket `gallery`). [Walkthrough](ObjectStorage/Chd.Gallery.Api/README.md).
+**How to run:** menu **1**. Screen http://localhost:4000/, API http://localhost:5218/, data in `chd_pos`. Docker Desktop must be running. [POS walkthrough](AutoUI/Chd.Pos.Api/README.md).
 
-**NoSQL notes** (menu 5, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client)) opens MongoDB from configuration, and the controller receives `IMongoDatabase` through dependency injection and uses the full driver API. Screen http://localhost:3351/, API http://localhost:3350/, MongoDB on port 3342 (`mongoadmin` / `mongoadmin`, database `notes`). [Notes walkthrough](NoSql/Chd.Notes.Api/README.md).
+**What you gain:**
 
-**MessageBrokers** (menu 6, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ)) hands work to Kafka and RabbitMQ and shows each note when that broker's consumer receives it. Screen http://localhost:3353/, API http://localhost:3352/, Kafka on port 3343, RabbitMQ on port 3344 (`rabbitadmin` / `rabbitadmin`, management http://localhost:3345/). [MessageBrokers walkthrough](MessageBrokers/Chd.Dispatch.Api/README.md).
+- A new screen is a C# class with a few [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) attributes, so your time goes to the data and the process instead of page layout.
+- Every module gets the same form and grid, drawn by one React package, [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react).
+- The same application shows [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) (DTO and entity assignments generated when the project builds), [Chd.Logging](https://www.nuget.org/packages/Chd.Logging), [Chd.Caching](https://www.nuget.org/packages/Chd.Caching), and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) working together.
 
-**WebSocket room** (menu 7, [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket)) keeps two clients connected, broadcasts every message to both, and lets the API push on its own. Screen http://localhost:3355/, API http://localhost:3354/, socket `ws://localhost:6502/room`. Docker is not required. [Room walkthrough](Socket/Chd.Room.Api/README.md).
+### 2–3. Workflow: purchase approval
 
-**Book search** (menu 8, [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch)) downloads eight Turkish and seven English hadith collections with live progress, indexes them page by page with Lucene on disk using the analyzer of each language, and finds every page that contains a word, with the book name, the page number, and page-by-page navigation. Screen http://localhost:3357/, API http://localhost:3356/. Docker is not required. [Book search walkthrough](Search/Chd.Books.Api/README.md).
+The same purchase-request screens, built twice. A request passes through IT security, the department manager, finance, compliance, and the general manager, and the next approver depends on the amount, department, category, urgency, and whether the purchase is international.
 
-**Climate sensor** (menu 9, [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT)) hosts the broker inside the API and shows each temperature and humidity reading a simulated room sensor publishes, on a thermometer and a humidity drop and as text. The sensor sends every 5 seconds, and the interval can be changed from the screen. Screen http://localhost:3359/, API http://localhost:3358/, broker localhost:3360 (`sensor` / `sensor`). Docker is not required. [Climate sensor walkthrough](Mqtt/Chd.Climate.Api/README.md).
+**How to run:** open the two menu options and compare them.
 
-**Chd Identity Server** (menu 10, [Chd.Security](https://www.nuget.org/packages/Chd.Security) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations)) edits the users, roles, and applications in `service_authorization_db`. The office screen asks that API for a token. Orders, Payroll, Supplies, and Notices are lists you add to when the token carries that role. Tables http://localhost:3365/, identity API http://localhost:3364/, office screen http://localhost:3363/. The password matches the name. Accounts are `admin`, `selman`, `selim`, `taha`, and `munibe`, application `Office`. Docker is required. [Chd Identity Server walkthrough](Security/Chd.Identity.Api/README.md).
+- **Before Chd.Workflow Implementation (traditional approach):** menu **2**. The next approval step is decided by C# conditions in `Route`, in the API source code. Screen http://localhost:3337/, API http://localhost:3336/, standalone SQLite database. Docker is not required.
+- **After Chd.Workflow Implementation:** menu **3**. The next approval step comes from a [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) definition stored in the database, which an authorized user can change in Designer. Screen http://localhost:3339/, API http://localhost:3338/, data in `chd_purchasing_workflow`. Docker Desktop must be running.
+
+**What you gain:**
+
+- The approval route is a drawing in Designer. Changing a routing rule needs no code update and no new release.
+- A request already on the path keeps its own copy of the route, and a new request starts on the new one.
+- The service only names the action (submit, approve, reject, revise). The engine takes the matching transition, runs the guard and the handler, and writes a history row.
+
+Read the [Chd.Workflow guide](./Docs/Chd.Workflow.md) and the [Before/After code comparison](./Docs/Chd.Workflow.Purchasing.md) for the details.
+
+### 4. Object storage
+
+Photos, videos, and files go to S3-compatible MinIO through [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). Images are processed on the upload stream: format, size limit, and dimensions, with resizing on read.
+
+**How to run:** menu **4**. Screen http://localhost:3349/, API http://localhost:3348/, MinIO console http://localhost:3341/ (`minioadmin` / `minioadmin`, bucket `gallery`). Docker Desktop must be running. [Object storage walkthrough](ObjectStorage/Chd.Gallery.Api/README.md).
+
+**What you gain:**
+
+- Images are stored in their final form, so storage stays lean and pages load fast, and your team writes no imaging code.
+- One stored original serves any size or aspect ratio on read.
+- A screenshot saved as PNG without transparency is stored as JPEG, and PNG is kept only where transparency is real. The stored size on the card shows the saving.
+- A replaced file keeps its previous version, a deleted file stays recoverable, and the same calls can write to a local file server folder.
+
+### 5. NoSQL notes
+
+A notes screen on MongoDB through [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). The controller receives `IMongoDatabase` through dependency injection and works with the full driver API.
+
+**How to run:** menu **5**. Screen http://localhost:3351/, API http://localhost:3350/, MongoDB on port 3342 (`mongoadmin` / `mongoadmin`, database `notes`). Docker Desktop must be running. [Notes walkthrough](NoSql/Chd.Notes.Api/README.md).
+
+**What you gain:**
+
+- One call, `AddMongoDB()`, reads the `MongoDB` section and registers a shared client and `IMongoDatabase`.
+- Filters, projections, and every other driver feature stay available, because you work with the driver itself.
+- New fields appear on a document the moment you add them to the class, so no migration is needed.
+
+### 6. MessageBrokers
+
+Work is handed to Kafka and RabbitMQ with [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). The API returns at once, and each note appears on the screen when its consumer receives it.
+
+**How to run:** menu **6**. Screen http://localhost:3353/, API http://localhost:3352/, Kafka on port 3343, RabbitMQ on port 3344 (`rabbitadmin` / `rabbitadmin`, management http://localhost:3345/). Docker Desktop must be running. [MessageBrokers walkthrough](MessageBrokers/Chd.Dispatch.Api/README.md).
+
+**What you gain:**
+
+- The user gets a quick answer while follow-up work runs elsewhere.
+- A Kafka consumer is one method that runs as a hosted service, and publishing is one call.
+- RabbitMQ producers and consumers are typed, and a message is acknowledged only after your code finishes. If processing fails, the message goes back to the queue.
+
+### 7. WebSocket room
+
+Two clients stay connected, every message reaches both, and the API can push an announcement on its own. It uses [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket).
+
+**How to run:** menu **7**. Screen http://localhost:3355/, API http://localhost:3354/, socket `ws://localhost:6502/room`. Docker is not required. [Room walkthrough](Socket/Chd.Room.Api/README.md).
+
+**What you gain:**
+
+- A real-time server from one registration, `AddWebSocketServices<T>()`, configured from the `WebSocketConfig` section.
+- `OnOpen`, `OnMessage`, and `OnClose` hooks, with broadcast to every open connection.
+- Server push with `BroadcastMessage`, so the API can notify every screen without waiting for a request.
+
+### 8. Book search
+
+Full-text search over fifteen hadith books, eight Turkish and seven English, using [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch). The books are downloaded with live progress, indexed page by page with Lucene on disk, and every page that contains the word is found with its book name and page number.
+
+**How to run:** menu **8**. Screen http://localhost:3357/, API http://localhost:3356/. Docker is not required. [Book search walkthrough](Search/Chd.Books.Api/README.md).
+
+**What you gain:**
+
+- Search without a search cluster: the index is a folder on disk.
+- Each language is indexed and searched with its own analyzer.
+- You index a class and query it in one call each, and the results can be browsed page by page.
+
+### 9. Climate sensor
+
+A simulated room sensor publishes temperature and humidity, and the screen draws each reading on a thermometer and a humidity drop and as text. It uses [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT).
+
+**How to run:** menu **9**. Screen http://localhost:3359/, API http://localhost:3358/, broker localhost:3360 (`sensor` / `sensor`). Docker is not required. The sensor sends every 5 seconds, and you can change the interval on the screen. [Climate sensor walkthrough](Mqtt/Chd.Climate.Api/README.md).
+
+**What you gain:**
+
+- The MQTT broker and the subscriber start with your application, so a sensor can publish straight into your process.
+- One registration, `AddMQTTServer<ClimateHandler, MQTTServerServiceBase>("sensors/room")`, sets up both.
+- Your handler receives every message as plain text and decides what to do with it.
+
+### 10. Chd Identity Server (symmetric)
+
+Users, roles, and applications are edited in `service_authorization_db`. The office screen asks the identity API for a token and opens Orders, Payroll, Supplies, and Notices according to the role on that token. It uses [Chd.Security](https://www.nuget.org/packages/Chd.Security) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations).
+
+**How to run:** menu **10**. Tables http://localhost:3365/, identity API http://localhost:3364/, office screen http://localhost:3363/. The password matches the name. Accounts are `admin`, `selman`, `selim`, `taha`, and `munibe`, application `Office`. Docker Desktop must be running. [Chd Identity Server walkthrough](Security/Chd.Identity.Api/README.md).
+
+**What you gain:**
+
+- A JWT from one registration: the office API needs a single `UseJwtTokenAuthorization` line.
+- The role travels on the token, so each page reads it and decides what the user can open.
+- The schema and the starting rows are migrations, so the database is created the same way every time.
+
+### 11. Chd Identity Server (asymmetric RSA)
+
+The same screens, with a different way of trusting the token. The identity API signs it with an RSA private key, and the office API checks it with the public key only. It uses [Chd.Security](https://www.nuget.org/packages/Chd.Security) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations).
+
+**How to run:** menu **11**. Tables http://localhost:3365/, identity API http://localhost:3367/, office screen http://localhost:3363/, office API http://localhost:3368/. The screens use the same addresses as menu 10, so run one of the two at a time. Docker Desktop must be running. [Asymmetric identity walkthrough](Security/Chd.Identity.Asymmetric.Api/README.md) and [asymmetric office walkthrough](Security/Chd.Office.Asymmetric.Api/README.md).
+
+**What you gain:**
+
+- The service that validates tokens never holds the private key. Only the public key is given to it.
+- The office code stays the same single line, `builder.Services.UseJwtTokenAuthorization(builder.Configuration);`, and only the `Jwt` section changes to `"Mode": "Asymmetric"`.
+- Several services can validate the same tokens without being able to issue them.
 
 ## Recommended learning path
 
@@ -143,7 +251,7 @@ Set `Chd.Tutorials.Launcher` as the startup project in Visual Studio, right-clic
 
 | Startup project | Purpose |
 |---|---|
-| `Chd.Tutorials.Launcher` | **Launching Demos** (1–10) or **Benchmarks** (B1–B7). Grafana: http://localhost:3347 (`admin` / `admin`). |
+| `Chd.Tutorials.Launcher` | **Launching Demos** (1–11) or **Benchmarks** (B1–B7). Grafana: http://localhost:3347 (`admin` / `admin`). |
 
 ### Demo launcher choices
 

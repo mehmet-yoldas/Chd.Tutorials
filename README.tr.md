@@ -21,6 +21,7 @@ Yazılacak daha az kod, incelenecek daha az kod ve hatanın saklanabileceği dah
   - [Her benchmark ne ölçer?](#demolar-benchmarklar)
   - [Bu depoda hangi sorunlara çözüm bulabilirsiniz?](#demolar-benchmarklar)
 - [Önce çalışan demoyu görün](#önce-çalışan-demoyu-görün)
+- [Demo Bilgileri](#demo-bilgileri)
 - [Örneklerde nasıl ilerlemeli?](#örneklerde-nasıl-ilerlemeli)
 - [Projeleri çalıştırma](#projeleri-çalıştırma)
 - [Kütüphaneler ve kullanım alanları](#kütüphaneler-hangi-işte-ne-sağlar)
@@ -47,7 +48,7 @@ Yazılacak daha az kod, incelenecek daha az kod ve hatanın saklanabileceği dah
 
 Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.Tutorials.Launcher` açar. Projeyi başlangıç projesi yapıp F5'e basın.
 
-**Demo uygulamalar, menü 1–10.** Bir ekran ve bir API. İşi ekranda yaparsınız, sonra o işi yapan koda bakarsınız.
+**Demo uygulamalar, menü 1–11.** Bir ekran ve bir API. İşi ekranda yaparsınız, sonra o işi yapan koda bakarsınız.
 
 **Benchmark testleri, menü B1–B7.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3347 (`admin` / `admin`). İlk sayılar gelene kadar üst satır neyin ölçüldüğünü yazar. Grafiklerin okunuşu o ekranın en altındadır.
 
@@ -92,35 +93,142 @@ Bu eğitim demo uygulamalar ve benchmark testlerinden oluşur. İkisini de `Chd.
 
 ## Önce çalışan demoyu görün
 
-Demolar menü 1–10'dur. Benchmark'lar B1–B7'dir; ne ölçtükleri yukarıdaki tablodadır. İkisini de `Chd.Tutorials.Launcher` açar:
+Demolar menü 1–11'dir. Benchmark'lar B1–B7'dir; ne ölçtükleri yukarıdaki tablodadır. İkisini de `Chd.Tutorials.Launcher` açar:
 
 1. **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes**, **MessageBrokers** ve **Chd Identity Server** için Docker Desktop'ı açın. **Workflow Before**, **WebSocket room**, **Book search** ve **Climate sensor** Docker gerektirmez.
 2. Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçin.
 3. F5'e basıp menüden bir demo açın.
 4. Önce ekranı kullanarak işi deneyin; sonra kararın verildiği API ve kaynak kodunu inceleyin.
 
-Workflow karşılaştırması için menüdeki iki satın alma demosunu açın:
+## Demo Bilgileri
 
-- **Workflow Before:** Satın alma talebinin sıradaki onay adımını API içindeki `Route` koşulları belirler. Arayüz `http://localhost:3337/`, API `http://localhost:3336/` adresindedir.
-- **Workflow After:** Aynı talep, sıradaki onay adımını veritabanındaki düzenlenebilir workflow tanımından alır. Arayüz `http://localhost:3339/`, API `http://localhost:3338/` adresindedir.
+`Chd.Tutorials.Launcher` projesini başlangıç projesi yapıp **F5**'e basın; sonra her demonun altında yazan menü numarasını seçin.
 
-Bu fark yalnızca ekrandaki düğmelerde değil: Before sürümünde onay rotası kaynak kodda; After sürümünde bu rotayı yetkili kullanıcı Designer üzerinden değiştirebilir. Yalnızca yönlendirme kuralı değişiyorsa kod güncellemesi veya yeni sürüm gerekmez.
+### 1. Chd Auto UI
 
-Menüde **Chd Auto UI** POS demosu bulunur.
+Ürün, kategori, müşteri, tedarikçi, satış ve stok hareketi ekranları olan bir satış noktası uygulaması. Her form ve tablo, bir C# sınıfı üzerindeki attribute'lardan gelir: API bu tanımı yayınlar, tek bir React paketi de ekrana çizer.
 
-**Object storage** (menü 4, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO)) dosyaları S3 uyumlu MinIO'da saklar, görselleri yükleme stream'i üzerinde işler: biçim, boyut sınırı, ölçü ve okurken yeniden boyutlandırma. Ekran http://localhost:3349/ , API http://localhost:3348/ , MinIO konsolu http://localhost:3341/ (`minioadmin` / `minioadmin`, bucket `gallery`). [Anlatım](ObjectStorage/Chd.Gallery.Api/README.tr.md).
+**Nasıl çalıştırılır:** menü **1**. Ekran http://localhost:4000/ , API http://localhost:5218/ , veriler `chd_pos` içinde. Docker Desktop açık olmalıdır. [POS anlatımı](AutoUI/Chd.Pos.Api/README.tr.md).
 
-**NoSQL notes** (menü 5, [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client)) MongoDB'yi yapılandırmadan açar; controller `IMongoDatabase`'i dependency injection ile alır ve sürücünün tüm imkânlarını kullanır. Ekran http://localhost:3351/ , API http://localhost:3350/ , MongoDB 3342 portunda (`mongoadmin` / `mongoadmin`, veritabanı `notes`). [Not anlatımı](NoSql/Chd.Notes.Api/README.tr.md).
+**Ne kazanırsınız:**
 
-**MessageBrokers** (menü 6, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ)) işi Kafka'ya ve RabbitMQ'ya bırakır; notu, ilgili tüketici aldığı anda gösterir. Ekran http://localhost:3353/ , API http://localhost:3352/ , Kafka 3343, RabbitMQ 3344 (`rabbitadmin` / `rabbitadmin`, yönetim http://localhost:3345/). [MessageBrokers anlatımı](MessageBrokers/Chd.Dispatch.Api/README.tr.md).
+- Yeni bir ekran, birkaç [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) attribute'u olan bir C# sınıfıdır; zamanınız sayfa tasarımına değil veriye ve sürece gider.
+- Her modül aynı form ve tabloyu alır; hepsini tek bir React paketi, [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react), çizer.
+- Aynı uygulamada [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) (DTO ve entity atamaları proje derlenirken üretilir), [Chd.Logging](https://www.nuget.org/packages/Chd.Logging), [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) birlikte çalışır.
 
-**WebSocket room** (menü 7, [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket)) iki istemciyi bağlı tutar, her mesajı ikisine birden yayınlar ve API'nin kendiliğinden bildirim göndermesini sağlar. Ekran http://localhost:3355/ , API http://localhost:3354/ , soket `ws://localhost:6502/room`. Docker gerekmez. [Oda anlatımı](Socket/Chd.Room.Api/README.tr.md).
+### 2–3. Workflow: satın alma onayı
 
-**Book search** (menü 8, [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch)) sekiz Türkçe ve yedi İngilizce hadis külliyatını canlı ilerleme göstergesiyle indirir, her dilin kendi analizörüyle Lucene kullanarak sayfa sayfa diske indeksler ve aranan kelimenin geçtiği her sayfayı kitap adı ve sayfa numarasıyla bulur; sayfalar arasında ileri geri gezilir. Ekran http://localhost:3357/ , API http://localhost:3356/ . Docker gerekmez. [Kitap arama anlatımı](Search/Chd.Books.Api/README.tr.md).
+Aynı satın alma talebi ekranları iki kez yapılmıştır. Talep; IT güvenliği, departman yöneticisi, finans, uyumluluk ve genel müdür adımlarından geçer. Sıradaki onaylayıcı; tutara, departmana, kategoriye, aciliyete ve alımın yurt dışı olup olmadığına göre belirlenir.
 
-**Climate sensor** (menü 9, [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT)) broker'ı API'nin içinde çalıştırır; simüle edilmiş oda sensörünün yayınladığı her sıcaklık ve nem okumasını termometre ve nem damlasının üzerinde ve yazıyla gösterir. Sensör 5 saniyede bir gönderir, aralık ekrandan değiştirilebilir. Ekran http://localhost:3359/ , API http://localhost:3358/ , broker localhost:3360 (`sensor` / `sensor`). Docker gerekmez. [İklim sensörü anlatımı](Mqtt/Chd.Climate.Api/README.tr.md).
+**Nasıl çalıştırılır:** menüdeki iki seçeneği açıp karşılaştırın.
 
-**Chd Identity Server** (menü 10, [Chd.Security](https://www.nuget.org/packages/Chd.Security) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations)) `service_authorization_db` içindeki kullanıcı, rol ve uygulamaları düzenler. Ofis ekranı token'ı bu API'den ister. Token'da rol varsa Orders, Payroll, Supplies ve Notices listesine satır eklenir. Tablolar http://localhost:3365/ , kimlik API'si http://localhost:3364/ , ofis ekranı http://localhost:3363/ . Parola adın aynısıdır. Hesaplar `admin`, `selman`, `selim`, `taha` ve `munibe`, uygulama `Office`. Docker gerekir. [Chd Identity Server anlatımı](Security/Chd.Identity.Api/README.tr.md).
+- **Chd.Workflow Entegre Edilmeden Önceki Hali (geleneksel yaklaşım):** menü **2**. Sıradaki onay adımını API kaynak kodundaki `Route` içinde yer alan C# koşulları belirler. Ekran http://localhost:3337/ , API http://localhost:3336/ , bağımsız SQLite veritabanı. Docker gerekmez.
+- **Chd.Workflow Entegre Edildikten Sonraki Hali:** menü **3**. Sıradaki onay adımı, veritabanında saklanan [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) tanımından gelir; yetkili bir kullanıcı bu tanımı Designer'dan değiştirebilir. Ekran http://localhost:3339/ , API http://localhost:3338/ , veriler `chd_purchasing_workflow` içinde. Docker Desktop açık olmalıdır.
+
+**Ne kazanırsınız:**
+
+- Onay rotası Designer'daki bir çizimdir. Yönlendirme kuralını değiştirmek için kod güncellemesi veya yeni sürüm gerekmez.
+- Rotanın üzerinde ilerleyen bir talep kendi rota kopyasını korur; yeni talep yeni rotayla başlar.
+- Servis yalnızca eylemin adını verir (gönder, onayla, reddet, revize iste). Motor eşleşen geçişi alır, guard ile handler'ı çalıştırır ve geçmişe bir satır yazar.
+
+Ayrıntılar için [Chd.Workflow rehberine](./Docs/Chd.Workflow.tr.md) ve [öncesi/sonrası kod karşılaştırmasına](./Docs/Chd.Workflow.Purchasing.tr.md) bakın.
+
+### 4. Object storage
+
+Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) ile S3 uyumlu MinIO'ya gider. Görseller yükleme stream'i üzerinde işlenir: biçim, boyut sınırı ve ölçüler; okurken de yeniden boyutlandırılır.
+
+**Nasıl çalıştırılır:** menü **4**. Ekran http://localhost:3349/ , API http://localhost:3348/ , MinIO konsolu http://localhost:3341/ (`minioadmin` / `minioadmin`, bucket `gallery`). Docker Desktop açık olmalıdır. [Object storage anlatımı](ObjectStorage/Chd.Gallery.Api/README.tr.md).
+
+**Ne kazanırsınız:**
+
+- Görseller son haliyle saklanır; depolama hafif kalır, sayfalar hızlı açılır ve ekibiniz görsel işleme kodu yazmaz.
+- Saklanan tek bir orijinal, okurken her boyut ve en-boy oranında sunulur.
+- Saydamlığı olmayan PNG ekran görüntüsü JPEG olarak saklanır; PNG yalnızca saydamlık gerçekten varsa korunur. Kartta görünen saklanan boyut kazancı gösterir.
+- Değiştirilen dosyanın önceki sürümü kalır, silinen dosya geri alınabilir durumda durur ve aynı çağrılar yerel bir dosya sunucusu klasörüne de yazabilir.
+
+### 5. NoSQL notes
+
+[Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) ile MongoDB üzerinde çalışan bir not ekranı. Controller `IMongoDatabase`'i dependency injection ile alır ve sürücünün tüm imkânlarını kullanır.
+
+**Nasıl çalıştırılır:** menü **5**. Ekran http://localhost:3351/ , API http://localhost:3350/ , MongoDB 3342 portunda (`mongoadmin` / `mongoadmin`, veritabanı `notes`). Docker Desktop açık olmalıdır. [Not anlatımı](NoSql/Chd.Notes.Api/README.tr.md).
+
+**Ne kazanırsınız:**
+
+- Tek çağrı, `AddMongoDB()`, `MongoDB` bölümünü okur; paylaşılan bir istemciyi ve `IMongoDatabase`'i kaydeder.
+- Filtre, projeksiyon ve sürücünün diğer tüm özellikleri açıktır, çünkü doğrudan sürücüyle çalışırsınız.
+- Yeni alan, sınıfa eklendiği anda belgeye yansır; migration gerekmez.
+
+### 6. MessageBrokers
+
+İş, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) ile Kafka'ya ve RabbitMQ'ya bırakılır. API hemen cevap verir; her not, ilgili tüketici aldığı anda ekranda görünür.
+
+**Nasıl çalıştırılır:** menü **6**. Ekran http://localhost:3353/ , API http://localhost:3352/ , Kafka 3343, RabbitMQ 3344 (`rabbitadmin` / `rabbitadmin`, yönetim http://localhost:3345/). Docker Desktop açık olmalıdır. [MessageBrokers anlatımı](MessageBrokers/Chd.Dispatch.Api/README.tr.md).
+
+**Ne kazanırsınız:**
+
+- Kullanıcı hızlı cevap alır; sonraki iş arka planda yürür.
+- Kafka tüketicisi, arka plan servisi olarak çalışan tek bir metottur; yayın da tek çağrıdır.
+- RabbitMQ üreticileri ve tüketicileri tiplidir; mesaj ancak kodunuz başarıyla bittiğinde onaylanır. İşlem hata verirse mesaj kuyruğa geri döner.
+
+### 7. WebSocket room
+
+İki istemci bağlı kalır, her mesaj ikisine de ulaşır ve API kendiliğinden duyuru gönderebilir. [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) kullanılır.
+
+**Nasıl çalıştırılır:** menü **7**. Ekran http://localhost:3355/ , API http://localhost:3354/ , soket `ws://localhost:6502/room`. Docker gerekmez. [Oda anlatımı](Socket/Chd.Room.Api/README.tr.md).
+
+**Ne kazanırsınız:**
+
+- Tek kayıtla, `AddWebSocketServices<T>()`, `WebSocketConfig` bölümünden yapılandırılan gerçek zamanlı bir sunucu.
+- `OnOpen`, `OnMessage` ve `OnClose` kancaları ve açık her bağlantıya yayın.
+- `BroadcastMessage` ile sunucudan bildirim: API, istek beklemeden her ekrana haber verebilir.
+
+### 8. Book search
+
+[Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) ile sekiz Türkçe ve yedi İngilizce hadis külliyatında tam metin arama. Kitaplar canlı ilerleme göstergesiyle indirilir, Lucene ile sayfa sayfa diske indekslenir; aranan kelimenin geçtiği her sayfa kitap adı ve sayfa numarasıyla bulunur.
+
+**Nasıl çalıştırılır:** menü **8**. Ekran http://localhost:3357/ , API http://localhost:3356/ . Docker gerekmez. [Kitap arama anlatımı](Search/Chd.Books.Api/README.tr.md).
+
+**Ne kazanırsınız:**
+
+- Arama kümesi kurmadan arama: indeks diskteki bir klasördür.
+- Her dil, kendi analizörüyle indekslenir ve aranır.
+- Bir sınıfı indekslemek ve sorgulamak birer çağrıdır; sonuçlar sayfa sayfa gezilir.
+
+### 9. Climate sensor
+
+Simüle edilmiş bir oda sensörü sıcaklık ve nem yayınlar; ekran her okumayı termometre ve nem damlası üzerinde ve yazıyla gösterir. [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT) kullanılır.
+
+**Nasıl çalıştırılır:** menü **9**. Ekran http://localhost:3359/ , API http://localhost:3358/ , broker localhost:3360 (`sensor` / `sensor`). Docker gerekmez. Sensör 5 saniyede bir gönderir, aralık ekrandan değiştirilebilir. [İklim sensörü anlatımı](Mqtt/Chd.Climate.Api/README.tr.md).
+
+**Ne kazanırsınız:**
+
+- MQTT broker'ı ve abone uygulamanızla birlikte başlar; sensör doğrudan sizin sürecinize yayın yapabilir.
+- Tek kayıt, `AddMQTTServer<ClimateHandler, MQTTServerServiceBase>("sensors/room")`, ikisini de kurar.
+- Handler'ınız her mesajı düz metin olarak alır ve ne yapılacağına siz karar verirsiniz.
+
+### 10. Chd Identity Server (simetrik)
+
+Kullanıcılar, roller ve uygulamalar `service_authorization_db` içinde düzenlenir. Ofis ekranı token'ı kimlik API'sinden ister ve Orders, Payroll, Supplies ve Notices sayfalarını token'daki role göre açar. [Chd.Security](https://www.nuget.org/packages/Chd.Security) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) kullanılır.
+
+**Nasıl çalıştırılır:** menü **10**. Tablolar http://localhost:3365/ , kimlik API'si http://localhost:3364/ , ofis ekranı http://localhost:3363/ . Parola adın aynısıdır. Hesaplar `admin`, `selman`, `selim`, `taha` ve `munibe`, uygulama `Office`. Docker Desktop açık olmalıdır. [Chd Identity Server anlatımı](Security/Chd.Identity.Api/README.tr.md).
+
+**Ne kazanırsınız:**
+
+- Tek kayıtla JWT: ofis API'sinde yalnızca bir `UseJwtTokenAuthorization` satırı yeterlidir.
+- Rol token'ın üzerinde taşınır; her sayfa onu okuyup kullanıcının neyi açabileceğine karar verir.
+- Şema ve başlangıç satırları migration'dır; veritabanı her seferinde aynı şekilde kurulur.
+
+### 11. Chd Identity Server (asimetrik RSA)
+
+Aynı ekranlar, token'a güvenmenin farklı bir yoluyla. Kimlik API'si token'ı RSA private key ile imzalar; ofis API'si yalnızca public key ile doğrular. [Chd.Security](https://www.nuget.org/packages/Chd.Security) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) kullanılır.
+
+**Nasıl çalıştırılır:** menü **11**. Tablolar http://localhost:3365/ , kimlik API'si http://localhost:3367/ , ofis ekranı http://localhost:3363/ , ofis API'si http://localhost:3368/ . Ekranlar menü 10 ile aynı adreslerdedir; ikisinden birini çalıştırın. Docker Desktop açık olmalıdır. [Asimetrik kimlik anlatımı](Security/Chd.Identity.Asymmetric.Api/README.tr.md) ve [asimetrik ofis anlatımı](Security/Chd.Office.Asymmetric.Api/README.tr.md).
+
+**Ne kazanırsınız:**
+
+- Token'ı doğrulayan servis private key'i hiç taşımaz; ona yalnızca public key verilir.
+- Ofis kodu aynı tek satır olarak kalır, `builder.Services.UseJwtTokenAuthorization(builder.Configuration);`, yalnızca `Jwt` bölümü `"Mode": "Asymmetric"` olur.
+- Birden çok servis aynı token'ları doğrulayabilir, ama token üretemez.
 
 ## Örneklerde nasıl ilerlemeli?
 
@@ -142,7 +250,7 @@ Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçip 
 
 | Başlangıç projesi | Ne yapar? |
 |---|---|
-| `Chd.Tutorials.Launcher` | **Launching Demos** (1–10) veya **Benchmarks** (B1–B7). Grafana: http://localhost:3347 (`admin` / `admin`). |
+| `Chd.Tutorials.Launcher` | **Launching Demos** (1–11) veya **Benchmarks** (B1–B7). Grafana: http://localhost:3347 (`admin` / `admin`). |
 
 ### POS ve satın alma demoları
 
