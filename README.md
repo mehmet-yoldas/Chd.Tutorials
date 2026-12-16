@@ -27,21 +27,6 @@ Less code to write, less code to review, and fewer places for a bug to hide: tha
 - [Recommended learning path](#recommended-learning-path)
 - [Run the projects](#run-the-projects)
 - [Libraries and use cases](#libraries-and-use-cases)
-- [Chd.Coordination](#chdcoordination)
-- [Chd.Mapping.Roslyn](#chdmappingroslyn)
-- [Chd.Logging](#chdlogging)
-- [Chd.Caching](#chdcaching)
-- [Chd.Migrations](#chdmigrations)
-- [Chd.Workflow](#chdworkflow)
-- [Chd.AutoUI](#chdautoui)
-- [Chd.Min.IO](#chdminio)
-- [Chd.Mongo.Client](#chdmongoclient)
-- [Chd.Kafka](#chdkafka)
-- [Chd.MQ](#chdmq)
-- [Chd.Web.Socket](#chdwebsocket)
-- [Chd.ElasticSearch](#chdelasticsearch)
-- [Chd.MQTT](#chdmqtt)
-- [Chd.Security](#chdsecurity)
 - [License](#license)
 
 <details>
@@ -295,13 +280,13 @@ Coordination and the load-test project use the same Redis, on port 3334.
 
 | Library | Primary benefit | Working scenario |
 |---|---|---|
-| [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) | Prevent duplicate or concurrent work in distributed systems | Orders, stock, and payments |
-| [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) | Generate DTO/entity assignments at compile time; no IMapper/profile setup for the generated conversion | POS API and mapping load test |
-| [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) | Record method inputs, results, and duration with one attribute | POS product operations |
-| [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) | Cache method results in Redis and invalidate them through named keys | Product lists |
-| [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Version database schemas and seed data in C# | POS PostgreSQL setup |
-| [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Replace hard-coded approval branches with a stored, editable definition | Leave, support, and purchase processes |
-| [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | Generate consistent forms and grids from one metadata model | POS and CRUD administration screens |
+| [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) | Prevent duplicate or concurrent work in distributed systems | [Orders, stock, and payments](Coordination/README.md) |
+| [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) | Generate DTO/entity assignments at compile time; no IMapper/profile setup for the generated conversion | [POS API and mapping load test](AutoUI/Chd.Pos.Api/README.md) |
+| [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) | Record method inputs, results, and duration with one attribute | [POS product operations](AutoUI/Chd.Pos.Api/README.md) |
+| [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) | Cache method results in Redis and invalidate them through named keys | [Product lists](AutoUI/Chd.Pos.Api/README.md) |
+| [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Version database schemas and seed data in C# | [POS PostgreSQL setup](AutoUI/Chd.Pos.Api/README.md) |
+| [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Replace hard-coded approval branches with a stored, editable definition | [Leave, support, and purchase processes](Docs/Chd.Workflow.Purchasing.md) |
+| [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | Generate consistent forms and grids from one metadata model | [POS and CRUD administration screens](AutoUI/Chd.Pos.Api/README.md) |
 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | S3-compatible storage with built-in image processing on the upload stream; one-line setup, no extra packages | [Object storage](ObjectStorage/Chd.Gallery.Api/README.md) |
 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | A shared, correctly scoped MongoDB connection from configuration, with `IMongoDatabase` injected where you need it | [NoSQL notes](NoSql/Chd.Notes.Api/README.md) |
 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | JSON publishing in one call and consumers that run as hosted services | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.md) |

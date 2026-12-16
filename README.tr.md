@@ -25,21 +25,6 @@ Daha az kod yazarsınız, daha az kod incelersiniz, hatanın saklanacağı yer d
 - [Örneklerde nasıl ilerlemeli?](#örneklerde-nasıl-ilerlemeli)
 - [Projeleri çalıştırma](#projeleri-çalıştırma)
 - [Kütüphaneler ve kullanım alanları](#kütüphaneler-hangi-işte-ne-sağlar)
-- [Chd.Coordination](#chdcoordination)
-- [Chd.Mapping.Roslyn](#chdmappingroslyn)
-- [Chd.Logging](#chdlogging)
-- [Chd.Caching](#chdcaching)
-- [Chd.Migrations](#chdmigrations)
-- [Chd.Workflow](#chdworkflow)
-- [Chd.AutoUI](#chdautoui)
-- [Chd.Min.IO](#chdminio)
-- [Chd.Mongo.Client](#chdmongoclient)
-- [Chd.Kafka](#chdkafka)
-- [Chd.MQ](#chdmq)
-- [Chd.Web.Socket](#chdwebsocket)
-- [Chd.ElasticSearch](#chdelasticsearch)
-- [Chd.MQTT](#chdmqtt)
-- [Chd.Security](#chdsecurity)
 - [Lisans](#lisans)
 
 <details>
@@ -294,13 +279,13 @@ Coordination ve yük testleri de 3334 portundaki aynı Redis'i kullanır.
 
 | Kütüphane | Ne kazandırır? | Depodaki örnek |
 |---|---|---|
-| [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) | Dağıtık kilit ve idempotency ile eşzamanlı/tekrarlı işleri yönetir; Saga adımlarını izler | Sipariş, stok ve ödeme |
-| [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) | DTO ile entity arasındaki atama kodunu derleme sırasında üretir; atamalar düz C# olarak yazılır, desteklenen mapping hataları build sırasında görünür ve bu dönüşüm için IMapper ya da profil kurmanız gerekmez | POS API ve 1.000 öğelik eşleme yük testi |
-| [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) | `[Logged]` ile ortak metot loglarını yazar; logları dosyaya ve Graylog'a yönlendirir | POS ürün işlemleri |
-| [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) | Redis önbelleğini ve geçersiz kılmayı attribute'larla tanımlar; elle get/set kodu yazma ihtiyacını azaltır | 30 saniyelik ürün listesi önbelleği |
-| [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Şema ve veri değişikliklerini sürümlü, tekrarlanabilir C# adımlarıyla yönetir | POS PostgreSQL kurulumu |
-| [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Koda gömülü adım seçimini düzenlenebilir workflow tanımına taşır | İzin, destek ve satın alma |
-| [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | C# modelindeki alan tanımlarından form ve tablo üretir; ekran tanımını hem API'de hem React'ta ayrı ayrı tutmanız gerekmez | POS yönetim ekranları |
+| [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) | Dağıtık kilit ve idempotency ile eşzamanlı/tekrarlı işleri yönetir; Saga adımlarını izler | [Sipariş, stok ve ödeme](Coordination/README.md) |
+| [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) | DTO ile entity arasındaki atama kodunu derleme sırasında üretir; atamalar düz C# olarak yazılır, desteklenen mapping hataları build sırasında görünür ve bu dönüşüm için IMapper ya da profil kurmanız gerekmez | [POS API ve 1.000 öğelik eşleme yük testi](AutoUI/Chd.Pos.Api/README.tr.md) |
+| [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) | `[Logged]` ile ortak metot loglarını yazar; logları dosyaya ve Graylog'a yönlendirir | [POS ürün işlemleri](AutoUI/Chd.Pos.Api/README.tr.md) |
+| [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) | Redis önbelleğini ve geçersiz kılmayı attribute'larla tanımlar; elle get/set kodu yazma ihtiyacını azaltır | [30 saniyelik ürün listesi önbelleği](AutoUI/Chd.Pos.Api/README.tr.md) |
+| [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Şema ve veri değişikliklerini sürümlü, tekrarlanabilir C# adımlarıyla yönetir | [POS PostgreSQL kurulumu](AutoUI/Chd.Pos.Api/README.tr.md) |
+| [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Koda gömülü adım seçimini düzenlenebilir workflow tanımına taşır | [İzin, destek ve satın alma](Docs/Chd.Workflow.Purchasing.tr.md) |
+| [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | C# modelindeki alan tanımlarından form ve tablo üretir; ekran tanımını hem API'de hem React'ta ayrı ayrı tutmanız gerekmez | [POS yönetim ekranları](AutoUI/Chd.Pos.Api/README.tr.md) |
 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | S3 uyumlu depolama ve yükleme stream'i üzerinde görsel işleme; kurulum tek satırdır, ek paket gerekmez | [Object storage](ObjectStorage/Chd.Gallery.Api/README.tr.md) |
 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | Yapılandırmadan okunan ve doğru yaşam döngüsüyle paylaşılan MongoDB bağlantısı; `IMongoDatabase` ihtiyaç duyduğunuz yere enjekte edilir | [NoSQL notes](NoSql/Chd.Notes.Api/README.tr.md) |
 | [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | Tek çağrıyla JSON mesaj gönderme; uygulamayla birlikte çalışan arka plan consumer'ları | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
