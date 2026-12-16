@@ -1,0 +1,293 @@
+{
+  "uid": "chd-lock",
+  "title": "Distributed Lock — Chd.Coordination",
+  "tags": [
+    "chd",
+    "lock"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 800,
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Please wait. Separate locks and the shared lock are being compared.",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": " ",
+                  "index": 0,
+                  "color": "transparent"
+                },
+                "1": {
+                  "text": "Please wait. Separate locks and the shared lock are being compared.",
+                  "index": 1,
+                  "color": "#E02F44"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#E02F44",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 18
+        }
+      },
+      "targets": [
+        {
+          "expr": "1 - ((sum(rate(chd_lock_operations_total{status=~\"started|success\"}[30s])) or vector(0)) > bool 0)",
+          "refId": "A",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": 901,
+      "title": "How to read",
+      "gridPos": {
+        "h": 16,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "It runs for 60 seconds. Each job takes a lock from Redis, waits 50 milliseconds, and releases the lock. 4 jobs run at the same time with separate locks, and 4 jobs run at the same time with the shared lock.\n\nSeparate lock, shown as **own key** on the chart: each job has its own door. Nobody waits in line. The duration is roughly 50 milliseconds.\n\nShared lock, shown as **shared key** on the chart: there is a single door. While someone is inside, the others wait outside. If the duration grows, the extra time comes from this waiting.\n\n**Locks completed.** How many jobs have been counted since the test started. A rising line means a new job was added. It is not the rate per second.\nstarted: the job started asking for the lock. success: the lock was taken, the 50 milliseconds passed, and the lock was released. failed: the lock could not be taken. If failed keeps rising, Redis cannot be reached or the lock is timing out.\n\n**Shared key relative to own key (p95).** The slow job of the shared lock divided by the slow job of the separate lock. If you see 1, both finished in the same time. If you see 3, the shared lock took about 3 times longer. Green is below 2, yellow is between 2 and 4, red is 4 and above.\n\n**Lock duration.** The duration of one job, in seconds. 0.05 = 50 milliseconds.\nOwn key, typical: a typical job with a separate lock. Around 0.05 is expected.\nOwn key, slow: jobs that finished late with a separate lock.\nShared key, typical: a typical job with the shared lock. If it is larger than Own key, typical, there is a queue at the door.\nShared key, slow: the longest waits with the shared lock."
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 1,
+      "title": "Locks completed",
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (contention, status) (chd_lock_operations_total)",
+          "legendFormat": "{{contention}} {{status}}",
+          "refId": "A"
+        }
+      ],
+      "description": "Count accumulated since the test started. started: started, success: finished, failed: the lock could not be taken. As the line rises, new jobs are added."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 2,
+      "title": "Shared key relative to own key (p95)",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 2
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 4
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"shared-key\"}[30s]))) / histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"own-key\"}[30s])))",
+          "legendFormat": "times",
+          "refId": "A"
+        }
+      ],
+      "description": "How many times longer the shared lock took. 1 means the same duration, 3 about three times."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 3,
+      "title": "Lock duration: own key and shared key",
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"own-key\"}[30s])))",
+          "legendFormat": "Own key, typical (p50)",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"own-key\"}[30s])))",
+          "legendFormat": "Own key, slow (p95)",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"shared-key\"}[30s])))",
+          "legendFormat": "Shared key, typical (p50)",
+          "refId": "C"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_lock_duration_seconds_bucket{contention=\"shared-key\"}[30s])))",
+          "legendFormat": "Shared key, slow (p95)",
+          "refId": "D"
+        }
+      ],
+      "description": "Duration of one job, in seconds. 0.05 = 50 milliseconds. typical: a typical job, slow: a job that finished late."
+    }
+  ],
+  "templating": {
+    "list": []
+  }
+}

@@ -50,7 +50,7 @@ Bu eğitim, demo uygulamalardan ve benchmark testlerinden oluşur. İkisini de `
 
 **Demo uygulamalar, menü 1–11.** Her demo bir ekran ve bir API'den oluşur. İşi ekranda kendiniz yaparsınız, sonra o işi yapan koda bakarsınız.
 
-**Benchmark testleri, menü B1–B7.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3347 (`admin` / `admin`). İlk sayılar gelene kadar ekranın üst satırında neyin ölçüldüğü yazar. Grafiklerin nasıl okunacağı, ekranın en altında anlatılır.
+**Benchmark testleri, menü B1–B7.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3347 (`admin` / `admin`). İlk sayılar gelene kadar ekranın üst satırında neyin ölçüldüğü yazar. Grafiklerin nasıl okunacağı, ekranın en altında anlatılır. İzleme yığını kurulurken, ister `Chd.LoadTests` içindeki benchmark çalışırken ister `Executables/start-monitoring.bat` (`.sh`) ile, pano dili sorulur: English (varsayılan, Enter) ya da Turkce.
 
 <details>
 <summary><h2><a id="benchmark-olcumleri"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Her benchmark ne ölçer?</h2></summary>

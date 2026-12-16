@@ -30,7 +30,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "noValue": "Lütfen bekleyin. Ayrı kilit ile ortak kilit karşılaştırılıyor.",
+          "noValue": "Please wait. Separate locks and the shared lock are being compared.",
           "mappings": [
             {
               "type": "value",
@@ -41,7 +41,7 @@
                   "color": "transparent"
                 },
                 "1": {
-                  "text": "Lütfen bekleyin. Ayrı kilit ile ortak kilit karşılaştırılıyor.",
+                  "text": "Please wait. Separate locks and the shared lock are being compared.",
                   "index": 1,
                   "color": "#E02F44"
                 }
@@ -93,7 +93,7 @@
     {
       "type": "text",
       "id": 901,
-      "title": "Nasıl okunur",
+      "title": "How to read",
       "gridPos": {
         "h": 16,
         "w": 24,
@@ -102,7 +102,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "60 saniye sürer. Her iş Redis’ten bir kilit alır, 50 milisaniye bekler, kilidi bırakır. 4 iş ayrı kilitte, 4 iş ortak kilitte aynı anda yürür.\n\nAyrı kilit, grafikte **own key**: her işin kendi kapısı vardır. Kimse sıra beklemez. Süre kabaca 50 milisaniyedir.\n\nOrtak kilit, grafikte **shared key**: tek kapı vardır. İçeride biri varken diğerleri dışarıda bekler. Süre uzarsa uzama bu bekleyişten gelir.\n\n**Locks completed.** Test başından beri kaç iş sayıldığı. Çizgi yükseldikçe yeni iş eklenmiş demektir. Saniyedeki hız değildir.\nstarted: iş kilit istemeye başladı. success: kilit alındı, 50 milisaniye bitti, kilit bırakıldı. failed: kilit alınamadı. failed yükseliyorsa Redis’e ulaşılamıyor veya kilit zaman aşımına düşüyordur.\n\n**Shared key relative to own key (p95).** Ortak kilidin yavaş işi, ayrı kilidin yavaş işine bölünür. 1 görürsen ikisi aynı sürede bitmiş. 3 görürsen ortak kilit yaklaşık 3 kat uzun sürmüş. Yeşil 2’nin altı, sarı 2 ile 4 arası, kırmızı 4 ve üstü.\n\n**Lock duration.** Bir işin süresi, saniye cinsinden. 0,05 = 50 milisaniye.\nOwn key, typical: ayrı kilitte sıradan iş. 0,05 civarı beklenir.\nOwn key, slow: ayrı kilitte geç kalan işler.\nShared key, typical: ortak kilitte sıradan iş. Own key typical’dan büyükse kapıda sıra vardır.\nShared key, slow: ortak kilitte en uzun bekleyenler."
+        "content": "It runs for 60 seconds. Each job takes a lock from Redis, waits 50 milliseconds, and releases the lock. 4 jobs run at the same time with separate locks, and 4 jobs run at the same time with the shared lock.\n\nSeparate lock, shown as **own key** on the chart: each job has its own door. Nobody waits in line. The duration is roughly 50 milliseconds.\n\nShared lock, shown as **shared key** on the chart: there is a single door. While someone is inside, the others wait outside. If the duration grows, the extra time comes from this waiting.\n\n**Locks completed.** How many jobs have been counted since the test started. A rising line means a new job was added. It is not the rate per second.\nstarted: the job started asking for the lock. success: the lock was taken, the 50 milliseconds passed, and the lock was released. failed: the lock could not be taken. If failed keeps rising, Redis cannot be reached or the lock is timing out.\n\n**Shared key relative to own key (p95).** The slow job of the shared lock divided by the slow job of the separate lock. If you see 1, both finished in the same time. If you see 3, the shared lock took about 3 times longer. Green is below 2, yellow is between 2 and 4, red is 4 and above.\n\n**Lock duration.** The duration of one job, in seconds. 0.05 = 50 milliseconds.\nOwn key, typical: a typical job with a separate lock. Around 0.05 is expected.\nOwn key, slow: jobs that finished late with a separate lock.\nShared key, typical: a typical job with the shared lock. If it is larger than Own key, typical, there is a queue at the door.\nShared key, slow: the longest waits with the shared lock."
       }
     },
     {
@@ -155,7 +155,7 @@
           "refId": "A"
         }
       ],
-      "description": "Test başından beri biriken adet. started başladı, success bitti, failed kilit alınamadı. Çizgi yükseldikçe yeni iş eklenir."
+      "description": "Count accumulated since the test started. started: started, success: finished, failed: the lock could not be taken. As the line rises, new jobs are added."
     },
     {
       "datasource": {
@@ -217,7 +217,7 @@
           "refId": "A"
         }
       ],
-      "description": "Ortak kilit kaç kat uzun sürmüş. 1 aynı süre, 3 yaklaşık üç kat."
+      "description": "How many times longer the shared lock took. 1 means the same duration, 3 about three times."
     },
     {
       "datasource": {
@@ -284,7 +284,7 @@
           "refId": "D"
         }
       ],
-      "description": "Bir işin süresi, saniye. 0,05 = 50 milisaniye. typical sıradan iş, slow geç kalan iş."
+      "description": "Duration of one job, in seconds. 0.05 = 50 milliseconds. typical: a typical job, slow: a job that finished late."
     }
   ],
   "templating": {

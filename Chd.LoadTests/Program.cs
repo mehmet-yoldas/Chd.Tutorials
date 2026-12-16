@@ -33,6 +33,13 @@ public class Program
         _prometheusServer.Start();
         Console.WriteLine("[INFO] Prometheus metrics available at: http://localhost:9091/metrics");
         Console.WriteLine();
+        // Ask the dashboard language every time, even when the monitoring stack was already running.
+        if (MonitoringHelper.IsMonitoringStackRunning())
+        {
+            var language = MonitoringHelper.AskDashboardLanguage();
+            MonitoringHelper.ApplyDashboardLanguage(MonitoringHelper.GetSolutionDirectory(), language);
+        }
+
         MonitoringHelper.OpenGrafanaDashboard(dashboardUid);
 
         try

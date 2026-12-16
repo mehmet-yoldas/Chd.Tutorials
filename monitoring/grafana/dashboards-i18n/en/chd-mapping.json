@@ -1,0 +1,339 @@
+{
+  "uid": "chd-mapping",
+  "title": "Mapping — CHD vs AutoMapper",
+  "tags": [
+    "chd",
+    "mapping"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 800,
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Please wait. CHD and AutoMapper are copying the same order lines.",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": " ",
+                  "index": 0,
+                  "color": "transparent"
+                },
+                "1": {
+                  "text": "Please wait. CHD and AutoMapper are copying the same order lines.",
+                  "index": 1,
+                  "color": "#E02F44"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#E02F44",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 18
+        }
+      },
+      "targets": [
+        {
+          "expr": "1 - ((sum(rate(chd_mapping_items_total{status=\"success\"}[30s])) or vector(0)) > bool 0)",
+          "refId": "A",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": 901,
+      "title": "How to read",
+      "gridPos": {
+        "h": 15,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "The same 1000 order rows are copied with two libraries. Price, tax, discount, and the Active/Passive text come from the same calculation on both sides. First the results are checked for equality, then the time is measured. The test lasts 1 minute: 20 seconds with one job, 20 seconds with two jobs, 20 seconds with four jobs.\n\nchd: the copying code is prepared at compile time. automapper: the copying is done at runtime for every row. The higher line copies more rows.\n\n**Mapped items per second.** How many rows were copied per second. If the chd line is on top, CHD is faster. The line looks at the last 30 seconds; because the test lasts 1 minute, it appears late at the start.\n\n**p95 slowdown (AutoMapper / CHD).** How many times longer AutoMapper took on a slow row. 1 means the same speed. If you see 2, AutoMapper took twice as long on that row. Below 1 means AutoMapper was faster.\n\n**Item latency p50 / p95 / p99.** The time spent on one row, in seconds. The numbers look small because copying one row is quick. p50 is a typical row, p95 a slow row, p99 the slowest rows. A lower line is faster.\n\n**Batch p95 (1000 items).** How many seconds copying 1000 rows at once took on a slow run. A smaller number is faster."
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 1,
+      "title": "Mapped items per second",
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (mapper) (rate(chd_mapping_items_total{status=\"success\"}[30s]))",
+          "legendFormat": "{{mapper}}",
+          "refId": "A"
+        }
+      ],
+      "description": "How many rows were copied per second. A higher line is faster."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 2,
+      "title": "p95 slowdown (AutoMapper / CHD)",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 2
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 2,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_mapping_item_duration_seconds_bucket{mapper=\"automapper\"}[30s]))) / histogram_quantile(0.95, sum by (le) (rate(chd_mapping_item_duration_seconds_bucket{mapper=\"chd\"}[30s])))",
+          "legendFormat": "AutoMapper / CHD",
+          "refId": "A"
+        }
+      ],
+      "description": "How many times longer AutoMapper took on a slow row. 1 means the same speed, 2 twice as long."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 3,
+      "title": "Item latency p50 / p95 / p99",
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le, mapper) (rate(chd_mapping_item_duration_seconds_bucket[30s])))",
+          "legendFormat": "p50 {{mapper}}",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, mapper) (rate(chd_mapping_item_duration_seconds_bucket[30s])))",
+          "legendFormat": "p95 {{mapper}}",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (le, mapper) (rate(chd_mapping_item_duration_seconds_bucket[30s])))",
+          "legendFormat": "p99 {{mapper}}",
+          "refId": "C"
+        }
+      ],
+      "description": "Duration of one row, in seconds. A lower line is faster."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 4,
+      "title": "Batch p95 (1000 items)",
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, mapper) (rate(chd_mapping_batch_duration_seconds_bucket[30s])))",
+          "legendFormat": "{{mapper}}",
+          "refId": "A"
+        }
+      ],
+      "description": "How many seconds 1000 rows took on a slow run. A smaller number is faster."
+    }
+  ],
+  "templating": {
+    "list": []
+  }
+}

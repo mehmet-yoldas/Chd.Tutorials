@@ -30,7 +30,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "noValue": "Lütfen bekleyin. Kilit, tekrarlı ödeme, sipariş ve karışık yük sırayla ölçülüyor.",
+          "noValue": "Please wait. The lock, duplicate payment, order, and mixed workload tests are being measured one after another.",
           "mappings": [
             {
               "type": "value",
@@ -41,7 +41,7 @@
                   "color": "transparent"
                 },
                 "1": {
-                  "text": "Lütfen bekleyin. Kilit, tekrarlı ödeme, sipariş ve karışık yük sırayla ölçülüyor.",
+                  "text": "Please wait. The lock, duplicate payment, order, and mixed workload tests are being measured one after another.",
                   "index": 1,
                   "color": "#E02F44"
                 }
@@ -93,7 +93,7 @@
     {
       "type": "text",
       "id": 901,
-      "title": "Nasıl okunur",
+      "title": "How to read",
       "gridPos": {
         "h": 16,
         "w": 24,
@@ -102,7 +102,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Dört test sırayla çalışır. Biri bitince diğeri başlar. Toplam yaklaşık 10 dakikadır. Grafik yarış değildir: soldan sağa zaman akar. Bir test bitince onun çizgisi düzleşir, sonraki testin çizgisi yükselir.\n\n1. Kilit, yaklaşık 1 dakika. Aynı 50 milisaniyelik iş. Own key her işe ayrı kapı verir. Shared key tek kapıdır, diğerleri dışarıda bekler.\n2. Tekrarlı ödeme, yaklaşık 1 dakika. Aynı numaraya tekrar “öde” denir. İlk çağrı 30 milisaniyelik işi yapar, sonrakiler Redis’teki kaydı okur.\n3. Sipariş, yaklaşık 2 dakika. Stok, ödeme, sevkiyat. Üçü bitmeden success olmaz.\n4. Üçü birden, yaklaşık 3 dakika. Bu bölümde ortak kilit yoktur.\n\n**Lock calls.** O ana kadar biriken kilit. Çizgi yükseldikçe yeni kilit bitmiş demektir.\n**Shared / own key p95.** Ortak kilit kaç kat yavaş. 1 aynı süredir. 3 yaklaşık üç kattır. Kilit testi bitince kutu son sayıyı tutar.\n**Idempotency** grafikleri ödeme testi başlayınca dolar. p95, çağrıların çoğunun altında kaldığı saniyedir.\n**Saga** grafikleri sipariş testi başlayınca dolar. p95, siparişlerin çoğunun altında kaldığı saniyedir.\nSüre kutuları son 30 saniyeye bakar. Çağrı sayıları testin başından beri birikir; yeni test başlayınca o çizgi yükselmeye devam eder."
+        "content": "Four tests run one after another. When one finishes, the next one starts. The total is about 10 minutes. The chart is not a race: time flows from left to right. When a test ends, its line flattens and the next test's line rises.\n\n1. Lock, about 1 minute. The same 50-millisecond job. Own key gives each job its own door. Shared key is a single door; the others wait outside.\n2. Duplicate payment, about 1 minute. The same number is asked to “pay” again. The first call does the 30-millisecond work; later calls read the record in Redis.\n3. Order, about 2 minutes. Stock, payment, shipment. It does not succeed until all three are done.\n4. All three together, about 3 minutes. This part has no shared lock.\n\n**Lock calls.** Locks accumulated so far. A rising line means a new lock has finished.\n**Shared / own key p95.** How many times slower the shared lock is. 1 means the same duration. 3 means about three times. When the lock test ends, the box keeps the last number.\n**Idempotency** charts fill in when the payment test starts. p95 is the number of seconds that most calls stay below.\n**Saga** charts fill in when the order test starts. p95 is the number of seconds that most orders stay below.\nThe duration boxes look at the last 30 seconds. Call counts accumulate from the start of the test; when a new test starts, that line keeps rising."
       }
     },
     {
@@ -168,7 +168,7 @@
           "refId": "A"
         }
       ],
-      "description": "Test başından beri biriken kilit. own key ayrı kapı, shared key tek kapı. started başladı, success bitti, failed hata."
+      "description": "Locks accumulated since the test started. own key is a separate door, shared key is a single door. started: started, success: finished, failed: error."
     },
     {
       "datasource": {
@@ -210,7 +210,7 @@
           "refId": "A"
         }
       ],
-      "description": "Ortak kilit kaç kat uzun sürmüş. 1 aynı süre. Karışık yükte bu kutu boş kalır."
+      "description": "How many times longer the shared lock took. 1 means the same duration. In the mixed workload this box stays empty."
     },
     {
       "type": "row",
@@ -275,7 +275,7 @@
           "refId": "A"
         }
       ],
-      "description": "Test başından beri biriken çağrı. started başladı, success bitti, failed hata. Çizgi yükseldikçe yeni çağrı eklenir."
+      "description": "Calls accumulated since the test started. started: started, success: finished, failed: error. As the line rises, new calls are added."
     },
     {
       "datasource": {
@@ -316,7 +316,7 @@
           "refId": "A"
         }
       ],
-      "description": "Çağrıların çoğu bu süreden kısa biter. 0,04 = 40 milisaniye."
+      "description": "Most calls finish in less than this time. 0.04 = 40 milliseconds."
     },
     {
       "type": "row",
@@ -381,7 +381,7 @@
           "refId": "A"
         }
       ],
-      "description": "Test başından beri biriken sipariş. started başladı, success üç adım da bitti, failed bir adım bozuldu."
+      "description": "Orders accumulated since the test started. started: started, success: all three steps finished, failed: one step failed."
     },
     {
       "datasource": {
@@ -422,7 +422,7 @@
           "refId": "A"
         }
       ],
-      "description": "Siparişlerin çoğu bu süreden kısa biter. Üç adımın kendisi 0,075 saniyedir."
+      "description": "Most orders finish in less than this time. The three steps themselves take 0.075 seconds."
     }
   ],
   "templating": {

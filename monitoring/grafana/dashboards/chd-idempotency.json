@@ -30,7 +30,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "noValue": "Lütfen bekleyin. Aynı ödeme numarasıyla tekrarlı çağrı ölçülüyor.",
+          "noValue": "Please wait. Repeated calls with the same payment number are being measured.",
           "mappings": [
             {
               "type": "value",
@@ -41,7 +41,7 @@
                   "color": "transparent"
                 },
                 "1": {
-                  "text": "Lütfen bekleyin. Aynı ödeme numarasıyla tekrarlı çağrı ölçülüyor.",
+                  "text": "Please wait. Repeated calls with the same payment number are being measured.",
                   "index": 1,
                   "color": "#E02F44"
                 }
@@ -93,7 +93,7 @@
     {
       "type": "text",
       "id": 901,
-      "title": "Nasıl okunur",
+      "title": "How to read",
       "gridPos": {
         "h": 14,
         "w": 24,
@@ -102,7 +102,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "60 saniye sürer. 8 çağrı aynı anda yürür. Aynı ödeme numarasına tekrar tekrar “öde” denir. İlk çağrı 30 milisaniyelik işi yapar ve Redis’e “bu ödeme yapıldı” yazar. Sonraki çağrılar işi yeniden yapmaz; o kaydı okur.\n\nYan yana iki kütüphane yoktur. Ekran, tekrarlı çağrının ne kadar sürdüğünü gösterir.\n\n**Idempotency calls.** Test başından beri biriken çağrı. Çizgi yükseldikçe yeni çağrı eklenir. started başladı, success Redis kontrolü bitti, failed hata. started yükseliyor ve success duruyorsa çağrı Redis’te bekliyordur.\n\n**Idempotency p95.** Çağrıların çoğu bu süreden kısa bitmiştir. 0,04 görürsen çoğu çağrı 40 milisaniyenin altındadır. İşin kendisi 30 milisaniyedir. Sayı buna yakınsa tekrar kontrolü ucuz kalmış demektir. Birim saniyedir.\n\n**Idempotency latency p50 / p95 / p99.** Aynı sürenin üç hali, saniye.\np50: sıradan çağrı.\np95: yavaş çağrı. Çağrıların yüzde 95’i bundan kısadır.\np99: en yavaş çağrılar. p50’den çok büyükse ara sıra takılma vardır."
+        "content": "It runs for 60 seconds. 8 calls run at the same time. The same payment number is asked to “pay” again and again. The first call does the 30-millisecond work and writes “this payment is done” to Redis. Later calls do not do the work again; they read that record.\n\nThere are no two libraries side by side. The screen shows how long the repeated call took.\n\n**Idempotency calls.** Calls accumulated since the test started. As the line rises, new calls are added. started: started, success: the Redis check finished, failed: error. If started keeps rising while success stays flat, the call is waiting on Redis.\n\n**Idempotency p95.** Most calls finished in less than this time. If you see 0.04, most calls are under 40 milliseconds. The work itself takes 30 milliseconds. If the number is close to that, the duplicate check stayed cheap. The unit is seconds.\n\n**Idempotency latency p50 / p95 / p99.** Three views of the same duration, in seconds.\np50: a typical call.\np95: a slow call. 95 percent of calls are shorter than this.\np99: the slowest calls. If it is much larger than p50, there are occasional stalls."
       }
     },
     {
@@ -155,7 +155,7 @@
           "refId": "A"
         }
       ],
-      "description": "Test başından beri biriken çağrı. started başladı, success bitti, failed hata. Çizgi yükseldikçe yeni çağrı eklenir."
+      "description": "Calls accumulated since the test started. started: started, success: finished, failed: error. As the line rises, new calls are added."
     },
     {
       "datasource": {
@@ -216,7 +216,7 @@
           "refId": "A"
         }
       ],
-      "description": "Çağrıların çoğu bu süreden kısa biter. 0,04 = 40 milisaniye."
+      "description": "Most calls finish in less than this time. 0.04 = 40 milliseconds."
     },
     {
       "datasource": {
@@ -278,7 +278,7 @@
           "refId": "C"
         }
       ],
-      "description": "p50 sıradan çağrı, p95 yavaş çağrı, p99 en yavaş çağrılar. Birim saniye."
+      "description": "p50 is a typical call, p95 a slow call, p99 the slowest calls. Unit: seconds."
     }
   ],
   "templating": {

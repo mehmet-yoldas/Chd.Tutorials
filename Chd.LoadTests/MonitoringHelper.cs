@@ -78,7 +78,7 @@ public static class MonitoringHelper
 
             RemoveStoppedStackContainers();
 
-            var (ok, error) = RunComposeUp(composeFile);
+            var (ok, error) = RunComposeUp(composeFile, "en");
             if (ok)
             {
                 Console.WriteLine("[SUCCESS] Monitoring stack started!");
@@ -100,7 +100,7 @@ public static class MonitoringHelper
         }
     }
 
-    private static (bool Ok, string Error) RunComposeUp(string composeFile)
+    private static (bool Ok, string Error) RunComposeUp(string composeFile, string language)
     {
         var process = new Process
         {
@@ -114,6 +114,7 @@ public static class MonitoringHelper
                 RedirectStandardError = true
             }
         };
+        process.StartInfo.Environment["CHD_DASHBOARD_LANG"] = language;
 
         var log = new System.Text.StringBuilder();
         process.OutputDataReceived += (_, e) =>
@@ -227,6 +228,124 @@ public static class MonitoringHelper
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// Asks for the dashboard language before the dashboard is opened.
+    /// Enter keeps English; returns "tr" only for 2, tr or t.
+    /// </summary>
+    public static string AskDashboardLanguage()
+    {
+        if (Console.IsInputRedirected)
+        {
+            return "en";
+        }
+
+        Console.Write("Dashboard language / Pano dili [1] English (default) [2] Turkce: ");
+        var answer = Console.ReadLine()?.Trim() ?? "";
+        return answer is "2" || answer.Equals("tr", StringComparison.OrdinalIgnoreCase) || answer.Equals("t", StringComparison.OrdinalIgnoreCase)
+            ? "tr"
+            : "en";
+    }
+
+    /// <summary>
+    /// Returns the dashboard language ("en" or "tr") that the running chd-grafana container mounts.
+    /// The old dashboards folder and dashboards-i18n/en count as English.
+    /// </summary>
+    public static string GetCurrentDashboardLanguage()
+    {
+        try
+        {
+            var process = new Process
+            {
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = "docker",
+                    Arguments = "inspect --format \"{{range .Mounts}}{{.Destination}}={{.Source}} {{end}}\" chd-grafana",
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                }
+            };
+            process.Start();
+            var output = process.StandardOutput.ReadToEnd();
+            process.WaitForExit();
+
+            foreach (var mount in output.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (!mount.StartsWith("/etc/grafana/provisioning/dashboards=", StringComparison.Ordinal))
+                    continue;
+
+                var source = mount[(mount.IndexOf('=') + 1)..].Replace('\\', '/').TrimEnd('/');
+                return source.EndsWith("/dashboards-i18n/tr", StringComparison.OrdinalIgnoreCase) ? "tr" : "en";
+            }
+        }
+        catch
+        {
+            // fall through to the default
+        }
+
+        return "en";
+    }
+
+    /// <summary>
+    /// Recreates only the Grafana container with the dashboards of the chosen language
+    /// when it differs from the language the running container mounts.
+    /// </summary>
+    public static void ApplyDashboardLanguage(string solutionDirectory, string language)
+    {
+        var current = GetCurrentDashboardLanguage();
+        if (current == language)
+        {
+            Console.WriteLine($"[INFO] Grafana dashboard language: {(language == "tr" ? "Turkce" : "English")}");
+            Console.WriteLine();
+            return;
+        }
+
+        var composeFile = Path.Combine(solutionDirectory, "docker-compose.monitoring.yml");
+        var (ok, error) = RecreateGrafana(composeFile, language);
+        if (ok)
+        {
+            Console.WriteLine($"[INFO] Grafana dashboard language: {(language == "tr" ? "Turkce" : "English")}");
+            Console.WriteLine();
+            WaitUntilGrafanaReady();
+        }
+        else
+        {
+            Console.WriteLine("[WARNING] Could not switch the Grafana dashboard language:");
+            Console.WriteLine(error);
+            Console.WriteLine();
+        }
+    }
+
+    private static (bool Ok, string Error) RecreateGrafana(string composeFile, string language)
+    {
+        var process = new Process
+        {
+            StartInfo = new ProcessStartInfo
+            {
+                FileName = "docker",
+                Arguments = $"compose -f \"{composeFile}\" up -d --no-deps --force-recreate grafana",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            }
+        };
+        process.StartInfo.Environment["CHD_DASHBOARD_LANG"] = language;
+
+        process.Start();
+        var stdout = process.StandardOutput.ReadToEndAsync();
+        var stderr = process.StandardError.ReadToEndAsync();
+        if (!process.WaitForExit(180_000))
+        {
+            try { process.Kill(entireProcessTree: true); } catch { /* ignore */ }
+            return (false, "docker compose timed out after 3 minutes.");
+        }
+
+        var log = stdout.GetAwaiter().GetResult() + stderr.GetAwaiter().GetResult();
+        return process.ExitCode == 0 ? (true, log) : (false, log);
     }
 
     public static string DashboardUrl(string uid) =>
@@ -380,7 +499,7 @@ public static class MonitoringHelper
 
             RemoveStoppedStackContainers();
 
-            var (ok, error) = RunComposeUp(composeFile);
+            var (ok, error) = RunComposeUp(composeFile, "en");
             if (ok)
             {
                 Console.WriteLine();

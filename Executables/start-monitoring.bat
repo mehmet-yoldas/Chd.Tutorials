@@ -1,4 +1,5 @@
 @echo off
+setlocal EnableDelayedExpansion
 REM CHD Coordination - Grafana Monitoring Quick Start (Windows)
 cd /d "%~dp0.."
 
@@ -35,6 +36,33 @@ if %errorlevel% equ 0 (
     ) else (
         echo.
         echo [OK] Keeping existing stack running.
+
+        REM Ask dashboard language even when the stack keeps running (Enter = English)
+        set "CHD_DASHBOARD_LANG=en"
+        set "langchoice="
+        set /p langchoice="Dashboard language / Pano dili [1] English (default) [2] Turkce: "
+        if "%langchoice%"=="2" set "CHD_DASHBOARD_LANG=tr"
+        if /i "%langchoice%"=="tr" set "CHD_DASHBOARD_LANG=tr"
+
+        REM Detect the language the running Grafana mounts (dashboards-i18n/tr = Turkce, anything else = English)
+        set "currentlang=en"
+        set "grafanamounts="
+        for /f "delims=" %%m in ('docker inspect --format "{{range .Mounts}}{{.Destination}}={{.Source}} {{end}}" chd-grafana') do set "grafanamounts=%%m"
+        call echo %%grafanamounts%% | findstr /i /c:"dashboards-i18n/tr" /c:"dashboards-i18n\tr" >nul 2>&1
+        if not errorlevel 1 set "currentlang=tr"
+
+        if /i not "!currentlang!"=="!CHD_DASHBOARD_LANG!" (
+            echo [INFO] Switching Grafana dashboard language to !CHD_DASHBOARD_LANG!...
+            docker compose -f docker-compose.monitoring.yml up -d --no-deps --force-recreate grafana
+            for /l %%n in (1,1,45) do (
+                curl.exe -sf http://localhost:3347/api/health >nul 2>&1
+                if not errorlevel 1 goto :grafana_switched
+                timeout /t 1 /nobreak >nul
+            )
+            echo [WARNING] Grafana did not answer /api/health yet.
+        )
+        :grafana_switched
+        echo [INFO] Grafana dashboard language: !CHD_DASHBOARD_LANG!
         echo.
         echo Access services at:
         echo   - Grafana: http://localhost:3000 (admin/admin^)
@@ -91,6 +119,16 @@ if %errorlevel% equ 0 (
 ) else (
     echo   [ERROR] Node Exporter failed to start
 )
+
+REM Ask dashboard language after setup (Enter = English)
+echo.
+set "CHD_DASHBOARD_LANG=en"
+set "langchoice="
+set /p langchoice="Dashboard language / Pano dili [1] English (default) [2] Turkce: "
+if "%langchoice%"=="2" set "CHD_DASHBOARD_LANG=tr"
+if /i "%langchoice%"=="tr" set "CHD_DASHBOARD_LANG=tr"
+echo [INFO] Applying dashboard language: %CHD_DASHBOARD_LANG%
+docker compose -f docker-compose.monitoring.yml up -d
 
 echo.
 echo ======================================

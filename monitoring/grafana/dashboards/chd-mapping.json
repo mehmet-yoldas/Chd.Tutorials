@@ -30,7 +30,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "noValue": "Lütfen bekleyin. CHD ile AutoMapper aynı sipariş satırlarını kopyalıyor.",
+          "noValue": "Please wait. CHD and AutoMapper are copying the same order lines.",
           "mappings": [
             {
               "type": "value",
@@ -41,7 +41,7 @@
                   "color": "transparent"
                 },
                 "1": {
-                  "text": "Lütfen bekleyin. CHD ile AutoMapper aynı sipariş satırlarını kopyalıyor.",
+                  "text": "Please wait. CHD and AutoMapper are copying the same order lines.",
                   "index": 1,
                   "color": "#E02F44"
                 }
@@ -93,7 +93,7 @@
     {
       "type": "text",
       "id": 901,
-      "title": "Nasıl okunur",
+      "title": "How to read",
       "gridPos": {
         "h": 15,
         "w": 24,
@@ -102,7 +102,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Aynı 1000 sipariş satırı iki kütüphaneyle kopyalanır. Fiyat, vergi, iskonto ve Active/Passive yazısı iki tarafta da aynı hesaptan çıkar. Önce sonuçlar eşit mi diye bakılır, sonra süre ölçülür. Test 1 dakikadır: 20 saniye tek iş, 20 saniye iki iş, 20 saniye dört iş.\n\nchd: kopyalama kodu derlenirken hazırlanır. automapper: kopyalama her satırda çalışma anında yapılır. Çizgisi yüksek olan daha çok satır yetiştirir.\n\n**Mapped items per second.** Bir saniyede kaç satır kopyalandı. chd çizgisi üstteyse CHD daha hızlıdır. Çizgi son 30 saniyeye bakar; test 1 dakika sürdüğü için başta geç görünür.\n\n**p95 slowdown (AutoMapper / CHD).** Yavaş satırda AutoMapper kaç kat uzun sürmüş. 1 aynı hız. 2 görürsen AutoMapper o satırda iki kat uzun sürmüş. 1’in altı AutoMapper’ın daha hızlı olduğu anlamına gelir.\n\n**Item latency p50 / p95 / p99.** Tek satıra düşen süre, saniye. Sayılar küçük görünür; bir satır kopyalamak kısadır. p50 sıradan satır, p95 yavaş satır, p99 en yavaş satırlar. Alçak çizgi daha hızlıdır.\n\n**Batch p95 (1000 items).** 1000 satırın birden kopyalanması, yavaş denemede kaç saniye sürdü. Küçük sayı daha hızlıdır."
+        "content": "The same 1000 order rows are copied with two libraries. Price, tax, discount, and the Active/Passive text come from the same calculation on both sides. First the results are checked for equality, then the time is measured. The test lasts 1 minute: 20 seconds with one job, 20 seconds with two jobs, 20 seconds with four jobs.\n\nchd: the copying code is prepared at compile time. automapper: the copying is done at runtime for every row. The higher line copies more rows.\n\n**Mapped items per second.** How many rows were copied per second. If the chd line is on top, CHD is faster. The line looks at the last 30 seconds; because the test lasts 1 minute, it appears late at the start.\n\n**p95 slowdown (AutoMapper / CHD).** How many times longer AutoMapper took on a slow row. 1 means the same speed. If you see 2, AutoMapper took twice as long on that row. Below 1 means AutoMapper was faster.\n\n**Item latency p50 / p95 / p99.** The time spent on one row, in seconds. The numbers look small because copying one row is quick. p50 is a typical row, p95 a slow row, p99 the slowest rows. A lower line is faster.\n\n**Batch p95 (1000 items).** How many seconds copying 1000 rows at once took on a slow run. A smaller number is faster."
       }
     },
     {
@@ -155,7 +155,7 @@
           "refId": "A"
         }
       ],
-      "description": "Bir saniyede kaç satır kopyalandı. Yüksek çizgi daha hızlıdır."
+      "description": "How many rows were copied per second. A higher line is faster."
     },
     {
       "datasource": {
@@ -217,7 +217,7 @@
           "refId": "A"
         }
       ],
-      "description": "Yavaş satırda AutoMapper kaç kat uzun sürmüş. 1 aynı hız, 2 iki kat."
+      "description": "How many times longer AutoMapper took on a slow row. 1 means the same speed, 2 twice as long."
     },
     {
       "datasource": {
@@ -279,7 +279,7 @@
           "refId": "C"
         }
       ],
-      "description": "Tek satırın süresi, saniye. Alçak çizgi daha hızlıdır."
+      "description": "Duration of one row, in seconds. A lower line is faster."
     },
     {
       "datasource": {
@@ -330,7 +330,7 @@
           "refId": "A"
         }
       ],
-      "description": "1000 satırın yavaş denemede kaç saniye sürdüğü. Küçük sayı daha hızlıdır."
+      "description": "How many seconds 1000 rows took on a slow run. A smaller number is faster."
     }
   ],
   "templating": {

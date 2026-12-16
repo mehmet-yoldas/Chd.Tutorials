@@ -50,7 +50,7 @@ services:
       - GF_SERVER_ROOT_URL=http://localhost:3347
     volumes:
       - grafana-data:/var/lib/grafana
-      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/dashboards-i18n/${CHD_DASHBOARD_LANG:-en}:/etc/grafana/provisioning/dashboards
       - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
     depends_on:
       - prometheus

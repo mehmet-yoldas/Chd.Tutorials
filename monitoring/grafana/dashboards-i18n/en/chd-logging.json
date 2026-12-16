@@ -1,0 +1,344 @@
+{
+  "uid": "chd-logging",
+  "title": "Logging — CHD vs Castle",
+  "tags": [
+    "chd",
+    "logging"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 800,
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Please wait. CHD and Castle are logging the same method.",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": " ",
+                  "index": 0,
+                  "color": "transparent"
+                },
+                "1": {
+                  "text": "Please wait. CHD and Castle are logging the same method.",
+                  "index": 1,
+                  "color": "#E02F44"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#E02F44",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 18
+        }
+      },
+      "targets": [
+        {
+          "expr": "1 - ((sum(rate(chd_logging_calls_total{status=\"success\"}[30s])) or vector(0)) > bool 0)",
+          "refId": "A",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": 901,
+      "title": "How to read",
+      "gridPos": {
+        "h": 19,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Castle performs all the complex injections. Even so, it is a bit slower than CHD. CHD is set up plug and play; no injection is needed. It is enough to put [Logged] on the method and call UseLogger during setup.\n\nThe same two methods are logged with two libraries. One adds two numbers, the other throws an error. Both libraries write the same fields to separate files. The test lasts 1 minute: 20 seconds with one job, 20 seconds with two jobs, 20 seconds with four jobs.\n\nchd: the [Logged] attribute on the method. castle: the Castle interceptor that wraps the method from the outside.\nentry: the log written when the method starts. exception: the log written when the method throws an error.\n\n**Logged calls per second.** How many logs were written per second. There are four lines: entry chd, entry castle, exception chd, exception castle. The higher one finishes that work sooner. The line looks at the last 30 seconds; because the test lasts 1 minute, it appears late at the start.\n\n**p95 ratio (Castle / CHD).** How many times longer Castle took compared with CHD on a slow call. entry is the entry log, exception is the error log. 1 means the same speed. If you see 1.5, Castle took about 50 percent longer on that call.\n\n**Call latency p50 / p95 / p99.** The duration of one call, in seconds. The lower one is faster. p50 is a typical call, p95 a slow call, p99 the slowest calls. Line names look like “p95 entry chd”: first the duration type, then entry or exception, then the library.\n\n**Batch p95 (100 calls).** The total number of seconds 100 calls took on a slow run. A smaller number is faster."
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 1,
+      "title": "Logged calls per second",
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (library, event) (rate(chd_logging_calls_total{status=\"success\"}[30s]))",
+          "legendFormat": "{{event}} {{library}}",
+          "refId": "A"
+        }
+      ],
+      "description": "How many logs were written per second. A higher line is faster."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 2,
+      "title": "p95 ratio (Castle / CHD)",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 2
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 2,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_logging_call_duration_seconds_bucket{library=\"castle\",event=\"entry\"}[30s]))) / histogram_quantile(0.95, sum by (le) (rate(chd_logging_call_duration_seconds_bucket{library=\"chd\",event=\"entry\"}[30s])))",
+          "legendFormat": "entry",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_logging_call_duration_seconds_bucket{library=\"castle\",event=\"exception\"}[30s]))) / histogram_quantile(0.95, sum by (le) (rate(chd_logging_call_duration_seconds_bucket{library=\"chd\",event=\"exception\"}[30s])))",
+          "legendFormat": "exception",
+          "refId": "B"
+        }
+      ],
+      "description": "How many times longer Castle took on a slow call. 1 means the same speed, 1.5 about 50 percent longer."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 3,
+      "title": "Call latency p50 / p95 / p99",
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le, library, event) (rate(chd_logging_call_duration_seconds_bucket[30s])))",
+          "legendFormat": "p50 {{event}} {{library}}",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, library, event) (rate(chd_logging_call_duration_seconds_bucket[30s])))",
+          "legendFormat": "p95 {{event}} {{library}}",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (le, library, event) (rate(chd_logging_call_duration_seconds_bucket[30s])))",
+          "legendFormat": "p99 {{event}} {{library}}",
+          "refId": "C"
+        }
+      ],
+      "description": "Duration of one call, in seconds. A lower line is faster."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 4,
+      "title": "Batch p95 (100 calls)",
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, library, event) (rate(chd_logging_batch_duration_seconds_bucket[30s])))",
+          "legendFormat": "{{event}} {{library}}",
+          "refId": "A"
+        }
+      ],
+      "description": "Total duration of 100 calls on a slow run, in seconds. A smaller number is faster."
+    }
+  ],
+  "templating": {
+    "list": []
+  }
+}

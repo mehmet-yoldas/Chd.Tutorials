@@ -30,7 +30,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "noValue": "Lütfen bekleyin. Stok, ödeme ve sevkiyat adımlı sipariş ölçülüyor.",
+          "noValue": "Please wait. An order with stock, payment, and shipment steps is being measured.",
           "mappings": [
             {
               "type": "value",
@@ -41,7 +41,7 @@
                   "color": "transparent"
                 },
                 "1": {
-                  "text": "Lütfen bekleyin. Stok, ödeme ve sevkiyat adımlı sipariş ölçülüyor.",
+                  "text": "Please wait. An order with stock, payment, and shipment steps is being measured.",
                   "index": 1,
                   "color": "#E02F44"
                 }
@@ -93,7 +93,7 @@
     {
       "type": "text",
       "id": 901,
-      "title": "Nasıl okunur",
+      "title": "How to read",
       "gridPos": {
         "h": 14,
         "w": 24,
@@ -102,7 +102,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "2 dakika sürer. 10 sipariş aynı anda yürür. Her sipariş üç adım yapar ve her adımı Redis’e yazar: stok ayır (20 ms), ödeme al (30 ms), sevkiyat aç (25 ms). Üç adım da bitmeden sipariş tamam sayılmaz.\n\nYan yana iki kütüphane yoktur. Ekran, bir siparişin baştan sona kaç saniye sürdüğünü gösterir.\n\n**Saga calls.** Test başından beri biriken sipariş. Çizgi yükseldikçe yeni sipariş eklenir. started başladı, success üç adım da bitti, failed bir adım bozuldu.\n\n**Saga p95.** Siparişlerin çoğu bu süreden kısa bitmiştir. Üç adımın kendisi 0,075 saniyedir (75 milisaniye). Ekrandaki sayı bundan büyükse aradaki fark adımların Redis’e yazılmasıdır. Birim saniyedir.\n\n**Saga latency p50 / p95 / p99.** p50 sıradan sipariş, p95 yavaş sipariş, p99 en yavaş siparişler. Üçü de saniyedir. 0,10 = 100 milisaniye."
+        "content": "It runs for 2 minutes. 10 orders run at the same time. Each order does three steps and writes each step to Redis: reserve stock (20 ms), take payment (30 ms), open shipment (25 ms). The order is not complete until all three steps are done.\n\nThere are no two libraries side by side. The screen shows how many seconds an order took from start to finish.\n\n**Saga calls.** Orders accumulated since the test started. As the line rises, new orders are added. started: started, success: all three steps finished, failed: one step failed.\n\n**Saga p95.** Most orders finished in less than this time. The three steps themselves take 0.075 seconds (75 milliseconds). If the number on the screen is larger, the difference is the time spent writing the steps to Redis. The unit is seconds.\n\n**Saga latency p50 / p95 / p99.** p50 is a typical order, p95 a slow order, p99 the slowest orders. All three are in seconds. 0.10 = 100 milliseconds."
       }
     },
     {
@@ -155,7 +155,7 @@
           "refId": "A"
         }
       ],
-      "description": "Test başından beri biriken sipariş. started başladı, success üç adım da bitti, failed bir adım bozuldu."
+      "description": "Orders accumulated since the test started. started: started, success: all three steps finished, failed: one step failed."
     },
     {
       "datasource": {
@@ -216,7 +216,7 @@
           "refId": "A"
         }
       ],
-      "description": "Siparişlerin çoğu bu süreden kısa biter. Üç adımın kendisi 0,075 saniyedir."
+      "description": "Most orders finish in less than this time. The three steps themselves take 0.075 seconds."
     },
     {
       "datasource": {
@@ -278,7 +278,7 @@
           "refId": "C"
         }
       ],
-      "description": "p50 sıradan sipariş, p95 yavaş sipariş, p99 en yavaş sipariş. Birim saniye."
+      "description": "p50 is a typical order, p95 a slow order, p99 the slowest orders. Unit: seconds."
     }
   ],
   "templating": {

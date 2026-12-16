@@ -30,7 +30,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "noValue": "Lütfen bekleyin. Kilit, tekrarlı ödeme ve sipariş aynı anda ölçülüyor.",
+          "noValue": "Please wait. The lock, duplicate payment, and order are being measured at the same time.",
           "mappings": [
             {
               "type": "value",
@@ -41,7 +41,7 @@
                   "color": "transparent"
                 },
                 "1": {
-                  "text": "Lütfen bekleyin. Kilit, tekrarlı ödeme ve sipariş aynı anda ölçülüyor.",
+                  "text": "Please wait. The lock, duplicate payment, and order are being measured at the same time.",
                   "index": 1,
                   "color": "#E02F44"
                 }
@@ -93,7 +93,7 @@
     {
       "type": "text",
       "id": 901,
-      "title": "Nasıl okunur",
+      "title": "How to read",
       "gridPos": {
         "h": 15,
         "w": 24,
@@ -102,7 +102,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "3 dakika sürer. Üç iş aynı anda yürür.\nKilit: 5 iş, her birinin kendi kapısı, içeride 50 milisaniye.\nTekrarlı ödeme: 8 iş, aynı ödeme numarası, içeride 30 milisaniye. İlk çağrı işi yapar, sonrakiler Redis kaydını okur.\nSipariş: 3 iş, önce 20 milisaniye, sonra 30 milisaniye. İkisi de bitmeden sipariş tamam sayılmaz.\n\nOrtak kilit bu testte yoktur. **Shared key** çizgisi ve **Shared / own key p95** kutusu boş kalır.\n\n**Lock calls.** Test başından beri biriken kilit. Own key her işin kendi kapısıdır. started başladı, success bitti.\n**Idempotency calls.** Test başından beri biriken ödeme çağrısı. started başladı, success bitti, failed hata.\n**Idempotency p95.** Ödeme çağrılarının çoğu bu süreden kısa. 0,04 = 40 milisaniye.\n**Saga calls.** Test başından beri biriken sipariş. started başladı, success bitti, failed hata.\n**Saga p95.** Siparişlerin çoğu bu süreden kısa. İki adım 50 milisaniyedir; üstü Redis kaydına gider.\nSüre kutuları son 30 saniyeye bakar. Çağrı sayıları testin başından beri birikir."
+        "content": "It runs for 3 minutes. Three jobs run at the same time.\nLock: 5 jobs, each with its own door, 50 milliseconds inside.\nDuplicate payment: 8 jobs, the same payment number, 30 milliseconds inside. The first call does the work; later calls read the Redis record.\nOrder: 3 jobs, first 20 milliseconds, then 30 milliseconds. The order is not complete until both are done.\n\nThere is no shared lock in this test. The **shared key** line and the **Shared / own key p95** box stay empty.\n\n**Lock calls.** Locks accumulated since the test started. Own key is each job's own door. started: started, success: finished.\n**Idempotency calls.** Payment calls accumulated since the test started. started: started, success: finished, failed: error.\n**Idempotency p95.** Most payment calls are shorter than this time. 0.04 = 40 milliseconds.\n**Saga calls.** Orders accumulated since the test started. started: started, success: finished, failed: error.\n**Saga p95.** Most orders are shorter than this time. The two steps take 50 milliseconds; anything above that is spent on the Redis record.\nThe duration boxes look at the last 30 seconds. Call counts accumulate from the start of the test."
       }
     },
     {
@@ -168,7 +168,7 @@
           "refId": "A"
         }
       ],
-      "description": "Test başından beri biriken kilit. own key ayrı kapı, shared key tek kapı. started başladı, success bitti, failed hata."
+      "description": "Locks accumulated since the test started. own key is a separate door, shared key is a single door. started: started, success: finished, failed: error."
     },
     {
       "datasource": {
@@ -210,7 +210,7 @@
           "refId": "A"
         }
       ],
-      "description": "Ortak kilit kaç kat uzun sürmüş. 1 aynı süre. Karışık yükte bu kutu boş kalır."
+      "description": "How many times longer the shared lock took. 1 means the same duration. In the mixed workload this box stays empty."
     },
     {
       "type": "row",
@@ -275,7 +275,7 @@
           "refId": "A"
         }
       ],
-      "description": "Test başından beri biriken çağrı. started başladı, success bitti, failed hata. Çizgi yükseldikçe yeni çağrı eklenir."
+      "description": "Calls accumulated since the test started. started: started, success: finished, failed: error. As the line rises, new calls are added."
     },
     {
       "datasource": {
@@ -316,7 +316,7 @@
           "refId": "A"
         }
       ],
-      "description": "Çağrıların çoğu bu süreden kısa biter. 0,04 = 40 milisaniye."
+      "description": "Most calls finish in less than this time. 0.04 = 40 milliseconds."
     },
     {
       "type": "row",
@@ -381,7 +381,7 @@
           "refId": "A"
         }
       ],
-      "description": "Test başından beri biriken sipariş. started başladı, success üç adım da bitti, failed bir adım bozuldu."
+      "description": "Orders accumulated since the test started. started: started, success: all three steps finished, failed: one step failed."
     },
     {
       "datasource": {
@@ -422,7 +422,7 @@
           "refId": "A"
         }
       ],
-      "description": "Siparişlerin çoğu bu süreden kısa biter. Üç adımın kendisi 0,075 saniyedir."
+      "description": "Most orders finish in less than this time. The three steps themselves take 0.075 seconds."
     }
   ],
   "templating": {

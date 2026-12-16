@@ -52,7 +52,7 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 
 **Demo applications, menu 1–11.** A screen and an API. You do the business task, then read the code that did it.
 
-**Benchmarks, menu B1–B7.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3347 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard.
+**Benchmarks, menu B1–B7.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3347 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard. When the monitoring stack is set up, either by a benchmark run in `Chd.LoadTests` or by `Executables/start-monitoring.bat` (`.sh`), you are asked for the dashboard language: English (default, press Enter) or Turkce.
 
 <details>
 <summary><h2><a id="benchmark-measures"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> What each benchmark measures</h2></summary>
