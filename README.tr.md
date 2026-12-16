@@ -360,6 +360,12 @@ dotnet run
 
 Bu çağrıların testleri `Chd.UnitTest` projesindedir. Kurulum ve örnekler için [Chd.Coordination rehberine](./Docs/Chd.Coordination.md) bakın.
 
+**Çalışan örnekler:**
+
+- [Coordination konsol örnekleri: kilit, idempotency, saga ve birleşik senaryolar](./Coordination/README.md#chdcoordination-in-this-demo) (yalnızca İngilizce)
+- [B1–B5 benchmark'ları](#benchmark-olcumleri) aynı çağrıları yük altında çalıştırır
+- [Chd.UnitTest](./Benchmarks/Chd.UnitTest/README.md) bunları test eder
+
 </details>
 
 <details>
@@ -428,6 +434,11 @@ cd Benchmarks/Chd.Mapping.Bechmark
 dotnet run -c Release
 ```
 
+**Çalışan örnekler:**
+
+- [POS: Bu demoda Chd.Mapping.Roslyn](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdmappingroslyn)
+- [B6 benchmark'ı](#benchmark-olcumleri) ve [mapping benchmark raporu](./Benchmarks/Chd.Mapping.Bechmark/README.md) bunu AutoMapper ile karşılaştırır (rapor İngilizcedir)
+
 </details>
 
 <details>
@@ -452,6 +463,11 @@ public async Task<List<ProductDto>> GetAll()
 
 Böylece ortak metot logları iş koduna dağılmaz: hangi metotların izleneceği attribute'larda, logların nereye yazılacağı ise uygulama yapılandırmasında görünür. POS API'deki `ILogger` çağrıları uygulamaya özel ek loglardır; `[Logged]` bunları yazmanızı gerektirmez. Ürün metotlarında iki yaklaşımı yan yana inceleyebilirsiniz.
 
+**Çalışan örnekler:**
+
+- [POS: Bu demoda Chd.Logging](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdlogging)
+- [B7 benchmark'ı](#benchmark-olcumleri) `[Logged]` özniteliğini Castle ile karşılaştırır
+
 </details>
 
 <details>
@@ -466,6 +482,8 @@ dotnet add package Chd.Caching
 POS API'de `GetAll` metodunun üzerinde `[Cache(30, "products")]` vardır; ürün ekleme, güncelleme ve silme metotlarının üzerinde ise `[UnCache("products")]` bulunur.
 
 `app.UseRedis()` uygulamada bir kez çağrılır. POS örneği `localhost:3334` adresindeki Redis'i kullanır. `GetAll` sonucu 30 saniye saklanır; bu süre içinde önbellekte kayıt varsa ürün sorgusu ve DTO dönüşümü tekrarlanmaz. Ürün ekleme, güncelleme ve silme metotları aynı `products` grubunu temizler, böylece değişiklikten sonra eski liste gösterilmez. Redis'e gidip gelmenin de bir maliyeti vardır: önbellek, sık okunan ve üretimi pahalı sonuçlarda asıl işi tekrar yapmaktan daha ucuza gelir. Bu yüzden doğru TTL ve temizleme kuralı önemlidir.
+
+**Çalışan örnek:** [POS: Bu demoda Chd.Caching](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdcaching)
 
 </details>
 
@@ -520,6 +538,12 @@ builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnecti
 
 Örnek, 3333 portundaki PostgreSQL'i kullanır. `SchemaChanges1` tabloları oluşturur; `DataChanges1` ise Türk kahvesi, çay ve defter örnek kayıtlarını ekler.
 
+**Çalışan örnekler:**
+
+- [POS: Bu demoda Chd.Migrations](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdmigrations)
+- [Chd Identity Server (simetrik): Bu demoda Chd.Migrations](./Security/Chd.Identity.Api/README.tr.md#bu-demoda-chdmigrations)
+- [Chd Identity Server (asimetrik RSA): Bu demoda Chd.Migrations](./Security/Chd.Identity.Asymmetric.Api/README.tr.md#bu-demoda-chdmigrations)
+
 </details>
 
 <details>
@@ -532,6 +556,8 @@ Bir satın alma talebinin sonraki adımı tutara, kategoriye, departmana ya da b
 İki demo aynı satın alma akışını karşılaştırır: **Workflow Before**'da `Route` sonraki adımı C# koşullarıyla seçer, **Workflow After**'da motor kararı veritabanındaki tanımdan alır. After uygulamasında **General Manager** rolüyle Designer'ı açıp bir geçiş koşulunu değiştirin. Yeni talepler güncel tanımla başlar; açık talepler, başladıkları tanım kopyasıyla devam eder. Ayrıntılar: [Chd.Workflow rehberi](./Docs/Chd.Workflow.tr.md) ve [satın alma Before/After incelemesi](./Docs/Chd.Workflow.Purchasing.tr.md).
 
 `Chd.Tutorials.Launcher`'ı başlangıç projesi yapıp F5'e basın. Menü 2 `Chd.Purchasing`, menü 3 `Chd.Purchasing.Workflow` demosunu açar. Kurulumu ve workflow kavramlarını [Türkçe Chd.Workflow rehberinde](./Docs/Chd.Workflow.tr.md) bulabilirsiniz.
+
+**Çalışan örnek:** [After demosu Chd.Workflow'u nasıl kullanır](./Docs/Chd.Workflow.Purchasing.tr.md#after-demosu-chdworkflowu-nasıl-kullanır) (menü 3)
 
 </details>
 
@@ -562,6 +588,8 @@ React paketi [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react),
 
 `Chd.Tutorials.Launcher`'ı başlangıç projesi yapıp F5'e basın ve **Chd Auto UI**'ı seçin. Arayüz `http://localhost:4000/`, API `http://localhost:5218/` adresinde açılır. POS uygulamasının ayrıntıları için [Türkçe kullanım rehberine](./AutoUI/Chd.Pos.Api/README.tr.md) bakın.
 
+**Çalışan örnek:** [POS: Bu demoda Chd.AutoUI](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdautoui)
+
 </details>
 
 <details>
@@ -584,6 +612,8 @@ React paketi [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react),
 
 Menü 4, http://localhost:3349/ adresindeki nesne deposunu açar. Telefondan bir fotoğrafı KB sınırıyla yükleyin, saklanan boyutu orijinaliyle karşılaştırın, ardından %50 ve 16:9 olarak açın. Her düğme ve arkasındaki çağrı [anlatımda](./ObjectStorage/Chd.Gallery.Api/README.tr.md) listelenir.
 
+**Çalışan örnek:** [Nesne deposu: ekranda çalışan çağrılar](./ObjectStorage/Chd.Gallery.Api/README.tr.md#ekranda-çalışan-çağrılar)
+
 </details>
 
 <details>
@@ -602,6 +632,8 @@ Menü 4, http://localhost:3349/ adresindeki nesne deposunu açar. Telefondan bir
 
 Menü 5, http://localhost:3351/ adresindeki not ekranını açar. Bir not kaydedin, düzenleyin ve silin; her çağrı, controller'ın constructor'da aldığı `IMongoDatabase` üzerinde çalışır. Kurulum [not anlatımında](./NoSql/Chd.Notes.Api/README.tr.md) yer alır.
 
+**Çalışan örnek:** [NoSQL notları: ekranın çalıştırdığı çağrılar](./NoSql/Chd.Notes.Api/README.tr.md#ekranın-çalıştırdığı-çağrılar)
+
 </details>
 
 <details>
@@ -618,6 +650,8 @@ Menü 5, http://localhost:3351/ adresindeki not ekranını açar. Bir not kayded
 - **Serileştirme kodu yazmazsınız.** Nesne JSON olarak gider, JSON olarak gelir. Producer ve consumer, bakımını yapmanız gereken özel bir serializer olmadan aynı sözleşmeyi paylaşır.
 
 Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Kafka sütunundan bir not gönderin; not, arka plandaki consumer onu aldığı anda listede belirir. Producer ve consumer kurulumu [MessageBrokers anlatımında](./MessageBrokers/Chd.Dispatch.Api/README.tr.md) yer alır.
+
+**Çalışan örnek:** [MessageBrokers: Bu demoda Chd.Kafka](./MessageBrokers/Chd.Dispatch.Api/README.tr.md#bu-demoda-chdkafka)
 
 </details>
 
@@ -637,6 +671,8 @@ Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Kaf
 
 Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Aynı notu Kafka ve RabbitMQ üzerinden gönderin. Her sütun, ilgili broker'ın consumer'ı notu aldığında dolar; ekran gerçek teslimi gösterir. Üç gönderim yolu [MessageBrokers anlatımında](./MessageBrokers/Chd.Dispatch.Api/README.tr.md) yer alır.
 
+**Çalışan örnek:** [MessageBrokers: Bu demoda Chd.MQ](./MessageBrokers/Chd.Dispatch.Api/README.tr.md#bu-demoda-chdmq)
+
 </details>
 
 <details>
@@ -654,6 +690,8 @@ Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Ayn
 - **Her istemcinin anlayacağı sözleşme.** Mesajlar sade bir `{ ClientId, Data }` JSON'udur; tarayıcı, mobil ve masaüstü istemcilerle olduğu gibi çalışır.
 
 Menü 7, http://localhost:3355/ adresindeki odayı açar; soket `ws://localhost:6502/room`. Ada ve Can'ı bağlayın, bir masadan gönderin ve satırın iki masaya da ulaştığını görün. Ardından API'den duyuru yapın. Docker gerekmez. Ekran [oda anlatımında](./Socket/Chd.Room.Api/README.tr.md) açıklanır.
+
+**Çalışan örnek:** [WebSocket odası: Bu demoda Chd.Web.Socket](./Socket/Chd.Room.Api/README.tr.md#bu-demoda-chdwebsocket)
 
 </details>
 
@@ -678,6 +716,8 @@ Kurulum bir klasör yolundan ibarettir. `new Indexer(path)` yapılandırmanın t
 
 Menü 8, http://localhost:3357/ adresindeki kitap aramayı açar. Türkçe ve İngilizce, 6.500'den fazla sayfa ve 66.000'den fazla hadis içeren on beş külliyatı indeksleyin, arama dilini seçin, ardından bir kelime arayıp sayfalar arasında gezinin. Her düğme ve arkasındaki çağrı [kitap arama anlatımında](./Search/Chd.Books.Api/README.tr.md) yer alır.
 
+**Çalışan örnek:** [Kitap arama: ekranda çalışan çağrılar](./Search/Chd.Books.Api/README.tr.md#ekranda-çalışan-çağrılar)
+
 </details>
 
 <details>
@@ -697,6 +737,8 @@ Kurulum, `appsettings.json` içindeki `MQTT` bölümünden ibarettir: adres, por
 
 Menü 9, http://localhost:3359/ adresindeki iklim sensörünü açar. Bir oda sensörü 5 saniyede bir sıcaklık ve nem yayınlar. Termometrenin ve nem damlasının güncellenişini izleyin, aynı sayıları yazıda okuyun ve aralığı değiştirin. Her çağrı [iklim sensörü anlatımında](./Mqtt/Chd.Climate.Api/README.tr.md) yer alır.
 
+**Çalışan örnek:** [İklim sensörü: ekranda çalışan çağrılar](./Mqtt/Chd.Climate.Api/README.tr.md#ekranda-çalışan-çağrılar)
+
 </details>
 
 <details>
@@ -713,6 +755,14 @@ builder.Services.UseJwtTokenAuthorization(builder.Configuration);
 `AddMigration` ilk açılışta kimlik migration'larını uygular ve `admin`, `selman`, `selim`, `taha` ile `munibe` hesaplarını, Orders, Payroll, Supplies, Notices ve Reader rollerini ve `Office` uygulamasını yazar.
 
 Menü 10, http://localhost:3365/ adresindeki tabloları açar. http://localhost:3363/ adresindeki ofis ekranında `taha` / `taha`, uygulama `Office` ile girip bir malzeme satırı ekleyin. `selman` / `selman` ile girince diğer sayfalar kapalı kalır. Chd Identity Server'da bir rol ekleyip yeniden girin. Her çağrı [Chd Identity Server anlatımında](./Security/Chd.Identity.Api/README.tr.md) yer alır.
+
+**Çalışan örnekler:**
+
+- [Chd Identity Server (simetrik): Bu demoda Chd.Security](./Security/Chd.Identity.Api/README.tr.md#bu-demoda-chdsecurity)
+- [Chd Identity Server (asimetrik RSA): Bu demoda Chd.Security](./Security/Chd.Identity.Asymmetric.Api/README.tr.md#bu-demoda-chdsecurity)
+- [Ofis API'si: API ne çağırır](./Security/Chd.Office.Api/README.tr.md#api-ne-çağırır)
+- [Ofis API'si (asimetrik RSA): Bu demoda Chd.Security](./Security/Chd.Office.Asymmetric.Api/README.tr.md#bu-demoda-chdsecurity)
+- [POS: Bu demoda Chd.Security](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdsecurity), Chd.AutoUI üzerinden gelir
 
 </details>
 
