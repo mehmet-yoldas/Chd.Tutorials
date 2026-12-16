@@ -43,3 +43,47 @@ npm run dev --prefix Socket/chd.room.web
 ```
 
 `AddWebSocketServices`, `appsettings.json` dosyasını geçerli klasörden okur. API'yi `Socket/Chd.Room.Api` klasöründen çalıştırın. Visual Studio ve launcher bunu zaten yapar. `BaseUrl` `ws://localhost`, `Port` `6502`, `Endpoint` `room`.
+
+## Bu demoda kullanılan kütüphaneler
+
+API projesi tek bir Chd paketine başvurur: [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket).
+
+### Bu demoda Chd.Web.Socket
+
+**Nerede bağlanıyor?** `Program.cs`, bağlantıları yönetecek sınıfı belirterek soket sunucusunu tek kayıtla başlatır:
+
+```csharp
+builder.Services.AddWebSocketServices<RoomSocket>();
+```
+
+Adres, `appsettings.json` içindeki `WebSocketConfig` bölümünden gelir:
+
+```json
+"WebSocketConfig": { "BaseUrl": "ws://localhost", "Endpoint": "room", "Port": 6502 }
+```
+
+**Bu demoda ne yapıyor?** `Sockets/RoomSocket.cs` içindeki `RoomSocket`, `WebSocketConnectionManager`'dan türer ve üç kancayı ezer. Bu demoda her ezme yalnızca `base` çağırır; yani bağlantıların yönetimi ve açık her sokete yayın kütüphanenin kendi davranışıdır:
+
+```csharp
+public class RoomSocket : WebSocketConnectionManager
+{
+    protected override void OnOpen() { base.OnOpen(); }
+    protected override void OnMessage(MessageEventArgs e) { base.OnMessage(e); }
+    protected override void OnClose(CloseEventArgs e) { base.OnClose(e); }
+}
+```
+
+API, duyuruyu kendiliğinden gönderebilir. `RoomController`, bağımlılık enjeksiyonundan `WebSocketClient` ve `WebSocketConfig` alır ve `BroadcastMessage` çağırır:
+
+```csharp
+[HttpPost("broadcast")]
+public IActionResult Broadcast([FromBody] Announce request)
+{
+    _sockets.BroadcastMessage(new Message(request.Text.Trim(), "API"));
+    return Ok(new { call = "WebSocketClient.BroadcastMessage" });
+}
+```
+
+`GET /api/room`, `WebSocketConfig` içindeki soket adresini ve istemcinin bağlı olup olmadığını döndürür.
+
+**Çalışırken görmek için.** Menü **7**'yi çalıştırın ve ekranı iki pencerede açın. Birinde mesaj gönderin: iki pencere de görür. Duyuru kutusuyla API'den gönderin: açık her pencere alır ve gönderen `API` olarak görünür.

@@ -85,6 +85,39 @@ The developer writes the side effect once: record the row, pass the fields. They
 5. `ActionHandler` runs. In the purchase demo this is the method marked with `[WorkflowLegacyAction]`: `Submit`, `Approve`, `Reject`, or `Revise`.
 6. The current node becomes the target, and a history row is written.
 
+## How the After demo uses Chd.Workflow
+
+The After demo is `Workflow/Chd.Purchasing.Workflow` (menu 3). It references one Chd package, [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow). Menu 2 (`Chd.Purchasing`) has no Chd package at all.
+
+**Where it is wired.** `Program.cs` registers the engine with the PostgreSQL connection and its own `work_flow` schema, and starts it after the app is built:
+
+```csharp
+builder.AddWorkflow(options =>
+{
+    options.DatabaseProvider = "PostgreSQL";
+    options.ConnectionString = connectionString;
+    options.AutoMigrate = true;
+    options.WorkflowDatabaseSchema = "work_flow";
+    options.RoutePrefix = "api/workflow";
+});
+// ...
+await app.UseChdWorkflowAsync();
+```
+
+**Where the process comes from.** The route is a stored definition. A FluentMigrator migration (`Migrations/PurchaseWorkflowDefinition.cs`) inserts the definition `purchase-approval` into `work_flow.workflow_definitions` from the embedded file `purchase-approval.json`, and `PurchaseWorkflowConditions.cs` updates its conditions. `Program.cs` runs them with `MigrateUp()` after the engine has started. This is plain FluentMigrator; the demo does not use the Chd.Migrations package.
+
+**How the service uses it.** `PurchaseApprovalService` gets `IWorkflowEngine` and `IWorkflowRepository` from dependency injection. A new request creates an instance and the service only names the action:
+
+```csharp
+var instance = await _engine.CreateInstanceAsync("purchase-approval", Fields(request), EmployeeName);
+// ...
+return await _engine.TransitionAsync(instanceId, action, data, ActorName(role), note, userRoles: [role.ToString()]);
+```
+
+The four existing service methods become workflow actions with `[WorkflowLegacyAction]`, shown in [The code after](#the-code-after).
+
+**See it working.** Run menu **3**, create a request and send it through the approvals. Open **Designer** as **General Manager** and edit a transition of the `purchase-approval` definition: the next request follows the new rule without a code change. The definition itself is a row in `chd_purchasing_workflow`, table `work_flow.workflow_definitions`.
+
 ## Run the Before / After comparison
 
 Set `Chd.Tutorials.Launcher` as the startup project, press F5, and choose one of the two purchase demos:

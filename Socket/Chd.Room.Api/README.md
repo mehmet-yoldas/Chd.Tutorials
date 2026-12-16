@@ -43,3 +43,47 @@ npm run dev --prefix Socket/chd.room.web
 ```
 
 `AddWebSocketServices` reads `appsettings.json` from the current directory, so run the API from `Socket/Chd.Room.Api`. Visual Studio and the launcher already do that. `BaseUrl` is `ws://localhost`, `Port` is `6502`, `Endpoint` is `room`.
+
+## Libraries used in this demo
+
+The API project references one Chd package, [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket).
+
+### Chd.Web.Socket in this demo
+
+**Where it is wired.** `Program.cs` starts the socket server with one registration, naming the class that handles the connections:
+
+```csharp
+builder.Services.AddWebSocketServices<RoomSocket>();
+```
+
+The address comes from the `WebSocketConfig` section of `appsettings.json`:
+
+```json
+"WebSocketConfig": { "BaseUrl": "ws://localhost", "Endpoint": "room", "Port": 6502 }
+```
+
+**What it does here.** `RoomSocket` in `Sockets/RoomSocket.cs` derives from `WebSocketConnectionManager` and overrides the three hooks. In this demo each override only calls `base`, so the connection handling and the broadcast to every open socket are the library's own behavior:
+
+```csharp
+public class RoomSocket : WebSocketConnectionManager
+{
+    protected override void OnOpen() { base.OnOpen(); }
+    protected override void OnMessage(MessageEventArgs e) { base.OnMessage(e); }
+    protected override void OnClose(CloseEventArgs e) { base.OnClose(e); }
+}
+```
+
+The API pushes an announcement on its own. `RoomController` receives `WebSocketClient` and `WebSocketConfig` from dependency injection and calls `BroadcastMessage`:
+
+```csharp
+[HttpPost("broadcast")]
+public IActionResult Broadcast([FromBody] Announce request)
+{
+    _sockets.BroadcastMessage(new Message(request.Text.Trim(), "API"));
+    return Ok(new { call = "WebSocketClient.BroadcastMessage" });
+}
+```
+
+`GET /api/room` returns the socket URL from `WebSocketConfig` and whether the client is connected.
+
+**See it working.** Run menu **7** and open the screen in two windows. Send a message in one: both windows show it. Use the announce box to send from the API: every open window receives it, and the sender is shown as `API`.

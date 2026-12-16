@@ -356,6 +356,178 @@ Bu README'de sabit yanıt süresi veya eşzamanlı kullanıcı sayısı iddiası
 - Docker (PostgreSQL container)
 - Swagger/OpenAPI
 
+## Bu demoda kullanılan kütüphaneler
+
+POS projeleri şu Chd paketlerine başvurur: `Chd.Pos.Core` içinde [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) ve [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn); `Chd.Pos.Api` içinde [Chd.Logging](https://www.nuget.org/packages/Chd.Logging), [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations). [Chd.Security](https://www.nuget.org/packages/Chd.Security) doğrudan eklenmemiştir; türleri Chd.AutoUI üzerinden gelir. Her kütüphanenin aşağıda kendi alt bölümü vardır. Burada gösterilen `Program.cs`, `Chd.Pos.Api` içindeki gerçek dosyadır.
+
+### Bu demoda Chd.AutoUI
+
+**Nerede bağlanıyor?** `Program.cs` tek çağrı yapar. `ProductDto`'nun bulunduğu assembly'de arayüz sınıflarını tarar ve kullanıcı sorgusunu `UserRepoesitory`'den alır:
+
+```csharp
+var app = builder.UseAutoUI<UserRepoesitory>(typeof(ProductDto).Assembly);
+```
+
+**Bu demoda ne yapıyor?** `Chd.Pos.Core/DTOs/PosDTOs.cs` içindeki dört DTO (`ProductDto`, `CategoryDto`, `CustomerDto`, `SupplierDto`) `[AutoCRUD]` taşır. `ProductDto` ayrıca kimin ekleyip güncelleyip silebileceğini belirtir; her özellik de grid ve formda nasıl görüneceğini söyler:
+
+```csharp
+[AutoCRUD(Title = "Products", Icon = "shopping-bag", Route = "/products", Description = "Manage your product inventory")]
+[CreatePermission("Admin", "Manager")]
+[UpdatePermission("Admin", "Editor")]
+[DeletePermission("Admin")]
+[MapTo(typeof(Product))]
+public partial class ProductDto
+{
+    [GridColumn(Order = 2, Width = 200)]
+    [FormField(Label = "Product Name", Type = FieldType.Text, Required = true, MaxLength = 100, Placeholder = "Enter product name", Order = 1)]
+    public string Name { get; set; } = string.Empty;
+    // ...
+}
+```
+
+Metadata uç noktaları ve React ekranı bu özniteliklerden gelir.
+
+**Çalışırken görmek için.** Menü **1**'i çalıştırın ve http://localhost:4000 adresini açın. Ürünler, Kategoriler, Müşteriler ve Tedarikçiler sayfaları özniteliklerden çizilir. Aynı tanımı JSON olarak görmek için http://localhost:5218/api/metadata adresini açın.
+
+### Bu demoda Chd.Security
+
+**Nerede bağlanıyor?** Proje dosyalarında `Chd.Security` başvurusu yoktur. Paket `Chd.AutoUI` ile gelir ve demo türlerini `Repositories/UserRepoesitory.cs` içinde kullanır:
+
+```csharp
+using Chd.AutoUI.Extensions;
+using Chd.Security.DTOs;
+using Chd.Security.Models;
+
+class UserRepoesitory : IUserTokenProvider
+{
+    public Task<UserDTO?> GetUserTokenInfoAsync(UserModel userDTO)
+    {
+        var userResultDto = new UserDTO { Roles = new(), UserName = userDTO.UserName, ExpirationSecond = 50000000 };
+        if (userDTO.Password != "test")
+            return Task.FromResult<UserDTO?>(null);
+        // ... "Admin" User ve Admin, "Manager" User ve Manager, "User" yalnızca User alır ...
+        return Task.FromResult<UserDTO?>(userResultDto);
+    }
+}
+```
+
+**Bu demoda ne yapıyor?** `UserModel` giriş isteğidir, `UserDTO` ise cevaptır: kullanıcı adı, roller ve token'ın ömrü. Token'ın kendisi sizin yerinize üretilir. Burada döndürülen roller, `[CreatePermission]`, `[UpdatePermission]` ve `[DeletePermission]` ile karşılaştırılan rollerdir.
+
+**Çalışırken görmek için.** Menü **1**'i çalıştırın ve `Admin`, `Manager` ya da `User` olarak `test` parolasıyla girin; gördüğünüz düğmeler rollere göre değişir.
+
+### Bu demoda Chd.Mapping.Roslyn
+
+**Nerede bağlanıyor?** `Chd.Pos.Core` paketi ekler ve her DTO, `[MapTo]` ile işaretlenmiş `partial` bir sınıftır:
+
+```csharp
+[MapTo(typeof(Product))]
+public partial class ProductDto
+```
+
+**Bu demoda ne yapıyor?** Projede DTO ile entity arasında elle yazılmış bir dönüşüm yoktur. Controller'lar birini ötekine atar; atama proje derlenirken üretilir:
+
+```csharp
+ProductDto dto = p;                 // ProductsController.GetAll: entity'den DTO'ya
+Product product = dto;              // ProductsController.Create: DTO'dan entity'ye
+Customer customer = dto;            // CustomersController.Create
+```
+
+Aynı kalıp `Category`, `Customer` ve `Supplier` için kendi controller'larında da kullanılır.
+
+**Çalışırken görmek için.** `Chd.Pos.Core` içinde `implicit operator` arayın: yoktur. Ürünler sayfasında bir ürün ekleyin; controller, kaydetmeden önce gelen DTO'yu `Product product = dto;` ile `Product`'a çevirir.
+
+### Bu demoda Chd.Logging
+
+**Nerede bağlanıyor?** `Program.cs` log klasörünü oluşturur ve uygulama kurulduktan sonra logger'ı bir kez açar:
+
+```csharp
+Directory.CreateDirectory("logs");
+app.UseLogger();
+```
+
+`appsettings.json` uygulamanın adını, dosyayı ve Graylog adresini (port 3335) verir:
+
+```json
+"LogConfig": {
+  "ApplicationName": "Chd.Pos",
+  "Server": "localhost",
+  "Port": "3335",
+  "Path": "logs/chd-pos.txt",
+  "PathFormat": "logs/chd-pos-.txt"
+}
+```
+
+**Bu demoda ne yapıyor?** `[Logged]` özniteliği `ProductsController`'ın beş eyleminin hepsindedir: liste, tek kayıt, ekleme, güncelleme ve silme. Liste eylemi şöyledir:
+
+```csharp
+[HttpGet]
+[Logged]
+[Cache(30, "products")]
+public async Task<List<ProductDto>> GetAll()
+```
+
+Diğer controller'lar `[Logged]` kullanmaz.
+
+**Çalışırken görmek için.** Menü **1**'i çalıştırın, Ürünler sayfasını açın ve `AutoUI/Chd.Pos.Api` içindeki `logs` klasörüne bakın. Orada `chd-pos<tarih>.txt` gibi bir dosya yazılır ve her ürün çağrısı içinde görünür. Graylog olayları yukarıdaki yapılandırmaya göre 3335 numaralı porta gönderilir.
+
+### Bu demoda Chd.Caching
+
+**Nerede bağlanıyor?** `Program.cs` Redis'i bir kez açar, adresi `appsettings.json` verir:
+
+```csharp
+app.UseRedis();
+```
+
+```json
+"Redis": { "Url": "localhost:3334" }
+```
+
+**Bu demoda ne yapıyor?** `ProductsController.GetAll` ürün listesini `products` anahtarıyla 30 saniye önbelleğe alır. Ekleme, güncelleme ve silme bu anahtarı temizler:
+
+```csharp
+[HttpGet]
+[Logged]
+[Cache(30, "products")]
+public async Task<List<ProductDto>> GetAll() { ... }
+
+[HttpPost]
+[Logged]
+[UnCache("products")]
+public async Task<ActionResult<ProductDto>> Create([FromBody] ProductDto dto) { ... }
+```
+
+`Update` ve `Delete` da aynı `[UnCache("products")]` özniteliğini taşır.
+
+**Çalışırken görmek için.** `GET http://localhost:5218/api/products` adresini 30 saniye içinde iki kez çağırın. `Fetching all products.` konsol satırını yalnızca ilk çağrı yazar; ikinci çağrı metodu çalıştırmadan Redis'ten cevaplanır. Bir ürün ekleyin ya da düzenleyin ve yeniden çağırın: anahtar temizlendiği için satır yine görünür.
+
+### Bu demoda Chd.Migrations
+
+**Nerede bağlanıyor?** `Program.cs`, API assembly'sindeki migration'ları `DefaultConnection` ile belirtilen PostgreSQL veritabanına (`chd_pos`) uygular:
+
+```csharp
+builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnection");
+```
+
+**Bu demoda ne yapıyor?** Chd migration'ları `Chd.Pos.Api/Migrations/Chd/` içindeki FluentMigrator sınıflarıdır. `SchemaChanges1.cs` tabloları oluşturur, `DataChanges1.cs` örnek tedarikçileri, kategorileri, müşterileri ve ürünleri ekler:
+
+```csharp
+[Migration(1, "Mehmet Yoldaş")]
+public class SchemaChanges1 : Migration
+{
+    public override void Up()
+    {
+        Create.Table("Suppliers")
+            .WithColumn("Id").AsInt32().PrimaryKey().Identity()
+            .WithColumn("Name").AsString(100).NotNullable()
+            // ...
+    }
+}
+```
+
+Bundan önce `PosDatabaseBootstrap.EnsureAsync` çalışır. PostgreSQL ve Redis çalışmıyorsa Docker ile başlatır, `chd_pos` veritabanı yoksa oluşturur; böylece migration'ların üzerinde çalışacağı bir veritabanı olur. `Migrations` klasöründe Chd dosyalarının yanında EF Core migration dosyaları da vardır; `Program.cs` yukarıdaki Chd kaydını çalıştırır.
+
+**Çalışırken görmek için.** Menü **1**'i temiz bir makinede çalıştırın. İlk açılış `chd_pos` veritabanını oluşturur ve örnek ürünlerle doldurur; Ürünler sayfası boş gelmez.
+
 ## Sorun giderme
 
 ### Veritabanı güncelleme hatası

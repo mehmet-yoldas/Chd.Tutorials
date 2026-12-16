@@ -202,6 +202,39 @@ Rol listesinden **General Manager** seçildiğinde Request ve Inbox sekmelerinin
 />
 ```
 
+## After demosu Chd.Workflow'u nasıl kullanır
+
+After demosu `Workflow/Chd.Purchasing.Workflow` projesidir (menü 3). Tek bir Chd paketine başvurur: [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow). Menü 2 (`Chd.Purchasing`) hiçbir Chd paketi kullanmaz.
+
+**Nerede bağlanıyor?** `Program.cs`, motoru PostgreSQL bağlantısı ve kendi `work_flow` şemasıyla kaydeder ve uygulama kurulduktan sonra başlatır:
+
+```csharp
+builder.AddWorkflow(options =>
+{
+    options.DatabaseProvider = "PostgreSQL";
+    options.ConnectionString = connectionString;
+    options.AutoMigrate = true;
+    options.WorkflowDatabaseSchema = "work_flow";
+    options.RoutePrefix = "api/workflow";
+});
+// ...
+await app.UseChdWorkflowAsync();
+```
+
+**Süreç nereden geliyor?** Akış saklanan bir tanımdır. Bir FluentMigrator migration'ı (`Migrations/PurchaseWorkflowDefinition.cs`), gömülü `purchase-approval.json` dosyasından `purchase-approval` tanımını `work_flow.workflow_definitions` tablosuna ekler; `PurchaseWorkflowConditions.cs` tanımın koşullarını günceller. `Program.cs` bunları motor başladıktan sonra `MigrateUp()` ile çalıştırır. Bu düz FluentMigrator'dır; demo Chd.Migrations paketini kullanmaz.
+
+**Servis bunu nasıl kullanır?** `PurchaseApprovalService`, bağımlılık enjeksiyonundan `IWorkflowEngine` ve `IWorkflowRepository` alır. Yeni bir talep bir örnek oluşturur; servis yalnızca eylemin adını söyler:
+
+```csharp
+var instance = await _engine.CreateInstanceAsync("purchase-approval", Fields(request), EmployeeName);
+// ...
+return await _engine.TransitionAsync(instanceId, action, data, ActorName(role), note, userRoles: [role.ToString()]);
+```
+
+Mevcut dört servis metodu `[WorkflowLegacyAction]` ile iş akışı eylemine dönüşür; bkz. [Sonraki kod](#sonraki-kod).
+
+**Çalışırken görmek için.** Menü **3**'ü çalıştırın, bir talep oluşturun ve onaylardan geçirin. **General Manager** olarak **Designer**'ı açın ve `purchase-approval` tanımındaki bir geçişi düzenleyin: sonraki talep, kod değişmeden yeni kuralı izler. Tanımın kendisi `chd_purchasing_workflow` veritabanında `work_flow.workflow_definitions` tablosundaki bir satırdır.
+
 ## Demoyu çalıştırın
 
 Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi yapıp F5'e basın. Aynı satın alma sürecinin iki seçeneği menüdedir:

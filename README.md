@@ -361,6 +361,12 @@ dotnet run
 
 The same calls are covered by `dotnet test` in `Chd.UnitTest`. Run the [English coordination examples](./Coordination/README.md) to try the library.
 
+**Working examples:**
+
+- [Coordination console examples: lock, idempotency, saga and combined scenarios](./Coordination/README.md#chdcoordination-in-this-demo)
+- [Benchmarks B1 to B5](#benchmark-measures) run the same calls under load
+- [Chd.UnitTest](./Benchmarks/Chd.UnitTest/README.md) tests them
+
 </details>
 
 <details>
@@ -429,6 +435,11 @@ cd Benchmarks/Chd.Mapping.Bechmark
 dotnet run -c Release
 ```
 
+**Working examples:**
+
+- [POS: Chd.Mapping.Roslyn in this demo](./AutoUI/Chd.Pos.Api/README.md#chdmappingroslyn-in-this-demo)
+- [Benchmark B6](#benchmark-measures) and the [mapping benchmark report](./Benchmarks/Chd.Mapping.Bechmark/README.md) compare it with AutoMapper
+
 </details>
 
 <details>
@@ -455,6 +466,11 @@ The log entry contains the method name, arguments, result, and elapsed time. The
 
 The POS sample puts `[Logged]` on the product actions.
 
+**Working examples:**
+
+- [POS: Chd.Logging in this demo](./AutoUI/Chd.Pos.Api/README.md#chdlogging-in-this-demo)
+- [Benchmark B7](#benchmark-measures) compares `[Logged]` with Castle
+
 </details>
 
 <details>
@@ -477,6 +493,8 @@ public async Task<IActionResult> Update(int id, ProductDto dto)
 Call `app.UseRedis()` once. This sample uses Redis at `localhost:3334`. A miss runs the method and stores the result for 30 seconds. A hit returns that result. Create, update, and delete clear the `products` key.
 
 The POS sample caches the product list this way.
+
+**Working example:** [POS: Chd.Caching in this demo](./AutoUI/Chd.Pos.Api/README.md#chdcaching-in-this-demo)
 
 </details>
 
@@ -531,6 +549,12 @@ builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnecti
 
 This sample's PostgreSQL listens on port 3333. `SchemaChanges1` creates the tables. `DataChanges1` inserts Türk Kahvesi, Çay, and Defter. Its version is 1000000.
 
+**Working examples:**
+
+- [POS: Chd.Migrations in this demo](./AutoUI/Chd.Pos.Api/README.md#chdmigrations-in-this-demo)
+- [Chd Identity Server (symmetric): Chd.Migrations in this demo](./Security/Chd.Identity.Api/README.md#chdmigrations-in-this-demo)
+- [Chd Identity Server (asymmetric RSA): Chd.Migrations in this demo](./Security/Chd.Identity.Asymmetric.Api/README.md#chdmigrations-in-this-demo)
+
 </details>
 
 <details>
@@ -539,6 +563,8 @@ This sample's PostgreSQL listens on port 3333. `SchemaChanges1` creates the tabl
 [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) stores the drawn tree and, on each running request, the copy of that tree from the moment the request opened. The service names an action. The engine takes the matching transition, runs the guard, and runs the handler. The general manager changes the path in Designer. Save writes the database. A request already on the path keeps its own copy.
 
 For the general benefits and operating model, read the [Chd.Workflow guide](./Docs/Chd.Workflow.md). For the code-level comparison of the same purchase flow, see the [English Before/After comparison](./Docs/Chd.Workflow.Purchasing.md). Menu 2 is `Chd.Purchasing`: `Route` chooses the next status. Menu 3 is `Chd.Purchasing.Workflow`: the same screens, and the stored tree chooses the step. Choose General Manager and open Designer.
+
+**Working example:** [How the After demo uses Chd.Workflow](./Docs/Chd.Workflow.Purchasing.md#how-the-after-demo-uses-chdworkflow) (menu 3)
 
 </details>
 
@@ -571,6 +597,8 @@ Set `Chd.Tutorials.Launcher` as the startup project, press F5, and choose Chd Au
 
 For the full POS sample, see the [English guide](./AutoUI/Chd.Pos.Api/README.md).
 
+**Working example:** [POS: Chd.AutoUI in this demo](./AutoUI/Chd.Pos.Api/README.md#chdautoui-in-this-demo)
+
 </details>
 
 <details>
@@ -593,6 +621,8 @@ For the full POS sample, see the [English guide](./AutoUI/Chd.Pos.Api/README.md)
 
 Menu 4 opens object storage at http://localhost:3349/. Upload a phone photo with a kilobyte limit, compare the stored size with the original, then open it at 50% and at 16:9. Each button and the call behind it are listed in the [walkthrough](./ObjectStorage/Chd.Gallery.Api/README.md).
 
+**Working example:** [Object storage: what the screen runs](./ObjectStorage/Chd.Gallery.Api/README.md#what-the-screen-runs)
+
 </details>
 
 <details>
@@ -611,6 +641,8 @@ Menu 4 opens object storage at http://localhost:3349/. Upload a phone photo with
 
 Menu 5 opens the notes screen at http://localhost:3351/. Save a note, edit it, and delete it; every call runs on the `IMongoDatabase` the controller received through its constructor. The setup is in the [notes walkthrough](./NoSql/Chd.Notes.Api/README.md).
 
+**Working example:** [NoSQL notes: what the screen runs](./NoSql/Chd.Notes.Api/README.md#what-the-screen-runs)
+
 </details>
 
 <details>
@@ -627,6 +659,8 @@ Menu 5 opens the notes screen at http://localhost:3351/. Save a note, edit it, a
 - **Zero serialization code.** Objects go out as JSON and arrive as JSON. Producer and consumer share a contract with no custom serializers to maintain.
 
 Menu 6 opens MessageBrokers at http://localhost:3353/. Send a note through the Kafka column and watch it appear the moment the hosted consumer receives it. The producer and consumer setup is in the [MessageBrokers walkthrough](./MessageBrokers/Chd.Dispatch.Api/README.md).
+
+**Working example:** [MessageBrokers: Chd.Kafka in this demo](./MessageBrokers/Chd.Dispatch.Api/README.md#chdkafka-in-this-demo)
 
 </details>
 
@@ -646,6 +680,8 @@ Menu 6 opens MessageBrokers at http://localhost:3353/. Send a note through the K
 
 Menu 6 opens MessageBrokers at http://localhost:3353/. Send the same note through Kafka and through RabbitMQ. Each column fills only when that broker's consumer has received the note, so the screen shows real delivery. The three send paths are in the [MessageBrokers walkthrough](./MessageBrokers/Chd.Dispatch.Api/README.md).
 
+**Working example:** [MessageBrokers: Chd.MQ in this demo](./MessageBrokers/Chd.Dispatch.Api/README.md#chdmq-in-this-demo)
+
 </details>
 
 <details>
@@ -663,6 +699,8 @@ Menu 6 opens MessageBrokers at http://localhost:3353/. Send the same note throug
 - **A contract any client can speak.** Messages are plain `{ ClientId, Data }` JSON, ready for browsers, mobile apps, and desktop clients alike.
 
 Menu 7 opens the room at http://localhost:3355/, socket `ws://localhost:6502/room`. Connect Ada and Can, send from one desk, and watch the line arrive on both. Then announce from the API. Docker is not required. The screen is explained in the [room walkthrough](./Socket/Chd.Room.Api/README.md).
+
+**Working example:** [WebSocket room: Chd.Web.Socket in this demo](./Socket/Chd.Room.Api/README.md#chdwebsocket-in-this-demo)
 
 </details>
 
@@ -687,6 +725,8 @@ Setup is a folder path. `new Indexer(path)` is the whole configuration, and from
 
 Menu 8 opens the book search at http://localhost:3357/. Index fifteen collections in Turkish and English, more than 6,500 pages and 66,000 hadiths, choose the search language, then search for a word and move through the pages. Every button and the call behind it are in the [book search walkthrough](./Search/Chd.Books.Api/README.md).
 
+**Working example:** [Book search: what the screen runs](./Search/Chd.Books.Api/README.md#what-the-screen-runs)
+
 </details>
 
 <details>
@@ -706,6 +746,8 @@ Setup is the `MQTT` section of `appsettings.json` — host, port, username, pass
 
 Menu 9 opens the climate sensor at http://localhost:3359/. A room sensor publishes temperature and humidity every 5 seconds. Watch the thermometer and the humidity drop update, read the same numbers as text, and change the interval. Every call is in the [climate sensor walkthrough](./Mqtt/Chd.Climate.Api/README.md).
 
+**Working example:** [Climate sensor: what the screen runs](./Mqtt/Chd.Climate.Api/README.md#what-the-screen-runs)
+
 </details>
 
 <details>
@@ -722,6 +764,14 @@ builder.Services.UseJwtTokenAuthorization(builder.Configuration);
 `AddMigration` applies the identity migrations on the first start and writes `admin`, `selman`, `selim`, `taha`, and `munibe`, the roles Orders, Payroll, Supplies, Notices, and Reader, and the application `Office`.
 
 Menu 10 opens the tables at http://localhost:3365/. Sign in on the office screen at http://localhost:3363/ as `taha` / `taha`, application `Office`, and add a supply row. Sign in as `selman` / `selman` and the other pages stay closed. Add a role on the Chd Identity Server, then sign in again. Every call is in the [Chd Identity Server walkthrough](./Security/Chd.Identity.Api/README.md).
+
+**Working examples:**
+
+- [Chd Identity Server (symmetric): Chd.Security in this demo](./Security/Chd.Identity.Api/README.md#chdsecurity-in-this-demo)
+- [Chd Identity Server (asymmetric RSA): Chd.Security in this demo](./Security/Chd.Identity.Asymmetric.Api/README.md#chdsecurity-in-this-demo)
+- [Office API: what the API runs](./Security/Chd.Office.Api/README.md#what-the-api-runs)
+- [Office API (asymmetric RSA): Chd.Security in this demo](./Security/Chd.Office.Asymmetric.Api/README.md#chdsecurity-in-this-demo)
+- [POS: Chd.Security in this demo](./AutoUI/Chd.Pos.Api/README.md#chdsecurity-in-this-demo), reached through Chd.AutoUI
 
 </details>
 

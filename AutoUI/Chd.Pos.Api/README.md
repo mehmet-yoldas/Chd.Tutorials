@@ -22,6 +22,13 @@ A real-world demo showing [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI
 - [API Endpoints](#api-endpoints)
 - [Configuration](#configuration)
 - [Technologies](#technologies)
+- [Libraries Used in This Demo](#libraries-used-in-this-demo)
+  - [Chd.AutoUI](#chdautoui-in-this-demo)
+  - [Chd.Security](#chdsecurity-in-this-demo)
+  - [Chd.Mapping.Roslyn](#chdmappingroslyn-in-this-demo)
+  - [Chd.Logging](#chdlogging-in-this-demo)
+  - [Chd.Caching](#chdcaching-in-this-demo)
+  - [Chd.Migrations](#chdmigrations-in-this-demo)
 - [Related Projects](#related-projects)
 
 ---
@@ -354,6 +361,180 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=...;..."
 | Logging | Serilog |
 | Frontend | React 18, TypeScript, chd-auto-ui-react |
 | API docs | Swagger / OpenAPI |
+
+---
+
+## Libraries Used in This Demo
+
+The POS projects reference these Chd packages: [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) and [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) in `Chd.Pos.Core`, and [Chd.Logging](https://www.nuget.org/packages/Chd.Logging), [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) in `Chd.Pos.Api`. [Chd.Security](https://www.nuget.org/packages/Chd.Security) is not referenced directly; its types arrive through Chd.AutoUI. Each library has its own subsection below. The `Program.cs` shown here is the real file from `Chd.Pos.Api`.
+
+### Chd.AutoUI in this demo
+
+**Where it is wired.** `Program.cs` makes one call. It scans the assembly that contains `ProductDto` for UI classes and takes the user lookup from `UserRepoesitory`:
+
+```csharp
+var app = builder.UseAutoUI<UserRepoesitory>(typeof(ProductDto).Assembly);
+```
+
+**What it does here.** The four DTOs in `Chd.Pos.Core/DTOs/PosDTOs.cs` (`ProductDto`, `CategoryDto`, `CustomerDto`, `SupplierDto`) carry `[AutoCRUD]`. `ProductDto` also sets who may create, update and delete, and each property says how it appears in the grid and the form:
+
+```csharp
+[AutoCRUD(Title = "Products", Icon = "shopping-bag", Route = "/products", Description = "Manage your product inventory")]
+[CreatePermission("Admin", "Manager")]
+[UpdatePermission("Admin", "Editor")]
+[DeletePermission("Admin")]
+[MapTo(typeof(Product))]
+public partial class ProductDto
+{
+    [GridColumn(Order = 2, Width = 200)]
+    [FormField(Label = "Product Name", Type = FieldType.Text, Required = true, MaxLength = 100, Placeholder = "Enter product name", Order = 1)]
+    public string Name { get; set; } = string.Empty;
+    // ...
+}
+```
+
+The metadata endpoints and the React screen come from these attributes; see [Auto-registered by Chd.AutoUI](#auto-registered-by-chdautoui) and [Permission Management Example](#-permission-management-example) above.
+
+**See it working.** Run menu **1** and open http://localhost:4000. The Products, Categories, Customers and Suppliers pages are drawn from the attributes. Open http://localhost:5218/api/metadata to see the same description as JSON.
+
+### Chd.Security in this demo
+
+**Where it is wired.** There is no `Chd.Security` reference in the project files. The package arrives through `Chd.AutoUI`, and the demo uses its types in `Repositories/UserRepoesitory.cs`:
+
+```csharp
+using Chd.AutoUI.Extensions;
+using Chd.Security.DTOs;
+using Chd.Security.Models;
+
+class UserRepoesitory : IUserTokenProvider
+{
+    public Task<UserDTO?> GetUserTokenInfoAsync(UserModel userDTO)
+    {
+        var userResultDto = new UserDTO { Roles = new(), UserName = userDTO.UserName, ExpirationSecond = 50000000 };
+        if (userDTO.Password != "test")
+            return Task.FromResult<UserDTO?>(null);
+        // ... "Admin" gets User and Admin, "Manager" gets User and Manager, "User" gets User ...
+        return Task.FromResult<UserDTO?>(userResultDto);
+    }
+}
+```
+
+**What it does here.** `UserModel` is the sign-in request and `UserDTO` is the answer: the user name, the roles and how long the token lives. The token itself is issued for you; see [IUserTokenProvider Implementation](#iusertokenprovider-implementation). The roles returned here are the ones compared with `[CreatePermission]`, `[UpdatePermission]` and `[DeletePermission]`.
+
+**See it working.** Run menu **1** and sign in as `Admin`, `Manager` or `User` with the password `test`; the buttons you see follow the roles.
+
+### Chd.Mapping.Roslyn in this demo
+
+**Where it is wired.** `Chd.Pos.Core` references the package, and each DTO is a `partial` class marked with `[MapTo]`:
+
+```csharp
+[MapTo(typeof(Product))]
+public partial class ProductDto
+```
+
+**What it does here.** The project has no hand-written conversion between a DTO and its entity. The controllers simply assign one to the other, and the assignment is generated when the project is built:
+
+```csharp
+ProductDto dto = p;                 // ProductsController.GetAll: entity to DTO
+Product product = dto;              // ProductsController.Create: DTO to entity
+Customer customer = dto;            // CustomersController.Create
+```
+
+The same pattern is used for `Category`, `Customer` and `Supplier` in their controllers.
+
+**See it working.** Search `Chd.Pos.Core` for `implicit operator`: there is none. Add a product on the Products page and the controller maps the posted DTO to `Product` with `Product product = dto;` before saving.
+
+### Chd.Logging in this demo
+
+**Where it is wired.** `Program.cs` creates the log folder and enables the logger once after the app is built:
+
+```csharp
+Directory.CreateDirectory("logs");
+app.UseLogger();
+```
+
+`appsettings.json` names the application, the file and the Graylog address (port 3335):
+
+```json
+"LogConfig": {
+  "ApplicationName": "Chd.Pos",
+  "Server": "localhost",
+  "Port": "3335",
+  "Path": "logs/chd-pos.txt",
+  "PathFormat": "logs/chd-pos-.txt"
+}
+```
+
+**What it does here.** The attribute `[Logged]` is on all five actions of `ProductsController`: list, get by id, create, update and delete. This is the list action:
+
+```csharp
+[HttpGet]
+[Logged]
+[Cache(30, "products")]
+public async Task<List<ProductDto>> GetAll()
+```
+
+The other controllers do not use `[Logged]`.
+
+**See it working.** Run menu **1**, open the Products page, and open the `logs` folder of `AutoUI/Chd.Pos.Api`. A file named like `chd-pos<date>.txt` is written there, and each product call appears in it. Graylog events are sent to port 3335 as configured above.
+
+### Chd.Caching in this demo
+
+**Where it is wired.** `Program.cs` turns Redis on once, and `appsettings.json` gives the address:
+
+```csharp
+app.UseRedis();
+```
+
+```json
+"Redis": { "Url": "localhost:3334" }
+```
+
+**What it does here.** `ProductsController.GetAll` caches the product list for 30 seconds under the key `products`. Create, update and delete clear that key:
+
+```csharp
+[HttpGet]
+[Logged]
+[Cache(30, "products")]
+public async Task<List<ProductDto>> GetAll() { ... }
+
+[HttpPost]
+[Logged]
+[UnCache("products")]
+public async Task<ActionResult<ProductDto>> Create([FromBody] ProductDto dto) { ... }
+```
+
+`Update` and `Delete` carry the same `[UnCache("products")]`.
+
+**See it working.** Call `GET http://localhost:5218/api/products` twice within 30 seconds. The console line `Fetching all products.` is written only by the first call, because the second one is answered from Redis without running the method. Add or edit a product and call it again: the line appears again, because the key was cleared.
+
+### Chd.Migrations in this demo
+
+**Where it is wired.** `Program.cs` applies the migrations in the API assembly to the PostgreSQL database named by `DefaultConnection` (database `chd_pos`):
+
+```csharp
+builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnection");
+```
+
+**What it does here.** The Chd migrations are the FluentMigrator classes in `Chd.Pos.Api/Migrations/Chd/`. `SchemaChanges1.cs` creates the tables and `DataChanges1.cs` inserts the sample suppliers, categories, customers and products:
+
+```csharp
+[Migration(1, "Mehmet Yoldaş")]
+public class SchemaChanges1 : Migration
+{
+    public override void Up()
+    {
+        Create.Table("Suppliers")
+            .WithColumn("Id").AsInt32().PrimaryKey().Identity()
+            .WithColumn("Name").AsString(100).NotNullable()
+            // ...
+    }
+}
+```
+
+`PosDatabaseBootstrap.EnsureAsync` runs before that. It starts PostgreSQL and Redis with Docker when they are not running and creates the `chd_pos` database if it is missing, so the migrations have a database to work on. The `Migrations` folder also holds EF Core migration files next to the Chd ones; the Chd registration above is the one `Program.cs` runs.
+
+**See it working.** Run menu **1** on a clean machine. The first start creates `chd_pos` and fills it with the sample products, and the Products page is not empty.
 
 ---
 
