@@ -1,13 +1,15 @@
 using Chd.AutoUI.Attributes;
 using Chd.Mapping.Abstractions;
 using Chd.Pos.Core.Entities;
+using Microsoft.AspNetCore.Components.Forms;
+using System.Security.Permissions;
 
 namespace Chd.Pos.Core.DTOs;
 
 [AutoCRUD(Title = "Products", Icon = "shopping-bag", Route = "/products", Description = "Manage your product inventory")]
-[CreatePermission("Admin", "Manager")]
+[CreatePermission("Admin", "User")]
 [UpdatePermission("Admin", "Editor")]
-[DeletePermission("Admin")]
+[DeletePermission("Admin", "Manager")]
 [MapTo(typeof(Product))]
 public partial class ProductDto
 {
@@ -116,94 +118,4 @@ public partial class ProductDto
     [GridColumn(Order = 29, Width = 180)]
     [FormField(Label = "Configuration Steps", Type = FieldType.Stepper, Order = 26)]
     public string? ConfigurationSteps { get; set; }
-}
-
-[AutoCRUD(Title = "Categories", Icon = "folder", Route = "/categories")]
-[MapTo(typeof(Category))]
-public partial class CategoryDto
-{
-    [GridColumn(Order = 1, Width = 80)]
-    [FormField(ReadOnly = true)]
-    public int Id { get; set; }
-
-    [GridColumn(Order = 2, Width = 200)]
-    [FormField(Label = "Category Name", Type = FieldType.Text, Required = true, MaxLength = 100, Order = 1)]
-    public string Name { get; set; } = string.Empty;
-
-    [GridColumn(Order = 3, Width = 300)]
-    [FormField(Label = "Description", Type = FieldType.TextArea, MaxLength = 500, Order = 2)]
-    public string? Description { get; set; }
-
-    [GridColumn(Order = 4, Width = 150)]
-    [FormField(Label = "Parent Category", Type = FieldType.Dropdown, Order = 3, RelatedEntity = "categories")]
-    public int? ParentCategoryId { get; set; }
-
-    [GridColumn(Order = 5, Width = 150)]
-    public string? ParentCategoryName { get; set; }
-}
-
-[AutoCRUD(Title = "Customers", Icon = "users", Route = "/customers")]
-[MapTo(typeof(Customer))]
-public partial class CustomerDto
-{
-    [GridColumn(Order = 1, Width = 80)]
-    [FormField(ReadOnly = true)]
-    public int Id { get; set; }
-
-    [GridColumn(Order = 2, Width = 150)]
-    [FormField(Label = "First Name", Type = FieldType.Text, Required = true, MaxLength = 50, Order = 1)]
-    public string FirstName { get; set; } = string.Empty;
-
-    [GridColumn(Order = 3, Width = 150)]
-    [FormField(Label = "Last Name", Type = FieldType.Text, Required = true, MaxLength = 50, Order = 2)]
-    public string LastName { get; set; } = string.Empty;
-
-    [GridColumn(Order = 4, Width = 200)]
-    [FormField(Label = "Email", Type = FieldType.Email, MaxLength = 100, Order = 3)]
-    public string? Email { get; set; }
-
-    [GridColumn(Order = 5, Width = 130)]
-    [FormField(Label = "Phone", Type = FieldType.Text, MaxLength = 20, Order = 4)]
-    public string? Phone { get; set; }
-
-    [GridColumn(Order = 6, Width = 250)]
-    [FormField(Label = "Address", Type = FieldType.TextArea, MaxLength = 300, Order = 5)]
-    public string? Address { get; set; }
-
-    [GridColumn(Order = 7, Width = 120)]
-    [FormField(Label = "Tax Number", Type = FieldType.Text, MaxLength = 20, Order = 6)]
-    public string? TaxNumber { get; set; }
-}
-
-[AutoCRUD(Title = "Suppliers", Icon = "truck", Route = "/suppliers")]
-[MapTo(typeof(Supplier))]
-public partial class SupplierDto
-{
-    [GridColumn(Order = 1, Width = 80)]
-    [FormField(ReadOnly = true)]
-    public int Id { get; set; }
-
-    [GridColumn(Order = 2, Width = 200)]
-    [FormField(Label = "Company Name", Type = FieldType.Text, Required = true, MaxLength = 100, Order = 1)]
-    public string Name { get; set; } = string.Empty;
-
-    [GridColumn(Order = 3, Width = 150)]
-    [FormField(Label = "Contact Person", Type = FieldType.Text, MaxLength = 100, Order = 2)]
-    public string? ContactPerson { get; set; }
-
-    [GridColumn(Order = 4, Width = 200)]
-    [FormField(Label = "Email", Type = FieldType.Email, MaxLength = 100, Order = 3)]
-    public string? Email { get; set; }
-
-    [GridColumn(Order = 5, Width = 130)]
-    [FormField(Label = "Phone", Type = FieldType.Text, MaxLength = 20, Order = 4)]
-    public string? Phone { get; set; }
-
-    [GridColumn(Order = 6, Width = 250)]
-    [FormField(Label = "Address", Type = FieldType.TextArea, MaxLength = 300, Order = 5)]
-    public string? Address { get; set; }
-
-    [GridColumn(Order = 7, Width = 120)]
-    [FormField(Label = "Tax Number", Type = FieldType.Text, MaxLength = 20, Order = 6)]
-    public string? TaxNumber { get; set; }
 }

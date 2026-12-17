@@ -10,6 +10,8 @@ function App() {
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<number | undefined>();
   const [waiting, setWaiting] = useState(true);
+  const [userName, setUserName] = useState(demoUsers[0].name);
+  const currentUser = demoUsers.find(user => user.name === userName) ?? demoUsers[0];
 
   useEffect(() => {
     let cancelled = false;
@@ -170,27 +172,43 @@ function App() {
           <>
             {!showForm ? (
               <>
-                <div style={{ padding: '20px', borderBottom: '1px solid #ddd', backgroundColor: 'white' }}>
-                  <button
-                    onClick={handleCreate}
-                    style={{
-                      padding: '10px 20px',
-                      backgroundColor: '#4CAF50',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '4px',
-                      cursor: 'pointer',
-                      fontSize: '14px'
-                    }}
-                  >
-                    + Create New {selectedEntity.title}
-                  </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '20px', borderBottom: '1px solid #ddd', backgroundColor: 'white' }}>
+                  {allowed(selectedEntity.permissions?.create, currentUser.roles) && (
+                    <button
+                      onClick={handleCreate}
+                      style={{
+                        padding: '10px 20px',
+                        backgroundColor: '#4CAF50',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        fontSize: '14px'
+                      }}
+                    >
+                      + Create New {selectedEntity.title}
+                    </button>
+                  )}
+                  <label style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px' }}>
+                    User
+                    <select
+                      value={currentUser.name}
+                      onChange={event => setUserName(event.target.value)}
+                      style={{ padding: '8px 12px', fontSize: '14px' }}
+                    >
+                      {demoUsers.map(user => (
+                        <option key={user.name} value={user.name}>{user.name}</option>
+                      ))}
+                    </select>
+                  </label>
                 </div>
                 <DynamicGrid
                   metadata={selectedEntity}
                   endpoint={selectedEntity.route.replace('/', '')}
                   onEdit={handleEdit}
                   onDelete={() => {}}
+                  canUpdate={allowed(selectedEntity.permissions?.update, currentUser.roles)}
+                  canDelete={allowed(selectedEntity.permissions?.delete, currentUser.roles)}
                 />
               </>
             ) : (
@@ -208,6 +226,18 @@ function App() {
       </div>
     </div>
   );
+}
+
+const demoUsers = [
+  { name: 'Admin', roles: ['User', 'Admin'] },
+  { name: 'Manager', roles: ['User', 'Manager'] },
+  { name: 'User', roles: ['User'] },
+];
+
+function allowed(roles: string[] | undefined, userRoles: string[]): boolean {
+  if (!roles || roles.length === 0 || roles.includes('*')) return true;
+  const have = userRoles.map(role => role.toLowerCase());
+  return roles.some(role => have.includes(role.toLowerCase()));
 }
 
 const outsidePackages = [

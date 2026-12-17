@@ -7,9 +7,11 @@ interface DynamicGridProps {
   endpoint: string;
   onEdit?: (id: number) => void;
   onDelete?: (id: number) => void;
+  canUpdate?: boolean;
+  canDelete?: boolean;
 }
 
-export const DynamicGrid: React.FC<DynamicGridProps> = ({ metadata, endpoint, onEdit, onDelete }) => {
+export const DynamicGrid: React.FC<DynamicGridProps> = ({ metadata, endpoint, onEdit, onDelete, canUpdate = true, canDelete = true }) => {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -56,6 +58,9 @@ export const DynamicGrid: React.FC<DynamicGridProps> = ({ metadata, endpoint, on
   };
 
   const visibleColumns = metadata.properties.filter(p => p.grid && !p.grid.hidden);
+  const showEdit = canUpdate && !!onEdit;
+  const showDelete = canDelete && !!onDelete;
+  const showActions = showEdit || showDelete;
 
   const handleDelete = async (id: number) => {
     if (!confirm('Are you sure you want to delete this item?')) return;
@@ -85,7 +90,7 @@ export const DynamicGrid: React.FC<DynamicGridProps> = ({ metadata, endpoint, on
                 {columnTitle(col)}
               </th>
             ))}
-            <th style={{ padding: '12px', textAlign: 'right' }}>Actions</th>
+            {showActions && <th style={{ padding: '12px', textAlign: 'right' }}>Actions</th>}
           </tr>
         </thead>
         <tbody>
@@ -101,16 +106,17 @@ export const DynamicGrid: React.FC<DynamicGridProps> = ({ metadata, endpoint, on
                   </td>
                 );
               })}
+              {showActions && (
               <td style={{ padding: '12px', textAlign: 'right' }}>
-                {onEdit && (
+                {showEdit && (
                   <button 
-                    onClick={() => onEdit(row.id)} 
+                    onClick={() => onEdit!(row.id)} 
                     style={{ marginRight: '8px', padding: '6px 12px', cursor: 'pointer' }}
                   >
                     Edit
                   </button>
                 )}
-                {onDelete && (
+                {showDelete && (
                   <button 
                     onClick={() => handleDelete(row.id)} 
                     style={{ padding: '6px 12px', cursor: 'pointer', backgroundColor: '#ff4444', color: 'white', border: 'none', borderRadius: '4px' }}
@@ -119,6 +125,7 @@ export const DynamicGrid: React.FC<DynamicGridProps> = ({ metadata, endpoint, on
                   </button>
                 )}
               </td>
+              )}
             </tr>
           ))}
         </tbody>

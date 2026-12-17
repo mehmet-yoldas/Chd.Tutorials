@@ -5,6 +5,14 @@ export interface EntityMetadata {
   route: string;
   description: string;
   properties: PropertyMetadata[];
+  permissions?: PermissionsMetadata;
+}
+
+export interface PermissionsMetadata {
+  create: string[];
+  read: string[];
+  update: string[];
+  delete: string[];
 }
 
 export interface PropertyMetadata {
