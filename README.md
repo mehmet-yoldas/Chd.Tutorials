@@ -562,6 +562,9 @@ Attributes on the class say which fields are on the form and which columns are o
 
 ```csharp
 [AutoCRUD(Title = "Products", Route = "/products")]
+[CreatePermission("Admin", "Manager")]
+[UpdatePermission("Admin", "Editor")]
+[DeletePermission("Admin")]
 public class ProductDto
 {
     [GridColumn(Order = 1)]
@@ -570,10 +573,43 @@ public class ProductDto
 }
 ```
 
-Register the assembly that contains those classes.
+Sign-in is `AuthenticationTokenProvider`. It implements `IUserTokenProvider`. Password `test` is accepted. `Admin` receives User and Admin, `Manager` receives User and Manager, and `User` receives User.
 
 ```csharp
-builder.UseAutoUI<UserRepoesitory>(typeof(ProductDto).Assembly);
+using Chd.AutoUI.Extensions;
+using Chd.Security.DTOs;
+using Chd.Security.Models;
+
+class AuthenticationTokenProvider : IUserTokenProvider
+{
+    public Task<UserDTO?> GetUserTokenInfoAsync(UserModel userDTO)
+    {
+        var userResultDto = new UserDTO { Roles = new(), UserName = userDTO.UserName, ExpirationSecond = 50000000 };
+        if (userDTO.Password != "test")
+            return Task.FromResult<UserDTO?>(null);
+
+        switch (userDTO.UserName)
+        {
+            case "Admin":
+                userResultDto.Roles.AddRange(new List<string> { "User", "Admin" });
+                break;
+            case "Manager":
+                userResultDto.Roles.AddRange(new List<string> { "User", "Manager" });
+                break;
+            case "User":
+                userResultDto.Roles.AddRange(new List<string> { "User" });
+                break;
+        }
+
+        return Task.FromResult<UserDTO?>(userResultDto);
+    }
+}
+```
+
+Register that class with the assembly that contains the DTOs.
+
+```csharp
+var app = builder.UseAutoUI<AuthenticationTokenProvider>(typeof(ProductDto).Assembly);
 ```
 
 The React package is [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react). The NuGet package is [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI).

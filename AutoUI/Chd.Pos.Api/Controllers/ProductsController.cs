@@ -30,6 +30,7 @@ public class ProductsController : ControllerBase
     [HttpGet]
     [Logged]
     [Cache(30, "products")]
+  
     public async Task<List<ProductDto>> GetAll()
     {
         _logger.LogInformation("Fetching all products.");

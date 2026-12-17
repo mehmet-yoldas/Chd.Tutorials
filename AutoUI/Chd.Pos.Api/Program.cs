@@ -30,9 +30,8 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader();
     });
 });
-// Add AutoUI services and configure it to scan the assembly containing ProductDto for UI generation and
-// use UserRepoesitory.GetUserTokenInfo for user token information.
-var app = builder.UseAutoUI<UserRepoesitory>(typeof(ProductDto).Assembly);
+
+var app = builder.UseAutoUI<AuthenticationTokenProvider>(typeof(ProductDto).Assembly);
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

@@ -555,6 +555,9 @@ Ekran tanımı modelin yanında durur ve ortak CRUD davranışı yeniden kullan�
 
 ```csharp
 [AutoCRUD(Title = "Products", Route = "/products")]
+[CreatePermission("Admin", "Manager")]
+[UpdatePermission("Admin", "Editor")]
+[DeletePermission("Admin")]
 public class ProductDto
 {
 	[GridColumn(Order = 1)]
@@ -563,10 +566,43 @@ public class ProductDto
 }
 ```
 
-DTO sınıflarını içeren assembly'yi kaydedin.
+Giriş sınıfı `AuthenticationTokenProvider`'dır. `IUserTokenProvider` uygular. Parola `test` kabul edilir. `Admin` User ve Admin, `Manager` User ve Manager, `User` ise User rolünü alır.
 
 ```csharp
-builder.UseAutoUI<UserRepoesitory>(typeof(ProductDto).Assembly);
+using Chd.AutoUI.Extensions;
+using Chd.Security.DTOs;
+using Chd.Security.Models;
+
+class AuthenticationTokenProvider : IUserTokenProvider
+{
+	public Task<UserDTO?> GetUserTokenInfoAsync(UserModel userDTO)
+	{
+		var userResultDto = new UserDTO { Roles = new(), UserName = userDTO.UserName, ExpirationSecond = 50000000 };
+		if (userDTO.Password != "test")
+			return Task.FromResult<UserDTO?>(null);
+
+		switch (userDTO.UserName)
+		{
+			case "Admin":
+				userResultDto.Roles.AddRange(new List<string> { "User", "Admin" });
+				break;
+			case "Manager":
+				userResultDto.Roles.AddRange(new List<string> { "User", "Manager" });
+				break;
+			case "User":
+				userResultDto.Roles.AddRange(new List<string> { "User" });
+				break;
+		}
+
+		return Task.FromResult<UserDTO?>(userResultDto);
+	}
+}
+```
+
+Bu sınıfı, DTO'ların bulunduğu assembly ile kaydedin.
+
+```csharp
+var app = builder.UseAutoUI<AuthenticationTokenProvider>(typeof(ProductDto).Assembly);
 ```
 
 React paketi [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react), .NET paketi ise [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI)'dır.

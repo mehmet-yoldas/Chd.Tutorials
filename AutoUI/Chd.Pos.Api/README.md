@@ -17,7 +17,6 @@ A real-world demo showing [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI
 - [Authentication Setup](#authentication-setup)
   - [IUserTokenProvider Implementation](#iusertokenprovider-implementation)
   - [Demo Credentials](#demo-credentials)
-- [Program.cs Walkthrough](#programcs-walkthrough)
 - [Permission Management Example](#permission-management-example)
 - [API Endpoints](#api-endpoints)
 - [Configuration](#configuration)
@@ -73,7 +72,8 @@ Chd.Pos/
     ├── Data/
     │   └── PosDbContext.cs
     ├── Migrations/
-    ├── UserRepoesitory.cs        # IUserTokenProvider — demo authentication
+    ├── Repositories/
+    │   └── AuthenticationTokenProvider.cs  # IUserTokenProvider
     ├── Program.cs
     └── appsettings.json
 ```
@@ -120,49 +120,44 @@ Frontend: `http://localhost:3000`
 
 ### IUserTokenProvider Implementation
 
-The demo uses a minimal `UserRepoesitory` class that implements `IUserTokenProvider`. This is the only thing you need to implement for authentication — the login endpoint, JWT signing, and token issuance are all handled internally by `UseAutoUI`.
+The demo uses `Repositories/AuthenticationTokenProvider.cs`. It implements `IUserTokenProvider`. The login endpoint, JWT signing, and token issuance are handled by `UseAutoUI`.
 
 ```csharp
 using Chd.AutoUI.Extensions;
 using Chd.Security.DTOs;
 using Chd.Security.Models;
 
-// In a real application, inject your DbContext and use proper password hashing.
-// This demo uses a fixed password for simplicity.
-class UserRepoesitory : IUserTokenProvider
+class AuthenticationTokenProvider : IUserTokenProvider
 {
-    public Task<UserDTO?> GetUserTokenInfoAsync(UserModel model)
+    public Task<UserDTO?> GetUserTokenInfoAsync(UserModel userDTO)
     {
-        if (model.Password != "test")
+        var userResultDto = new UserDTO { Roles = new(), UserName = userDTO.UserName, ExpirationSecond = 50000000 };
+        if (userDTO.Password != "test")
             return Task.FromResult<UserDTO?>(null);
 
-        var roles = model.UserName switch
+        switch (userDTO.UserName)
         {
-            "Admin"   => new List<string> { "User", "Admin" },
-            "Manager" => new List<string> { "User", "Manager" },
-            "User"    => new List<string> { "User" },
-            _         => new List<string>()
-        };
+            case "Admin":
+                userResultDto.Roles.AddRange(new List<string> { "User", "Admin" });
+                break;
+            case "Manager":
+                userResultDto.Roles.AddRange(new List<string> { "User", "Manager" });
+                break;
+            case "User":
+                userResultDto.Roles.AddRange(new List<string> { "User" });
+                break;
+        }
 
-        if (!roles.Any())
-            return Task.FromResult<UserDTO?>(null);
-
-        return Task.FromResult<UserDTO?>(new UserDTO
-        {
-            UserName = model.UserName,
-            Roles = roles,
-            ExpirationSecond = 50000000
-        });
+        return Task.FromResult<UserDTO?>(userResultDto);
     }
 }
 ```
 
-**In a real application you would:**
-1. Inject `DbContext` (or a user service) via the constructor
-2. Look up the user by username
-3. Verify the password against a stored hash (bcrypt, PBKDF2, etc.)
-4. Load roles from the database
-5. Return `null` for any authentication failure
+`Program.cs` registers that class:
+
+```csharp
+var app = builder.UseAutoUI<AuthenticationTokenProvider>(typeof(ProductDto).Assembly);
+```
 
 ### Demo Credentials
 
@@ -171,71 +166,6 @@ class UserRepoesitory : IUserTokenProvider
 | Admin | test | User, Admin |
 | Manager | test | User, Manager |
 | User | test | User |
-
----
-
-## 🔧 Program.cs Walkthrough
-
-```csharp
-using Chd.AutoUI.Extensions;
-using Chd.Pos.Api.Data;
-using Chd.Pos.Core.DTOs;
-using Microsoft.EntityFrameworkCore;
-using Serilog;
-
-var builder = WebApplication.CreateBuilder(args);
-
-// Structured logging with Serilog
-var logger = new LoggerConfiguration()
-    .MinimumLevel.Debug()
-    .WriteTo.Console()
-    .WriteTo.File("logs/application-log.txt", rollingInterval: RollingInterval.Day)
-    .CreateLogger();
-builder.Logging.ClearProviders();
-builder.Logging.AddSerilog(logger);
-
-// Database
-builder.Services.AddDbContext<PosDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-// Generic repository — one line for all entities
-builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
-// Allow requests from the React dev server
-builder.Services.AddCors(options =>
-{
-    options.AddDefaultPolicy(policy =>
-        policy.WithOrigins("http://localhost:3000", "http://localhost:5218")
-              .AllowAnyMethod()
-              .AllowAnyHeader());
-});
-
-// UseAutoUI<UserRepoesitory> does all of this in one call:
-//   1. Registers UserRepoesitory as IUserTokenProvider in DI
-//   2. Configures JWT middleware (UseJwtTokenAuthorization)
-//   3. Calls UseAuthentication() and UseAuthorization()
-//   4. Registers GET  /api/metadata
-//   5. Registers GET  /api/metadata/{entityName}
-//   6. Registers GET  /api/me
-//   7. Registers POST /api/account/login
-var app = builder.UseAutoUI<UserRepoesitory>(typeof(ProductDto).Assembly);
-
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
-app.UseHttpsRedirection();
-app.MapControllers();
-app.Run();
-```
-
-> **Important:** Do not call `app.UseAuthentication()` or `app.UseAuthorization()` yourself after `UseAutoUI` — the method already does it internally in the correct middleware order.
 
 ---
 
@@ -248,7 +178,7 @@ Permissions are defined in the DTO via attributes. The role strings you use here
 
 [AutoCRUD(Title = "Products", Icon = "shopping-bag", Route = "/products")]
 [CreatePermission("Admin", "Manager")]   // Admins and Managers can create
-[UpdatePermission("Admin", "Manager")]   // Admins and Managers can edit
+[UpdatePermission("Admin", "Editor")]    // Admins and Editors can edit
 [DeletePermission("Admin")]              // Only Admins can delete
 public class ProductDto
 {
@@ -269,8 +199,8 @@ public class ProductDto
 When a user logged in as `Manager` views the Products page:
 - ✅ They can see the list
 - ✅ They can create new products
-- ✅ They can edit existing products
-- ❌ Delete button is hidden (requires `Admin`)
+- ❌ Edit button is hidden (`UpdatePermission` is Admin and Editor)
+- ❌ Delete button is hidden (`DeletePermission` is Admin)
 
 The React component (`DynamicGrid`) reads the `permissions` field from the metadata and compares it against the current user's roles from `/api/me`. No extra React code is needed.
 
@@ -278,48 +208,46 @@ The React component (`DynamicGrid`) reads the `permissions` field from the metad
 
 ## 🌐 API Endpoints
 
-### Auto-registered by Chd.AutoUI
+`UseAutoUI<AuthenticationTokenProvider>` registers `GET /api/metadata`, `GET /api/metadata/{entityName}`, `GET /api/me`, and `POST /api/account/login`.
 
-```bash
-# Get metadata for all entities
-GET /api/metadata
+Product rows are `ProductsController`:
 
-# Get metadata for a specific entity
-GET /api/metadata/ProductDto
+```csharp
+[ApiController]
+[Route("api/products")]
+public class ProductsController : ControllerBase
+{
+    [HttpGet]
+    public async Task<List<ProductDto>> GetAll()
+    {
+        var products = await _context.Products
+            .Include(p => p.Category)
+            .AsNoTracking()
+            .ToListAsync();
 
-# Current user info (requires JWT)
-GET /api/me
+        return products.Select(p =>
+        {
+            ProductDto dto = p;
+            dto.CategoryName = p.Category?.Name;
+            return dto;
+        }).ToList();
+    }
 
-# Get a JWT token
-POST /api/account/login
-Content-Type: application/json
-{"UserName": "Admin", "Password": "test"}
+    [HttpPost]
+    public async Task<ActionResult<ProductDto>> Create([FromBody] ProductDto dto)
+    {
+        Product product = dto;
+        product.Id = 0;
+        product.CreatedAt = DateTime.UtcNow;
+        _context.Products.Add(product);
+        await _context.SaveChangesAsync();
+        dto.Id = product.Id;
+        return CreatedAtAction(nameof(GetById), new { id = product.Id }, dto);
+    }
+}
 ```
 
-### CRUD Controllers (example — Products)
-
-```bash
-# List all
-GET /api/products
-
-# Get one
-GET /api/products/1
-
-# Create
-POST /api/products
-Content-Type: application/json
-{"name": "iPhone 15", "price": 999.99, "stock": 50, "categoryId": 1}
-
-# Update
-PUT /api/products/1
-Content-Type: application/json
-{"id": 1, "name": "iPhone 15 Pro", "price": 1199.99, "stock": 45, "categoryId": 1}
-
-# Delete
-DELETE /api/products/1
-```
-
-The same pattern applies to `/api/categories`, `/api/customers`, `/api/suppliers`, `/api/sales`, and `/api/saleitems`.
+`CategoriesController`, `CustomersController`, and `SuppliersController` use the same actions on their own DTOs. The full methods are in `Controllers/`.
 
 ---
 
@@ -366,14 +294,14 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=...;..."
 
 ## Libraries Used in This Demo
 
-The POS projects reference these Chd packages: [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) and [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) in `Chd.Pos.Core`, and [Chd.Logging](https://www.nuget.org/packages/Chd.Logging), [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) in `Chd.Pos.Api`. [Chd.Security](https://www.nuget.org/packages/Chd.Security) is not referenced directly; its types arrive through Chd.AutoUI. Each library has its own subsection below. The `Program.cs` shown here is the real file from `Chd.Pos.Api`.
+The POS projects reference these Chd packages: [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) 10.0.8 and [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) in `Chd.Pos.Core`, and [Chd.Logging](https://www.nuget.org/packages/Chd.Logging), [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) in `Chd.Pos.Api`. [Chd.Security](https://www.nuget.org/packages/Chd.Security) is not referenced directly; its types arrive through Chd.AutoUI. Each library has its own subsection below. The `Program.cs` shown here is the real file from `Chd.Pos.Api`.
 
 ### Chd.AutoUI in this demo
 
-**Where it is wired.** `Program.cs` makes one call. It scans the assembly that contains `ProductDto` for UI classes and takes the user lookup from `UserRepoesitory`:
+**Where it is wired.** `Program.cs` makes one call. It scans the assembly that contains `ProductDto` and takes `AuthenticationTokenProvider`:
 
 ```csharp
-var app = builder.UseAutoUI<UserRepoesitory>(typeof(ProductDto).Assembly);
+var app = builder.UseAutoUI<AuthenticationTokenProvider>(typeof(ProductDto).Assembly);
 ```
 
 **What it does here.** The four DTOs in `Chd.Pos.Core/DTOs/PosDTOs.cs` (`ProductDto`, `CategoryDto`, `CustomerDto`, `SupplierDto`) carry `[AutoCRUD]`. `ProductDto` also sets who may create, update and delete, and each property says how it appears in the grid and the form:
@@ -399,25 +327,7 @@ The metadata endpoints and the React screen come from these attributes; see [Aut
 
 ### Chd.Security in this demo
 
-**Where it is wired.** There is no `Chd.Security` reference in the project files. The package arrives through `Chd.AutoUI`, and the demo uses its types in `Repositories/UserRepoesitory.cs`:
-
-```csharp
-using Chd.AutoUI.Extensions;
-using Chd.Security.DTOs;
-using Chd.Security.Models;
-
-class UserRepoesitory : IUserTokenProvider
-{
-    public Task<UserDTO?> GetUserTokenInfoAsync(UserModel userDTO)
-    {
-        var userResultDto = new UserDTO { Roles = new(), UserName = userDTO.UserName, ExpirationSecond = 50000000 };
-        if (userDTO.Password != "test")
-            return Task.FromResult<UserDTO?>(null);
-        // ... "Admin" gets User and Admin, "Manager" gets User and Manager, "User" gets User ...
-        return Task.FromResult<UserDTO?>(userResultDto);
-    }
-}
-```
+**Where it is wired.** `Repositories/AuthenticationTokenProvider.cs` builds the `UserDTO`. The password `test` is accepted. `Admin` gets User and Admin, `Manager` gets User and Manager, and `User` gets User.
 
 **What it does here.** `UserModel` is the sign-in request and `UserDTO` is the answer: the user name, the roles and how long the token lives. The token itself is issued for you; see [IUserTokenProvider Implementation](#iusertokenprovider-implementation). The roles returned here are the ones compared with `[CreatePermission]`, `[UpdatePermission]` and `[DeletePermission]`.
 

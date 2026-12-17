@@ -20,7 +20,6 @@ Bir örnek üzerinde izlenebilecek çağrı yolu:
 Ürün sayfasındaki form
   -> React metadata bileşeni
   -> /api/metadata ve CRUD endpointleri
-  -> GenericRepository
   -> PostgreSQL
 ```
 
@@ -79,50 +78,43 @@ Arayüzü `http://localhost:4000` adresinde açın. Ürün, kategori, müşteri 
 
 ## API uç noktaları
 
-### Metadata uç noktası
+`UseAutoUI<AuthenticationTokenProvider>` şu uçları açar: `GET /api/metadata`, `GET /api/metadata/{entityName}`, `GET /api/me`, `POST /api/account/login`.
 
-```bash
-# Tüm entity metadata'larını getir
-curl http://localhost:5218/api/metadata
+Ürün kayıtları `ProductsController` içindedir:
 
-# Belirli bir entity metadata'sı
-curl http://localhost:5218/api/metadata/ProductDto
-```
+```csharp
+[ApiController]
+[Route("api/products")]
+public class ProductsController : ControllerBase
+{
+    [HttpGet]
+    public async Task<List<ProductDto>> GetAll()
+    {
+        var products = await _context.Products
+            .Include(p => p.Category)
+            .AsNoTracking()
+            .ToListAsync();
 
-### Ürün uç noktaları
+        return products.Select(p =>
+        {
+            ProductDto dto = p;
+            dto.CategoryName = p.Category?.Name;
+            return dto;
+        }).ToList();
+    }
 
-```bash
-# Tüm ürünleri getir
-curl http://localhost:5218/api/products
-
-# Tek ürün getir
-curl http://localhost:5218/api/products/1
-
-# Yeni ürün ekle
-curl -X POST http://localhost:5218/api/products \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "iPhone 15",
-    "price": 999.99,
-    "cost": 800.00,
-    "stock": 50,
-    "categoryId": 1
-  }'
-
-# Ürün güncelle
-curl -X PUT http://localhost:5218/api/products/1 \
-  -H "Content-Type: application/json" \
-  -d '{
-    "id": 1,
-    "name": "iPhone 15 Pro",
-    "price": 1199.99,
-    "cost": 900.00,
-    "stock": 45,
-    "categoryId": 1
-  }'
-
-# Ürün sil
-curl -X DELETE http://localhost:5218/api/products/1
+    [HttpPost]
+    public async Task<ActionResult<ProductDto>> Create([FromBody] ProductDto dto)
+    {
+        Product product = dto;
+        product.Id = 0;
+        product.CreatedAt = DateTime.UtcNow;
+        _context.Products.Add(product);
+        await _context.SaveChangesAsync();
+        dto.Id = product.Id;
+        return CreatedAtAction(nameof(GetById), new { id = product.Id }, dto);
+    }
+}
 ```
 
 ## Veritabanı şeması
@@ -192,6 +184,9 @@ CREATE TABLE "SaleItems" (
 
 ```csharp
 [AutoCRUD(Title = "Products", Icon = "📦", Route = "/products", Description = "Ürün yönetimi")]
+[CreatePermission("Admin", "Manager")]
+[UpdatePermission("Admin", "Editor")]
+[DeletePermission("Admin")]
 public class ProductDto
 {
     [GridColumn(Order = 1, Width = 80)]
@@ -245,47 +240,43 @@ public class ProductDto
 }
 ```
 
-### Program.cs
+### IUserTokenProvider Implementation
+
+Giriş sınıfı `Repositories/AuthenticationTokenProvider.cs` dosyasındadır. Login ucu, JWT imzası ve token üretimi `UseAutoUI` içindedir.
 
 ```csharp
-var builder = WebApplication.CreateBuilder(args);
+using Chd.AutoUI.Extensions;
+using Chd.Security.DTOs;
+using Chd.Security.Models;
 
-// DbContext
-builder.Services.AddDbContext<PosDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-// Generic Repository
-builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-
-// Controllers
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
-// CORS
-builder.Services.AddCors(options =>
+class AuthenticationTokenProvider : IUserTokenProvider
 {
-    options.AddDefaultPolicy(policy =>
+    public Task<UserDTO?> GetUserTokenInfoAsync(UserModel userDTO)
     {
-        policy.AllowAnyOrigin()
-              .AllowAnyMethod()
-              .AllowAnyHeader();
-    });
-});
+        var userResultDto = new UserDTO { Roles = new(), UserName = userDTO.UserName, ExpirationSecond = 50000000 };
+        if (userDTO.Password != "test")
+            return Task.FromResult<UserDTO?>(null);
 
-var app = builder.Build();
+        switch (userDTO.UserName)
+        {
+            case "Admin":
+                userResultDto.Roles.AddRange(new List<string> { "User", "Admin" });
+                break;
+            case "Manager":
+                userResultDto.Roles.AddRange(new List<string> { "User", "Manager" });
+                break;
+            case "User":
+                userResultDto.Roles.AddRange(new List<string> { "User" });
+                break;
+        }
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
+        return Task.FromResult<UserDTO?>(userResultDto);
+    }
 }
+```
 
-app.UseCors();
-app.UseHttpsRedirection();
-app.UseAuthorization();
-app.MapControllers();
-app.Run();
+```csharp
+var app = builder.UseAutoUI<AuthenticationTokenProvider>(typeof(ProductDto).Assembly);
 ```
 
 ## Örnek kullanım senaryoları
@@ -304,32 +295,34 @@ app.Run();
 4. "Save" butonuna tıklayın
 5. Grid'de yeni ürünü görün
 
-### 2. Kategori Yönetimi
+### 2. Kategori yönetimi
 
-```bash
-# Kategori ekle
-curl -X POST http://localhost:5218/api/categories \
-  -H "Content-Type: application/json" \
-  -d '{"name": "Elektronik", "description": "Elektronik cihazlar"}'
+Kayıt `CategoriesController` içindedir:
 
-# Kategorileri listele
-curl http://localhost:5218/api/categories
-```
+```csharp
+[ApiController]
+[Route("api/categories")]
+public class CategoriesController : ControllerBase
+{
+    [HttpGet]
+    public async Task<ActionResult<List<CategoryDto>>> GetAll()
+    {
+        var categories = await _context.Categories.AsNoTracking().ToListAsync();
+        return Ok(categories.Select(c => (CategoryDto)c).ToList());
+    }
 
-### 3. Satış Oluşturma
-
-```bash
-# Satış ekle
-curl -X POST http://localhost:5218/api/sales \
-  -H "Content-Type: application/json" \
-  -d '{
-    "customerId": 1,
-    "items": [
-      {"productId": 1, "quantity": 2, "unitPrice": 999.99},
-      {"productId": 2, "quantity": 1, "unitPrice": 49.99}
-    ],
-    "paymentMethod": "Kredi Kartı"
-  }'
+    [HttpPost]
+    public async Task<ActionResult<CategoryDto>> Create(CategoryDto dto)
+    {
+        Category category = dto;
+        category.Id = 0;
+        category.CreatedAt = DateTime.UtcNow;
+        _context.Categories.Add(category);
+        await _context.SaveChangesAsync();
+        dto.Id = category.Id;
+        return CreatedAtAction(nameof(GetById), new { id = category.Id }, dto);
+    }
+}
 ```
 
 ## Performans
@@ -358,14 +351,14 @@ Bu README'de sabit yanıt süresi veya eşzamanlı kullanıcı sayısı iddiası
 
 ## Bu demoda kullanılan kütüphaneler
 
-POS projeleri şu Chd paketlerine başvurur: `Chd.Pos.Core` içinde [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) ve [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn); `Chd.Pos.Api` içinde [Chd.Logging](https://www.nuget.org/packages/Chd.Logging), [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations). [Chd.Security](https://www.nuget.org/packages/Chd.Security) doğrudan eklenmemiştir; türleri Chd.AutoUI üzerinden gelir. Her kütüphanenin aşağıda kendi alt bölümü vardır. Burada gösterilen `Program.cs`, `Chd.Pos.Api` içindeki gerçek dosyadır.
+POS projeleri şu Chd paketlerine başvurur: `Chd.Pos.Core` içinde [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) 10.0.8 ve [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn); `Chd.Pos.Api` içinde [Chd.Logging](https://www.nuget.org/packages/Chd.Logging), [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations). [Chd.Security](https://www.nuget.org/packages/Chd.Security) doğrudan eklenmemiştir; türleri Chd.AutoUI üzerinden gelir. Her kütüphanenin aşağıda kendi alt bölümü vardır. Burada gösterilen `Program.cs`, `Chd.Pos.Api` içindeki gerçek dosyadır.
 
 ### Bu demoda Chd.AutoUI
 
-**Nerede bağlanıyor?** `Program.cs` tek çağrı yapar. `ProductDto`'nun bulunduğu assembly'de arayüz sınıflarını tarar ve kullanıcı sorgusunu `UserRepoesitory`'den alır:
+**Nerede bağlanıyor?** `Program.cs` tek çağrı yapar. `ProductDto`'nun bulunduğu assembly'yi tarar ve girişi `AuthenticationTokenProvider` sınıfından alır:
 
 ```csharp
-var app = builder.UseAutoUI<UserRepoesitory>(typeof(ProductDto).Assembly);
+var app = builder.UseAutoUI<AuthenticationTokenProvider>(typeof(ProductDto).Assembly);
 ```
 
 **Bu demoda ne yapıyor?** `Chd.Pos.Core/DTOs/PosDTOs.cs` içindeki dört DTO (`ProductDto`, `CategoryDto`, `CustomerDto`, `SupplierDto`) `[AutoCRUD]` taşır. `ProductDto` ayrıca kimin ekleyip güncelleyip silebileceğini belirtir; her özellik de grid ve formda nasıl görüneceğini söyler:
@@ -391,25 +384,7 @@ Metadata uç noktaları ve React ekranı bu özniteliklerden gelir.
 
 ### Bu demoda Chd.Security
 
-**Nerede bağlanıyor?** Proje dosyalarında `Chd.Security` başvurusu yoktur. Paket `Chd.AutoUI` ile gelir ve demo türlerini `Repositories/UserRepoesitory.cs` içinde kullanır:
-
-```csharp
-using Chd.AutoUI.Extensions;
-using Chd.Security.DTOs;
-using Chd.Security.Models;
-
-class UserRepoesitory : IUserTokenProvider
-{
-    public Task<UserDTO?> GetUserTokenInfoAsync(UserModel userDTO)
-    {
-        var userResultDto = new UserDTO { Roles = new(), UserName = userDTO.UserName, ExpirationSecond = 50000000 };
-        if (userDTO.Password != "test")
-            return Task.FromResult<UserDTO?>(null);
-        // ... "Admin" User ve Admin, "Manager" User ve Manager, "User" yalnızca User alır ...
-        return Task.FromResult<UserDTO?>(userResultDto);
-    }
-}
-```
+**Nerede bağlanıyor?** `Repositories/AuthenticationTokenProvider.cs` `UserDTO` üretir. Parola `test` kabul edilir. `Admin` User ve Admin, `Manager` User ve Manager, `User` ise User rolünü alır.
 
 **Bu demoda ne yapıyor?** `UserModel` giriş isteğidir, `UserDTO` ise cevaptır: kullanıcı adı, roller ve token'ın ömrü. Token'ın kendisi sizin yerinize üretilir. Burada döndürülen roller, `[CreatePermission]`, `[UpdatePermission]` ve `[DeletePermission]` ile karşılaştırılan rollerdir.
 
