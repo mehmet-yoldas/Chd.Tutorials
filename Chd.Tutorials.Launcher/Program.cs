@@ -77,7 +77,7 @@ var demos = new Demo[]
     new(
         "6",
         "MessageBrokers",
-        "Chd.Kafka and Chd.MQ. ProduceAsync, SendAsync, and MQUtils.SendAsync. The consumer puts the note back on the screen.",
+        "Chd.Kafka and Chd.MQ. PublishAsync on both brokers, and MQUtils.PublishAsync. The consumer puts the note back on the screen.",
         "http://localhost:3353",
         [
             new Step("dotnet", "run --no-launch-profile --urls http://localhost:3352", Path.Combine(root, "MessageBrokers", "Chd.Dispatch.Api"), Spa: false),

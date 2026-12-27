@@ -8,7 +8,7 @@ public class OrderKafkaConsumer(ILogger<OrderKafkaConsumer> logger) : KafkaConsu
     public override Task HandleAsync(DispatchNote message, CancellationToken ct)
     {
         logger.LogInformation("Kafka note received: {Text}", message.Text);
-        DispatchInbox.Add("Kafka", "IKafkaProducer.ProduceAsync → HandleAsync", message.Text);
+        DispatchInbox.Add("Kafka", "IKafkaProducer.PublishAsync → HandleAsync", message.Text);
         return Task.CompletedTask;
     }
 }

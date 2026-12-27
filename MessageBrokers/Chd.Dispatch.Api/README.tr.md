@@ -16,7 +16,7 @@ Docker Desktop'ı başlatın, `Chd.Demo.Launcher`'ı çalıştırın ve **6**'y�
 | RabbitMQ | localhost:3344 |
 | RabbitMQ yönetim | http://localhost:3345 |
 
-RabbitMQ kullanıcısı `rabbitadmin`, şifre `rabbitadmin`. Kafka'da kullanıcı yoktur. Topic ve kuyruk `orders`. `MQUtils.SendAsync` `default` kuyruğuna gönderir.
+RabbitMQ kullanıcısı `rabbitadmin`, şifre `rabbitadmin`. Kafka'da kullanıcı yoktur. Topic ve kuyruk `orders`. `MQUtils.PublishAsync` `default` kuyruğuna gönderir.
 
 `Program.cs` `AddKafkaProducer`, `AddKafkaConsumer<OrderKafkaConsumer, DispatchNote>("orders", ...)`, `AddMQProducer` ve `AddMQConsumer<..., DispatchNote>(...)` çağırır. Bu çağrılar API proje klasöründeki `appsettings.json` içindeki `Kafka` ve `MQ` bölümlerini okur.
 
@@ -24,9 +24,9 @@ RabbitMQ kullanıcısı `rabbitadmin`, şifre `rabbitadmin`. Kafka'da kullanıc�
 
 | Çağrı | Ne çalışır |
 |---|---|
-| IKafkaProducer.ProduceAsync | `IKafkaProducer.ProduceAsync("orders", note)`. `OrderKafkaConsumer.HandleAsync` notu listeye ekler |
-| IMQProducer.SendAsync | `IMQProducer.SendAsync("orders", note)`. `OrderQueueConsumer.HandleAsync` notu listeye ekler |
-| MQUtils.SendAsync | `MQUtils.SendAsync("default", note)`, dependency injection olmadan. `DefaultQueueConsumer.HandleAsync` notu listeye ekler |
+| IKafkaProducer.PublishAsync | `IKafkaProducer.PublishAsync("orders", note)`. `OrderKafkaConsumer.HandleAsync` notu listeye ekler |
+| IMQProducer.PublishAsync | `IMQProducer.PublishAsync("orders", note)`. `OrderQueueConsumer.HandleAsync` notu listeye ekler |
+| MQUtils.PublishAsync | `MQUtils.PublishAsync("default", note)`, dependency injection olmadan. `DefaultQueueConsumer.HandleAsync` notu listeye ekler |
 
 ## Kendiniz çalıştırın
 
@@ -71,12 +71,12 @@ Bağlantı bilgisi `appsettings.json` içindeki `Kafka` bölümünden gelir:
 "Kafka": { "Host": "localhost", "Port": 3343, "Topic": "orders" }
 ```
 
-**Bu demoda ne yapıyor?** Producer, `DispatchController` içine `IKafkaProducer` olarak enjekte edilir. Ekranda **IKafkaProducer.ProduceAsync** seçildiğinde controller notu yayımlar ve hiçbir consumer'ı beklemeden hemen cevap verir:
+**Bu demoda ne yapıyor?** Producer, `DispatchController` içine `IKafkaProducer` olarak enjekte edilir. Ekranda **IKafkaProducer.PublishAsync** seçildiğinde controller notu yayımlar ve hiçbir consumer'ı beklemeden hemen cevap verir:
 
 ```csharp
 note.Bus = "orders";
-await kafka.ProduceAsync("orders", note, ct);
-return Ok(new { call = "IKafkaProducer.ProduceAsync" });
+await kafka.PublishAsync("orders", note, ct);
+return Ok(new { call = "IKafkaProducer.PublishAsync" });
 ```
 
 Consumer, `Services/OrderKafkaConsumer.cs` içindeki `OrderKafkaConsumer` sınıfıdır. `KafkaConsumerBase<DispatchNote>` sınıfından türer ve notu hazır nesne olarak alan `HandleAsync` metodunu yazar. Demo notu, ekranın gösterdiği listeye ekler. `ILogger<OrderKafkaConsumer>`, her mesaj için açılan DI scope'tan constructor'a enjekte edilir.
@@ -87,13 +87,13 @@ public class OrderKafkaConsumer(ILogger<OrderKafkaConsumer> logger) : KafkaConsu
     public override Task HandleAsync(DispatchNote message, CancellationToken ct)
     {
         logger.LogInformation("Kafka note received: {Text}", message.Text);
-        DispatchInbox.Add("Kafka", "IKafkaProducer.ProduceAsync → HandleAsync", message.Text);
+        DispatchInbox.Add("Kafka", "IKafkaProducer.PublishAsync → HandleAsync", message.Text);
         return Task.CompletedTask;
     }
 }
 ```
 
-**Çalışırken görmek için.** Menü **6**'yı çalıştırın, bir not yazın, **IKafkaProducer.ProduceAsync**'i seçip gönderin. Kafka sütununda metin `IKafkaProducer.ProduceAsync → HandleAsync` etiketiyle görünür. Topic, 3343 numaralı portta çalışan Kafka konteynerindedir.
+**Çalışırken görmek için.** Menü **6**'yı çalıştırın, bir not yazın, **IKafkaProducer.PublishAsync**'i seçip gönderin. Kafka sütununda metin `IKafkaProducer.PublishAsync → HandleAsync` etiketiyle görünür. Topic, 3343 numaralı portta çalışan Kafka konteynerindedir.
 
 ### Bu demoda Chd.MQ
 
@@ -117,14 +117,14 @@ builder.Services.AddMQConsumer<DefaultQueueConsumer, DispatchNote>("default", op
 
 Bağlantı bilgisi `appsettings.json` içindeki `MQ` bölümünden gelir (sunucu, port 3344, kullanıcı ve şifre `rabbitadmin`).
 
-**Bu demoda ne yapıyor?** `DispatchController` iki producer çağrısı kullanır. `IMQProducer` enjekte edilir, `MQUtils.SendAsync` ise dependency injection olmadan çalışır:
+**Bu demoda ne yapıyor?** `DispatchController` iki producer çağrısı kullanır. `IMQProducer` enjekte edilir, `MQUtils.PublishAsync` ise dependency injection olmadan çalışır:
 
 ```csharp
-// IMQProducer.SendAsync: enjekte edilen producer, "orders" adlı kuyruk
-await rabbit.SendAsync("orders", note, ct);
+// IMQProducer.PublishAsync: enjekte edilen producer, "orders" adlı kuyruk
+await rabbit.PublishAsync("orders", note, ct);
 
-// MQUtils.SendAsync: statik yardımcı, "default" kuyruğu
-await MQUtils.SendAsync("default", note, ct);
+// MQUtils.PublishAsync: statik yardımcı, "default" kuyruğu
+await MQUtils.PublishAsync("default", note, ct);
 ```
 
 Her kuyruğun `Services/OrderQueueConsumer.cs` içinde tipli bir consumer'ı vardır. Consumer `MQConsumerBase<DispatchNote>` sınıfından türer ve nesneye çevrilmiş mesajı `HandleAsync` içinde işler:
@@ -134,7 +134,7 @@ public class OrderQueueConsumer : MQConsumerBase<DispatchNote>
 {
     public override Task HandleAsync(DispatchNote message, CancellationToken ct)
     {
-        DispatchInbox.Add("RabbitMQ", "IMQProducer.SendAsync → HandleAsync", message.Text);
+        DispatchInbox.Add("RabbitMQ", "IMQProducer.PublishAsync → HandleAsync", message.Text);
         return Task.CompletedTask;
     }
 }
@@ -142,4 +142,4 @@ public class OrderQueueConsumer : MQConsumerBase<DispatchNote>
 
 `DefaultQueueConsumer` aynı yapıdadır ve `default` kuyruğunu dinler.
 
-**Çalışırken görmek için.** Menü **6**'yı çalıştırın ve bir notu **IMQProducer.SendAsync** (kuyruk `orders`) ya da **MQUtils.SendAsync** (kuyruk `default`) ile gönderin. RabbitMQ sütunu `IMQProducer.SendAsync → HandleAsync` ya da `MQUtils.SendAsync → HandleAsync` etiketiyle dolar. RabbitMQ yönetim sayfasında (http://localhost:3345) `orders` ve `default` kuyrukları listelenir.
+**Çalışırken görmek için.** Menü **6**'yı çalıştırın ve bir notu **IMQProducer.PublishAsync** (kuyruk `orders`) ya da **MQUtils.PublishAsync** (kuyruk `default`) ile gönderin. RabbitMQ sütunu `IMQProducer.PublishAsync → HandleAsync` ya da `MQUtils.PublishAsync → HandleAsync` etiketiyle dolar. RabbitMQ yönetim sayfasında (http://localhost:3345) `orders` ve `default` kuyrukları listelenir.

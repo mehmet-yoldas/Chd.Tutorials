@@ -664,7 +664,7 @@ Menü 5, http://localhost:3351/ adresindeki not ekranını açar. Bir not kayded
 
 **Neden Chd.Kafka**
 
-- **Cevap süresi, tek bir yayın kadar.** `IKafkaProducer.ProduceAsync(topic, value)` herhangi bir nesneyi JSON'a çevirip Kafka'ya teslim eder. Zincirdeki en yavaş adım, ödeme sayfanızın hızını belirlemez.
+- **Cevap süresi, tek bir yayın kadar.** `IKafkaProducer.PublishAsync(topic, value)` herhangi bir nesneyi JSON'a çevirip Kafka'ya teslim eder. Zincirdeki en yavaş adım, ödeme sayfanızın hızını belirlemez.
 - **Consumer tek bir metottur.** `AddKafkaConsumer<TConsumer, TMessage>(topic)`, consumer'ı uygulamayla birlikte açılıp kapanan bir arka plan servisi olarak çalıştırır. `KafkaConsumerBase<TMessage>` sınıfından türetir, `HandleAsync` metodunu yazarsınız ve mesajı hazır nesne olarak alırsınız.
 - **Yeniden deneme ve dead-letter topic.** `HandleAsync` hata fırlatırsa mesaj yeniden denenir (varsayılan `MaxRetries` 3'tür). Yine başarısız olursa `DeadLetterTopic` ile belirtilen topic'e gönderilir; böylece bozuk tek bir mesaj arkasındakileri bekletmez. Her mesaj kendi DI scope'unda işlenir, bu yüzden `DbContext` ya da `ILogger` constructor'a enjekte edilebilir.
 - **Consumer geç gelse de hiçbir olay kaybolmaz.** Kafka mesajları saklar; yeni bir consumer en eski mesajdan başlar. Worker'ı API'den sonra deploy edebilir, sürüm sırasında yeniden başlatabilirsiniz; yayınlanan her mesajı eksiksiz işler.
@@ -684,8 +684,8 @@ Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Kaf
 **Neden Chd.MQ**
 
 - **Hata yüzünden hiçbir iş kaybolmaz.** Mesaj, ancak `HandleAsync` başarıyla bittiğinde onaylanır. İşlem hata verirse mesaj yeniden denenir (varsayılan `MaxRetries` 3'tür) ve ardından `DeadLetterQueue` ile belirtilen kuyruğa taşınabilir. Fiş yazılırken çöken bir worker, fişi bir sonraki denemeye bırakır.
-- **Baştan sona kendi tipleriniz.** `IMQProducer.SendAsync` nesneyi yayınlar, `MQConsumerBase<TMessage>` onu `TMessage` olarak teslim alır. Channel, byte dizisi ve JSON dönüşümüyle kütüphane ilgilenir.
-- **Tek satırla gönderim.** `MQUtils.SendAsync(queue, value)`, ayrıca bir kayıt yapmadan istediğiniz kuyruğa mesaj gönderir; konsol uygulamaları ve yeni bir servisteki ilk iş için idealdir.
+- **Baştan sona kendi tipleriniz.** `IMQProducer.PublishAsync` nesneyi yayınlar, `MQConsumerBase<TMessage>` onu `TMessage` olarak teslim alır. Channel, byte dizisi ve JSON dönüşümüyle kütüphane ilgilenir.
+- **Tek satırla gönderim.** `MQUtils.PublishAsync(queue, value)`, ayrıca bir kayıt yapmadan istediğiniz kuyruğa mesaj gönderir; konsol uygulamaları ve yeni bir servisteki ilk iş için idealdir.
 - **Kafka ile aynı kurulum.** `AddMQProducer()` ve `AddMQConsumer<TConsumer, TMessage>(queue)`, Kafka kayıtlarının birebir karşılığıdır; broker değiştirmek kodunuzun düzenini değiştirmez.
 - **Kuyruk ve exchange sizin elinizde.** Kuyruğu her çağrıda adlandırabilir ya da bir exchange üzerinden yayınlayabilirsiniz; başarısız gönderimde yeniden denemeyi de açabilirsiniz.
 - **Yüksek hacme hazır.** Consumer'lar arka plan servisi olarak asenkron çalışır; worker'lar mesajları baştan sona asenkron kodla işler.

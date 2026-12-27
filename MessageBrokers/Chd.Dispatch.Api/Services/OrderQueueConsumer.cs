@@ -7,7 +7,7 @@ public class OrderQueueConsumer : MQConsumerBase<DispatchNote>
 {
     public override Task HandleAsync(DispatchNote message, CancellationToken ct)
     {
-        DispatchInbox.Add("RabbitMQ", "IMQProducer.SendAsync → HandleAsync", message.Text);
+        DispatchInbox.Add("RabbitMQ", "IMQProducer.PublishAsync → HandleAsync", message.Text);
         return Task.CompletedTask;
     }
 }
@@ -16,7 +16,7 @@ public class DefaultQueueConsumer : MQConsumerBase<DispatchNote>
 {
     public override Task HandleAsync(DispatchNote message, CancellationToken ct)
     {
-        DispatchInbox.Add("RabbitMQ", "MQUtils.SendAsync → HandleAsync", message.Text);
+        DispatchInbox.Add("RabbitMQ", "MQUtils.PublishAsync → HandleAsync", message.Text);
         return Task.CompletedTask;
     }
 }

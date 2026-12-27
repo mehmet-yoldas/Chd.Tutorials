@@ -63,9 +63,9 @@ export default function App() {
         <label>
           Call
           <select name="call" defaultValue="kafka">
-            <option value="kafka">Kafka · IKafkaProducer.ProduceAsync</option>
-            <option value="rabbit">RabbitMQ · IMQProducer.SendAsync</option>
-            <option value="mqutils">RabbitMQ · MQUtils.SendAsync</option>
+            <option value="kafka">Kafka · IKafkaProducer.PublishAsync</option>
+            <option value="rabbit">RabbitMQ · IMQProducer.PublishAsync</option>
+            <option value="mqutils">RabbitMQ · MQUtils.PublishAsync</option>
           </select>
         </label>
         <button type="submit">Send</button>

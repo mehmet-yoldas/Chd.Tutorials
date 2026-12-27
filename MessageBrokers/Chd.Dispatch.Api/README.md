@@ -16,7 +16,7 @@ Start Docker Desktop, run `Chd.Demo.Launcher`, and choose **6**.
 | RabbitMQ | localhost:3344 |
 | RabbitMQ management | http://localhost:3345 |
 
-RabbitMQ user `rabbitadmin`, password `rabbitadmin`. Kafka has no user. Topic and queue `orders`. `MQUtils.SendAsync` sends to the queue `default`.
+RabbitMQ user `rabbitadmin`, password `rabbitadmin`. Kafka has no user. Topic and queue `orders`. `MQUtils.PublishAsync` sends to the queue `default`.
 
 `Program.cs` calls `AddKafkaProducer`, `AddKafkaConsumer<OrderKafkaConsumer, DispatchNote>("orders", ...)`, `AddMQProducer`, and `AddMQConsumer<..., DispatchNote>(...)`. Those calls read the `Kafka` and `MQ` sections in `appsettings.json` from the API project directory.
 
@@ -24,9 +24,9 @@ RabbitMQ user `rabbitadmin`, password `rabbitadmin`. Kafka has no user. Topic an
 
 | Call | What runs |
 |---|---|
-| IKafkaProducer.ProduceAsync | `IKafkaProducer.ProduceAsync("orders", note)`. `OrderKafkaConsumer.HandleAsync` adds it to the list |
-| IMQProducer.SendAsync | `IMQProducer.SendAsync("orders", note)`. `OrderQueueConsumer.HandleAsync` adds it to the list |
-| MQUtils.SendAsync | `MQUtils.SendAsync("default", note)`, without dependency injection. `DefaultQueueConsumer.HandleAsync` adds it to the list |
+| IKafkaProducer.PublishAsync | `IKafkaProducer.PublishAsync("orders", note)`. `OrderKafkaConsumer.HandleAsync` adds it to the list |
+| IMQProducer.PublishAsync | `IMQProducer.PublishAsync("orders", note)`. `OrderQueueConsumer.HandleAsync` adds it to the list |
+| MQUtils.PublishAsync | `MQUtils.PublishAsync("default", note)`, without dependency injection. `DefaultQueueConsumer.HandleAsync` adds it to the list |
 
 ## Run it yourself
 
@@ -71,12 +71,12 @@ The connection comes from the `Kafka` section of `appsettings.json`:
 "Kafka": { "Host": "localhost", "Port": 3343, "Topic": "orders" }
 ```
 
-**What it does here.** The producer is injected into `DispatchController` as `IKafkaProducer`. When the screen picks **IKafkaProducer.ProduceAsync**, the controller publishes the note and returns at once, without waiting for any consumer:
+**What it does here.** The producer is injected into `DispatchController` as `IKafkaProducer`. When the screen picks **IKafkaProducer.PublishAsync**, the controller publishes the note and returns at once, without waiting for any consumer:
 
 ```csharp
 note.Bus = "orders";
-await kafka.ProduceAsync("orders", note, ct);
-return Ok(new { call = "IKafkaProducer.ProduceAsync" });
+await kafka.PublishAsync("orders", note, ct);
+return Ok(new { call = "IKafkaProducer.PublishAsync" });
 ```
 
 The consumer is `OrderKafkaConsumer` in `Services/OrderKafkaConsumer.cs`. It derives from `KafkaConsumerBase<DispatchNote>` and overrides `HandleAsync`, which receives the note already deserialized. The demo adds it to the list that the screen shows. `ILogger<OrderKafkaConsumer>` is injected in the constructor from the per-message DI scope.
@@ -87,13 +87,13 @@ public class OrderKafkaConsumer(ILogger<OrderKafkaConsumer> logger) : KafkaConsu
     public override Task HandleAsync(DispatchNote message, CancellationToken ct)
     {
         logger.LogInformation("Kafka note received: {Text}", message.Text);
-        DispatchInbox.Add("Kafka", "IKafkaProducer.ProduceAsync → HandleAsync", message.Text);
+        DispatchInbox.Add("Kafka", "IKafkaProducer.PublishAsync → HandleAsync", message.Text);
         return Task.CompletedTask;
     }
 }
 ```
 
-**See it working.** Run menu **6**, type a note, choose **IKafkaProducer.ProduceAsync**, and send it. The Kafka column shows the text with the label `IKafkaProducer.ProduceAsync → HandleAsync`. The topic is visible in the Kafka container on port 3343.
+**See it working.** Run menu **6**, type a note, choose **IKafkaProducer.PublishAsync**, and send it. The Kafka column shows the text with the label `IKafkaProducer.PublishAsync → HandleAsync`. The topic is visible in the Kafka container on port 3343.
 
 ### Chd.MQ in this demo
 
@@ -117,14 +117,14 @@ If `HandleAsync` throws, the message is tried up to 3 times. If it still fails, 
 
 The connection comes from the `MQ` section of `appsettings.json` (host, port 3344, user and password `rabbitadmin`).
 
-**What it does here.** Two producer calls are used, both from `DispatchController`. `IMQProducer` is injected, and `MQUtils.SendAsync` works without dependency injection:
+**What it does here.** Two producer calls are used, both from `DispatchController`. `IMQProducer` is injected, and `MQUtils.PublishAsync` works without dependency injection:
 
 ```csharp
-// IMQProducer.SendAsync: injected producer, named queue "orders"
-await rabbit.SendAsync("orders", note, ct);
+// IMQProducer.PublishAsync: injected producer, named queue "orders"
+await rabbit.PublishAsync("orders", note, ct);
 
-// MQUtils.SendAsync: static helper, queue "default"
-await MQUtils.SendAsync("default", note, ct);
+// MQUtils.PublishAsync: static helper, queue "default"
+await MQUtils.PublishAsync("default", note, ct);
 ```
 
 Each queue has a typed consumer in `Services/OrderQueueConsumer.cs`. A consumer derives from `MQConsumerBase<DispatchNote>` and handles the deserialized message in `HandleAsync`:
@@ -134,7 +134,7 @@ public class OrderQueueConsumer : MQConsumerBase<DispatchNote>
 {
     public override Task HandleAsync(DispatchNote message, CancellationToken ct)
     {
-        DispatchInbox.Add("RabbitMQ", "IMQProducer.SendAsync → HandleAsync", message.Text);
+        DispatchInbox.Add("RabbitMQ", "IMQProducer.PublishAsync → HandleAsync", message.Text);
         return Task.CompletedTask;
     }
 }
@@ -142,4 +142,4 @@ public class OrderQueueConsumer : MQConsumerBase<DispatchNote>
 
 `DefaultQueueConsumer` is the same class for the queue `default`.
 
-**See it working.** Run menu **6** and send a note with **IMQProducer.SendAsync** (queue `orders`) or **MQUtils.SendAsync** (queue `default`). The RabbitMQ column fills with `IMQProducer.SendAsync → HandleAsync` or `MQUtils.SendAsync → HandleAsync`. In the RabbitMQ management page (http://localhost:3345) the queues `orders` and `default` are listed.
+**See it working.** Run menu **6** and send a note with **IMQProducer.PublishAsync** (queue `orders`) or **MQUtils.PublishAsync** (queue `default`). The RabbitMQ column fills with `IMQProducer.PublishAsync → HandleAsync` or `MQUtils.PublishAsync → HandleAsync`. In the RabbitMQ management page (http://localhost:3345) the queues `orders` and `default` are listed.

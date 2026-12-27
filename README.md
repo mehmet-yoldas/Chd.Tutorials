@@ -673,7 +673,7 @@ Menu 5 opens the notes screen at http://localhost:3351/. Save a note, edit it, a
 
 **Why teams choose it**
 
-- **Response time drops to the cost of one publish.** `IKafkaProducer.ProduceAsync(topic, value)` serializes any object to JSON and hands it to Kafka. The slowest step in the chain stops setting the speed of your checkout page.
+- **Response time drops to the cost of one publish.** `IKafkaProducer.PublishAsync(topic, value)` serializes any object to JSON and hands it to Kafka. The slowest step in the chain stops setting the speed of your checkout page.
 - **A consumer is a single method.** `AddKafkaConsumer<TConsumer, TMessage>(topic)` runs the consumer as a hosted service, started and stopped with the application. You derive from `KafkaConsumerBase<TMessage>`, write `HandleAsync`, and receive the message already deserialized.
 - **Retries and a dead-letter topic.** If `HandleAsync` throws, the message is retried (`MaxRetries`, 3 by default). If it still fails, it is published to `DeadLetterTopic`, so one bad message never blocks the ones behind it. Each message is handled in its own DI scope, so `DbContext` or `ILogger` can be injected in the constructor.
 - **Every event is waiting when the consumer arrives.** Kafka retains the messages, and a new consumer starts from the earliest one. Deploy the worker after the API, restart it during a release, and it picks up everything that was published.
@@ -693,8 +693,8 @@ Menu 6 opens MessageBrokers at http://localhost:3353/. Send a note through the K
 **Why teams choose it**
 
 - **No job is lost to a failure.** A message is acknowledged only after `HandleAsync` completes. If processing throws, it is retried (`MaxRetries`, 3 by default) and can then be moved to `DeadLetterQueue`. A crash in the middle of a receipt leaves the receipt waiting for the next attempt.
-- **Your own types end to end.** `IMQProducer.SendAsync` publishes the object and `MQConsumerBase<TMessage>` receives it as `TMessage`. Channels, byte arrays, and JSON plumbing stay inside the library.
-- **Send in one line.** `MQUtils.SendAsync(queue, value)` publishes to any queue with nothing to register, perfect for console apps and the first job in a new service.
+- **Your own types end to end.** `IMQProducer.PublishAsync` publishes the object and `MQConsumerBase<TMessage>` receives it as `TMessage`. Channels, byte arrays, and JSON plumbing stay inside the library.
+- **Send in one line.** `MQUtils.PublishAsync(queue, value)` publishes to any queue with nothing to register, perfect for console apps and the first job in a new service.
 - **The same setup as Kafka.** `AddMQProducer()` and `AddMQConsumer<TConsumer, TMessage>(queue)` mirror the Kafka registrations, so switching brokers does not change how your code is organized.
 - **Queues and exchanges on your terms.** Name the queue per call or publish through an exchange, with retry on failed sends.
 - **Built for throughput.** Consumers run as hosted services with asynchronous dispatch, so workers process messages with async code end to end.

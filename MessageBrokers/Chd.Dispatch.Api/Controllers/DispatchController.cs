@@ -27,16 +27,16 @@ public class DispatchController(IKafkaProducer kafka, IMQProducer rabbit) : Cont
         {
             case "rabbit":
                 note.Bus = "orders";
-                await rabbit.SendAsync("orders", note, ct);
-                return Ok(new { call = "IMQProducer.SendAsync" });
+                await rabbit.PublishAsync("orders", note, ct);
+                return Ok(new { call = "IMQProducer.PublishAsync" });
             case "mqutils":
                 note.Bus = "default";
-                await MQUtils.SendAsync("default", note, ct);
-                return Ok(new { call = "MQUtils.SendAsync" });
+                await MQUtils.PublishAsync("default", note, ct);
+                return Ok(new { call = "MQUtils.PublishAsync" });
             default:
                 note.Bus = "orders";
-                await kafka.ProduceAsync("orders", note, ct);
-                return Ok(new { call = "IKafkaProducer.ProduceAsync" });
+                await kafka.PublishAsync("orders", note, ct);
+                return Ok(new { call = "IKafkaProducer.PublishAsync" });
         }
     }
 }
