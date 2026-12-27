@@ -167,8 +167,8 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 **Ne kazanırsınız:**
 
 - Kullanıcı hızlı cevap alır, takip eden iş arka planda yürür.
-- Kafka consumer'ı tek bir metottur ve arka plan servisi olarak çalışır; mesaj göndermek de tek çağrıdır.
-- RabbitMQ'da producer ve consumer tiplidir. Mesaj, ancak kodunuz işi başarıyla bitirdiğinde onaylanır; işlem hata verirse mesaj kuyruğa geri döner.
+- Kafka ve RabbitMQ aynı şekilde kurulur: bir producer kaydı ve bir tipli consumer kaydı; mesaj göndermek de tek çağrıdır.
+- Consumer, mesajı `HandleAsync` içinde hazır nesne olarak alır. Başarısız olan mesaj yeniden denenir ve dead-letter topic'ine ya da kuyruğuna taşınabilir.
 
 </details>
 
@@ -288,8 +288,8 @@ Coordination ve yük testleri de 3334 portundaki aynı Redis'i kullanır.
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | C# modelindeki alan tanımlarından form ve tablo üretir; ekran tanımını hem API'de hem React'ta ayrı ayrı tutmanız gerekmez | [POS yönetim ekranları](AutoUI/Chd.Pos.Api/README.tr.md) |
 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | S3 uyumlu depolama ve yükleme stream'i üzerinde görsel işleme; kurulum tek satırdır, ek paket gerekmez | [Object storage](ObjectStorage/Chd.Gallery.Api/README.tr.md) |
 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | Yapılandırmadan okunan ve doğru yaşam döngüsüyle paylaşılan MongoDB bağlantısı; `IMongoDatabase` ihtiyaç duyduğunuz yere enjekte edilir | [NoSQL notes](NoSql/Chd.Notes.Api/README.tr.md) |
-| [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | Tek çağrıyla JSON mesaj gönderme; uygulamayla birlikte çalışan arka plan consumer'ları | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
-| [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | RabbitMQ için tipli producer ve consumer; iş başarıyla bitince onay, hata olursa mesaj kuyruğa geri döner | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
+| [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | Tek çağrıyla JSON mesaj gönderme; arka planda çalışan tipli consumer'lar, yeniden deneme ve dead-letter topic | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
+| [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | Chd.Kafka ile aynı kurulumla RabbitMQ için tipli producer ve consumer; yeniden deneme ve dead-letter kuyruğu | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.tr.md) |
 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) | Yapılandırmadan açılan WebSocket sunucusu; bağlantı olayları için metotlar, tüm bağlantılara yayın ve sunucudan bildirim | [WebSocket room](Socket/Chd.Room.Api/README.tr.md) |
 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) | Uygulamaya gömülü tam metin arama: sınıfları tek çağrıyla indeksler ve arar, ayrı bir arama sunucusu gerekmez | [Book search](Search/Chd.Books.Api/README.tr.md) |
 | [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT) | Uygulamayla birlikte başlayan MQTT broker'ı ve subscriber'ı; sensör, okumalarını doğrudan sizin sürecinize gönderir | [İklim sensörü](Mqtt/Chd.Climate.Api/README.tr.md) |
@@ -664,9 +664,9 @@ Menü 5, http://localhost:3351/ adresindeki not ekranını açar. Bir not kayded
 
 **Neden Chd.Kafka**
 
-- **Cevap süresi, tek bir yayın kadar.** `Produce(topic, value)` herhangi bir nesneyi JSON'a çevirip Kafka'ya teslim eder. Zincirdeki en yavaş adım, ödeme sayfanızın hızını belirlemez.
-- **Consumer tek bir metottur.** `AddKafkaConsumer<T>(topic)`, consumer'ı uygulamayla birlikte açılıp kapanan bir arka plan servisi olarak kendi thread'inde çalıştırır. Siz yalnızca `OnMessageDelivered` metodunu yazarsınız ve iş kuralına odaklanırsınız.
-- **Hataya dayanıklı yapı.** Broker hataları `OnErrorOccured` metoduna düşer ve consumer okumaya devam eder. Kısa bir ağ kesintisi akışınızı durdurmaz.
+- **Cevap süresi, tek bir yayın kadar.** `IKafkaProducer.ProduceAsync(topic, value)` herhangi bir nesneyi JSON'a çevirip Kafka'ya teslim eder. Zincirdeki en yavaş adım, ödeme sayfanızın hızını belirlemez.
+- **Consumer tek bir metottur.** `AddKafkaConsumer<TConsumer, TMessage>(topic)`, consumer'ı uygulamayla birlikte açılıp kapanan bir arka plan servisi olarak çalıştırır. `KafkaConsumerBase<TMessage>` sınıfından türetir, `HandleAsync` metodunu yazarsınız ve mesajı hazır nesne olarak alırsınız.
+- **Yeniden deneme ve dead-letter topic.** `HandleAsync` hata fırlatırsa mesaj yeniden denenir (varsayılan `MaxRetries` 3'tür). Yine başarısız olursa `DeadLetterTopic` ile belirtilen topic'e gönderilir; böylece bozuk tek bir mesaj arkasındakileri bekletmez. Her mesaj kendi DI scope'unda işlenir, bu yüzden `DbContext` ya da `ILogger` constructor'a enjekte edilebilir.
 - **Consumer geç gelse de hiçbir olay kaybolmaz.** Kafka mesajları saklar; yeni bir consumer en eski mesajdan başlar. Worker'ı API'den sonra deploy edebilir, sürüm sırasında yeniden başlatabilirsiniz; yayınlanan her mesajı eksiksiz işler.
 - **Serileştirme kodu yazmazsınız.** Nesne JSON olarak gider, JSON olarak gelir. Producer ve consumer, bakımını yapmanız gereken özel bir serializer olmadan aynı sözleşmeyi paylaşır.
 
@@ -683,12 +683,12 @@ Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Kaf
 
 **Neden Chd.MQ**
 
-- **Hata yüzünden hiçbir iş kaybolmaz.** `ConsumerBase<T>`, mesajı ancak kodunuz başarıyla bittiğinde onaylar. İşlem hata verirse mesaj kuyruğa geri döner ve yeniden denenir. Fiş yazılırken çöken bir worker, fişi bir sonraki denemeye bırakır.
-- **Baştan sona kendi tipleriniz.** `Producer<T>` nesneyi yayınlar, `ReceiveAction` onu `T` olarak teslim alır. Channel, byte dizisi ve JSON dönüşümüyle kütüphane ilgilenir.
-- **Tek satırla gönderim.** `MQUtils.Send(value)`, ayrıca bir kayıt yapmadan varsayılan kuyruğa mesaj gönderir; yeni bir servisteki ilk iş için idealdir.
-- **Broker'ın mesajı kabul ettiğini hemen öğrenirsiniz.** `SendMessage`, mesaj kabul edildiğinde `true` döndürür; API de kullanıcıya hemen onay verebilir ya da alternatif bir yola geçebilir.
+- **Hata yüzünden hiçbir iş kaybolmaz.** Mesaj, ancak `HandleAsync` başarıyla bittiğinde onaylanır. İşlem hata verirse mesaj yeniden denenir (varsayılan `MaxRetries` 3'tür) ve ardından `DeadLetterQueue` ile belirtilen kuyruğa taşınabilir. Fiş yazılırken çöken bir worker, fişi bir sonraki denemeye bırakır.
+- **Baştan sona kendi tipleriniz.** `IMQProducer.SendAsync` nesneyi yayınlar, `MQConsumerBase<TMessage>` onu `TMessage` olarak teslim alır. Channel, byte dizisi ve JSON dönüşümüyle kütüphane ilgilenir.
+- **Tek satırla gönderim.** `MQUtils.SendAsync(queue, value)`, ayrıca bir kayıt yapmadan istediğiniz kuyruğa mesaj gönderir; konsol uygulamaları ve yeni bir servisteki ilk iş için idealdir.
+- **Kafka ile aynı kurulum.** `AddMQProducer()` ve `AddMQConsumer<TConsumer, TMessage>(queue)`, Kafka kayıtlarının birebir karşılığıdır; broker değiştirmek kodunuzun düzenini değiştirmez.
 - **Kuyruk ve exchange sizin elinizde.** Kuyruğu her çağrıda adlandırabilir ya da bir exchange üzerinden yayınlayabilirsiniz; başarısız gönderimde yeniden denemeyi de açabilirsiniz.
-- **Yüksek hacme hazır.** `AddMQ()` asenkron consumer dağıtımını açar; worker'lar mesajları baştan sona asenkron kodla işler.
+- **Yüksek hacme hazır.** Consumer'lar arka plan servisi olarak asenkron çalışır; worker'lar mesajları baştan sona asenkron kodla işler.
 
 Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Aynı notu Kafka ve RabbitMQ üzerinden gönderin. Her sütun, ilgili broker'ın consumer'ı notu aldığında dolar; ekran gerçek teslimi gösterir. Üç gönderim yolu [MessageBrokers anlatımında](./MessageBrokers/Chd.Dispatch.Api/README.tr.md) yer alır.
 

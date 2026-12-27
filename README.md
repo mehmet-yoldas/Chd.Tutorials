@@ -168,8 +168,8 @@ Work is handed to Kafka and RabbitMQ with [Chd.Kafka](https://www.nuget.org/pack
 **What you gain:**
 
 - The user gets a quick answer while follow-up work runs elsewhere.
-- A Kafka consumer is one method that runs as a hosted service, and publishing is one call.
-- RabbitMQ producers and consumers are typed, and a message is acknowledged only after your code finishes. If processing fails, the message goes back to the queue.
+- Kafka and RabbitMQ are set up the same way: one producer registration and one typed consumer registration, and publishing is one call.
+- A consumer receives the message already deserialized in `HandleAsync`. A failing message is retried and can be moved to a dead-letter topic or queue.
 
 </details>
 
@@ -289,8 +289,8 @@ Coordination and the load-test project use the same Redis, on port 3334.
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | Generate consistent forms and grids from one metadata model | [POS and CRUD administration screens](AutoUI/Chd.Pos.Api/README.md) |
 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | S3-compatible storage with built-in image processing on the upload stream; one-line setup, no extra packages | [Object storage](ObjectStorage/Chd.Gallery.Api/README.md) |
 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | A shared, correctly scoped MongoDB connection from configuration, with `IMongoDatabase` injected where you need it | [NoSQL notes](NoSql/Chd.Notes.Api/README.md) |
-| [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | JSON publishing in one call and consumers that run as hosted services | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.md) |
-| [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | Typed RabbitMQ producers and consumers with acknowledgement and requeue on failure | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.md) |
+| [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) | JSON publishing in one call and typed consumers that run as hosted services, with retries and a dead-letter topic | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.md) |
+| [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) | Typed RabbitMQ producers and consumers with the same setup as Chd.Kafka, with retries and a dead-letter queue | [MessageBrokers](MessageBrokers/Chd.Dispatch.Api/README.md) |
 | [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) | A WebSocket server from configuration, with lifecycle hooks, broadcast, and server push | [WebSocket room](Socket/Chd.Room.Api/README.md) |
 | [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) | Embedded full-text search: index any class and query it in one call, with no search server | [Book search](Search/Chd.Books.Api/README.md) |
 | [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT) | An MQTT broker and subscriber that start with the application, so a sensor can publish straight into your process | [Climate sensor](Mqtt/Chd.Climate.Api/README.md) |
@@ -673,9 +673,9 @@ Menu 5 opens the notes screen at http://localhost:3351/. Save a note, edit it, a
 
 **Why teams choose it**
 
-- **Response time drops to the cost of one publish.** `Produce(topic, value)` serializes any object to JSON and hands it to Kafka. The slowest step in the chain stops setting the speed of your checkout page.
-- **A consumer is a single method.** `AddKafkaConsumer<T>(topic)` runs the consumer as a hosted service on its own thread, started and stopped with the application. You write `OnMessageDelivered` and focus purely on the business logic.
-- **Resilient by design.** Broker errors arrive in `OnErrorOccured` and the consumer keeps reading, so a short network hiccup never stops your pipeline.
+- **Response time drops to the cost of one publish.** `IKafkaProducer.ProduceAsync(topic, value)` serializes any object to JSON and hands it to Kafka. The slowest step in the chain stops setting the speed of your checkout page.
+- **A consumer is a single method.** `AddKafkaConsumer<TConsumer, TMessage>(topic)` runs the consumer as a hosted service, started and stopped with the application. You derive from `KafkaConsumerBase<TMessage>`, write `HandleAsync`, and receive the message already deserialized.
+- **Retries and a dead-letter topic.** If `HandleAsync` throws, the message is retried (`MaxRetries`, 3 by default). If it still fails, it is published to `DeadLetterTopic`, so one bad message never blocks the ones behind it. Each message is handled in its own DI scope, so `DbContext` or `ILogger` can be injected in the constructor.
 - **Every event is waiting when the consumer arrives.** Kafka retains the messages, and a new consumer starts from the earliest one. Deploy the worker after the API, restart it during a release, and it picks up everything that was published.
 - **Zero serialization code.** Objects go out as JSON and arrive as JSON. Producer and consumer share a contract with no custom serializers to maintain.
 
@@ -692,12 +692,12 @@ Menu 6 opens MessageBrokers at http://localhost:3353/. Send a note through the K
 
 **Why teams choose it**
 
-- **No job is lost to a failure.** `ConsumerBase<T>` acknowledges a message only after your code completes. If processing throws, the message returns to the queue and is retried. A crash in the middle of a receipt leaves the receipt waiting for the next attempt.
-- **Your own types end to end.** `Producer<T>` publishes the object and `ReceiveAction` receives it as `T`. Channels, byte arrays, and JSON plumbing stay inside the library.
-- **Send in one line.** `MQUtils.Send(value)` publishes to the default queue with nothing to register, perfect for the first job in a new service.
-- **Know at once whether the broker took it.** `SendMessage` returns `true` when the message is accepted, so the API can confirm to the user or fall back immediately.
+- **No job is lost to a failure.** A message is acknowledged only after `HandleAsync` completes. If processing throws, it is retried (`MaxRetries`, 3 by default) and can then be moved to `DeadLetterQueue`. A crash in the middle of a receipt leaves the receipt waiting for the next attempt.
+- **Your own types end to end.** `IMQProducer.SendAsync` publishes the object and `MQConsumerBase<TMessage>` receives it as `TMessage`. Channels, byte arrays, and JSON plumbing stay inside the library.
+- **Send in one line.** `MQUtils.SendAsync(queue, value)` publishes to any queue with nothing to register, perfect for console apps and the first job in a new service.
+- **The same setup as Kafka.** `AddMQProducer()` and `AddMQConsumer<TConsumer, TMessage>(queue)` mirror the Kafka registrations, so switching brokers does not change how your code is organized.
 - **Queues and exchanges on your terms.** Name the queue per call or publish through an exchange, with retry on failed sends.
-- **Built for throughput.** `AddMQ()` enables asynchronous consumer dispatch, so workers process messages with async code end to end.
+- **Built for throughput.** Consumers run as hosted services with asynchronous dispatch, so workers process messages with async code end to end.
 
 Menu 6 opens MessageBrokers at http://localhost:3353/. Send the same note through Kafka and through RabbitMQ. Each column fills only when that broker's consumer has received the note, so the screen shows real delivery. The three send paths are in the [MessageBrokers walkthrough](./MessageBrokers/Chd.Dispatch.Api/README.md).
 

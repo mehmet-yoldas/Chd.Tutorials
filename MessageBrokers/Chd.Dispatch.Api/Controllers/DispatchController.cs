@@ -7,17 +7,8 @@ namespace Chd.Dispatch.Api.Controllers;
 
 [ApiController]
 [Route("api/dispatch")]
-public class DispatchController : ControllerBase
+public class DispatchController(IKafkaProducer kafka, IMQProducer rabbit) : ControllerBase
 {
-    private readonly MessageProducer _kafka;
-    private readonly Producer<DispatchNote> _rabbit;
-
-    public DispatchController(MessageProducer kafka, Producer<DispatchNote> rabbit)
-    {
-        _kafka = kafka;
-        _rabbit = rabbit;
-    }
-
     [HttpGet]
     public IActionResult List()
     {
@@ -26,7 +17,7 @@ public class DispatchController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult Send([FromBody] DispatchRequest request)
+    public async Task<IActionResult> Send([FromBody] DispatchRequest request, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(request.Text))
             return BadRequest("Text is required.");
@@ -36,19 +27,16 @@ public class DispatchController : ControllerBase
         {
             case "rabbit":
                 note.Bus = "orders";
-                if (!_rabbit.SendMessage(note, false, "orders"))
-                    return StatusCode(StatusCodes.Status503ServiceUnavailable, "Producer.SendMessage returned false.");
-                return Ok(new { call = "Producer<DispatchNote>.SendMessage" });
+                await rabbit.SendAsync("orders", note, ct);
+                return Ok(new { call = "IMQProducer.SendAsync" });
             case "mqutils":
                 note.Bus = "default";
-                var result = MQUtils.Send(note);
-                if (!result.Succeded)
-                    return StatusCode(StatusCodes.Status503ServiceUnavailable, "MQUtils.Send returned Succeded false.");
-                return Ok(new { call = "MQUtils.Send" });
+                await MQUtils.SendAsync("default", note, ct);
+                return Ok(new { call = "MQUtils.SendAsync" });
             default:
                 note.Bus = "orders";
-                _kafka.Produce("orders", note);
-                return Ok(new { call = "MessageProducer.Produce" });
+                await kafka.ProduceAsync("orders", note, ct);
+                return Ok(new { call = "IKafkaProducer.ProduceAsync" });
         }
     }
 }

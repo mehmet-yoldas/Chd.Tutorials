@@ -1,19 +1,14 @@
 using Chd.Dispatch.Api.Models;
 using Chd.Kafka;
-using Confluent.Kafka;
-using Newtonsoft.Json;
 
 namespace Chd.Dispatch.Api.Services;
 
-public class OrderKafkaConsumer : ConsumerServiceBase
+public class OrderKafkaConsumer(ILogger<OrderKafkaConsumer> logger) : KafkaConsumerBase<DispatchNote>
 {
-    public override void OnMessageDelivered(string message)
+    public override Task HandleAsync(DispatchNote message, CancellationToken ct)
     {
-        var note = JsonConvert.DeserializeObject<DispatchNote>(message);
-        DispatchInbox.Add("Kafka", "MessageProducer.Produce → OnMessageDelivered", note?.Text ?? message);
-    }
-
-    public override void OnErrorOccured(Error error)
-    {
+        logger.LogInformation("Kafka note received: {Text}", message.Text);
+        DispatchInbox.Add("Kafka", "IKafkaProducer.ProduceAsync → HandleAsync", message.Text);
+        return Task.CompletedTask;
     }
 }
