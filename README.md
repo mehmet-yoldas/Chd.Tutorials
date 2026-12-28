@@ -32,6 +32,7 @@ Less code to write, less code to review, and fewer places for a bug to hide: tha
 <details>
 <summary><h2><a id="demos-benchmarks"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Demo Applications &amp; Performance Tests</h2></summary>
 
+<blockquote>
 
 This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher` opens both. Set it as the startup project and press F5.
 
@@ -40,7 +41,9 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 **Benchmarks, menu B1–B8.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3347 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard. When the monitoring stack is set up, either by a benchmark run in `Chd.LoadTests` or by `Executables/start-monitoring.bat` (`.sh`), you are asked for the dashboard language: English (default, press Enter) or Turkce.
 
 <details>
-<summary><h2><a id="benchmark-measures"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> What each benchmark measures</h2></summary>
+<summary><h3><a id="benchmark-measures"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> What each benchmark measures</h3></summary>
+
+<blockquote>
 
 | Menu | What runs | What it compares | How to read a number |
 |---|---|---|---|
@@ -53,10 +56,14 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 | **B7** Logging | The same two methods run for 60 seconds: one adds two numbers, one throws. Both libraries write the same fields to separate files. The run is 20 seconds at 1 copy, 20 at 2, and 20 at 4. | **Castle** builds the full interceptor injection. **CHD** is the `[Logged]` attribute on the method and `UseLogger` in setup. No injection. Castle is a little slower. | A Castle/CHD ratio of **1.5** means Castle took about 50% longer on a slow call. **entry** is the log at method start. **exception** is the log when the method throws. |
 | **B8** Mediator | Both libraries run 1,000 `Send` calls and 1,000 `Publish` calls per batch for 60 seconds, with no pipeline behaviors. The run is 20 seconds at 1 copy, 20 at 2, and 20 at 4. | **CHD** generates the handler dispatch and DI registration at build time. **MediatR** resolves handlers at runtime with reflection. | A MediatR/CHD ratio of **2** means MediatR took about twice as long on a slow call. The allocation chart shows bytes allocated per call. |
 
+</blockquote>
+
 </details>
 
 <details>
-<summary><h2><a id="repository-demonstrates"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> What does this repository demonstrate?</h2></summary>
+<summary><h3><a id="repository-demonstrates"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> What does this repository demonstrate?</h3></summary>
+
+<blockquote>
 
 | Business need | CHD solution | Working example |
 |---|---|---|
@@ -74,7 +81,11 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 | Collect sensor readings without installing a broker | An MQTT broker and subscriber that start with the application | Climate sensor |
 | Decide who can open a page | A token from the identity server, with the role carried on it | Chd Identity Server |
 
+</blockquote>
+
 </details>
+
+</blockquote>
 
 </details>
 
@@ -90,11 +101,15 @@ Demos are menu 1–11. Benchmarks are B1–B8, in the table above. The easiest w
 <details>
 <summary><h2><a id="demo-information"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Demo Information</h2></summary>
 
+<blockquote>
+
 Set `Chd.Tutorials.Launcher` as the startup project and press **F5**, then choose the menu number shown under each demo.
 
 
 <details>
 <summary><h3><a id="demo-1-chd-auto-ui"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 1. Chd Auto UI</h3></summary>
+
+<blockquote>
 
 A point-of-sale application with product, category, customer, supplier, sales, and stock movement screens. Every form and grid comes from attributes on a C# class: the API publishes that description and one React package draws it.
 
@@ -106,10 +121,14 @@ A point-of-sale application with product, category, customer, supplier, sales, a
 - Every module gets the same form and grid, drawn by one React package, [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react).
 - The same application shows [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) (DTO and entity assignments generated when the project builds), [Chd.Logging](https://www.nuget.org/packages/Chd.Logging), [Chd.Caching](https://www.nuget.org/packages/Chd.Caching), and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) working together.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-2-3-workflow"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 2–3. Workflow: purchase approval</h3></summary>
+
+<blockquote>
 
 The same purchase-request screens, built twice. A request passes through IT security, the department manager, finance, compliance, and the general manager, and the next approver depends on the amount, department, category, urgency, and whether the purchase is international.
 
@@ -126,10 +145,14 @@ The same purchase-request screens, built twice. A request passes through IT secu
 
 Read the [Chd.Workflow guide](./Docs/Chd.Workflow.md) and the [Before/After code comparison](./Docs/Chd.Workflow.Purchasing.md) for the details.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-4-object-storage"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 4. Object storage</h3></summary>
+
+<blockquote>
 
 Photos, videos, and files go to S3-compatible MinIO through [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO). Images are processed on the upload stream: format, size limit, and dimensions, with resizing on read.
 
@@ -142,10 +165,14 @@ Photos, videos, and files go to S3-compatible MinIO through [Chd.Min.IO](https:/
 - A screenshot saved as PNG without transparency is stored as JPEG, and PNG is kept only where transparency is real. The stored size on the card shows the saving.
 - A replaced file keeps its previous version, a deleted file stays recoverable, and the same calls can write to a local file server folder.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-5-nosql-notes"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 5. NoSQL notes</h3></summary>
+
+<blockquote>
 
 A notes screen on MongoDB through [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client). The controller receives `IMongoDatabase` through dependency injection and works with the full driver API.
 
@@ -157,10 +184,14 @@ A notes screen on MongoDB through [Chd.Mongo.Client](https://www.nuget.org/packa
 - Filters, projections, and every other driver feature stay available, because you work with the driver itself.
 - New fields appear on a document the moment you add them to the class, so no migration is needed.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-6-messagebrokers"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 6. MessageBrokers</h3></summary>
+
+<blockquote>
 
 Work is handed to Kafka and RabbitMQ with [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.MQ](https://www.nuget.org/packages/Chd.MQ). The API returns at once, and each note appears on the screen when its consumer receives it.
 
@@ -172,10 +203,14 @@ Work is handed to Kafka and RabbitMQ with [Chd.Kafka](https://www.nuget.org/pack
 - Kafka and RabbitMQ are set up the same way: one producer registration and one typed consumer registration, and publishing is one call.
 - A consumer receives the message already deserialized in `HandleAsync`. A failing message is retried and can be moved to a dead-letter topic or queue.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-7-websocket-room"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 7. WebSocket room</h3></summary>
+
+<blockquote>
 
 Two clients stay connected, every message reaches both, and the API can push an announcement on its own. It uses [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket).
 
@@ -187,10 +222,14 @@ Two clients stay connected, every message reaches both, and the API can push an 
 - `OnOpen`, `OnMessage`, and `OnClose` hooks, with broadcast to every open connection.
 - Server push with `BroadcastMessage`, so the API can notify every screen without waiting for a request.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-8-book-search"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 8. Book search</h3></summary>
+
+<blockquote>
 
 Full-text search over fifteen hadith books, eight Turkish and seven English, using [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch). The books are downloaded with live progress, indexed page by page with Lucene on disk, and every page that contains the word is found with its book name and page number.
 
@@ -202,10 +241,14 @@ Full-text search over fifteen hadith books, eight Turkish and seven English, usi
 - Each language is indexed and searched with its own analyzer.
 - You index a class and query it in one call each, and the results can be browsed page by page.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-9-climate-sensor"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 9. Climate sensor</h3></summary>
+
+<blockquote>
 
 A simulated room sensor publishes temperature and humidity, and the screen draws each reading on a thermometer and a humidity drop and as text. It uses [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT).
 
@@ -217,10 +260,14 @@ A simulated room sensor publishes temperature and humidity, and the screen draws
 - One registration, `AddMQTTServer<ClimateHandler, MQTTServerServiceBase>("sensors/room")`, sets up both.
 - Your handler receives every message as plain text and decides what to do with it.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-10-identity-server-symmetric"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 10. Chd Identity Server (symmetric)</h3></summary>
+
+<blockquote>
 
 Users, roles, and applications are edited in `service_authorization_db`. The office screen asks the identity API for a token and opens Orders, Payroll, Supplies, and Notices according to the role on that token. It uses [Chd.Security](https://www.nuget.org/packages/Chd.Security) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations).
 
@@ -232,10 +279,14 @@ Users, roles, and applications are edited in `service_authorization_db`. The off
 - The role travels on the token, so each page reads it and decides what the user can open.
 - The schema and the starting rows are migrations, so the database is created the same way every time.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-11-identity-server-asymmetric"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 11. Chd Identity Server (asymmetric RSA)</h3></summary>
+
+<blockquote>
 
 The same screens, with a different way of trusting the token. The identity API signs it with an RSA private key, and the office API checks it with the public key only. It uses [Chd.Security](https://www.nuget.org/packages/Chd.Security) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations).
 
@@ -247,7 +298,11 @@ The same screens, with a different way of trusting the token. The identity API s
 - The office code stays the same single line, `builder.Services.UseJwtTokenAuthorization(builder.Configuration);`, and only the `Jwt` section changes to `"Mode": "Asymmetric"`.
 - Several services can validate the same tokens without being able to issue them.
 
+</blockquote>
+
 </details>
+
+</blockquote>
 
 </details>
 
@@ -304,6 +359,8 @@ Coordination and the load-test project use the same Redis, on port 3334.
 <details>
 <summary><h3><a id="chdcoordination"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Coordination</h3></summary>
 
+<blockquote>
+
 Add the package, then register it once. After that, inject `ICoordinator`.
 
 ```csharp
@@ -357,10 +414,14 @@ The same calls are covered by `dotnet test` in `Chd.UnitTest`. Run the [English 
 - [Benchmarks B1 to B5](#benchmark-measures) run the same calls under load
 - [Chd.UnitTest](./Benchmarks/Chd.UnitTest/README.md) tests them
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdmappingroslyn"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mapping.Roslyn</h3></summary>
+
+<blockquote>
 
 [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) maps two objects. Mark the DTO with `[MapTo]` and declare that DTO as `partial`; the target entity does not have to be `partial`. The build generates an implicit conversion in each direction, so you can assign one object to the other.
 
@@ -430,10 +491,14 @@ dotnet run -c Release
 - [POS: Chd.Mapping.Roslyn in this demo](./AutoUI/Chd.Pos.Api/README.md#chdmappingroslyn-in-this-demo)
 - [Benchmark B6](#benchmark-measures) and the [mapping benchmark report](./Benchmarks/Chd.Mapping.Bechmark/README.md) compare it with AutoMapper
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdmediatorroslyn"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mediator.Roslyn</h3></summary>
+
+<blockquote>
 
 `Chd.Mediator.Roslyn` generates handler dispatch and DI registration at build time with zero reflection. It is Native AOT compatible and MIT-licensed.
 
@@ -449,10 +514,14 @@ The interfaces (`IRequest<T>`, `IRequestHandler<,>`, `INotification`, `IPipeline
 - [ChdRoslynMediator.Demo](./Mediator/ChdRoslynMediator.Demo/README.md) runs all scenarios and a side-by-side comparison with MediatR
 - [Benchmark B8](#benchmark-measures) compares `Send` and `Publish` latency and allocations with MediatR in Grafana
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdlogging"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Logging</h3></summary>
+
+<blockquote>
 
 [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) writes a method call to a file and to Graylog. You mark the method with `[Logged]`. The build adds the log. One attribute is the whole call.
 
@@ -480,10 +549,14 @@ The POS sample puts `[Logged]` on the product actions.
 - [POS: Chd.Logging in this demo](./AutoUI/Chd.Pos.Api/README.md#chdlogging-in-this-demo)
 - [Benchmark B7](#benchmark-measures) compares `[Logged]` with Castle
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdcaching"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Caching</h3></summary>
+
+<blockquote>
 
 [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) stores a method result in Redis. The next call with the same key returns the stored result.
 
@@ -505,10 +578,14 @@ The POS sample caches the product list this way.
 
 **Working example:** [POS: Chd.Caching in this demo](./AutoUI/Chd.Pos.Api/README.md#chdcaching-in-this-demo)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdmigrations"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Migrations</h3></summary>
+
+<blockquote>
 
 [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) versions the database in C#. `Up` applies a change. `Down` removes it. The same classes run on PostgreSQL, SQL Server, Oracle, and SQLite.
 
@@ -564,10 +641,14 @@ This sample's PostgreSQL listens on port 3333. `SchemaChanges1` creates the tabl
 - [Chd Identity Server (symmetric): Chd.Migrations in this demo](./Security/Chd.Identity.Api/README.md#chdmigrations-in-this-demo)
 - [Chd Identity Server (asymmetric RSA): Chd.Migrations in this demo](./Security/Chd.Identity.Asymmetric.Api/README.md#chdmigrations-in-this-demo)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdworkflow"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Workflow</h3></summary>
+
+<blockquote>
 
 [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) stores the drawn tree and, on each running request, the copy of that tree from the moment the request opened. The service names an action. The engine takes the matching transition, runs the guard, and runs the handler. The general manager changes the path in Designer. Save writes the database. A request already on the path keeps its own copy.
 
@@ -575,10 +656,14 @@ For the general benefits and operating model, read the [Chd.Workflow guide](./Do
 
 **Working example:** [How the After demo uses Chd.Workflow](./Docs/Chd.Workflow.Purchasing.md#how-the-after-demo-uses-chdworkflow) (menu 3)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdautoui"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.AutoUI</h3></summary>
+
+<blockquote>
 
 In a company project the first job is the process: how the work moves, and whether the data stays consistent. The small choices on a screen matter less. Chd.AutoUI is built for that. You describe the screen in C#. A plain form and grid come out, and every module gets that same screen. The time that would go into each page stays on the data and on the code around it.
 
@@ -644,10 +729,14 @@ For the full POS sample, see the [English guide](./AutoUI/Chd.Pos.Api/README.md)
 
 **Working example:** [POS: Chd.AutoUI in this demo](./AutoUI/Chd.Pos.Api/README.md#chdautoui-in-this-demo)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdminio"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Min.IO</h3></summary>
+
+<blockquote>
 
 [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) turns any .NET application into a media platform with one line of setup. It speaks the Amazon S3 protocol and carries everything it needs inside the package: the MinIO SDK for storage and Magick.NET for imaging. Every image is shaped on the upload stream, in memory, and written straight to the bucket in its final form. Your storage stays lean, your pages load fast, and your team writes no imaging code at all.
 
@@ -668,10 +757,14 @@ Menu 4 opens object storage at http://localhost:3349/. Upload a phone photo with
 
 **Working example:** [Object storage: what the screen runs](./ObjectStorage/Chd.Gallery.Api/README.md#what-the-screen-runs)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdmongoclient"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mongo.Client</h3></summary>
+
+<blockquote>
 
 [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) gets an application onto MongoDB in one line and keeps it fast under load. `AddMongoDB()` reads the `MongoDB` section, builds the connection string, and registers a single shared `MongoClient` with its `IMongoDatabase`. The MongoDB driver and its compression libraries ship inside the package.
 
@@ -688,10 +781,14 @@ Menu 5 opens the notes screen at http://localhost:3351/. Save a note, edit it, a
 
 **Working example:** [NoSQL notes: what the screen runs](./NoSql/Chd.Notes.Api/README.md#what-the-screen-runs)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdkafka"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Kafka</h3></summary>
+
+<blockquote>
 
 [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) makes your endpoints answer in milliseconds. E-mail, stock updates, indexing, and every other follow-up step move onto a Kafka topic with two registrations, and the user gets a response as soon as the event is published. Confluent.Kafka ships inside the package, and both sides read the `Kafka` section.
 
@@ -707,10 +804,14 @@ Menu 6 opens MessageBrokers at http://localhost:3353/. Send a note through the K
 
 **Working example:** [MessageBrokers: Chd.Kafka in this demo](./MessageBrokers/Chd.Dispatch.Api/README.md#chdkafka-in-this-demo)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdmq"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.MQ</h3></summary>
+
+<blockquote>
 
 [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) gives RabbitMQ a typed, safe, and short API. Receipts, warehouse slips, and deferred file processing go to a queue in one line and run on a worker while the application responds. RabbitMQ.Client ships inside the package, and the connection comes from the `MQ` section.
 
@@ -727,10 +828,14 @@ Menu 6 opens MessageBrokers at http://localhost:3353/. Send the same note throug
 
 **Working example:** [MessageBrokers: Chd.MQ in this demo](./MessageBrokers/Chd.Dispatch.Api/README.md#chdmq-in-this-demo)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdwebsocket"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Web.Socket</h3></summary>
+
+<blockquote>
 
 [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) makes every screen live with one registration. Order boards, support desks, and price tickers show a change the instant it happens, and the server speaks to every connected client whenever it has news. websocket-sharp ships inside the package, and the socket server runs on its own port beside the API.
 
@@ -747,10 +852,14 @@ Menu 7 opens the room at http://localhost:3355/, socket `ws://localhost:6502/roo
 
 **Working example:** [WebSocket room: Chd.Web.Socket in this demo](./Socket/Chd.Room.Api/README.md#chdwebsocket-in-this-demo)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdelasticsearch"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.ElasticSearch</h3></summary>
+
+<blockquote>
 
 [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) puts a full-text search engine inside your application. Lucene.Net, the engine behind Elasticsearch-style search, ships in the package together with its analyzers and query parser. The index lives in a folder on disk, so search works without a cluster, a JVM, a container, or a monthly bill.
 
@@ -772,10 +881,14 @@ Menu 8 opens the book search at http://localhost:3357/. Index fifteen collection
 
 **Working example:** [Book search: what the screen runs](./Search/Chd.Books.Api/README.md#what-the-screen-runs)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdmqtt"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.MQTT</h3></summary>
+
+<blockquote>
 
 [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT) puts a small MQTT broker inside your application. MQTTnet ships in the package. A sensor publishes a reading, and a handler in the same process receives it. There is no Mosquitto to install, no container to keep alive, and no second service to deploy.
 
@@ -793,10 +906,14 @@ Menu 9 opens the climate sensor at http://localhost:3359/. A room sensor publish
 
 **Working example:** [Climate sensor: what the screen runs](./Mqtt/Chd.Climate.Api/README.md#what-the-screen-runs)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdsecurity"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Security</h3></summary>
+
+<blockquote>
 
 [Chd.Security](https://www.nuget.org/packages/Chd.Security) turns on JWT with one registration. The identity API looks the user up in `service_authorization_db` and calls `BuildToken`. The role is a claim on the token. The office screen sends that token back and reads the roles on it.
 
@@ -817,6 +934,8 @@ Menu 10 opens the tables at http://localhost:3365/. Sign in on the office screen
 - [Office API: what the API runs](./Security/Chd.Office.Api/README.md#what-the-api-runs)
 - [Office API (asymmetric RSA): Chd.Security in this demo](./Security/Chd.Office.Asymmetric.Api/README.md#chdsecurity-in-this-demo)
 - [POS: Chd.Security in this demo](./AutoUI/Chd.Pos.Api/README.md#chdsecurity-in-this-demo), reached through Chd.AutoUI
+
+</blockquote>
 
 </details>
 

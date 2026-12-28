@@ -30,6 +30,7 @@ Daha az kod yazarsınız, daha az kod incelersiniz, hatanın saklanacağı yer d
 <details>
 <summary><h2><a id="demolar-benchmarklar"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Demo Uygulamalar ve Performans Testleri</h2></summary>
 
+<blockquote>
 
 Bu eğitim, demo uygulamalardan ve benchmark testlerinden oluşur. İkisini de `Chd.Tutorials.Launcher` açar. Projeyi başlangıç projesi yapıp F5'e basın.
 
@@ -38,7 +39,9 @@ Bu eğitim, demo uygulamalardan ve benchmark testlerinden oluşur. İkisini de `
 **Benchmark testleri, menü B1–B8.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3347 (`admin` / `admin`). İlk sayılar gelene kadar ekranın üst satırında neyin ölçüldüğü yazar. Grafiklerin nasıl okunacağı, ekranın en altında anlatılır. İzleme yığını kurulurken, ister `Chd.LoadTests` içindeki benchmark çalışırken ister `Executables/start-monitoring.bat` (`.sh`) ile, pano dili sorulur: English (varsayılan, Enter) ya da Turkce.
 
 <details>
-<summary><h2><a id="benchmark-olcumleri"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Her benchmark ne ölçer?</h2></summary>
+<summary><h3><a id="benchmark-olcumleri"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Her benchmark ne ölçer?</h3></summary>
+
+<blockquote>
 
 | Menü | Ne çalışır? | Neyi karşılaştırır? | Bir sayı ne demektir? |
 |---|---|---|---|
@@ -51,10 +54,14 @@ Bu eğitim, demo uygulamalardan ve benchmark testlerinden oluşur. İkisini de `
 | **B7** Logging | Aynı iki metot 60 saniye boyunca loglanır: biri iki sayıyı toplar, diğeri hata fırlatır. İki kütüphane de aynı alanları ayrı dosyalara yazar. Önce 20 saniye 1 kopya, sonra 20 saniye 2 kopya, sonra 20 saniye 4 kopya çalışır. | **Castle** için interceptor enjeksiyonunun tamamı kurulur. **CHD** ise metodun üstündeki `[Logged]` ve kurulumdaki `UseLogger` ile çalışır; enjeksiyon yoktur. Castle biraz daha yavaştır. | Castle/CHD oranı **1,5** ise Castle, yavaş çağrıda yaklaşık yüzde 50 daha uzun sürmüş demektir. **entry**, metot başlarken yazılan logdur; **exception**, metot hata verince yazılan logdur. |
 | **B8** Mediator | İki kütüphane de 60 saniye boyunca her turda 1.000 `Send` ve 1.000 `Publish` çağrısı yapar; pipeline behavior yoktur. Önce 20 saniye 1 kopya, sonra 20 saniye 2 kopya, sonra 20 saniye 4 kopya çalışır. | **CHD** handler yönlendirmesini ve DI kaydını proje derlenirken üretir. **MediatR** handler'ları çalışma anında reflection ile çözer. | MediatR/CHD oranı **2** ise MediatR, yavaş çağrıda yaklaşık iki kat uzun sürmüş demektir. Bellek grafiği çağrı başına ayrılan byte miktarını gösterir. |
 
+</blockquote>
+
 </details>
 
 <details>
-<summary><h2><a id="cozumler"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Bu depoda hangi sorunlara çözüm bulabilirsiniz?</h2></summary>
+<summary><h3><a id="cozumler"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Bu depoda hangi sorunlara çözüm bulabilirsiniz?</h3></summary>
+
+<blockquote>
 
 | Uygulamada sık karşılaşılan ihtiyaç | CHD'nin yaklaşımı | Günlük geliştirmedeki karşılığı |
 |---|---|---|
@@ -73,7 +80,11 @@ Bu eğitim, demo uygulamalardan ve benchmark testlerinden oluşur. İkisini de `
 | Sensör okumasını ayrı bir broker kurmadan toplamak | Uygulamayla birlikte başlayan MQTT broker'ı ve subscriber'ı | İklim sensörü |
 | Bir sayfayı kimin açacağına karar vermek | Kimlik sunucusundan gelen token; rol de token'ın üzerinde taşınır | Chd Identity Server |
 
+</blockquote>
+
 </details>
+
+</blockquote>
 
 </details>
 
@@ -89,11 +100,15 @@ Demolar menü 1–11, benchmark'lar B1–B8 arasındadır; benchmark'ların neyi
 <details>
 <summary><h2><a id="demo-bilgileri"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Demo Bilgileri</h2></summary>
 
+<blockquote>
+
 `Chd.Tutorials.Launcher` projesini başlangıç projesi yapıp **F5**'e basın; ardından her demonun altında yazan menü numarasını seçin.
 
 
 <details>
 <summary><h3><a id="demo-1-chd-auto-ui"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 1. Chd Auto UI</h3></summary>
+
+<blockquote>
 
 Ürün, kategori, müşteri, tedarikçi, satış ve stok hareketi ekranları olan bir satış noktası (POS) uygulaması. Formların ve tabloların hepsi C# sınıfları üzerindeki attribute'lardan gelir: API bu tanımı yayınlar, tek bir React paketi de ekrana çizer.
 
@@ -105,10 +120,14 @@ Demolar menü 1–11, benchmark'lar B1–B8 arasındadır; benchmark'ların neyi
 - Her modül aynı form ve tabloyu kullanır; hepsini tek bir React paketi, [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react), çizer.
 - Aynı uygulamada [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) (DTO ve entity atamaları proje derlenirken üretilir), [Chd.Logging](https://www.nuget.org/packages/Chd.Logging), [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) birlikte çalışır.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-2-3-workflow"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 2–3. Workflow: satın alma onayı</h3></summary>
+
+<blockquote>
 
 Aynı satın alma talebi uygulaması iki ayrı biçimde yazılmıştır. Talep; IT güvenliği, departman yöneticisi, finans, uyumluluk ve genel müdür adımlarından geçer. Hangi onaylayıcıya gideceği; talebin tutarına, departmanına, kategorisine, aciliyetine ve alımın yurt dışı olup olmadığına bağlıdır.
 
@@ -125,10 +144,14 @@ Aynı satın alma talebi uygulaması iki ayrı biçimde yazılmıştır. Talep; 
 
 Ayrıntılar için [Chd.Workflow rehberine](./Docs/Chd.Workflow.tr.md) ve [öncesi/sonrası kod karşılaştırmasına](./Docs/Chd.Workflow.Purchasing.tr.md) bakın.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-4-object-storage"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 4. Object storage</h3></summary>
+
+<blockquote>
 
 Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) ile S3 uyumlu MinIO'ya yüklenir. Görseller yükleme stream'i üzerinde işlenir (biçim, boyut sınırı ve ölçüler); okurken de yeniden boyutlandırılabilir.
 
@@ -141,10 +164,14 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 - Saydamlığı olmayan PNG ekran görüntüsü JPEG olarak saklanır; PNG yalnızca gerçekten saydamlık varsa korunur. Ne kadar kazandığınızı, kartta görünen saklanan boyuttan hemen görürsünüz.
 - Değiştirdiğiniz dosyanın önceki sürümü saklanır, sildiğiniz dosya geri alınabilir kalır. Aynı çağrılarla yerel bir dosya sunucusu klasörüne de yazabilirsiniz.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-5-nosql-notes"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 5. NoSQL notes</h3></summary>
+
+<blockquote>
 
 [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) ile MongoDB üzerinde çalışan bir not ekranı. Controller, `IMongoDatabase`'i dependency injection ile alır ve sürücünün bütün özelliklerini kullanır.
 
@@ -156,10 +183,14 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 - Doğrudan sürücüyle çalıştığınız için filtre, projeksiyon ve sürücünün diğer tüm özellikleri emrinizdedir.
 - Sınıfa yeni bir alan eklediğinizde belgeye de yansır; migration yazmanız gerekmez.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-6-messagebrokers"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 6. MessageBrokers</h3></summary>
+
+<blockquote>
 
 İş, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) ile Kafka'ya ve RabbitMQ'ya devredilir. API hemen cevap verir; her not, ilgili consumer onu aldığında ekranda belirir.
 
@@ -171,10 +202,14 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 - Kafka ve RabbitMQ aynı şekilde kurulur: bir producer kaydı ve bir tipli consumer kaydı; mesaj göndermek de tek çağrıdır.
 - Consumer, mesajı `HandleAsync` içinde hazır nesne olarak alır. Başarısız olan mesaj yeniden denenir ve dead-letter topic'ine ya da kuyruğuna taşınabilir.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-7-websocket-room"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 7. WebSocket room</h3></summary>
+
+<blockquote>
 
 İki istemci bağlı kalır, her mesaj ikisine de ulaşır ve API isterse kendiliğinden duyuru gönderir. [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) kullanılır.
 
@@ -186,10 +221,14 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 - `WebSocketConnectionManager` sınıfından türetip `OnOpen`, `OnMessage` ve `OnClose` metotlarını override ederek bağlantı açıldığında, mesaj geldiğinde ve bağlantı kapandığında çalışacak kodu yazarsınız. Gelen bir mesaj varsayılan olarak açık olan tüm bağlantılara iletilir.
 - `BroadcastMessage` ile sunucu da konuşabilir: API, istek beklemeden bütün ekranlara haber verir.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-8-book-search"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 8. Book search</h3></summary>
+
+<blockquote>
 
 [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) ile sekiz Türkçe ve yedi İngilizce hadis külliyatında tam metin arama yapılır. Kitaplar canlı ilerleme göstergesiyle indirilir ve Lucene ile sayfa sayfa diske indekslenir; aranan kelimenin geçtiği her sayfa, kitap adı ve sayfa numarasıyla bulunur.
 
@@ -201,10 +240,14 @@ Fotoğraf, video ve dosyalar [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min
 - Her dil, kendi analyzer'ıyla indekslenir ve aranır.
 - Bir sınıfı indekslemek de sorgulamak da tek çağrıdır; sonuçlarda sayfa sayfa gezebilirsiniz.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-9-climate-sensor"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 9. Climate sensor</h3></summary>
+
+<blockquote>
 
 Simüle edilmiş bir oda sensörü sıcaklık ve nem bilgisini yayınlar; ekran her okumayı termometre ve nem damlası üzerinde, bir de yazıyla gösterir. [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT) kullanılır.
 
@@ -216,10 +259,14 @@ Simüle edilmiş bir oda sensörü sıcaklık ve nem bilgisini yayınlar; ekran 
 - Tek kayıt (`AddMQTTServer<ClimateHandler, MQTTServerServiceBase>("sensors/room")`) ikisini de kurar.
 - Handler'ınız her mesajı düz metin olarak alır; ne yapacağına siz karar verirsiniz.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-10-identity-server-symmetric"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 10. Chd Identity Server (simetrik)</h3></summary>
+
+<blockquote>
 
 Kullanıcılar, roller ve uygulamalar `service_authorization_db` içinde düzenlenir. Ofis ekranı token'ı kimlik API'sinden ister ve Orders, Payroll, Supplies ve Notices sayfalarını token'daki role göre açar. [Chd.Security](https://www.nuget.org/packages/Chd.Security) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) kullanılır.
 
@@ -231,10 +278,14 @@ Kullanıcılar, roller ve uygulamalar `service_authorization_db` içinde düzenl
 - Rol token'ın üzerinde taşınır; her sayfa onu okuyup kullanıcının neyi açabileceğine karar verir.
 - Şema ve başlangıç satırları migration olarak yazıldığı için veritabanı her seferinde aynı şekilde kurulur.
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="demo-11-identity-server-asymmetric"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 11. Chd Identity Server (asimetrik RSA)</h3></summary>
+
+<blockquote>
 
 Aynı ekranlar, farklı bir güven modeliyle çalışır. Kimlik API'si token'ı RSA private key ile imzalar; ofis API'si yalnızca public key ile doğrular. [Chd.Security](https://www.nuget.org/packages/Chd.Security) ve [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) kullanılır.
 
@@ -246,7 +297,11 @@ Aynı ekranlar, farklı bir güven modeliyle çalışır. Kimlik API'si token'ı
 - Ofis kodu yine aynı tek satırdır (`builder.Services.UseJwtTokenAuthorization(builder.Configuration);`); değişen tek şey `Jwt` bölümünün `"Mode": "Asymmetric"` olmasıdır.
 - Birden çok servis aynı token'ları doğrulayabilir ama token üretemez.
 
+</blockquote>
+
 </details>
+
+</blockquote>
 
 </details>
 
@@ -303,6 +358,8 @@ Coordination ve yük testleri de 3334 portundaki aynı Redis'i kullanır.
 <details>
 <summary><h3><a id="chdcoordination"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Coordination</h3></summary>
 
+<blockquote>
+
 Paketi ekleyin, servislere bir kez kaydedin; sonra kullanacağınız yerde `ICoordinator`'ı enjekte edin.
 
 ```csharp
@@ -356,10 +413,14 @@ Bu çağrıların testleri `Chd.UnitTest` projesindedir. Kurulum ve örnekler i�
 - [B1–B5 benchmark'ları](#benchmark-olcumleri) aynı çağrıları yük altında çalıştırır
 - [Chd.UnitTest](./Benchmarks/Chd.UnitTest/README.md) bunları test eder
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdmappingroslyn"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mapping.Roslyn</h3></summary>
+
+<blockquote>
 
 [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) DTO ile entity arasındaki özellik atamalarını derleme sırasında üretir. DTO'yu `[MapTo]` ile işaretleyin ve kaynak sınıfı `partial` tanımlayın; derleyici iki yönde de implicit conversion operatörü üretir. Ortaya çıkan şey, çalışma anında profil arayan ya da reflection kullanan bir mapper değil; projenizle birlikte derlenen sıradan C# atama kodudur.
 
@@ -429,10 +490,14 @@ dotnet run -c Release
 - [POS: Bu demoda Chd.Mapping.Roslyn](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdmappingroslyn)
 - [B6 benchmark'ı](#benchmark-olcumleri) ve [mapping benchmark raporu](./Benchmarks/Chd.Mapping.Bechmark/README.md) bunu AutoMapper ile karşılaştırır (rapor İngilizcedir)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdmediatorroslyn"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mediator.Roslyn</h3></summary>
+
+<blockquote>
 
 `Chd.Mediator.Roslyn`, handler yönlendirmesini ve DI kaydını derleme zamanında üreten, sıfır reflection ve Native AOT uyumlu, MIT lisanslı bir MediatR alternatifidir.
 
@@ -448,10 +513,14 @@ Arayüz isimleri (`IRequest<T>`, `IRequestHandler<,>`, `INotification`, `IPipeli
 - [ChdRoslynMediator.Demo](./Mediator/ChdRoslynMediator.Demo/README.md) tüm kullanım senaryolarını ve MediatR karşılaştırmasını çalıştırır
 - [B8 benchmark'ı](#benchmark-olcumleri) `Send` ve `Publish` hızını Grafana'da MediatR ile karşılaştırır
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdlogging"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Logging</h3></summary>
+
+<blockquote>
 
 Her metoda log kodunu elle eklemek iş kodunu altyapı çağrılarıyla doldurur, üstelik bir yerde unutulmasına da yol açar. [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) ile izlemek istediğiniz metotları `[Logged]` ile işaretlersiniz; ortak log düzeni kendiliğinden uygulanır. Yapılandırmadaki Graylog hedefi sayesinde tüm kayıtları tek yerde toplayabilirsiniz.
 
@@ -477,10 +546,14 @@ Böylece ortak metot logları iş koduna dağılmaz: hangi metotların izlenece�
 - [POS: Bu demoda Chd.Logging](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdlogging)
 - [B7 benchmark'ı](#benchmark-olcumleri) `[Logged]` özniteliğini Castle ile karşılaştırır
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdcaching"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Caching</h3></summary>
+
+<blockquote>
 
 Redis önbelleğini elle yönetmek; anahtar üretme, okuma/yazma ve veri değişince temizleme kodunu her yerde doğru tutmak demektir. [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) ile okuma metoduna TTL'li `[Cache]`, veriyi değiştiren metoda `[UnCache]` yazarsınız; iş kısa ve okunaklı kalır.
 
@@ -494,10 +567,14 @@ POS API'de `GetAll` metodunun üzerinde `[Cache(30, "products")]` vardır; ürü
 
 **Çalışan örnek:** [POS: Bu demoda Chd.Caching](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdcaching)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdmigrations"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Migrations</h3></summary>
+
+<blockquote>
 
 [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) ile veritabanı değişikliği, bir defalık SQL dosyası ya da elle hazırlanmış bir kurulum adımı olmaktan çıkar; uygulamayla birlikte sürümlenen bir C# migration'ına dönüşür. `Up` değişikliği uygular, `Down` geri alır. Aynı migration sınıfları PostgreSQL, SQL Server, Oracle ve SQLite üzerinde çalışabilir. Böylece geliştirme ve kurulum ortamlarında hangi şema ve veri adımlarının uygulanacağını izleyebilirsiniz.
 
@@ -553,10 +630,14 @@ builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnecti
 - [Chd Identity Server (simetrik): Bu demoda Chd.Migrations](./Security/Chd.Identity.Api/README.tr.md#bu-demoda-chdmigrations)
 - [Chd Identity Server (asimetrik RSA): Bu demoda Chd.Migrations](./Security/Chd.Identity.Asymmetric.Api/README.tr.md#bu-demoda-chdmigrations)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdworkflow"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Workflow</h3></summary>
+
+<blockquote>
 
 Bir satın alma talebinin sonraki adımı tutara, kategoriye, departmana ya da bir istisnaya bağlıysa karar ağacı kısa sürede servis koduna gömülür. Aynı kurallar çoğu zaman geçmiş açıklamalarında ve ekran durumlarında da yeniden yazılır. Bir eşik değiştiğinde bütün kopyaları bulup güncellemeniz, akışı yeniden test etmeniz ve yeni sürüm yayımlamanız gerekir.
 
@@ -568,10 +649,14 @@ Bir satın alma talebinin sonraki adımı tutara, kategoriye, departmana ya da b
 
 **Çalışan örnek:** [After demosu Chd.Workflow'u nasıl kullanır](./Docs/Chd.Workflow.Purchasing.tr.md#after-demosu-chdworkflowu-nasıl-kullanır) (menü 3)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdautoui"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.AutoUI</h3></summary>
+
+<blockquote>
 
 Her CRUD modülünde benzer bir form ve tabloyu baştan yazmak, asıl iş kuralına ayıracağınız zamanı yer. Chd.AutoUI'da alanı, zorunluluğu ve sütun sırasını C# modelinin attribute'larında tanımlarsınız; API bu bilgileri yayınlar, React bileşenleri de formu ve tabloyu çizer.
 
@@ -635,10 +720,14 @@ React paketi [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react),
 
 **Çalışan örnek:** [POS: Bu demoda Chd.AutoUI](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdautoui)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdminio"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Min.IO</h3></summary>
+
+<blockquote>
 
 [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO), tek satırlık kurulumla her .NET uygulamasına eksiksiz bir medya altyapısı kazandırır. Amazon S3 protokolünü kullanır ve ihtiyaç duyduğu her şeyi pakette getirir: depolama için MinIO SDK'sı, görsel işleme için Magick.NET. Görsel, yükleme stream'i üzerinde bellekte işlenir ve son haliyle doğrudan bucket'a yazılır. Depolama alanınız şişmez, sayfalarınız hızlı açılır, ekibiniz tek satır görsel işleme kodu yazmaz.
 
@@ -659,10 +748,14 @@ Menü 4, http://localhost:3349/ adresindeki nesne deposunu açar. Telefondan bir
 
 **Çalışan örnek:** [Nesne deposu: ekranda çalışan çağrılar](./ObjectStorage/Chd.Gallery.Api/README.tr.md#ekranda-çalışan-çağrılar)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdmongoclient"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mongo.Client</h3></summary>
+
+<blockquote>
 
 [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client), uygulamanızı tek satırda MongoDB'ye bağlar ve yük altında da hızlı tutar. `AddMongoDB()`, `MongoDB` bölümünü okur, bağlantı metnini oluşturur ve paylaşılan tek bir `MongoClient` ile `IMongoDatabase` örneğini kaydeder. MongoDB sürücüsü ve sıkıştırma kütüphaneleri pakete dahildir.
 
@@ -679,10 +772,14 @@ Menü 5, http://localhost:3351/ adresindeki not ekranını açar. Bir not kayded
 
 **Çalışan örnek:** [NoSQL notları: ekranın çalıştırdığı çağrılar](./NoSql/Chd.Notes.Api/README.tr.md#ekranın-çalıştırdığı-çağrılar)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdkafka"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Kafka</h3></summary>
+
+<blockquote>
 
 [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ile servisleriniz milisaniyeler içinde cevap verir. E-posta, stok güncellemesi, indeksleme ve diğer takip işleri, iki kayıtla bir Kafka topic'ine devredilir; kullanıcı, olay yayınlanır yayınlanmaz cevabını alır. Confluent.Kafka pakete dahildir; producer ve consumer ayarları `Kafka` bölümünden okunur.
 
@@ -698,10 +795,14 @@ Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Kaf
 
 **Çalışan örnek:** [MessageBrokers: Bu demoda Chd.Kafka](./MessageBrokers/Chd.Dispatch.Api/README.tr.md#bu-demoda-chdkafka)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdmq"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.MQ</h3></summary>
+
+<blockquote>
 
 [Chd.MQ](https://www.nuget.org/packages/Chd.MQ) ile RabbitMQ'yu tipli, güvenli ve kısa bir API üzerinden kullanırsınız. Fiş, depo pusulası ya da ertelenmiş dosya işleme tek satırla kuyruğa bırakılır; uygulama cevap verirken iş bir worker'da yürür. RabbitMQ.Client pakete dahildir, bağlantı `MQ` bölümünden kurulur.
 
@@ -718,10 +819,14 @@ Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Ayn
 
 **Çalışan örnek:** [MessageBrokers: Bu demoda Chd.MQ](./MessageBrokers/Chd.Dispatch.Api/README.tr.md#bu-demoda-chdmq)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdwebsocket"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Web.Socket</h3></summary>
+
+<blockquote>
 
 [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) tek bir kayıtla bütün ekranlarınızı canlı hale getirir. Sipariş panosu, destek masası ve fiyat ekranı bir değişiklik olduğu anda onu gösterir; sunucu da yeni bir bilgi olduğunda bağlı her istemciye kendisi ulaşır. websocket-sharp pakete dahildir; socket sunucusu API'nin yanında kendi portunda çalışır.
 
@@ -738,10 +843,14 @@ Menü 7, http://localhost:3355/ adresindeki odayı açar; soket `ws://localhost:
 
 **Çalışan örnek:** [WebSocket odası: Bu demoda Chd.Web.Socket](./Socket/Chd.Room.Api/README.tr.md#bu-demoda-chdwebsocket)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdelasticsearch"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.ElasticSearch</h3></summary>
+
+<blockquote>
 
 [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch), tam metin arama motorunu uygulamanızın içine yerleştirir. Elasticsearch tarzı aramanın arkasındaki motor olan Lucene.Net, analyzer'ları ve query parser'ıyla birlikte pakette gelir. İndeks diskte bir klasörde durur; arama için cluster, JVM, container ya da aylık fatura gerekmez.
 
@@ -763,10 +872,14 @@ Menü 8, http://localhost:3357/ adresindeki kitap aramayı açar. Türkçe ve İ
 
 **Çalışan örnek:** [Kitap arama: ekranda çalışan çağrılar](./Search/Chd.Books.Api/README.tr.md#ekranda-çalışan-çağrılar)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdmqtt"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.MQTT</h3></summary>
+
+<blockquote>
 
 [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT), küçük bir MQTT broker'ını uygulamanızın içine yerleştirir. MQTTnet pakete dahildir. Sensör bir okuma yayınlar, aynı süreçteki bir handler onu alır. Kurmanız gereken bir Mosquitto, ayakta tutacağınız bir container ya da ayrıca deploy edeceğiniz bir servis yoktur.
 
@@ -784,10 +897,14 @@ Menü 9, http://localhost:3359/ adresindeki iklim sensörünü açar. Bir oda se
 
 **Çalışan örnek:** [İklim sensörü: ekranda çalışan çağrılar](./Mqtt/Chd.Climate.Api/README.tr.md#ekranda-çalışan-çağrılar)
 
+</blockquote>
+
 </details>
 
 <details>
 <summary><h3><a id="chdsecurity"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Security</h3></summary>
+
+<blockquote>
 
 [Chd.Security](https://www.nuget.org/packages/Chd.Security), JWT'yi tek kayıtla devreye alır. Kimlik API'si kullanıcıyı `service_authorization_db` içinde bulur ve `BuildToken`'ı çağırır. Rol, token üzerindeki bir claim'dir. Ofis ekranı bu token'ı geri gönderir ve üzerindeki rolleri okur.
 
@@ -808,6 +925,8 @@ Menü 10, http://localhost:3365/ adresindeki tabloları açar. http://localhost:
 - [Ofis API'si: API ne çağırır](./Security/Chd.Office.Api/README.tr.md#api-ne-çağırır)
 - [Ofis API'si (asimetrik RSA): Bu demoda Chd.Security](./Security/Chd.Office.Asymmetric.Api/README.tr.md#bu-demoda-chdsecurity)
 - [POS: Bu demoda Chd.Security](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdsecurity), Chd.AutoUI üzerinden gelir
+
+</blockquote>
 
 </details>
 
