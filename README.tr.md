@@ -24,7 +24,7 @@ Daha az kod yazarsınız, daha az kod incelersiniz, hatanın saklanacağı yer d
 - [Demo Bilgileri](#demo-bilgileri)
 - [Örneklerde nasıl ilerlemeli?](#örneklerde-nasıl-ilerlemeli)
 - [Projeleri çalıştırma](#projeleri-çalıştırma)
-- [Kütüphaneler ve kullanım alanları](#kütüphaneler-hangi-işte-ne-sağlar)
+- [Kütüphaneler ve kullanım alanları](#kutuphaneler-hangi-iste-ne-saglar)
 - [Lisans](#lisans)
 
 <details>
@@ -276,7 +276,8 @@ PostgreSQL kullanan demolar için Docker Desktop açık olmalıdır. Launcher, P
 
 Coordination ve yük testleri de 3334 portundaki aynı Redis'i kullanır.
 
-## Kütüphaneler: hangi işte ne sağlar?
+<details>
+<summary><h2><a id="kutuphaneler-hangi-iste-ne-saglar"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Kütüphaneler: hangi işte ne sağlar?</h2></summary>
 
 | Kütüphane | Ne kazandırır? | Depodaki örnek |
 |---|---|---|
@@ -298,7 +299,62 @@ Coordination ve yük testleri de 3334 portundaki aynı Redis'i kullanır.
 | [Chd.Security](https://www.nuget.org/packages/Chd.Security) | Tek kayıtla JWT. Rol token'ın üzerinde taşınır, sayfa onu okur. | [Chd Identity Server](Security/Chd.Identity.Api/README.tr.md) |
 
 <details>
-<summary><h2><a id="group-roslyn-aop"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Roslyn Source Generator ve AOP (Mapping, Mediator, Logging, Caching)</h2></summary>
+<summary><h3><a id="chdcoordination"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Coordination</h3></summary>
+
+Paketi ekleyin, servislere bir kez kaydedin; sonra kullanacağınız yerde `ICoordinator`'ı enjekte edin.
+
+```csharp
+services.AddCoordination(opt =>
+{
+	opt.RedisConnectionString = "localhost:3334";
+});
+```
+
+**Kilit.** Aynı anahtar için aynı anda yalnızca bir iş kritik bölüme girer; diğer çağrılar, kilit bırakılana ya da TTL dolana kadar bekler. Farklı anahtarlar birbirini engellemez. İki sunucu aynı stok kaydını güncelliyorsa, bu kayıp güncelleme ve çakışma riskini azaltır.
+
+```csharp
+await coordinator.Lock.RunAsync(
+	key: "inventory:product-123",
+	ttl: TimeSpan.FromSeconds(10),
+	async ct => await UpdateStock(ct));
+```
+
+**Idempotency.** Aynı anahtarla gelen bir ödeme isteği gibi tekrarlanabilen istekler, belirlenen TTL süresince bir kez daha çalıştırılmaz. İstemci zaman aşımından sonra isteği yeniden gönderse bile aynı işin ikinci kez yapılmasını engeller.
+
+```csharp
+await coordinator.Idempotency.RunAsync(
+	key: "payment:456",
+	ttl: TimeSpan.FromMinutes(10),
+	async () => await ProcessPayment());
+```
+
+**Saga.** Bir siparişte stok ayırma, ödeme alma ve gönderim gibi adımlar tek bir veritabanı işlemine sığmaz. Saga bu adımları ayrı ayrı izler; süreç yarıda kalırsa hangi adımda durduğunu bulur, devam etme ya da telafi etme mantığını kurmanız kolaylaşır.
+
+```csharp
+await coordinator.Saga.RunAsync("order:789", async saga =>
+{
+	await saga.Step("reserve", async () => await Reserve());
+	await saga.Step("charge", async () => await Charge());
+	await saga.Step("ship", async () => await Ship());
+});
+```
+
+Konsol menüsünden kilit, idempotency ya da saga örneğini veya üçünü birleştiren senaryoyu seçin.
+
+```bash
+cd Coordination
+dotnet run
+```
+
+Bu çağrıların testleri `Chd.UnitTest` projesindedir. Kurulum ve örnekler için [Chd.Coordination rehberine](./Docs/Chd.Coordination.md) bakın.
+
+**Çalışan örnekler:**
+
+- [Coordination konsol örnekleri: kilit, idempotency, saga ve birleşik senaryolar](./Coordination/README.md#chdcoordination-in-this-demo) (yalnızca İngilizce)
+- [B1–B5 benchmark'ları](#benchmark-olcumleri) aynı çağrıları yük altında çalıştırır
+- [Chd.UnitTest](./Benchmarks/Chd.UnitTest/README.md) bunları test eder
+
+</details>
 
 <details>
 <summary><h3><a id="chdmappingroslyn"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mapping.Roslyn</h3></summary>
@@ -438,66 +494,62 @@ POS API'de `GetAll` metodunun üzerinde `[Cache(30, "products")]` vardır; ürü
 
 </details>
 
-</details>
-
 <details>
-<summary><h2><a id="group-app-workflow-security"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Uygulama, İş Akışı ve Güvenlik (Coordination, Workflow, AutoUI, Security)</h2></summary>
+<summary><h3><a id="chdmigrations"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Migrations</h3></summary>
 
-<details>
-<summary><h3><a id="chdcoordination"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Coordination</h3></summary>
+[Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) ile veritabanı değişikliği, bir defalık SQL dosyası ya da elle hazırlanmış bir kurulum adımı olmaktan çıkar; uygulamayla birlikte sürümlenen bir C# migration'ına dönüşür. `Up` değişikliği uygular, `Down` geri alır. Aynı migration sınıfları PostgreSQL, SQL Server, Oracle ve SQLite üzerinde çalışabilir. Böylece geliştirme ve kurulum ortamlarında hangi şema ve veri adımlarının uygulanacağını izleyebilirsiniz.
 
-Paketi ekleyin, servislere bir kez kaydedin; sonra kullanacağınız yerde `ICoordinator`'ı enjekte edin.
-
-```csharp
-services.AddCoordination(opt =>
-{
-	opt.RedisConnectionString = "localhost:3334";
-});
-```
-
-**Kilit.** Aynı anahtar için aynı anda yalnızca bir iş kritik bölüme girer; diğer çağrılar, kilit bırakılana ya da TTL dolana kadar bekler. Farklı anahtarlar birbirini engellemez. İki sunucu aynı stok kaydını güncelliyorsa, bu kayıp güncelleme ve çakışma riskini azaltır.
-
-```csharp
-await coordinator.Lock.RunAsync(
-	key: "inventory:product-123",
-	ttl: TimeSpan.FromSeconds(10),
-	async ct => await UpdateStock(ct));
-```
-
-**Idempotency.** Aynı anahtarla gelen bir ödeme isteği gibi tekrarlanabilen istekler, belirlenen TTL süresince bir kez daha çalıştırılmaz. İstemci zaman aşımından sonra isteği yeniden gönderse bile aynı işin ikinci kez yapılmasını engeller.
-
-```csharp
-await coordinator.Idempotency.RunAsync(
-	key: "payment:456",
-	ttl: TimeSpan.FromMinutes(10),
-	async () => await ProcessPayment());
-```
-
-**Saga.** Bir siparişte stok ayırma, ödeme alma ve gönderim gibi adımlar tek bir veritabanı işlemine sığmaz. Saga bu adımları ayrı ayrı izler; süreç yarıda kalırsa hangi adımda durduğunu bulur, devam etme ya da telafi etme mantığını kurmanız kolaylaşır.
-
-```csharp
-await coordinator.Saga.RunAsync("order:789", async saga =>
-{
-	await saga.Step("reserve", async () => await Reserve());
-	await saga.Step("charge", async () => await Charge());
-	await saga.Step("ship", async () => await Ship());
-});
-```
-
-Konsol menüsünden kilit, idempotency ya da saga örneğini veya üçünü birleştiren senaryoyu seçin.
+Şema değişiklikleri 1'den, veri değişiklikleri 1000000'den başlayan sürüm numaralarıyla yazılır.
 
 ```bash
-cd Coordination
-dotnet run
+dotnet add package Chd.Migrations
 ```
 
-Bu çağrıların testleri `Chd.UnitTest` projesindedir. Kurulum ve örnekler için [Chd.Coordination rehberine](./Docs/Chd.Coordination.md) bakın.
+```csharp
+[Migration(1, "Mehmet Yoldaş")]
+public class SchemaChanges1 : Migration
+{
+	public override void Up()
+	{
+		Create.Table("Products")
+			.WithColumn("Id").AsInt32().PrimaryKey().Identity()
+			.WithColumn("Name").AsString(100).NotNullable();
+	}
+
+	public override void Down()
+	{
+		Delete.Table("Products");
+	}
+}
+
+[Migration(1000000, "Mehmet Yoldaş")]
+public class DataChanges1 : Migration
+{
+	public override void Up()
+	{
+		Insert.IntoTable("Products").Row(new { Name = "Türk Kahvesi" });
+	}
+
+	public override void Down()
+	{
+		Delete.FromTable("Products").Row(new { Name = "Türk Kahvesi" });
+	}
+}
+```
+
+Migration sınıflarının bulunduğu assembly'yi bir kez kaydedin.
+
+```csharp
+builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnection");
+```
+
+Örnek, 3333 portundaki PostgreSQL'i kullanır. `SchemaChanges1` tabloları oluşturur; `DataChanges1` ise Türk kahvesi, çay ve defter örnek kayıtlarını ekler.
 
 **Çalışan örnekler:**
 
-- [Coordination konsol örnekleri: kilit, idempotency, saga ve birleşik senaryolar](./Coordination/README.md#chdcoordination-in-this-demo) (yalnızca İngilizce)
-- [B1–B5 benchmark'ları](#benchmark-olcumleri) aynı çağrıları yük altında çalıştırır
-- [Chd.UnitTest](./Benchmarks/Chd.UnitTest/README.md) bunları test eder
+- [POS: Bu demoda Chd.Migrations](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdmigrations)
+- [Chd Identity Server (simetrik): Bu demoda Chd.Migrations](./Security/Chd.Identity.Api/README.tr.md#bu-demoda-chdmigrations)
+- [Chd Identity Server (asimetrik RSA): Bu demoda Chd.Migrations](./Security/Chd.Identity.Asymmetric.Api/README.tr.md#bu-demoda-chdmigrations)
 
 </details>
 
@@ -584,95 +636,6 @@ React paketi [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react),
 </details>
 
 <details>
-<summary><h3><a id="chdsecurity"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Security</h3></summary>
-
-[Chd.Security](https://www.nuget.org/packages/Chd.Security), JWT'yi tek kayıtla devreye alır. Kimlik API'si kullanıcıyı `service_authorization_db` içinde bulur ve `BuildToken`'ı çağırır. Rol, token üzerindeki bir claim'dir. Ofis ekranı bu token'ı geri gönderir ve üzerindeki rolleri okur.
-
-`Jwt` bölümü anahtarı, issuer'ı ve audience'ı tutar. `UseJwtTokenAuthorization` onu okur. Kimlik API'si ile ofis API'si aynı bölümü paylaşır; ofis API'si, kimlik API'sinin imzaladığı token'ı kabul eder.
-
-```csharp
-builder.Services.UseJwtTokenAuthorization(builder.Configuration);
-```
-
-`AddMigration` ilk açılışta kimlik migration'larını uygular ve `admin`, `selman`, `selim`, `taha` ile `munibe` hesaplarını, Orders, Payroll, Supplies, Notices ve Reader rollerini ve `Office` uygulamasını yazar.
-
-Menü 10, http://localhost:3365/ adresindeki tabloları açar. http://localhost:3363/ adresindeki ofis ekranında `taha` / `taha`, uygulama `Office` ile girip bir malzeme satırı ekleyin. `selman` / `selman` ile girince diğer sayfalar kapalı kalır. Chd Identity Server'da bir rol ekleyip yeniden girin. Her çağrı [Chd Identity Server anlatımında](./Security/Chd.Identity.Api/README.tr.md) yer alır.
-
-**Çalışan örnekler:**
-
-- [Chd Identity Server (simetrik): Bu demoda Chd.Security](./Security/Chd.Identity.Api/README.tr.md#bu-demoda-chdsecurity)
-- [Chd Identity Server (asimetrik RSA): Bu demoda Chd.Security](./Security/Chd.Identity.Asymmetric.Api/README.tr.md#bu-demoda-chdsecurity)
-- [Ofis API'si: API ne çağırır](./Security/Chd.Office.Api/README.tr.md#api-ne-çağırır)
-- [Ofis API'si (asimetrik RSA): Bu demoda Chd.Security](./Security/Chd.Office.Asymmetric.Api/README.tr.md#bu-demoda-chdsecurity)
-- [POS: Bu demoda Chd.Security](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdsecurity), Chd.AutoUI üzerinden gelir
-
-</details>
-
-</details>
-
-<details>
-<summary><h2><a id="group-data-storage-search"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Veri, Depolama ve Arama (Migrations, Min.IO, Mongo, ElasticSearch)</h2></summary>
-
-<details>
-<summary><h3><a id="chdmigrations"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Migrations</h3></summary>
-
-[Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) ile veritabanı değişikliği, bir defalık SQL dosyası ya da elle hazırlanmış bir kurulum adımı olmaktan çıkar; uygulamayla birlikte sürümlenen bir C# migration'ına dönüşür. `Up` değişikliği uygular, `Down` geri alır. Aynı migration sınıfları PostgreSQL, SQL Server, Oracle ve SQLite üzerinde çalışabilir. Böylece geliştirme ve kurulum ortamlarında hangi şema ve veri adımlarının uygulanacağını izleyebilirsiniz.
-
-Şema değişiklikleri 1'den, veri değişiklikleri 1000000'den başlayan sürüm numaralarıyla yazılır.
-
-```bash
-dotnet add package Chd.Migrations
-```
-
-```csharp
-[Migration(1, "Mehmet Yoldaş")]
-public class SchemaChanges1 : Migration
-{
-	public override void Up()
-	{
-		Create.Table("Products")
-			.WithColumn("Id").AsInt32().PrimaryKey().Identity()
-			.WithColumn("Name").AsString(100).NotNullable();
-	}
-
-	public override void Down()
-	{
-		Delete.Table("Products");
-	}
-}
-
-[Migration(1000000, "Mehmet Yoldaş")]
-public class DataChanges1 : Migration
-{
-	public override void Up()
-	{
-		Insert.IntoTable("Products").Row(new { Name = "Türk Kahvesi" });
-	}
-
-	public override void Down()
-	{
-		Delete.FromTable("Products").Row(new { Name = "Türk Kahvesi" });
-	}
-}
-```
-
-Migration sınıflarının bulunduğu assembly'yi bir kez kaydedin.
-
-```csharp
-builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnection");
-```
-
-Örnek, 3333 portundaki PostgreSQL'i kullanır. `SchemaChanges1` tabloları oluşturur; `DataChanges1` ise Türk kahvesi, çay ve defter örnek kayıtlarını ekler.
-
-**Çalışan örnekler:**
-
-- [POS: Bu demoda Chd.Migrations](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdmigrations)
-- [Chd Identity Server (simetrik): Bu demoda Chd.Migrations](./Security/Chd.Identity.Api/README.tr.md#bu-demoda-chdmigrations)
-- [Chd Identity Server (asimetrik RSA): Bu demoda Chd.Migrations](./Security/Chd.Identity.Asymmetric.Api/README.tr.md#bu-demoda-chdmigrations)
-
-</details>
-
-<details>
 <summary><h3><a id="chdminio"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Min.IO</h3></summary>
 
 [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO), tek satırlık kurulumla her .NET uygulamasına eksiksiz bir medya altyapısı kazandırır. Amazon S3 protokolünü kullanır ve ihtiyaç duyduğu her şeyi pakette getirir: depolama için MinIO SDK'sı, görsel işleme için Magick.NET. Görsel, yükleme stream'i üzerinde bellekte işlenir ve son haliyle doğrudan bucket'a yazılır. Depolama alanınız şişmez, sayfalarınız hızlı açılır, ekibiniz tek satır görsel işleme kodu yazmaz.
@@ -715,36 +678,6 @@ Menü 5, http://localhost:3351/ adresindeki not ekranını açar. Bir not kayded
 **Çalışan örnek:** [NoSQL notları: ekranın çalıştırdığı çağrılar](./NoSql/Chd.Notes.Api/README.tr.md#ekranın-çalıştırdığı-çağrılar)
 
 </details>
-
-<details>
-<summary><h3><a id="chdelasticsearch"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.ElasticSearch</h3></summary>
-
-[Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch), tam metin arama motorunu uygulamanızın içine yerleştirir. Elasticsearch tarzı aramanın arkasındaki motor olan Lucene.Net, analyzer'ları ve query parser'ıyla birlikte pakette gelir. İndeks diskte bir klasörde durur; arama için cluster, JVM, container ya da aylık fatura gerekmez.
-
-Kurulum bir klasör yolundan ibarettir. `new Indexer(path)` yapılandırmanın tamamıdır; ardından indeksi yazmak da aramak da tek çağrıdır.
-
-**Neden Chd.ElasticSearch**
-
-- **Ek altyapı yok.** Motor uygulamanızın sürecinde çalışır, indeks de bir klasördür. Uygulamayı yayına aldığınızda arama da onunla birlikte gelir; ister sunucuda, ister masaüstünde, ister tek bir container'da.
-- **Her sınıf olduğu gibi indekslenir.** `WriteIndex(items, deleteAll)` her public özelliği aranabilir ve saklanan bir alana dönüştürür. Adının başına `_` koyduğunuz özellik, birebir eşleşen bir anahtar olarak tutulur. Mapping dosyası, şema ya da attribute gerekmez.
-- **Tek satırda tipli arama.** `Search<BookPage>(text, page => page.Text)` alanı lambda ile belirtir; özelliğin adı değişirse derleme hatası alırsınız, sonuç sessizce boş dönmez.
-- **Ekrana hazır sonuçlar.** Her eşleşme, saklanan tüm alanlarıyla ve skoruyla gelir. Sonuç listesini doğrudan indeksten çizersiniz, veritabanına ikinci kez gitmezsiniz.
-- **Türkçe ve İngilizce hazır.** `WriteIndex` ve `Search` çağrılarına `SearchLanguage.Turkish` verdiğinizde indeks, harfleri Türkçe kurallarla küçültür: `ilim` araması *İlim*, `ışık` araması *Işık* kelimesini bulur; *ve*, *bir* gibi kelimeler indekse girmez. `SearchLanguage.English` ise İngilizce'deki sık geçen kelimeleri ayıklar. Dil parametresi bir overload olduğundan mevcut çağrılar aynen çalışmaya devam eder.
-- **Kelimenin çekimli halleri de bulunur.** Arama kelimenin başından eşleşir; `namaz` araması *namazı*, *namazını* ve *namazda* kelimelerini de bulur.
-- **Kullanıcı girdisi sorguyu bozamaz.** Arama metni query parser'a ulaşmadan önce escape edilir; kullanıcının yazdığı tırnak, iki nokta ya da parantez sorguyu bozmaz.
-- **Baştan kurun ya da üzerine ekleyin.** `deleteAll: true` indeksi sıfırdan kurar, `false` yeni kayıtları mevcut indekse ekler. Büyük kaynakları parça parça indeksleyip ilerlemeyi gösterebilirsiniz.
-- **Yeniden başlatınca kaybolmaz.** İndeks diskte kalır; uygulama yeniden açıldığı anda arama hazırdır.
-
-Menü 8, http://localhost:3357/ adresindeki kitap aramayı açar. Türkçe ve İngilizce, 6.500'den fazla sayfa ve 66.000'den fazla hadis içeren on beş külliyatı indeksleyin, arama dilini seçin, ardından bir kelime arayıp sayfalar arasında gezinin. Her düğme ve arkasındaki çağrı [kitap arama anlatımında](./Search/Chd.Books.Api/README.tr.md) yer alır.
-
-**Çalışan örnek:** [Kitap arama: ekranda çalışan çağrılar](./Search/Chd.Books.Api/README.tr.md#ekranda-çalışan-çağrılar)
-
-</details>
-
-</details>
-
-<details>
-<summary><h2><a id="group-messaging-realtime"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Mesajlaşma ve Gerçek Zamanlı (Kafka, MQ, WebSocket, MQTT)</h2></summary>
 
 <details>
 <summary><h3><a id="chdkafka"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Kafka</h3></summary>
@@ -806,6 +739,31 @@ Menü 7, http://localhost:3355/ adresindeki odayı açar; soket `ws://localhost:
 </details>
 
 <details>
+<summary><h3><a id="chdelasticsearch"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.ElasticSearch</h3></summary>
+
+[Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch), tam metin arama motorunu uygulamanızın içine yerleştirir. Elasticsearch tarzı aramanın arkasındaki motor olan Lucene.Net, analyzer'ları ve query parser'ıyla birlikte pakette gelir. İndeks diskte bir klasörde durur; arama için cluster, JVM, container ya da aylık fatura gerekmez.
+
+Kurulum bir klasör yolundan ibarettir. `new Indexer(path)` yapılandırmanın tamamıdır; ardından indeksi yazmak da aramak da tek çağrıdır.
+
+**Neden Chd.ElasticSearch**
+
+- **Ek altyapı yok.** Motor uygulamanızın sürecinde çalışır, indeks de bir klasördür. Uygulamayı yayına aldığınızda arama da onunla birlikte gelir; ister sunucuda, ister masaüstünde, ister tek bir container'da.
+- **Her sınıf olduğu gibi indekslenir.** `WriteIndex(items, deleteAll)` her public özelliği aranabilir ve saklanan bir alana dönüştürür. Adının başına `_` koyduğunuz özellik, birebir eşleşen bir anahtar olarak tutulur. Mapping dosyası, şema ya da attribute gerekmez.
+- **Tek satırda tipli arama.** `Search<BookPage>(text, page => page.Text)` alanı lambda ile belirtir; özelliğin adı değişirse derleme hatası alırsınız, sonuç sessizce boş dönmez.
+- **Ekrana hazır sonuçlar.** Her eşleşme, saklanan tüm alanlarıyla ve skoruyla gelir. Sonuç listesini doğrudan indeksten çizersiniz, veritabanına ikinci kez gitmezsiniz.
+- **Türkçe ve İngilizce hazır.** `WriteIndex` ve `Search` çağrılarına `SearchLanguage.Turkish` verdiğinizde indeks, harfleri Türkçe kurallarla küçültür: `ilim` araması *İlim*, `ışık` araması *Işık* kelimesini bulur; *ve*, *bir* gibi kelimeler indekse girmez. `SearchLanguage.English` ise İngilizce'deki sık geçen kelimeleri ayıklar. Dil parametresi bir overload olduğundan mevcut çağrılar aynen çalışmaya devam eder.
+- **Kelimenin çekimli halleri de bulunur.** Arama kelimenin başından eşleşir; `namaz` araması *namazı*, *namazını* ve *namazda* kelimelerini de bulur.
+- **Kullanıcı girdisi sorguyu bozamaz.** Arama metni query parser'a ulaşmadan önce escape edilir; kullanıcının yazdığı tırnak, iki nokta ya da parantez sorguyu bozmaz.
+- **Baştan kurun ya da üzerine ekleyin.** `deleteAll: true` indeksi sıfırdan kurar, `false` yeni kayıtları mevcut indekse ekler. Büyük kaynakları parça parça indeksleyip ilerlemeyi gösterebilirsiniz.
+- **Yeniden başlatınca kaybolmaz.** İndeks diskte kalır; uygulama yeniden açıldığı anda arama hazırdır.
+
+Menü 8, http://localhost:3357/ adresindeki kitap aramayı açar. Türkçe ve İngilizce, 6.500'den fazla sayfa ve 66.000'den fazla hadis içeren on beş külliyatı indeksleyin, arama dilini seçin, ardından bir kelime arayıp sayfalar arasında gezinin. Her düğme ve arkasındaki çağrı [kitap arama anlatımında](./Search/Chd.Books.Api/README.tr.md) yer alır.
+
+**Çalışan örnek:** [Kitap arama: ekranda çalışan çağrılar](./Search/Chd.Books.Api/README.tr.md#ekranda-çalışan-çağrılar)
+
+</details>
+
+<details>
 <summary><h3><a id="chdmqtt"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.MQTT</h3></summary>
 
 [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT), küçük bir MQTT broker'ını uygulamanızın içine yerleştirir. MQTTnet pakete dahildir. Sensör bir okuma yayınlar, aynı süreçteki bir handler onu alır. Kurmanız gereken bir Mosquitto, ayakta tutacağınız bir container ya da ayrıca deploy edeceğiniz bir servis yoktur.
@@ -823,6 +781,31 @@ Kurulum, `appsettings.json` içindeki `MQTT` bölümünden ibarettir: adres, por
 Menü 9, http://localhost:3359/ adresindeki iklim sensörünü açar. Bir oda sensörü 5 saniyede bir sıcaklık ve nem yayınlar. Termometrenin ve nem damlasının güncellenişini izleyin, aynı sayıları yazıda okuyun ve aralığı değiştirin. Her çağrı [iklim sensörü anlatımında](./Mqtt/Chd.Climate.Api/README.tr.md) yer alır.
 
 **Çalışan örnek:** [İklim sensörü: ekranda çalışan çağrılar](./Mqtt/Chd.Climate.Api/README.tr.md#ekranda-çalışan-çağrılar)
+
+</details>
+
+<details>
+<summary><h3><a id="chdsecurity"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Security</h3></summary>
+
+[Chd.Security](https://www.nuget.org/packages/Chd.Security), JWT'yi tek kayıtla devreye alır. Kimlik API'si kullanıcıyı `service_authorization_db` içinde bulur ve `BuildToken`'ı çağırır. Rol, token üzerindeki bir claim'dir. Ofis ekranı bu token'ı geri gönderir ve üzerindeki rolleri okur.
+
+`Jwt` bölümü anahtarı, issuer'ı ve audience'ı tutar. `UseJwtTokenAuthorization` onu okur. Kimlik API'si ile ofis API'si aynı bölümü paylaşır; ofis API'si, kimlik API'sinin imzaladığı token'ı kabul eder.
+
+```csharp
+builder.Services.UseJwtTokenAuthorization(builder.Configuration);
+```
+
+`AddMigration` ilk açılışta kimlik migration'larını uygular ve `admin`, `selman`, `selim`, `taha` ile `munibe` hesaplarını, Orders, Payroll, Supplies, Notices ve Reader rollerini ve `Office` uygulamasını yazar.
+
+Menü 10, http://localhost:3365/ adresindeki tabloları açar. http://localhost:3363/ adresindeki ofis ekranında `taha` / `taha`, uygulama `Office` ile girip bir malzeme satırı ekleyin. `selman` / `selman` ile girince diğer sayfalar kapalı kalır. Chd Identity Server'da bir rol ekleyip yeniden girin. Her çağrı [Chd Identity Server anlatımında](./Security/Chd.Identity.Api/README.tr.md) yer alır.
+
+**Çalışan örnekler:**
+
+- [Chd Identity Server (simetrik): Bu demoda Chd.Security](./Security/Chd.Identity.Api/README.tr.md#bu-demoda-chdsecurity)
+- [Chd Identity Server (asimetrik RSA): Bu demoda Chd.Security](./Security/Chd.Identity.Asymmetric.Api/README.tr.md#bu-demoda-chdsecurity)
+- [Ofis API'si: API ne çağırır](./Security/Chd.Office.Api/README.tr.md#api-ne-çağırır)
+- [Ofis API'si (asimetrik RSA): Bu demoda Chd.Security](./Security/Chd.Office.Asymmetric.Api/README.tr.md#bu-demoda-chdsecurity)
+- [POS: Bu demoda Chd.Security](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdsecurity), Chd.AutoUI üzerinden gelir
 
 </details>
 

@@ -277,7 +277,8 @@ Docker Desktop must be running for the PostgreSQL-based demos. The launcher crea
 
 Coordination and the load-test project use the same Redis, on port 3334.
 
-## Libraries and use cases
+<details>
+<summary><h2><a id="libraries-and-use-cases"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Libraries and use cases</h2></summary>
 
 | Library | Primary benefit | Working scenario |
 |---|---|---|
@@ -299,7 +300,62 @@ Coordination and the load-test project use the same Redis, on port 3334.
 | [Chd.Security](https://www.nuget.org/packages/Chd.Security) | JWT from one registration. The role travels on the token, and a page reads it. | [Chd Identity Server](Security/Chd.Identity.Api/README.md) |
 
 <details>
-<summary><h2><a id="group-roslyn-aop"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Roslyn Source Generators &amp; AOP (Mapping, Mediator, Logging, Caching)</h2></summary>
+<summary><h3><a id="chdcoordination"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Coordination</h3></summary>
+
+Add the package, then register it once. After that, inject `ICoordinator`.
+
+```csharp
+services.AddCoordination(opt =>
+{
+    opt.RedisConnectionString = "localhost:3334";
+});
+```
+
+**Lock.** One key has one holder. A second caller with that key waits until the first call finishes or the TTL ends. Different keys do not wait for each other.
+
+```csharp
+await coordinator.Lock.RunAsync(
+    key: "inventory:product-123",
+    ttl: TimeSpan.FromSeconds(10),
+    async ct => await UpdateStock(ct));
+```
+
+**Idempotency.** The same key runs the body once. A retry inside the TTL returns without running the body again.
+
+```csharp
+await coordinator.Idempotency.RunAsync(
+    key: "payment:456",
+    ttl: TimeSpan.FromMinutes(10),
+    async () => await ProcessPayment());
+```
+
+**Saga.** A long job is a list of named steps. The names are what you read back when the job stops halfway.
+
+```csharp
+await coordinator.Saga.RunAsync("order:789", async saga =>
+{
+    await saga.Step("reserve", async () => await Reserve());
+    await saga.Step("charge", async () => await Charge());
+    await saga.Step("ship", async () => await Ship());
+});
+```
+
+Open the console and pick a lesson from the menu. The choices are lock, idempotency, saga, and one scenario that uses all three.
+
+```bash
+cd Coordination
+dotnet run
+```
+
+The same calls are covered by `dotnet test` in `Chd.UnitTest`. Run the [English coordination examples](./Coordination/README.md) to try the library.
+
+**Working examples:**
+
+- [Coordination console examples: lock, idempotency, saga and combined scenarios](./Coordination/README.md#chdcoordination-in-this-demo)
+- [Benchmarks B1 to B5](#benchmark-measures) run the same calls under load
+- [Chd.UnitTest](./Benchmarks/Chd.UnitTest/README.md) tests them
+
+</details>
 
 <details>
 <summary><h3><a id="chdmappingroslyn"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mapping.Roslyn</h3></summary>
@@ -449,66 +505,62 @@ The POS sample caches the product list this way.
 
 </details>
 
-</details>
-
 <details>
-<summary><h2><a id="group-app-workflow-security"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Application, Workflow &amp; Security (Coordination, Workflow, AutoUI, Security)</h2></summary>
+<summary><h3><a id="chdmigrations"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Migrations</h3></summary>
 
-<details>
-<summary><h3><a id="chdcoordination"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Coordination</h3></summary>
+[Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) versions the database in C#. `Up` applies a change. `Down` removes it. The same classes run on PostgreSQL, SQL Server, Oracle, and SQLite.
 
-Add the package, then register it once. After that, inject `ICoordinator`.
-
-```csharp
-services.AddCoordination(opt =>
-{
-    opt.RedisConnectionString = "localhost:3334";
-});
-```
-
-**Lock.** One key has one holder. A second caller with that key waits until the first call finishes or the TTL ends. Different keys do not wait for each other.
-
-```csharp
-await coordinator.Lock.RunAsync(
-    key: "inventory:product-123",
-    ttl: TimeSpan.FromSeconds(10),
-    async ct => await UpdateStock(ct));
-```
-
-**Idempotency.** The same key runs the body once. A retry inside the TTL returns without running the body again.
-
-```csharp
-await coordinator.Idempotency.RunAsync(
-    key: "payment:456",
-    ttl: TimeSpan.FromMinutes(10),
-    async () => await ProcessPayment());
-```
-
-**Saga.** A long job is a list of named steps. The names are what you read back when the job stops halfway.
-
-```csharp
-await coordinator.Saga.RunAsync("order:789", async saga =>
-{
-    await saga.Step("reserve", async () => await Reserve());
-    await saga.Step("charge", async () => await Charge());
-    await saga.Step("ship", async () => await Ship());
-});
-```
-
-Open the console and pick a lesson from the menu. The choices are lock, idempotency, saga, and one scenario that uses all three.
+Schema changes start at 1. Data changes start at 1000000.
 
 ```bash
-cd Coordination
-dotnet run
+dotnet add package Chd.Migrations
 ```
 
-The same calls are covered by `dotnet test` in `Chd.UnitTest`. Run the [English coordination examples](./Coordination/README.md) to try the library.
+```csharp
+[Migration(1, "Mehmet Yoldaş")]
+public class SchemaChanges1 : Migration
+{
+    public override void Up()
+    {
+        Create.Table("Products")
+            .WithColumn("Id").AsInt32().PrimaryKey().Identity()
+            .WithColumn("Name").AsString(100).NotNullable();
+    }
+
+    public override void Down()
+    {
+        Delete.Table("Products");
+    }
+}
+
+[Migration(1000000, "Mehmet Yoldaş")]
+public class DataChanges1 : Migration
+{
+    public override void Up()
+    {
+        Insert.IntoTable("Products").Row(new { Name = "Türk Kahvesi" });
+    }
+
+    public override void Down()
+    {
+        Delete.FromTable("Products").Row(new { Name = "Türk Kahvesi" });
+    }
+}
+```
+
+Register the assembly once.
+
+```csharp
+builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnection");
+```
+
+This sample's PostgreSQL listens on port 3333. `SchemaChanges1` creates the tables. `DataChanges1` inserts Türk Kahvesi, Çay, and Defter. Its version is 1000000.
 
 **Working examples:**
 
-- [Coordination console examples: lock, idempotency, saga and combined scenarios](./Coordination/README.md#chdcoordination-in-this-demo)
-- [Benchmarks B1 to B5](#benchmark-measures) run the same calls under load
-- [Chd.UnitTest](./Benchmarks/Chd.UnitTest/README.md) tests them
+- [POS: Chd.Migrations in this demo](./AutoUI/Chd.Pos.Api/README.md#chdmigrations-in-this-demo)
+- [Chd Identity Server (symmetric): Chd.Migrations in this demo](./Security/Chd.Identity.Api/README.md#chdmigrations-in-this-demo)
+- [Chd Identity Server (asymmetric RSA): Chd.Migrations in this demo](./Security/Chd.Identity.Asymmetric.Api/README.md#chdmigrations-in-this-demo)
 
 </details>
 
@@ -593,95 +645,6 @@ For the full POS sample, see the [English guide](./AutoUI/Chd.Pos.Api/README.md)
 </details>
 
 <details>
-<summary><h3><a id="chdsecurity"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Security</h3></summary>
-
-[Chd.Security](https://www.nuget.org/packages/Chd.Security) turns on JWT with one registration. The identity API looks the user up in `service_authorization_db` and calls `BuildToken`. The role is a claim on the token. The office screen sends that token back and reads the roles on it.
-
-The `Jwt` section holds the key, the issuer, and the audience. `UseJwtTokenAuthorization` reads it. The identity API and the office API share the same section, so the office API accepts the token the identity API signed.
-
-```csharp
-builder.Services.UseJwtTokenAuthorization(builder.Configuration);
-```
-
-`AddMigration` applies the identity migrations on the first start and writes `admin`, `selman`, `selim`, `taha`, and `munibe`, the roles Orders, Payroll, Supplies, Notices, and Reader, and the application `Office`.
-
-Menu 10 opens the tables at http://localhost:3365/. Sign in on the office screen at http://localhost:3363/ as `taha` / `taha`, application `Office`, and add a supply row. Sign in as `selman` / `selman` and the other pages stay closed. Add a role on the Chd Identity Server, then sign in again. Every call is in the [Chd Identity Server walkthrough](./Security/Chd.Identity.Api/README.md).
-
-**Working examples:**
-
-- [Chd Identity Server (symmetric): Chd.Security in this demo](./Security/Chd.Identity.Api/README.md#chdsecurity-in-this-demo)
-- [Chd Identity Server (asymmetric RSA): Chd.Security in this demo](./Security/Chd.Identity.Asymmetric.Api/README.md#chdsecurity-in-this-demo)
-- [Office API: what the API runs](./Security/Chd.Office.Api/README.md#what-the-api-runs)
-- [Office API (asymmetric RSA): Chd.Security in this demo](./Security/Chd.Office.Asymmetric.Api/README.md#chdsecurity-in-this-demo)
-- [POS: Chd.Security in this demo](./AutoUI/Chd.Pos.Api/README.md#chdsecurity-in-this-demo), reached through Chd.AutoUI
-
-</details>
-
-</details>
-
-<details>
-<summary><h2><a id="group-data-storage-search"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Data, Storage &amp; Search (Migrations, Min.IO, Mongo, ElasticSearch)</h2></summary>
-
-<details>
-<summary><h3><a id="chdmigrations"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Migrations</h3></summary>
-
-[Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) versions the database in C#. `Up` applies a change. `Down` removes it. The same classes run on PostgreSQL, SQL Server, Oracle, and SQLite.
-
-Schema changes start at 1. Data changes start at 1000000.
-
-```bash
-dotnet add package Chd.Migrations
-```
-
-```csharp
-[Migration(1, "Mehmet Yoldaş")]
-public class SchemaChanges1 : Migration
-{
-    public override void Up()
-    {
-        Create.Table("Products")
-            .WithColumn("Id").AsInt32().PrimaryKey().Identity()
-            .WithColumn("Name").AsString(100).NotNullable();
-    }
-
-    public override void Down()
-    {
-        Delete.Table("Products");
-    }
-}
-
-[Migration(1000000, "Mehmet Yoldaş")]
-public class DataChanges1 : Migration
-{
-    public override void Up()
-    {
-        Insert.IntoTable("Products").Row(new { Name = "Türk Kahvesi" });
-    }
-
-    public override void Down()
-    {
-        Delete.FromTable("Products").Row(new { Name = "Türk Kahvesi" });
-    }
-}
-```
-
-Register the assembly once.
-
-```csharp
-builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnection");
-```
-
-This sample's PostgreSQL listens on port 3333. `SchemaChanges1` creates the tables. `DataChanges1` inserts Türk Kahvesi, Çay, and Defter. Its version is 1000000.
-
-**Working examples:**
-
-- [POS: Chd.Migrations in this demo](./AutoUI/Chd.Pos.Api/README.md#chdmigrations-in-this-demo)
-- [Chd Identity Server (symmetric): Chd.Migrations in this demo](./Security/Chd.Identity.Api/README.md#chdmigrations-in-this-demo)
-- [Chd Identity Server (asymmetric RSA): Chd.Migrations in this demo](./Security/Chd.Identity.Asymmetric.Api/README.md#chdmigrations-in-this-demo)
-
-</details>
-
-<details>
 <summary><h3><a id="chdminio"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Min.IO</h3></summary>
 
 [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) turns any .NET application into a media platform with one line of setup. It speaks the Amazon S3 protocol and carries everything it needs inside the package: the MinIO SDK for storage and Magick.NET for imaging. Every image is shaped on the upload stream, in memory, and written straight to the bucket in its final form. Your storage stays lean, your pages load fast, and your team writes no imaging code at all.
@@ -724,36 +687,6 @@ Menu 5 opens the notes screen at http://localhost:3351/. Save a note, edit it, a
 **Working example:** [NoSQL notes: what the screen runs](./NoSql/Chd.Notes.Api/README.md#what-the-screen-runs)
 
 </details>
-
-<details>
-<summary><h3><a id="chdelasticsearch"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.ElasticSearch</h3></summary>
-
-[Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) puts a full-text search engine inside your application. Lucene.Net, the engine behind Elasticsearch-style search, ships in the package together with its analyzers and query parser. The index lives in a folder on disk, so search works without a cluster, a JVM, a container, or a monthly bill.
-
-Setup is a folder path. `new Indexer(path)` is the whole configuration, and from there one call writes the index and one call searches it.
-
-**Why teams choose it**
-
-- **Zero infrastructure.** The engine runs in your process and the index is a folder. Deploy the application and search is deployed with it, on a server, a desktop, or a single container.
-- **Index any class as it is.** `WriteIndex(items, deleteAll)` turns every public property into a searchable, stored field. Prefix a property with `_` to keep it as an exact key. No mapping file, no schema, no attributes.
-- **Typed search in one line.** `Search<BookPage>(text, page => page.Text)` names the field with a lambda, so a renamed property is a compile error and never a silent empty result.
-- **Results ready to display.** Every hit carries all stored fields and its score. The result list renders straight from the index, with no second trip to the database.
-- **Turkish and English built in.** Pass `SearchLanguage.Turkish` to `WriteIndex` and `Search`, and the index lowercases with Turkish rules: `ilim` finds *İlim*, `ışık` finds *Işık*, and words such as *ve* and *bir* stay out of the index. `SearchLanguage.English` drops English stop words. Existing calls keep working; the language is an overload.
-- **Word forms found automatically.** Each search matches by prefix, so `namaz` also finds *namazı*, *namazını*, and *namazda*.
-- **Safe with raw user input.** Search text is escaped before it reaches the query parser; quotes, colons, and brackets typed by users never break the query.
-- **Rebuild or append.** `deleteAll: true` rebuilds an index from scratch; `false` adds new records to the existing one. Large sources can be indexed in batches with progress.
-- **Survives restarts.** The index stays on disk and is searchable the moment the application starts again.
-
-Menu 8 opens the book search at http://localhost:3357/. Index fifteen collections in Turkish and English, more than 6,500 pages and 66,000 hadiths, choose the search language, then search for a word and move through the pages. Every button and the call behind it are in the [book search walkthrough](./Search/Chd.Books.Api/README.md).
-
-**Working example:** [Book search: what the screen runs](./Search/Chd.Books.Api/README.md#what-the-screen-runs)
-
-</details>
-
-</details>
-
-<details>
-<summary><h2><a id="group-messaging-realtime"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Messaging &amp; Real-Time (Kafka, MQ, WebSocket, MQTT)</h2></summary>
 
 <details>
 <summary><h3><a id="chdkafka"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Kafka</h3></summary>
@@ -815,6 +748,31 @@ Menu 7 opens the room at http://localhost:3355/, socket `ws://localhost:6502/roo
 </details>
 
 <details>
+<summary><h3><a id="chdelasticsearch"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.ElasticSearch</h3></summary>
+
+[Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) puts a full-text search engine inside your application. Lucene.Net, the engine behind Elasticsearch-style search, ships in the package together with its analyzers and query parser. The index lives in a folder on disk, so search works without a cluster, a JVM, a container, or a monthly bill.
+
+Setup is a folder path. `new Indexer(path)` is the whole configuration, and from there one call writes the index and one call searches it.
+
+**Why teams choose it**
+
+- **Zero infrastructure.** The engine runs in your process and the index is a folder. Deploy the application and search is deployed with it, on a server, a desktop, or a single container.
+- **Index any class as it is.** `WriteIndex(items, deleteAll)` turns every public property into a searchable, stored field. Prefix a property with `_` to keep it as an exact key. No mapping file, no schema, no attributes.
+- **Typed search in one line.** `Search<BookPage>(text, page => page.Text)` names the field with a lambda, so a renamed property is a compile error and never a silent empty result.
+- **Results ready to display.** Every hit carries all stored fields and its score. The result list renders straight from the index, with no second trip to the database.
+- **Turkish and English built in.** Pass `SearchLanguage.Turkish` to `WriteIndex` and `Search`, and the index lowercases with Turkish rules: `ilim` finds *İlim*, `ışık` finds *Işık*, and words such as *ve* and *bir* stay out of the index. `SearchLanguage.English` drops English stop words. Existing calls keep working; the language is an overload.
+- **Word forms found automatically.** Each search matches by prefix, so `namaz` also finds *namazı*, *namazını*, and *namazda*.
+- **Safe with raw user input.** Search text is escaped before it reaches the query parser; quotes, colons, and brackets typed by users never break the query.
+- **Rebuild or append.** `deleteAll: true` rebuilds an index from scratch; `false` adds new records to the existing one. Large sources can be indexed in batches with progress.
+- **Survives restarts.** The index stays on disk and is searchable the moment the application starts again.
+
+Menu 8 opens the book search at http://localhost:3357/. Index fifteen collections in Turkish and English, more than 6,500 pages and 66,000 hadiths, choose the search language, then search for a word and move through the pages. Every button and the call behind it are in the [book search walkthrough](./Search/Chd.Books.Api/README.md).
+
+**Working example:** [Book search: what the screen runs](./Search/Chd.Books.Api/README.md#what-the-screen-runs)
+
+</details>
+
+<details>
 <summary><h3><a id="chdmqtt"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.MQTT</h3></summary>
 
 [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT) puts a small MQTT broker inside your application. MQTTnet ships in the package. A sensor publishes a reading, and a handler in the same process receives it. There is no Mosquitto to install, no container to keep alive, and no second service to deploy.
@@ -832,6 +790,31 @@ Setup is the `MQTT` section of `appsettings.json` — host, port, username, pass
 Menu 9 opens the climate sensor at http://localhost:3359/. A room sensor publishes temperature and humidity every 5 seconds. Watch the thermometer and the humidity drop update, read the same numbers as text, and change the interval. Every call is in the [climate sensor walkthrough](./Mqtt/Chd.Climate.Api/README.md).
 
 **Working example:** [Climate sensor: what the screen runs](./Mqtt/Chd.Climate.Api/README.md#what-the-screen-runs)
+
+</details>
+
+<details>
+<summary><h3><a id="chdsecurity"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Security</h3></summary>
+
+[Chd.Security](https://www.nuget.org/packages/Chd.Security) turns on JWT with one registration. The identity API looks the user up in `service_authorization_db` and calls `BuildToken`. The role is a claim on the token. The office screen sends that token back and reads the roles on it.
+
+The `Jwt` section holds the key, the issuer, and the audience. `UseJwtTokenAuthorization` reads it. The identity API and the office API share the same section, so the office API accepts the token the identity API signed.
+
+```csharp
+builder.Services.UseJwtTokenAuthorization(builder.Configuration);
+```
+
+`AddMigration` applies the identity migrations on the first start and writes `admin`, `selman`, `selim`, `taha`, and `munibe`, the roles Orders, Payroll, Supplies, Notices, and Reader, and the application `Office`.
+
+Menu 10 opens the tables at http://localhost:3365/. Sign in on the office screen at http://localhost:3363/ as `taha` / `taha`, application `Office`, and add a supply row. Sign in as `selman` / `selman` and the other pages stay closed. Add a role on the Chd Identity Server, then sign in again. Every call is in the [Chd Identity Server walkthrough](./Security/Chd.Identity.Api/README.md).
+
+**Working examples:**
+
+- [Chd Identity Server (symmetric): Chd.Security in this demo](./Security/Chd.Identity.Api/README.md#chdsecurity-in-this-demo)
+- [Chd Identity Server (asymmetric RSA): Chd.Security in this demo](./Security/Chd.Identity.Asymmetric.Api/README.md#chdsecurity-in-this-demo)
+- [Office API: what the API runs](./Security/Chd.Office.Api/README.md#what-the-api-runs)
+- [Office API (asymmetric RSA): Chd.Security in this demo](./Security/Chd.Office.Asymmetric.Api/README.md#chdsecurity-in-this-demo)
+- [POS: Chd.Security in this demo](./AutoUI/Chd.Pos.Api/README.md#chdsecurity-in-this-demo), reached through Chd.AutoUI
 
 </details>
 
