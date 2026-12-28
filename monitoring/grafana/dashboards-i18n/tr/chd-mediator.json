@@ -1,0 +1,396 @@
+{
+  "uid": "chd-mediator",
+  "title": "Mediator — CHD ve MediatR",
+  "tags": [
+    "chd",
+    "mediator"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 800,
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Lütfen bekleyin. CHD ile MediatR aynı isteği gönderiyor.",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": " ",
+                  "index": 0,
+                  "color": "transparent"
+                },
+                "1": {
+                  "text": "Lütfen bekleyin. CHD ile MediatR aynı isteği gönderiyor.",
+                  "index": 1,
+                  "color": "#E02F44"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#E02F44",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 18
+        }
+      },
+      "targets": [
+        {
+          "expr": "1 - ((sum(rate(chd_mediator_calls_total{status=\"success\"}[30s])) or vector(0)) > bool 0)",
+          "refId": "A",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 1,
+      "title": "Saniyedeki çağrı",
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (library, operation) (rate(chd_mediator_calls_total{status=\"success\"}[30s]))",
+          "legendFormat": "{{operation}} {{library}}",
+          "refId": "A"
+        }
+      ],
+      "description": "Bir saniyede kaç Send veya Publish çağrısı bitti. Yüksek çizgi daha hızlıdır."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 2,
+      "title": "p95 oranı (MediatR / CHD)",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 2
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 2,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_mediator_call_duration_seconds_bucket{library=\"mediatr\",operation=\"send\"}[30s]))) / histogram_quantile(0.95, sum by (le) (rate(chd_mediator_call_duration_seconds_bucket{library=\"chd\",operation=\"send\"}[30s])))",
+          "legendFormat": "send",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_mediator_call_duration_seconds_bucket{library=\"mediatr\",operation=\"publish\"}[30s]))) / histogram_quantile(0.95, sum by (le) (rate(chd_mediator_call_duration_seconds_bucket{library=\"chd\",operation=\"publish\"}[30s])))",
+          "legendFormat": "publish",
+          "refId": "B"
+        }
+      ],
+      "description": "Yavaş çağrıda MediatR kaç kat uzun sürmüş. 1 aynı hız, 2 iki kat."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 3,
+      "title": "Çağrı gecikmesi p50 / p95 / p99",
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le, library, operation) (rate(chd_mediator_call_duration_seconds_bucket[30s])))",
+          "legendFormat": "p50 {{operation}} {{library}}",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, library, operation) (rate(chd_mediator_call_duration_seconds_bucket[30s])))",
+          "legendFormat": "p95 {{operation}} {{library}}",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (le, library, operation) (rate(chd_mediator_call_duration_seconds_bucket[30s])))",
+          "legendFormat": "p99 {{operation}} {{library}}",
+          "refId": "C"
+        }
+      ],
+      "description": "Tek çağrının süresi, saniye. Alçak çizgi daha hızlıdır."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 4,
+      "title": "Toplu p95 (1000 çağrı)",
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, library, operation) (rate(chd_mediator_batch_duration_seconds_bucket[30s])))",
+          "legendFormat": "{{operation}} {{library}}",
+          "refId": "A"
+        }
+      ],
+      "description": "1000 çağrının yavaş denemede toplam süresi, saniye. Küçük sayı daha hızlıdır."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 5,
+      "title": "Çağrı başına ayrılan bellek",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "max by (library, operation) (chd_mediator_allocated_bytes)",
+          "legendFormat": "{{operation}} {{library}}",
+          "refId": "A"
+        }
+      ],
+      "description": "Tek çağrının ayırdığı bellek, byte. Küçük sayı daha iyidir."
+    },
+    {
+      "type": "text",
+      "id": 901,
+      "title": "Nasıl okunur",
+      "gridPos": {
+        "h": 21,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Aynı istek ve aynı bildirim iki kütüphaneyle gönderilir, pipeline behavior yoktur. Önce iki cevabın eşit olduğu ve bildirimin handler’ına ulaştığı kontrol edilir, sonra süre ölçülür. Test 1 dakikadır: 20 saniye tek iş, 20 saniye iki iş, 20 saniye dört iş.\n\nchd: Chd.Mediator.Roslyn. Handler’lar derleme zamanında source generator ile bulunur.\nmediatr: MediatR 12.4.1. Handler’lar reflection ile bulunur.\nsend: tek handler’ına gönderilen istek. publish: handler’ına gönderilen bildirim.\n\n**Saniyedeki çağrı.** Bir saniyede kaç Send veya Publish çağrısı bitti. Dört çizgi vardır: send chd, send mediatr, publish chd, publish mediatr. Yüksek olan o işi daha çabuk bitirir. Çizgi son 30 saniyeye bakar; test 1 dakika olduğu için başta geç görünür.\n\n**p95 oranı (MediatR / CHD).** Yavaş çağrıda MediatR, CHD’ye göre kaç kat uzun. send istek, publish bildirim. 1 aynı hız. 2 görürsen MediatR o çağrıda iki kat uzun sürmüş.\n\n**Çağrı gecikmesi p50 / p95 / p99.** Tek çağrının süresi, saniye. Alçak olan daha hızlıdır. p50 sıradan çağrı, p95 yavaş çağrı, p99 en yavaş çağrılar. Çizgi adı “p95 send chd” biçimindedir: önce süre tipi, sonra send veya publish, sonra kütüphane.\n\n**Çağrı başına ayrılan bellek.** Bir çağrının ayırdığı bellek. Küçük sayı daha iyidir.\n\n**Toplu p95 (1000 çağrı).** 1000 çağrının yavaş denemede toplam kaç saniye sürdüğü. Küçük sayı daha hızlıdır."
+      }
+    }
+  ],
+  "templating": {
+    "list": []
+  }
+}

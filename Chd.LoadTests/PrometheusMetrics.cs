@@ -137,6 +137,42 @@ public static class PrometheusMetrics
         }
     );
 
+    public static readonly Counter MediatorCalls = Metrics.CreateCounter(
+        "chd_mediator_calls_total",
+        "Mediator Send and Publish calls",
+        new CounterConfiguration { LabelNames = new[] { "library", "operation", "status" } }
+    );
+
+    public static readonly Histogram MediatorCallLatency = Metrics.CreateHistogram(
+        "chd_mediator_call_duration_seconds",
+        "Average duration of one mediator call in seconds",
+        new HistogramConfiguration
+        {
+            LabelNames = new[] { "library", "operation" },
+            Buckets = new[]
+            {
+                1e-8, 2e-8, 5e-8, 1e-7, 2e-7, 5e-7,
+                1e-6, 2e-6, 5e-6, 1e-5, 5e-5, 1e-4
+            }
+        }
+    );
+
+    public static readonly Histogram MediatorBatchLatency = Metrics.CreateHistogram(
+        "chd_mediator_batch_duration_seconds",
+        "Duration of a 1000-call mediator batch",
+        new HistogramConfiguration
+        {
+            LabelNames = new[] { "library", "operation" },
+            Buckets = Histogram.ExponentialBuckets(0.00001, 2, 14)
+        }
+    );
+
+    public static readonly Gauge MediatorAllocatedBytes = Metrics.CreateGauge(
+        "chd_mediator_allocated_bytes",
+        "Bytes allocated by one mediator call",
+        new GaugeConfiguration { LabelNames = new[] { "library", "operation" } }
+    );
+
     public static readonly Summary OperationLatency = Metrics.CreateSummary(
         "chd_operation_latency_seconds",
         "Operation latency summary",

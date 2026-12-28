@@ -20,7 +20,7 @@ public class Program
         Console.WriteLine();
 
         var choice = SelectScenario(args);
-        if (choice is not ("1" or "2" or "3" or "4" or "5" or "6" or "7"))
+        if (choice is not ("1" or "2" or "3" or "4" or "5" or "6" or "7" or "8"))
         {
             Console.WriteLine("Invalid choice. Exiting...");
             return;
@@ -69,13 +69,16 @@ public class Program
                 case "7":
                     LoggingComparisonTest.Run();
                     break;
+                case "8":
+                    MediatorComparisonTest.Run();
+                    break;
                 default:
                     Console.WriteLine("Invalid choice. Exiting...");
                     break;
             }
 
             // Test completed - keep server running so user can check Grafana
-            if (choice is "1" or "2" or "3" or "4" or "5" or "6" or "7")
+            if (choice is "1" or "2" or "3" or "4" or "5" or "6" or "7" or "8")
             {
                 Console.WriteLine();
                 Console.WriteLine("========================================");
@@ -502,8 +505,9 @@ public class Program
         Console.WriteLine("  5. Run ALL Lock, Idempotency, Saga and Mixed Tests");
         Console.WriteLine("  6. Mapping Comparison (CHD vs AutoMapper)");
         Console.WriteLine("  7. Logging Aspect Comparison (CHD vs Castle)");
+        Console.WriteLine("  8. Mediator Comparison (CHD vs MediatR)");
         Console.WriteLine();
-        Console.Write("Select scenario (1-7): ");
+        Console.Write("Select scenario (1-8): ");
         return Console.ReadLine();
     }
 
@@ -516,6 +520,7 @@ public class Program
         "5" => "chd-all",
         "6" => "chd-mapping",
         "7" => "chd-logging",
+        "8" => "chd-mediator",
         _ => "chd-all"
     };
 

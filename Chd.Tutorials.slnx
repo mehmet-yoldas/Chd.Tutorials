@@ -82,6 +82,9 @@
     <Project Path="Mapping/ChdRoslynMapping.Banchmark/ChdRoslynMapping.Banchmark.csproj" Id="443eeced-989c-430d-9816-298643812aca" />
     <Project Path="Mapping/ChdRoslynMapping.Test/ChdRoslynMapping.Test.csproj" Id="1381cb32-a7f3-4f68-91bb-480d12927149" />
   </Folder>
+  <Folder Name="/ChdRoslynMediatorDemo/">
+    <Project Path="Mediator/ChdRoslynMediator.Demo/ChdRoslynMediator.Demo.csproj" />
+  </Folder>
   <Folder Name="/ChdWorkflowDemo/" />
   <Folder Name="/ChdWorkflowDemo/AfterImplementing/">
     <Project Path="Workflow/chd.purchasing.workflow.web/chd.purchasing.workflow.web.esproj">

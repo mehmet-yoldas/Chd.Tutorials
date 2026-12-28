@@ -1,0 +1,396 @@
+{
+  "uid": "chd-mediator",
+  "title": "Mediator — CHD vs MediatR",
+  "tags": [
+    "chd",
+    "mediator"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 800,
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Please wait. CHD and MediatR are sending the same request.",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": " ",
+                  "index": 0,
+                  "color": "transparent"
+                },
+                "1": {
+                  "text": "Please wait. CHD and MediatR are sending the same request.",
+                  "index": 1,
+                  "color": "#E02F44"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#E02F44",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 18
+        }
+      },
+      "targets": [
+        {
+          "expr": "1 - ((sum(rate(chd_mediator_calls_total{status=\"success\"}[30s])) or vector(0)) > bool 0)",
+          "refId": "A",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 1,
+      "title": "Calls per second",
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 2
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (library, operation) (rate(chd_mediator_calls_total{status=\"success\"}[30s]))",
+          "legendFormat": "{{operation}} {{library}}",
+          "refId": "A"
+        }
+      ],
+      "description": "How many Send or Publish calls finished per second. A higher line is faster."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "stat",
+      "id": 2,
+      "title": "p95 ratio (MediatR / CHD)",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 2
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 2,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_mediator_call_duration_seconds_bucket{library=\"mediatr\",operation=\"send\"}[30s]))) / histogram_quantile(0.95, sum by (le) (rate(chd_mediator_call_duration_seconds_bucket{library=\"chd\",operation=\"send\"}[30s])))",
+          "legendFormat": "send",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(chd_mediator_call_duration_seconds_bucket{library=\"mediatr\",operation=\"publish\"}[30s]))) / histogram_quantile(0.95, sum by (le) (rate(chd_mediator_call_duration_seconds_bucket{library=\"chd\",operation=\"publish\"}[30s])))",
+          "legendFormat": "publish",
+          "refId": "B"
+        }
+      ],
+      "description": "How many times longer MediatR took on a slow call. 1 means the same speed, 2 twice as long."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 3,
+      "title": "Call latency p50 / p95 / p99",
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le, library, operation) (rate(chd_mediator_call_duration_seconds_bucket[30s])))",
+          "legendFormat": "p50 {{operation}} {{library}}",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, library, operation) (rate(chd_mediator_call_duration_seconds_bucket[30s])))",
+          "legendFormat": "p95 {{operation}} {{library}}",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (le, library, operation) (rate(chd_mediator_call_duration_seconds_bucket[30s])))",
+          "legendFormat": "p99 {{operation}} {{library}}",
+          "refId": "C"
+        }
+      ],
+      "description": "Duration of one call, in seconds. A lower line is faster."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 4,
+      "title": "Batch p95 (1000 calls)",
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, library, operation) (rate(chd_mediator_batch_duration_seconds_bucket[30s])))",
+          "legendFormat": "{{operation}} {{library}}",
+          "refId": "A"
+        }
+      ],
+      "description": "Total duration of 1000 calls on a slow run, in seconds. A smaller number is faster."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "id": 5,
+      "title": "Allocated bytes per call",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "max by (library, operation) (chd_mediator_allocated_bytes)",
+          "legendFormat": "{{operation}} {{library}}",
+          "refId": "A"
+        }
+      ],
+      "description": "Memory allocated by one call, in bytes. A smaller number is better."
+    },
+    {
+      "type": "text",
+      "id": 901,
+      "title": "How to read",
+      "gridPos": {
+        "h": 21,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "The same request and the same notification are sent with two libraries, without pipeline behaviors. First both answers are checked for equality and the notification is checked to reach its handler, then the time is measured. The test lasts 1 minute: 20 seconds with one job, 20 seconds with two jobs, 20 seconds with four jobs.\n\nchd: Chd.Mediator.Roslyn. Handlers are found at compile time by a source generator.\nmediatr: MediatR 12.4.1. Handlers are found with reflection.\nsend: a request sent to its one handler. publish: a notification sent to its handler.\n\n**Calls per second.** How many Send or Publish calls finished per second. There are four lines: send chd, send mediatr, publish chd, publish mediatr. The higher one finishes that work sooner. The line looks at the last 30 seconds; because the test lasts 1 minute, it appears late at the start.\n\n**p95 ratio (MediatR / CHD).** How many times longer MediatR took compared with CHD on a slow call. send is the request, publish is the notification. 1 means the same speed. If you see 2, MediatR took twice as long on that call.\n\n**Call latency p50 / p95 / p99.** The duration of one call, in seconds. The lower one is faster. p50 is a typical call, p95 a slow call, p99 the slowest calls. Line names look like “p95 send chd”: first the duration type, then send or publish, then the library.\n\n**Allocated bytes per call.** How much memory one call allocates. A smaller number is better.\n\n**Batch p95 (1000 calls).** The total number of seconds 1000 calls took on a slow run. A smaller number is faster."
+      }
+    }
+  ],
+  "templating": {
+    "list": []
+  }
+}
