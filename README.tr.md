@@ -282,6 +282,7 @@ Coordination ve yük testleri de 3334 portundaki aynı Redis'i kullanır.
 |---|---|---|
 | [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) | Dağıtık kilit ve idempotency ile eşzamanlı/tekrarlı işleri yönetir; Saga adımlarını izler | [Sipariş, stok ve ödeme](Coordination/README.md) |
 | [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) | DTO ile entity arasındaki atama kodunu derleme sırasında üretir; atamalar düz C# olarak yazılır, desteklenen mapping hataları build sırasında görünür ve bu dönüşüm için IMapper ya da profil kurmanız gerekmez | [POS API ve 1.000 öğelik eşleme yük testi](AutoUI/Chd.Pos.Api/README.tr.md) |
+| [Chd.Mediator.Roslyn](https://www.nuget.org/packages/Chd.Mediator.Roslyn) | Derleme zamanında sıfır-reflection `Send`, `Publish` ve pipeline behavior yönlendirmesi üretir; Native AOT uyumlu, MIT lisanslı MediatR alternatifi | [Mediator demosu ve B8 benchmark](Mediator/ChdRoslynMediator.Demo/README.md) |
 | [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) | `[Logged]` ile ortak metot loglarını yazar; logları dosyaya ve Graylog'a yönlendirir | [POS ürün işlemleri](AutoUI/Chd.Pos.Api/README.tr.md) |
 | [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) | Redis önbelleğini ve geçersiz kılmayı attribute'larla tanımlar; elle get/set kodu yazma ihtiyacını azaltır | [30 saniyelik ürün listesi önbelleği](AutoUI/Chd.Pos.Api/README.tr.md) |
 | [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Şema ve veri değişikliklerini sürümlü, tekrarlanabilir C# adımlarıyla yönetir | [POS PostgreSQL kurulumu](AutoUI/Chd.Pos.Api/README.tr.md) |
@@ -297,65 +298,10 @@ Coordination ve yük testleri de 3334 portundaki aynı Redis'i kullanır.
 | [Chd.Security](https://www.nuget.org/packages/Chd.Security) | Tek kayıtla JWT. Rol token'ın üzerinde taşınır, sayfa onu okur. | [Chd Identity Server](Security/Chd.Identity.Api/README.tr.md) |
 
 <details>
-<summary><h2><a id="chdcoordination"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Coordination</h2></summary>
-
-Paketi ekleyin, servislere bir kez kaydedin; sonra kullanacağınız yerde `ICoordinator`'ı enjekte edin.
-
-```csharp
-services.AddCoordination(opt =>
-{
-	opt.RedisConnectionString = "localhost:3334";
-});
-```
-
-**Kilit.** Aynı anahtar için aynı anda yalnızca bir iş kritik bölüme girer; diğer çağrılar, kilit bırakılana ya da TTL dolana kadar bekler. Farklı anahtarlar birbirini engellemez. İki sunucu aynı stok kaydını güncelliyorsa, bu kayıp güncelleme ve çakışma riskini azaltır.
-
-```csharp
-await coordinator.Lock.RunAsync(
-	key: "inventory:product-123",
-	ttl: TimeSpan.FromSeconds(10),
-	async ct => await UpdateStock(ct));
-```
-
-**Idempotency.** Aynı anahtarla gelen bir ödeme isteği gibi tekrarlanabilen istekler, belirlenen TTL süresince bir kez daha çalıştırılmaz. İstemci zaman aşımından sonra isteği yeniden gönderse bile aynı işin ikinci kez yapılmasını engeller.
-
-```csharp
-await coordinator.Idempotency.RunAsync(
-	key: "payment:456",
-	ttl: TimeSpan.FromMinutes(10),
-	async () => await ProcessPayment());
-```
-
-**Saga.** Bir siparişte stok ayırma, ödeme alma ve gönderim gibi adımlar tek bir veritabanı işlemine sığmaz. Saga bu adımları ayrı ayrı izler; süreç yarıda kalırsa hangi adımda durduğunu bulur, devam etme ya da telafi etme mantığını kurmanız kolaylaşır.
-
-```csharp
-await coordinator.Saga.RunAsync("order:789", async saga =>
-{
-	await saga.Step("reserve", async () => await Reserve());
-	await saga.Step("charge", async () => await Charge());
-	await saga.Step("ship", async () => await Ship());
-});
-```
-
-Konsol menüsünden kilit, idempotency ya da saga örneğini veya üçünü birleştiren senaryoyu seçin.
-
-```bash
-cd Coordination
-dotnet run
-```
-
-Bu çağrıların testleri `Chd.UnitTest` projesindedir. Kurulum ve örnekler için [Chd.Coordination rehberine](./Docs/Chd.Coordination.md) bakın.
-
-**Çalışan örnekler:**
-
-- [Coordination konsol örnekleri: kilit, idempotency, saga ve birleşik senaryolar](./Coordination/README.md#chdcoordination-in-this-demo) (yalnızca İngilizce)
-- [B1–B5 benchmark'ları](#benchmark-olcumleri) aynı çağrıları yük altında çalıştırır
-- [Chd.UnitTest](./Benchmarks/Chd.UnitTest/README.md) bunları test eder
-
-</details>
+<summary><h2><a id="group-roslyn-aop"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Roslyn Source Generator ve AOP (Mapping, Mediator, Logging, Caching)</h2></summary>
 
 <details>
-<summary><h2><a id="chdmappingroslyn"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mapping.Roslyn</h2></summary>
+<summary><h3><a id="chdmappingroslyn"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mapping.Roslyn</h3></summary>
 
 [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) DTO ile entity arasındaki özellik atamalarını derleme sırasında üretir. DTO'yu `[MapTo]` ile işaretleyin ve kaynak sınıfı `partial` tanımlayın; derleyici iki yönde de implicit conversion operatörü üretir. Ortaya çıkan şey, çalışma anında profil arayan ya da reflection kullanan bir mapper değil; projenizle birlikte derlenen sıradan C# atama kodudur.
 
@@ -428,7 +374,26 @@ dotnet run -c Release
 </details>
 
 <details>
-<summary><h2><a id="chdlogging"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Logging</h2></summary>
+<summary><h3><a id="chdmediatorroslyn"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mediator.Roslyn</h3></summary>
+
+`Chd.Mediator.Roslyn`, handler yönlendirmesini ve DI kaydını derleme zamanında üreten, sıfır reflection ve Native AOT uyumlu, MIT lisanslı bir MediatR alternatifidir.
+
+```csharp
+services.AddChdMediator();
+
+var product = await mediator.Send(new GetProductQuery(1));
+await mediator.Publish(new OrderCreatedNotification(1001, 2, 3));
+```
+
+Arayüz isimleri (`IRequest<T>`, `IRequestHandler<,>`, `INotification`, `IPipelineBehavior<,>`, `IMediator`) MediatR ile aynıdır; çoğu dosyada sadece `using` satırını değiştirmek yeterlidir. Aynı request için iki handler yazıldığında çalışma anını beklemeden `CHDM001` derleme hatası verir.
+
+- [ChdRoslynMediator.Demo](./Mediator/ChdRoslynMediator.Demo/README.md) tüm kullanım senaryolarını ve MediatR karşılaştırmasını çalıştırır
+- [B8 benchmark'ı](#benchmark-olcumleri) `Send` ve `Publish` hızını Grafana'da MediatR ile karşılaştırır
+
+</details>
+
+<details>
+<summary><h3><a id="chdlogging"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Logging</h3></summary>
 
 Her metoda log kodunu elle eklemek iş kodunu altyapı çağrılarıyla doldurur, üstelik bir yerde unutulmasına da yol açar. [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) ile izlemek istediğiniz metotları `[Logged]` ile işaretlersiniz; ortak log düzeni kendiliğinden uygulanır. Yapılandırmadaki Graylog hedefi sayesinde tüm kayıtları tek yerde toplayabilirsiniz.
 
@@ -457,7 +422,7 @@ Böylece ortak metot logları iş koduna dağılmaz: hangi metotların izlenece�
 </details>
 
 <details>
-<summary><h2><a id="chdcaching"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Caching</h2></summary>
+<summary><h3><a id="chdcaching"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Caching</h3></summary>
 
 Redis önbelleğini elle yönetmek; anahtar üretme, okuma/yazma ve veri değişince temizleme kodunu her yerde doğru tutmak demektir. [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) ile okuma metoduna TTL'li `[Cache]`, veriyi değiştiren metoda `[UnCache]` yazarsınız; iş kısa ve okunaklı kalır.
 
@@ -473,67 +438,71 @@ POS API'de `GetAll` metodunun üzerinde `[Cache(30, "products")]` vardır; ürü
 
 </details>
 
+</details>
+
 <details>
-<summary><h2><a id="chdmigrations"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Migrations</h2></summary>
+<summary><h2><a id="group-app-workflow-security"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Uygulama, İş Akışı ve Güvenlik (Coordination, Workflow, AutoUI, Security)</h2></summary>
 
-[Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) ile veritabanı değişikliği, bir defalık SQL dosyası ya da elle hazırlanmış bir kurulum adımı olmaktan çıkar; uygulamayla birlikte sürümlenen bir C# migration'ına dönüşür. `Up` değişikliği uygular, `Down` geri alır. Aynı migration sınıfları PostgreSQL, SQL Server, Oracle ve SQLite üzerinde çalışabilir. Böylece geliştirme ve kurulum ortamlarında hangi şema ve veri adımlarının uygulanacağını izleyebilirsiniz.
+<details>
+<summary><h3><a id="chdcoordination"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Coordination</h3></summary>
 
-Şema değişiklikleri 1'den, veri değişiklikleri 1000000'den başlayan sürüm numaralarıyla yazılır.
+Paketi ekleyin, servislere bir kez kaydedin; sonra kullanacağınız yerde `ICoordinator`'ı enjekte edin.
+
+```csharp
+services.AddCoordination(opt =>
+{
+	opt.RedisConnectionString = "localhost:3334";
+});
+```
+
+**Kilit.** Aynı anahtar için aynı anda yalnızca bir iş kritik bölüme girer; diğer çağrılar, kilit bırakılana ya da TTL dolana kadar bekler. Farklı anahtarlar birbirini engellemez. İki sunucu aynı stok kaydını güncelliyorsa, bu kayıp güncelleme ve çakışma riskini azaltır.
+
+```csharp
+await coordinator.Lock.RunAsync(
+	key: "inventory:product-123",
+	ttl: TimeSpan.FromSeconds(10),
+	async ct => await UpdateStock(ct));
+```
+
+**Idempotency.** Aynı anahtarla gelen bir ödeme isteği gibi tekrarlanabilen istekler, belirlenen TTL süresince bir kez daha çalıştırılmaz. İstemci zaman aşımından sonra isteği yeniden gönderse bile aynı işin ikinci kez yapılmasını engeller.
+
+```csharp
+await coordinator.Idempotency.RunAsync(
+	key: "payment:456",
+	ttl: TimeSpan.FromMinutes(10),
+	async () => await ProcessPayment());
+```
+
+**Saga.** Bir siparişte stok ayırma, ödeme alma ve gönderim gibi adımlar tek bir veritabanı işlemine sığmaz. Saga bu adımları ayrı ayrı izler; süreç yarıda kalırsa hangi adımda durduğunu bulur, devam etme ya da telafi etme mantığını kurmanız kolaylaşır.
+
+```csharp
+await coordinator.Saga.RunAsync("order:789", async saga =>
+{
+	await saga.Step("reserve", async () => await Reserve());
+	await saga.Step("charge", async () => await Charge());
+	await saga.Step("ship", async () => await Ship());
+});
+```
+
+Konsol menüsünden kilit, idempotency ya da saga örneğini veya üçünü birleştiren senaryoyu seçin.
 
 ```bash
-dotnet add package Chd.Migrations
+cd Coordination
+dotnet run
 ```
 
-```csharp
-[Migration(1, "Mehmet Yoldaş")]
-public class SchemaChanges1 : Migration
-{
-	public override void Up()
-	{
-		Create.Table("Products")
-			.WithColumn("Id").AsInt32().PrimaryKey().Identity()
-			.WithColumn("Name").AsString(100).NotNullable();
-	}
-
-	public override void Down()
-	{
-		Delete.Table("Products");
-	}
-}
-
-[Migration(1000000, "Mehmet Yoldaş")]
-public class DataChanges1 : Migration
-{
-	public override void Up()
-	{
-		Insert.IntoTable("Products").Row(new { Name = "Türk Kahvesi" });
-	}
-
-	public override void Down()
-	{
-		Delete.FromTable("Products").Row(new { Name = "Türk Kahvesi" });
-	}
-}
-```
-
-Migration sınıflarının bulunduğu assembly'yi bir kez kaydedin.
-
-```csharp
-builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnection");
-```
-
-Örnek, 3333 portundaki PostgreSQL'i kullanır. `SchemaChanges1` tabloları oluşturur; `DataChanges1` ise Türk kahvesi, çay ve defter örnek kayıtlarını ekler.
+Bu çağrıların testleri `Chd.UnitTest` projesindedir. Kurulum ve örnekler için [Chd.Coordination rehberine](./Docs/Chd.Coordination.md) bakın.
 
 **Çalışan örnekler:**
 
-- [POS: Bu demoda Chd.Migrations](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdmigrations)
-- [Chd Identity Server (simetrik): Bu demoda Chd.Migrations](./Security/Chd.Identity.Api/README.tr.md#bu-demoda-chdmigrations)
-- [Chd Identity Server (asimetrik RSA): Bu demoda Chd.Migrations](./Security/Chd.Identity.Asymmetric.Api/README.tr.md#bu-demoda-chdmigrations)
+- [Coordination konsol örnekleri: kilit, idempotency, saga ve birleşik senaryolar](./Coordination/README.md#chdcoordination-in-this-demo) (yalnızca İngilizce)
+- [B1–B5 benchmark'ları](#benchmark-olcumleri) aynı çağrıları yük altında çalıştırır
+- [Chd.UnitTest](./Benchmarks/Chd.UnitTest/README.md) bunları test eder
 
 </details>
 
 <details>
-<summary><h2><a id="chdworkflow"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Workflow</h2></summary>
+<summary><h3><a id="chdworkflow"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Workflow</h3></summary>
 
 Bir satın alma talebinin sonraki adımı tutara, kategoriye, departmana ya da bir istisnaya bağlıysa karar ağacı kısa sürede servis koduna gömülür. Aynı kurallar çoğu zaman geçmiş açıklamalarında ve ekran durumlarında da yeniden yazılır. Bir eşik değiştiğinde bütün kopyaları bulup güncellemeniz, akışı yeniden test etmeniz ve yeni sürüm yayımlamanız gerekir.
 
@@ -548,7 +517,7 @@ Bir satın alma talebinin sonraki adımı tutara, kategoriye, departmana ya da b
 </details>
 
 <details>
-<summary><h2><a id="chdautoui"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.AutoUI</h2></summary>
+<summary><h3><a id="chdautoui"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.AutoUI</h3></summary>
 
 Her CRUD modülünde benzer bir form ve tabloyu baştan yazmak, asıl iş kuralına ayıracağınız zamanı yer. Chd.AutoUI'da alanı, zorunluluğu ve sütun sırasını C# modelinin attribute'larında tanımlarsınız; API bu bilgileri yayınlar, React bileşenleri de formu ve tabloyu çizer.
 
@@ -615,7 +584,96 @@ React paketi [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react),
 </details>
 
 <details>
-<summary><h2><a id="chdminio"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Min.IO</h2></summary>
+<summary><h3><a id="chdsecurity"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Security</h3></summary>
+
+[Chd.Security](https://www.nuget.org/packages/Chd.Security), JWT'yi tek kayıtla devreye alır. Kimlik API'si kullanıcıyı `service_authorization_db` içinde bulur ve `BuildToken`'ı çağırır. Rol, token üzerindeki bir claim'dir. Ofis ekranı bu token'ı geri gönderir ve üzerindeki rolleri okur.
+
+`Jwt` bölümü anahtarı, issuer'ı ve audience'ı tutar. `UseJwtTokenAuthorization` onu okur. Kimlik API'si ile ofis API'si aynı bölümü paylaşır; ofis API'si, kimlik API'sinin imzaladığı token'ı kabul eder.
+
+```csharp
+builder.Services.UseJwtTokenAuthorization(builder.Configuration);
+```
+
+`AddMigration` ilk açılışta kimlik migration'larını uygular ve `admin`, `selman`, `selim`, `taha` ile `munibe` hesaplarını, Orders, Payroll, Supplies, Notices ve Reader rollerini ve `Office` uygulamasını yazar.
+
+Menü 10, http://localhost:3365/ adresindeki tabloları açar. http://localhost:3363/ adresindeki ofis ekranında `taha` / `taha`, uygulama `Office` ile girip bir malzeme satırı ekleyin. `selman` / `selman` ile girince diğer sayfalar kapalı kalır. Chd Identity Server'da bir rol ekleyip yeniden girin. Her çağrı [Chd Identity Server anlatımında](./Security/Chd.Identity.Api/README.tr.md) yer alır.
+
+**Çalışan örnekler:**
+
+- [Chd Identity Server (simetrik): Bu demoda Chd.Security](./Security/Chd.Identity.Api/README.tr.md#bu-demoda-chdsecurity)
+- [Chd Identity Server (asimetrik RSA): Bu demoda Chd.Security](./Security/Chd.Identity.Asymmetric.Api/README.tr.md#bu-demoda-chdsecurity)
+- [Ofis API'si: API ne çağırır](./Security/Chd.Office.Api/README.tr.md#api-ne-çağırır)
+- [Ofis API'si (asimetrik RSA): Bu demoda Chd.Security](./Security/Chd.Office.Asymmetric.Api/README.tr.md#bu-demoda-chdsecurity)
+- [POS: Bu demoda Chd.Security](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdsecurity), Chd.AutoUI üzerinden gelir
+
+</details>
+
+</details>
+
+<details>
+<summary><h2><a id="group-data-storage-search"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Veri, Depolama ve Arama (Migrations, Min.IO, Mongo, ElasticSearch)</h2></summary>
+
+<details>
+<summary><h3><a id="chdmigrations"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Migrations</h3></summary>
+
+[Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) ile veritabanı değişikliği, bir defalık SQL dosyası ya da elle hazırlanmış bir kurulum adımı olmaktan çıkar; uygulamayla birlikte sürümlenen bir C# migration'ına dönüşür. `Up` değişikliği uygular, `Down` geri alır. Aynı migration sınıfları PostgreSQL, SQL Server, Oracle ve SQLite üzerinde çalışabilir. Böylece geliştirme ve kurulum ortamlarında hangi şema ve veri adımlarının uygulanacağını izleyebilirsiniz.
+
+Şema değişiklikleri 1'den, veri değişiklikleri 1000000'den başlayan sürüm numaralarıyla yazılır.
+
+```bash
+dotnet add package Chd.Migrations
+```
+
+```csharp
+[Migration(1, "Mehmet Yoldaş")]
+public class SchemaChanges1 : Migration
+{
+	public override void Up()
+	{
+		Create.Table("Products")
+			.WithColumn("Id").AsInt32().PrimaryKey().Identity()
+			.WithColumn("Name").AsString(100).NotNullable();
+	}
+
+	public override void Down()
+	{
+		Delete.Table("Products");
+	}
+}
+
+[Migration(1000000, "Mehmet Yoldaş")]
+public class DataChanges1 : Migration
+{
+	public override void Up()
+	{
+		Insert.IntoTable("Products").Row(new { Name = "Türk Kahvesi" });
+	}
+
+	public override void Down()
+	{
+		Delete.FromTable("Products").Row(new { Name = "Türk Kahvesi" });
+	}
+}
+```
+
+Migration sınıflarının bulunduğu assembly'yi bir kez kaydedin.
+
+```csharp
+builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnection");
+```
+
+Örnek, 3333 portundaki PostgreSQL'i kullanır. `SchemaChanges1` tabloları oluşturur; `DataChanges1` ise Türk kahvesi, çay ve defter örnek kayıtlarını ekler.
+
+**Çalışan örnekler:**
+
+- [POS: Bu demoda Chd.Migrations](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdmigrations)
+- [Chd Identity Server (simetrik): Bu demoda Chd.Migrations](./Security/Chd.Identity.Api/README.tr.md#bu-demoda-chdmigrations)
+- [Chd Identity Server (asimetrik RSA): Bu demoda Chd.Migrations](./Security/Chd.Identity.Asymmetric.Api/README.tr.md#bu-demoda-chdmigrations)
+
+</details>
+
+<details>
+<summary><h3><a id="chdminio"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Min.IO</h3></summary>
 
 [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO), tek satırlık kurulumla her .NET uygulamasına eksiksiz bir medya altyapısı kazandırır. Amazon S3 protokolünü kullanır ve ihtiyaç duyduğu her şeyi pakette getirir: depolama için MinIO SDK'sı, görsel işleme için Magick.NET. Görsel, yükleme stream'i üzerinde bellekte işlenir ve son haliyle doğrudan bucket'a yazılır. Depolama alanınız şişmez, sayfalarınız hızlı açılır, ekibiniz tek satır görsel işleme kodu yazmaz.
 
@@ -639,7 +697,7 @@ Menü 4, http://localhost:3349/ adresindeki nesne deposunu açar. Telefondan bir
 </details>
 
 <details>
-<summary><h2><a id="chdmongoclient"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mongo.Client</h2></summary>
+<summary><h3><a id="chdmongoclient"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mongo.Client</h3></summary>
 
 [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client), uygulamanızı tek satırda MongoDB'ye bağlar ve yük altında da hızlı tutar. `AddMongoDB()`, `MongoDB` bölümünü okur, bağlantı metnini oluşturur ve paylaşılan tek bir `MongoClient` ile `IMongoDatabase` örneğini kaydeder. MongoDB sürücüsü ve sıkıştırma kütüphaneleri pakete dahildir.
 
@@ -659,66 +717,7 @@ Menü 5, http://localhost:3351/ adresindeki not ekranını açar. Bir not kayded
 </details>
 
 <details>
-<summary><h2><a id="chdkafka"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Kafka</h2></summary>
-
-[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ile servisleriniz milisaniyeler içinde cevap verir. E-posta, stok güncellemesi, indeksleme ve diğer takip işleri, iki kayıtla bir Kafka topic'ine devredilir; kullanıcı, olay yayınlanır yayınlanmaz cevabını alır. Confluent.Kafka pakete dahildir; producer ve consumer ayarları `Kafka` bölümünden okunur.
-
-**Neden Chd.Kafka**
-
-- **Cevap süresi, tek bir yayın kadar.** `IKafkaProducer.PublishAsync(topic, value)` herhangi bir nesneyi JSON'a çevirip Kafka'ya teslim eder. Zincirdeki en yavaş adım, ödeme sayfanızın hızını belirlemez.
-- **Consumer tek bir metottur.** `AddKafkaConsumer<TConsumer, TMessage>(topic)`, consumer'ı uygulamayla birlikte açılıp kapanan bir arka plan servisi olarak çalıştırır. `KafkaConsumerBase<TMessage>` sınıfından türetir, `HandleAsync` metodunu yazarsınız ve mesajı hazır nesne olarak alırsınız.
-- **Yeniden deneme ve dead-letter topic.** `HandleAsync` hata fırlatırsa mesaj yeniden denenir (varsayılan `MaxRetries` 3'tür). Yine başarısız olursa `DeadLetterTopic` ile belirtilen topic'e gönderilir; böylece bozuk tek bir mesaj arkasındakileri bekletmez. Her mesaj kendi DI scope'unda işlenir, bu yüzden `DbContext` ya da `ILogger` constructor'a enjekte edilebilir.
-- **Consumer geç gelse de hiçbir olay kaybolmaz.** Kafka mesajları saklar; yeni bir consumer en eski mesajdan başlar. Worker'ı API'den sonra deploy edebilir, sürüm sırasında yeniden başlatabilirsiniz; yayınlanan her mesajı eksiksiz işler.
-- **Serileştirme kodu yazmazsınız.** Nesne JSON olarak gider, JSON olarak gelir. Producer ve consumer, bakımını yapmanız gereken özel bir serializer olmadan aynı sözleşmeyi paylaşır.
-
-Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Kafka sütunundan bir not gönderin; not, arka plandaki consumer onu aldığı anda listede belirir. Producer ve consumer kurulumu [MessageBrokers anlatımında](./MessageBrokers/Chd.Dispatch.Api/README.tr.md) yer alır.
-
-**Çalışan örnek:** [MessageBrokers: Bu demoda Chd.Kafka](./MessageBrokers/Chd.Dispatch.Api/README.tr.md#bu-demoda-chdkafka)
-
-</details>
-
-<details>
-<summary><h2><a id="chdmq"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.MQ</h2></summary>
-
-[Chd.MQ](https://www.nuget.org/packages/Chd.MQ) ile RabbitMQ'yu tipli, güvenli ve kısa bir API üzerinden kullanırsınız. Fiş, depo pusulası ya da ertelenmiş dosya işleme tek satırla kuyruğa bırakılır; uygulama cevap verirken iş bir worker'da yürür. RabbitMQ.Client pakete dahildir, bağlantı `MQ` bölümünden kurulur.
-
-**Neden Chd.MQ**
-
-- **Hata yüzünden hiçbir iş kaybolmaz.** Mesaj, ancak `HandleAsync` başarıyla bittiğinde onaylanır. İşlem hata verirse mesaj yeniden denenir (varsayılan `MaxRetries` 3'tür) ve ardından `DeadLetterQueue` ile belirtilen kuyruğa taşınabilir. Fiş yazılırken çöken bir worker, fişi bir sonraki denemeye bırakır.
-- **Baştan sona kendi tipleriniz.** `IMQProducer.PublishAsync` nesneyi yayınlar, `MQConsumerBase<TMessage>` onu `TMessage` olarak teslim alır. Channel, byte dizisi ve JSON dönüşümüyle kütüphane ilgilenir.
-- **Tek satırla gönderim.** `MQUtils.PublishAsync(queue, value)`, ayrıca bir kayıt yapmadan istediğiniz kuyruğa mesaj gönderir; konsol uygulamaları ve yeni bir servisteki ilk iş için idealdir.
-- **Kafka ile aynı kurulum.** `AddMQProducer()` ve `AddMQConsumer<TConsumer, TMessage>(queue)`, Kafka kayıtlarının birebir karşılığıdır; broker değiştirmek kodunuzun düzenini değiştirmez.
-- **Kuyruk ve exchange sizin elinizde.** Kuyruğu her çağrıda adlandırabilir ya da bir exchange üzerinden yayınlayabilirsiniz; başarısız gönderimde yeniden denemeyi de açabilirsiniz.
-- **Yüksek hacme hazır.** Consumer'lar arka plan servisi olarak asenkron çalışır; worker'lar mesajları baştan sona asenkron kodla işler.
-
-Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Aynı notu Kafka ve RabbitMQ üzerinden gönderin. Her sütun, ilgili broker'ın consumer'ı notu aldığında dolar; ekran gerçek teslimi gösterir. Üç gönderim yolu [MessageBrokers anlatımında](./MessageBrokers/Chd.Dispatch.Api/README.tr.md) yer alır.
-
-**Çalışan örnek:** [MessageBrokers: Bu demoda Chd.MQ](./MessageBrokers/Chd.Dispatch.Api/README.tr.md#bu-demoda-chdmq)
-
-</details>
-
-<details>
-<summary><h2><a id="chdwebsocket"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Web.Socket</h2></summary>
-
-[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) tek bir kayıtla bütün ekranlarınızı canlı hale getirir. Sipariş panosu, destek masası ve fiyat ekranı bir değişiklik olduğu anda onu gösterir; sunucu da yeni bir bilgi olduğunda bağlı her istemciye kendisi ulaşır. websocket-sharp pakete dahildir; socket sunucusu API'nin yanında kendi portunda çalışır.
-
-**Neden Chd.Web.Socket**
-
-- **Anlık güncelleme, çok daha az trafik.** Her istemci için açık duran tek bir bağlantı, periyodik yenilemenin yerini alır. Sunucu binlerce "yeni bir şey var mı?" isteğiyle uğraşmaz, kullanıcı değişikliği gerçek zamanlı görür.
-- **Tek satırda gerçek zamanlı sunucu.** `AddWebSocketServices<T>()`, `WebSocketConfig` bölümünü (adres, port, endpoint) okur ve uygulamayla birlikte başlar. Handshake, session yönetimi ve frame işleme sizin yerinize yapılır.
-- **Herkes aynı şeyi görür.** Her mesaj, gönderen dahil bağlı tüm istemcilere iletilir. Kullanıcının kendi ekranında gördüğü satır, herkese ulaşan satırın ta kendisidir.
-- **Backend'in her yerinden bildirim.** `WebSocketClient`'ı enjekte edip `BroadcastMessage`'ı bir controller'dan, arka plan işinden ya da kuyruk consumer'ından çağırabilirsiniz. Fiyat değişikliği ya da yeni sipariş, bütün ekranlara aynı anda düşer.
-- **Kimin çevrimiçi olduğunu bilirsiniz.** Her istemci bir `token` ile bağlanır. `OnOpen`, `OnMessage` ve `OnClose` metotlarını override ederek bağlantının tüm yaşam döngüsüne müdahale edebilir; çevrimiçi kullanıcı listesi, denetim kaydı ya da oda yapısı kurabilirsiniz.
-- **Her istemcinin anlayacağı sözleşme.** Mesajlar sade bir `{ ClientId, Data }` JSON'udur; tarayıcı, mobil ve masaüstü istemcilerle olduğu gibi çalışır.
-
-Menü 7, http://localhost:3355/ adresindeki odayı açar; soket `ws://localhost:6502/room`. Ada ve Can'ı bağlayın, bir masadan gönderin ve satırın iki masaya da ulaştığını görün. Ardından API'den duyuru yapın. Docker gerekmez. Ekran [oda anlatımında](./Socket/Chd.Room.Api/README.tr.md) açıklanır.
-
-**Çalışan örnek:** [WebSocket odası: Bu demoda Chd.Web.Socket](./Socket/Chd.Room.Api/README.tr.md#bu-demoda-chdwebsocket)
-
-</details>
-
-<details>
-<summary><h2><a id="chdelasticsearch"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.ElasticSearch</h2></summary>
+<summary><h3><a id="chdelasticsearch"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.ElasticSearch</h3></summary>
 
 [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch), tam metin arama motorunu uygulamanızın içine yerleştirir. Elasticsearch tarzı aramanın arkasındaki motor olan Lucene.Net, analyzer'ları ve query parser'ıyla birlikte pakette gelir. İndeks diskte bir klasörde durur; arama için cluster, JVM, container ya da aylık fatura gerekmez.
 
@@ -742,8 +741,72 @@ Menü 8, http://localhost:3357/ adresindeki kitap aramayı açar. Türkçe ve İ
 
 </details>
 
+</details>
+
 <details>
-<summary><h2><a id="chdmqtt"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.MQTT</h2></summary>
+<summary><h2><a id="group-messaging-realtime"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Mesajlaşma ve Gerçek Zamanlı (Kafka, MQ, WebSocket, MQTT)</h2></summary>
+
+<details>
+<summary><h3><a id="chdkafka"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Kafka</h3></summary>
+
+[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ile servisleriniz milisaniyeler içinde cevap verir. E-posta, stok güncellemesi, indeksleme ve diğer takip işleri, iki kayıtla bir Kafka topic'ine devredilir; kullanıcı, olay yayınlanır yayınlanmaz cevabını alır. Confluent.Kafka pakete dahildir; producer ve consumer ayarları `Kafka` bölümünden okunur.
+
+**Neden Chd.Kafka**
+
+- **Cevap süresi, tek bir yayın kadar.** `IKafkaProducer.PublishAsync(topic, value)` herhangi bir nesneyi JSON'a çevirip Kafka'ya teslim eder. Zincirdeki en yavaş adım, ödeme sayfanızın hızını belirlemez.
+- **Consumer tek bir metottur.** `AddKafkaConsumer<TConsumer, TMessage>(topic)`, consumer'ı uygulamayla birlikte açılıp kapanan bir arka plan servisi olarak çalıştırır. `KafkaConsumerBase<TMessage>` sınıfından türetir, `HandleAsync` metodunu yazarsınız ve mesajı hazır nesne olarak alırsınız.
+- **Yeniden deneme ve dead-letter topic.** `HandleAsync` hata fırlatırsa mesaj yeniden denenir (varsayılan `MaxRetries` 3'tür). Yine başarısız olursa `DeadLetterTopic` ile belirtilen topic'e gönderilir; böylece bozuk tek bir mesaj arkasındakileri bekletmez. Her mesaj kendi DI scope'unda işlenir, bu yüzden `DbContext` ya da `ILogger` constructor'a enjekte edilebilir.
+- **Consumer geç gelse de hiçbir olay kaybolmaz.** Kafka mesajları saklar; yeni bir consumer en eski mesajdan başlar. Worker'ı API'den sonra deploy edebilir, sürüm sırasında yeniden başlatabilirsiniz; yayınlanan her mesajı eksiksiz işler.
+- **Serileştirme kodu yazmazsınız.** Nesne JSON olarak gider, JSON olarak gelir. Producer ve consumer, bakımını yapmanız gereken özel bir serializer olmadan aynı sözleşmeyi paylaşır.
+
+Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Kafka sütunundan bir not gönderin; not, arka plandaki consumer onu aldığı anda listede belirir. Producer ve consumer kurulumu [MessageBrokers anlatımında](./MessageBrokers/Chd.Dispatch.Api/README.tr.md) yer alır.
+
+**Çalışan örnek:** [MessageBrokers: Bu demoda Chd.Kafka](./MessageBrokers/Chd.Dispatch.Api/README.tr.md#bu-demoda-chdkafka)
+
+</details>
+
+<details>
+<summary><h3><a id="chdmq"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.MQ</h3></summary>
+
+[Chd.MQ](https://www.nuget.org/packages/Chd.MQ) ile RabbitMQ'yu tipli, güvenli ve kısa bir API üzerinden kullanırsınız. Fiş, depo pusulası ya da ertelenmiş dosya işleme tek satırla kuyruğa bırakılır; uygulama cevap verirken iş bir worker'da yürür. RabbitMQ.Client pakete dahildir, bağlantı `MQ` bölümünden kurulur.
+
+**Neden Chd.MQ**
+
+- **Hata yüzünden hiçbir iş kaybolmaz.** Mesaj, ancak `HandleAsync` başarıyla bittiğinde onaylanır. İşlem hata verirse mesaj yeniden denenir (varsayılan `MaxRetries` 3'tür) ve ardından `DeadLetterQueue` ile belirtilen kuyruğa taşınabilir. Fiş yazılırken çöken bir worker, fişi bir sonraki denemeye bırakır.
+- **Baştan sona kendi tipleriniz.** `IMQProducer.PublishAsync` nesneyi yayınlar, `MQConsumerBase<TMessage>` onu `TMessage` olarak teslim alır. Channel, byte dizisi ve JSON dönüşümüyle kütüphane ilgilenir.
+- **Tek satırla gönderim.** `MQUtils.PublishAsync(queue, value)`, ayrıca bir kayıt yapmadan istediğiniz kuyruğa mesaj gönderir; konsol uygulamaları ve yeni bir servisteki ilk iş için idealdir.
+- **Kafka ile aynı kurulum.** `AddMQProducer()` ve `AddMQConsumer<TConsumer, TMessage>(queue)`, Kafka kayıtlarının birebir karşılığıdır; broker değiştirmek kodunuzun düzenini değiştirmez.
+- **Kuyruk ve exchange sizin elinizde.** Kuyruğu her çağrıda adlandırabilir ya da bir exchange üzerinden yayınlayabilirsiniz; başarısız gönderimde yeniden denemeyi de açabilirsiniz.
+- **Yüksek hacme hazır.** Consumer'lar arka plan servisi olarak asenkron çalışır; worker'lar mesajları baştan sona asenkron kodla işler.
+
+Menü 6, http://localhost:3353/ adresindeki MessageBrokers ekranını açar. Aynı notu Kafka ve RabbitMQ üzerinden gönderin. Her sütun, ilgili broker'ın consumer'ı notu aldığında dolar; ekran gerçek teslimi gösterir. Üç gönderim yolu [MessageBrokers anlatımında](./MessageBrokers/Chd.Dispatch.Api/README.tr.md) yer alır.
+
+**Çalışan örnek:** [MessageBrokers: Bu demoda Chd.MQ](./MessageBrokers/Chd.Dispatch.Api/README.tr.md#bu-demoda-chdmq)
+
+</details>
+
+<details>
+<summary><h3><a id="chdwebsocket"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Web.Socket</h3></summary>
+
+[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) tek bir kayıtla bütün ekranlarınızı canlı hale getirir. Sipariş panosu, destek masası ve fiyat ekranı bir değişiklik olduğu anda onu gösterir; sunucu da yeni bir bilgi olduğunda bağlı her istemciye kendisi ulaşır. websocket-sharp pakete dahildir; socket sunucusu API'nin yanında kendi portunda çalışır.
+
+**Neden Chd.Web.Socket**
+
+- **Anlık güncelleme, çok daha az trafik.** Her istemci için açık duran tek bir bağlantı, periyodik yenilemenin yerini alır. Sunucu binlerce "yeni bir şey var mı?" isteğiyle uğraşmaz, kullanıcı değişikliği gerçek zamanlı görür.
+- **Tek satırda gerçek zamanlı sunucu.** `AddWebSocketServices<T>()`, `WebSocketConfig` bölümünü (adres, port, endpoint) okur ve uygulamayla birlikte başlar. Handshake, session yönetimi ve frame işleme sizin yerinize yapılır.
+- **Herkes aynı şeyi görür.** Her mesaj, gönderen dahil bağlı tüm istemcilere iletilir. Kullanıcının kendi ekranında gördüğü satır, herkese ulaşan satırın ta kendisidir.
+- **Backend'in her yerinden bildirim.** `WebSocketClient`'ı enjekte edip `BroadcastMessage`'ı bir controller'dan, arka plan işinden ya da kuyruk consumer'ından çağırabilirsiniz. Fiyat değişikliği ya da yeni sipariş, bütün ekranlara aynı anda düşer.
+- **Kimin çevrimiçi olduğunu bilirsiniz.** Her istemci bir `token` ile bağlanır. `OnOpen`, `OnMessage` ve `OnClose` metotlarını override ederek bağlantının tüm yaşam döngüsüne müdahale edebilir; çevrimiçi kullanıcı listesi, denetim kaydı ya da oda yapısı kurabilirsiniz.
+- **Her istemcinin anlayacağı sözleşme.** Mesajlar sade bir `{ ClientId, Data }` JSON'udur; tarayıcı, mobil ve masaüstü istemcilerle olduğu gibi çalışır.
+
+Menü 7, http://localhost:3355/ adresindeki odayı açar; soket `ws://localhost:6502/room`. Ada ve Can'ı bağlayın, bir masadan gönderin ve satırın iki masaya da ulaştığını görün. Ardından API'den duyuru yapın. Docker gerekmez. Ekran [oda anlatımında](./Socket/Chd.Room.Api/README.tr.md) açıklanır.
+
+**Çalışan örnek:** [WebSocket odası: Bu demoda Chd.Web.Socket](./Socket/Chd.Room.Api/README.tr.md#bu-demoda-chdwebsocket)
+
+</details>
+
+<details>
+<summary><h3><a id="chdmqtt"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.MQTT</h3></summary>
 
 [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT), küçük bir MQTT broker'ını uygulamanızın içine yerleştirir. MQTTnet pakete dahildir. Sensör bir okuma yayınlar, aynı süreçteki bir handler onu alır. Kurmanız gereken bir Mosquitto, ayakta tutacağınız bir container ya da ayrıca deploy edeceğiniz bir servis yoktur.
 
@@ -762,29 +825,6 @@ Menü 9, http://localhost:3359/ adresindeki iklim sensörünü açar. Bir oda se
 **Çalışan örnek:** [İklim sensörü: ekranda çalışan çağrılar](./Mqtt/Chd.Climate.Api/README.tr.md#ekranda-çalışan-çağrılar)
 
 </details>
-
-<details>
-<summary><h2><a id="chdsecurity"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Security</h2></summary>
-
-[Chd.Security](https://www.nuget.org/packages/Chd.Security), JWT'yi tek kayıtla devreye alır. Kimlik API'si kullanıcıyı `service_authorization_db` içinde bulur ve `BuildToken`'ı çağırır. Rol, token üzerindeki bir claim'dir. Ofis ekranı bu token'ı geri gönderir ve üzerindeki rolleri okur.
-
-`Jwt` bölümü anahtarı, issuer'ı ve audience'ı tutar. `UseJwtTokenAuthorization` onu okur. Kimlik API'si ile ofis API'si aynı bölümü paylaşır; ofis API'si, kimlik API'sinin imzaladığı token'ı kabul eder.
-
-```csharp
-builder.Services.UseJwtTokenAuthorization(builder.Configuration);
-```
-
-`AddMigration` ilk açılışta kimlik migration'larını uygular ve `admin`, `selman`, `selim`, `taha` ile `munibe` hesaplarını, Orders, Payroll, Supplies, Notices ve Reader rollerini ve `Office` uygulamasını yazar.
-
-Menü 10, http://localhost:3365/ adresindeki tabloları açar. http://localhost:3363/ adresindeki ofis ekranında `taha` / `taha`, uygulama `Office` ile girip bir malzeme satırı ekleyin. `selman` / `selman` ile girince diğer sayfalar kapalı kalır. Chd Identity Server'da bir rol ekleyip yeniden girin. Her çağrı [Chd Identity Server anlatımında](./Security/Chd.Identity.Api/README.tr.md) yer alır.
-
-**Çalışan örnekler:**
-
-- [Chd Identity Server (simetrik): Bu demoda Chd.Security](./Security/Chd.Identity.Api/README.tr.md#bu-demoda-chdsecurity)
-- [Chd Identity Server (asimetrik RSA): Bu demoda Chd.Security](./Security/Chd.Identity.Asymmetric.Api/README.tr.md#bu-demoda-chdsecurity)
-- [Ofis API'si: API ne çağırır](./Security/Chd.Office.Api/README.tr.md#api-ne-çağırır)
-- [Ofis API'si (asimetrik RSA): Bu demoda Chd.Security](./Security/Chd.Office.Asymmetric.Api/README.tr.md#bu-demoda-chdsecurity)
-- [POS: Bu demoda Chd.Security](./AutoUI/Chd.Pos.Api/README.tr.md#bu-demoda-chdsecurity), Chd.AutoUI üzerinden gelir
 
 </details>
 

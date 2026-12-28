@@ -283,6 +283,7 @@ Coordination and the load-test project use the same Redis, on port 3334.
 |---|---|---|
 | [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) | Prevent duplicate or concurrent work in distributed systems | [Orders, stock, and payments](Coordination/README.md) |
 | [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) | Generate DTO/entity assignments at compile time; no IMapper/profile setup for the generated conversion | [POS API and mapping load test](AutoUI/Chd.Pos.Api/README.md) |
+| [Chd.Mediator.Roslyn](https://www.nuget.org/packages/Chd.Mediator.Roslyn) | Compile-time, zero-reflection `Send`, `Publish`, and pipeline behaviors; Native AOT compatible, MIT-licensed MediatR alternative | [Mediator demo and B8 benchmark](Mediator/ChdRoslynMediator.Demo/README.md) |
 | [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) | Record method inputs, results, and duration with one attribute | [POS product operations](AutoUI/Chd.Pos.Api/README.md) |
 | [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) | Cache method results in Redis and invalidate them through named keys | [Product lists](AutoUI/Chd.Pos.Api/README.md) |
 | [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Version database schemas and seed data in C# | [POS PostgreSQL setup](AutoUI/Chd.Pos.Api/README.md) |
@@ -298,65 +299,10 @@ Coordination and the load-test project use the same Redis, on port 3334.
 | [Chd.Security](https://www.nuget.org/packages/Chd.Security) | JWT from one registration. The role travels on the token, and a page reads it. | [Chd Identity Server](Security/Chd.Identity.Api/README.md) |
 
 <details>
-<summary><h2><a id="chdcoordination"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Coordination</h2></summary>
-
-Add the package, then register it once. After that, inject `ICoordinator`.
-
-```csharp
-services.AddCoordination(opt =>
-{
-    opt.RedisConnectionString = "localhost:3334";
-});
-```
-
-**Lock.** One key has one holder. A second caller with that key waits until the first call finishes or the TTL ends. Different keys do not wait for each other.
-
-```csharp
-await coordinator.Lock.RunAsync(
-    key: "inventory:product-123",
-    ttl: TimeSpan.FromSeconds(10),
-    async ct => await UpdateStock(ct));
-```
-
-**Idempotency.** The same key runs the body once. A retry inside the TTL returns without running the body again.
-
-```csharp
-await coordinator.Idempotency.RunAsync(
-    key: "payment:456",
-    ttl: TimeSpan.FromMinutes(10),
-    async () => await ProcessPayment());
-```
-
-**Saga.** A long job is a list of named steps. The names are what you read back when the job stops halfway.
-
-```csharp
-await coordinator.Saga.RunAsync("order:789", async saga =>
-{
-    await saga.Step("reserve", async () => await Reserve());
-    await saga.Step("charge", async () => await Charge());
-    await saga.Step("ship", async () => await Ship());
-});
-```
-
-Open the console and pick a lesson from the menu. The choices are lock, idempotency, saga, and one scenario that uses all three.
-
-```bash
-cd Coordination
-dotnet run
-```
-
-The same calls are covered by `dotnet test` in `Chd.UnitTest`. Run the [English coordination examples](./Coordination/README.md) to try the library.
-
-**Working examples:**
-
-- [Coordination console examples: lock, idempotency, saga and combined scenarios](./Coordination/README.md#chdcoordination-in-this-demo)
-- [Benchmarks B1 to B5](#benchmark-measures) run the same calls under load
-- [Chd.UnitTest](./Benchmarks/Chd.UnitTest/README.md) tests them
-
-</details>
+<summary><h2><a id="group-roslyn-aop"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Roslyn Source Generators &amp; AOP (Mapping, Mediator, Logging, Caching)</h2></summary>
 
 <details>
-<summary><h2><a id="chdmappingroslyn"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mapping.Roslyn</h2></summary>
+<summary><h3><a id="chdmappingroslyn"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mapping.Roslyn</h3></summary>
 
 [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) maps two objects. Mark the DTO with `[MapTo]` and declare that DTO as `partial`; the target entity does not have to be `partial`. The build generates an implicit conversion in each direction, so you can assign one object to the other.
 
@@ -429,7 +375,26 @@ dotnet run -c Release
 </details>
 
 <details>
-<summary><h2><a id="chdlogging"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Logging</h2></summary>
+<summary><h3><a id="chdmediatorroslyn"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mediator.Roslyn</h3></summary>
+
+`Chd.Mediator.Roslyn` generates handler dispatch and DI registration at build time with zero reflection. It is Native AOT compatible and MIT-licensed.
+
+```csharp
+services.AddChdMediator();
+
+var product = await mediator.Send(new GetProductQuery(1));
+await mediator.Publish(new OrderCreatedNotification(1001, 2, 3));
+```
+
+The interfaces (`IRequest<T>`, `IRequestHandler<,>`, `INotification`, `IPipelineBehavior<,>`, `IMediator`) match MediatR, so migrating mostly means changing `using MediatR;` to `using Chd.Mediator;`. Registering two handlers for the same request fails the build with `CHDM001` instead of failing at runtime.
+
+- [ChdRoslynMediator.Demo](./Mediator/ChdRoslynMediator.Demo/README.md) runs all scenarios and a side-by-side comparison with MediatR
+- [Benchmark B8](#benchmark-measures) compares `Send` and `Publish` latency and allocations with MediatR in Grafana
+
+</details>
+
+<details>
+<summary><h3><a id="chdlogging"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Logging</h3></summary>
 
 [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) writes a method call to a file and to Graylog. You mark the method with `[Logged]`. The build adds the log. One attribute is the whole call.
 
@@ -460,7 +425,7 @@ The POS sample puts `[Logged]` on the product actions.
 </details>
 
 <details>
-<summary><h2><a id="chdcaching"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Caching</h2></summary>
+<summary><h3><a id="chdcaching"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Caching</h3></summary>
 
 [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) stores a method result in Redis. The next call with the same key returns the stored result.
 
@@ -484,67 +449,71 @@ The POS sample caches the product list this way.
 
 </details>
 
+</details>
+
 <details>
-<summary><h2><a id="chdmigrations"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Migrations</h2></summary>
+<summary><h2><a id="group-app-workflow-security"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Application, Workflow &amp; Security (Coordination, Workflow, AutoUI, Security)</h2></summary>
 
-[Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) versions the database in C#. `Up` applies a change. `Down` removes it. The same classes run on PostgreSQL, SQL Server, Oracle, and SQLite.
+<details>
+<summary><h3><a id="chdcoordination"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Coordination</h3></summary>
 
-Schema changes start at 1. Data changes start at 1000000.
+Add the package, then register it once. After that, inject `ICoordinator`.
+
+```csharp
+services.AddCoordination(opt =>
+{
+    opt.RedisConnectionString = "localhost:3334";
+});
+```
+
+**Lock.** One key has one holder. A second caller with that key waits until the first call finishes or the TTL ends. Different keys do not wait for each other.
+
+```csharp
+await coordinator.Lock.RunAsync(
+    key: "inventory:product-123",
+    ttl: TimeSpan.FromSeconds(10),
+    async ct => await UpdateStock(ct));
+```
+
+**Idempotency.** The same key runs the body once. A retry inside the TTL returns without running the body again.
+
+```csharp
+await coordinator.Idempotency.RunAsync(
+    key: "payment:456",
+    ttl: TimeSpan.FromMinutes(10),
+    async () => await ProcessPayment());
+```
+
+**Saga.** A long job is a list of named steps. The names are what you read back when the job stops halfway.
+
+```csharp
+await coordinator.Saga.RunAsync("order:789", async saga =>
+{
+    await saga.Step("reserve", async () => await Reserve());
+    await saga.Step("charge", async () => await Charge());
+    await saga.Step("ship", async () => await Ship());
+});
+```
+
+Open the console and pick a lesson from the menu. The choices are lock, idempotency, saga, and one scenario that uses all three.
 
 ```bash
-dotnet add package Chd.Migrations
+cd Coordination
+dotnet run
 ```
 
-```csharp
-[Migration(1, "Mehmet Yoldaş")]
-public class SchemaChanges1 : Migration
-{
-    public override void Up()
-    {
-        Create.Table("Products")
-            .WithColumn("Id").AsInt32().PrimaryKey().Identity()
-            .WithColumn("Name").AsString(100).NotNullable();
-    }
-
-    public override void Down()
-    {
-        Delete.Table("Products");
-    }
-}
-
-[Migration(1000000, "Mehmet Yoldaş")]
-public class DataChanges1 : Migration
-{
-    public override void Up()
-    {
-        Insert.IntoTable("Products").Row(new { Name = "Türk Kahvesi" });
-    }
-
-    public override void Down()
-    {
-        Delete.FromTable("Products").Row(new { Name = "Türk Kahvesi" });
-    }
-}
-```
-
-Register the assembly once.
-
-```csharp
-builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnection");
-```
-
-This sample's PostgreSQL listens on port 3333. `SchemaChanges1` creates the tables. `DataChanges1` inserts Türk Kahvesi, Çay, and Defter. Its version is 1000000.
+The same calls are covered by `dotnet test` in `Chd.UnitTest`. Run the [English coordination examples](./Coordination/README.md) to try the library.
 
 **Working examples:**
 
-- [POS: Chd.Migrations in this demo](./AutoUI/Chd.Pos.Api/README.md#chdmigrations-in-this-demo)
-- [Chd Identity Server (symmetric): Chd.Migrations in this demo](./Security/Chd.Identity.Api/README.md#chdmigrations-in-this-demo)
-- [Chd Identity Server (asymmetric RSA): Chd.Migrations in this demo](./Security/Chd.Identity.Asymmetric.Api/README.md#chdmigrations-in-this-demo)
+- [Coordination console examples: lock, idempotency, saga and combined scenarios](./Coordination/README.md#chdcoordination-in-this-demo)
+- [Benchmarks B1 to B5](#benchmark-measures) run the same calls under load
+- [Chd.UnitTest](./Benchmarks/Chd.UnitTest/README.md) tests them
 
 </details>
 
 <details>
-<summary><h2><a id="chdworkflow"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Workflow</h2></summary>
+<summary><h3><a id="chdworkflow"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Workflow</h3></summary>
 
 [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) stores the drawn tree and, on each running request, the copy of that tree from the moment the request opened. The service names an action. The engine takes the matching transition, runs the guard, and runs the handler. The general manager changes the path in Designer. Save writes the database. A request already on the path keeps its own copy.
 
@@ -555,7 +524,7 @@ For the general benefits and operating model, read the [Chd.Workflow guide](./Do
 </details>
 
 <details>
-<summary><h2><a id="chdautoui"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.AutoUI</h2></summary>
+<summary><h3><a id="chdautoui"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.AutoUI</h3></summary>
 
 In a company project the first job is the process: how the work moves, and whether the data stays consistent. The small choices on a screen matter less. Chd.AutoUI is built for that. You describe the screen in C#. A plain form and grid come out, and every module gets that same screen. The time that would go into each page stays on the data and on the code around it.
 
@@ -624,7 +593,96 @@ For the full POS sample, see the [English guide](./AutoUI/Chd.Pos.Api/README.md)
 </details>
 
 <details>
-<summary><h2><a id="chdminio"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Min.IO</h2></summary>
+<summary><h3><a id="chdsecurity"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Security</h3></summary>
+
+[Chd.Security](https://www.nuget.org/packages/Chd.Security) turns on JWT with one registration. The identity API looks the user up in `service_authorization_db` and calls `BuildToken`. The role is a claim on the token. The office screen sends that token back and reads the roles on it.
+
+The `Jwt` section holds the key, the issuer, and the audience. `UseJwtTokenAuthorization` reads it. The identity API and the office API share the same section, so the office API accepts the token the identity API signed.
+
+```csharp
+builder.Services.UseJwtTokenAuthorization(builder.Configuration);
+```
+
+`AddMigration` applies the identity migrations on the first start and writes `admin`, `selman`, `selim`, `taha`, and `munibe`, the roles Orders, Payroll, Supplies, Notices, and Reader, and the application `Office`.
+
+Menu 10 opens the tables at http://localhost:3365/. Sign in on the office screen at http://localhost:3363/ as `taha` / `taha`, application `Office`, and add a supply row. Sign in as `selman` / `selman` and the other pages stay closed. Add a role on the Chd Identity Server, then sign in again. Every call is in the [Chd Identity Server walkthrough](./Security/Chd.Identity.Api/README.md).
+
+**Working examples:**
+
+- [Chd Identity Server (symmetric): Chd.Security in this demo](./Security/Chd.Identity.Api/README.md#chdsecurity-in-this-demo)
+- [Chd Identity Server (asymmetric RSA): Chd.Security in this demo](./Security/Chd.Identity.Asymmetric.Api/README.md#chdsecurity-in-this-demo)
+- [Office API: what the API runs](./Security/Chd.Office.Api/README.md#what-the-api-runs)
+- [Office API (asymmetric RSA): Chd.Security in this demo](./Security/Chd.Office.Asymmetric.Api/README.md#chdsecurity-in-this-demo)
+- [POS: Chd.Security in this demo](./AutoUI/Chd.Pos.Api/README.md#chdsecurity-in-this-demo), reached through Chd.AutoUI
+
+</details>
+
+</details>
+
+<details>
+<summary><h2><a id="group-data-storage-search"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Data, Storage &amp; Search (Migrations, Min.IO, Mongo, ElasticSearch)</h2></summary>
+
+<details>
+<summary><h3><a id="chdmigrations"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Migrations</h3></summary>
+
+[Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) versions the database in C#. `Up` applies a change. `Down` removes it. The same classes run on PostgreSQL, SQL Server, Oracle, and SQLite.
+
+Schema changes start at 1. Data changes start at 1000000.
+
+```bash
+dotnet add package Chd.Migrations
+```
+
+```csharp
+[Migration(1, "Mehmet Yoldaş")]
+public class SchemaChanges1 : Migration
+{
+    public override void Up()
+    {
+        Create.Table("Products")
+            .WithColumn("Id").AsInt32().PrimaryKey().Identity()
+            .WithColumn("Name").AsString(100).NotNullable();
+    }
+
+    public override void Down()
+    {
+        Delete.Table("Products");
+    }
+}
+
+[Migration(1000000, "Mehmet Yoldaş")]
+public class DataChanges1 : Migration
+{
+    public override void Up()
+    {
+        Insert.IntoTable("Products").Row(new { Name = "Türk Kahvesi" });
+    }
+
+    public override void Down()
+    {
+        Delete.FromTable("Products").Row(new { Name = "Türk Kahvesi" });
+    }
+}
+```
+
+Register the assembly once.
+
+```csharp
+builder.Services.AddMigration<Program>(DatabaseType.PostgreSQL, "DefaultConnection");
+```
+
+This sample's PostgreSQL listens on port 3333. `SchemaChanges1` creates the tables. `DataChanges1` inserts Türk Kahvesi, Çay, and Defter. Its version is 1000000.
+
+**Working examples:**
+
+- [POS: Chd.Migrations in this demo](./AutoUI/Chd.Pos.Api/README.md#chdmigrations-in-this-demo)
+- [Chd Identity Server (symmetric): Chd.Migrations in this demo](./Security/Chd.Identity.Api/README.md#chdmigrations-in-this-demo)
+- [Chd Identity Server (asymmetric RSA): Chd.Migrations in this demo](./Security/Chd.Identity.Asymmetric.Api/README.md#chdmigrations-in-this-demo)
+
+</details>
+
+<details>
+<summary><h3><a id="chdminio"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Min.IO</h3></summary>
 
 [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) turns any .NET application into a media platform with one line of setup. It speaks the Amazon S3 protocol and carries everything it needs inside the package: the MinIO SDK for storage and Magick.NET for imaging. Every image is shaped on the upload stream, in memory, and written straight to the bucket in its final form. Your storage stays lean, your pages load fast, and your team writes no imaging code at all.
 
@@ -648,7 +706,7 @@ Menu 4 opens object storage at http://localhost:3349/. Upload a phone photo with
 </details>
 
 <details>
-<summary><h2><a id="chdmongoclient"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mongo.Client</h2></summary>
+<summary><h3><a id="chdmongoclient"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Mongo.Client</h3></summary>
 
 [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) gets an application onto MongoDB in one line and keeps it fast under load. `AddMongoDB()` reads the `MongoDB` section, builds the connection string, and registers a single shared `MongoClient` with its `IMongoDatabase`. The MongoDB driver and its compression libraries ship inside the package.
 
@@ -668,66 +726,7 @@ Menu 5 opens the notes screen at http://localhost:3351/. Save a note, edit it, a
 </details>
 
 <details>
-<summary><h2><a id="chdkafka"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Kafka</h2></summary>
-
-[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) makes your endpoints answer in milliseconds. E-mail, stock updates, indexing, and every other follow-up step move onto a Kafka topic with two registrations, and the user gets a response as soon as the event is published. Confluent.Kafka ships inside the package, and both sides read the `Kafka` section.
-
-**Why teams choose it**
-
-- **Response time drops to the cost of one publish.** `IKafkaProducer.PublishAsync(topic, value)` serializes any object to JSON and hands it to Kafka. The slowest step in the chain stops setting the speed of your checkout page.
-- **A consumer is a single method.** `AddKafkaConsumer<TConsumer, TMessage>(topic)` runs the consumer as a hosted service, started and stopped with the application. You derive from `KafkaConsumerBase<TMessage>`, write `HandleAsync`, and receive the message already deserialized.
-- **Retries and a dead-letter topic.** If `HandleAsync` throws, the message is retried (`MaxRetries`, 3 by default). If it still fails, it is published to `DeadLetterTopic`, so one bad message never blocks the ones behind it. Each message is handled in its own DI scope, so `DbContext` or `ILogger` can be injected in the constructor.
-- **Every event is waiting when the consumer arrives.** Kafka retains the messages, and a new consumer starts from the earliest one. Deploy the worker after the API, restart it during a release, and it picks up everything that was published.
-- **Zero serialization code.** Objects go out as JSON and arrive as JSON. Producer and consumer share a contract with no custom serializers to maintain.
-
-Menu 6 opens MessageBrokers at http://localhost:3353/. Send a note through the Kafka column and watch it appear the moment the hosted consumer receives it. The producer and consumer setup is in the [MessageBrokers walkthrough](./MessageBrokers/Chd.Dispatch.Api/README.md).
-
-**Working example:** [MessageBrokers: Chd.Kafka in this demo](./MessageBrokers/Chd.Dispatch.Api/README.md#chdkafka-in-this-demo)
-
-</details>
-
-<details>
-<summary><h2><a id="chdmq"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.MQ</h2></summary>
-
-[Chd.MQ](https://www.nuget.org/packages/Chd.MQ) gives RabbitMQ a typed, safe, and short API. Receipts, warehouse slips, and deferred file processing go to a queue in one line and run on a worker while the application responds. RabbitMQ.Client ships inside the package, and the connection comes from the `MQ` section.
-
-**Why teams choose it**
-
-- **No job is lost to a failure.** A message is acknowledged only after `HandleAsync` completes. If processing throws, it is retried (`MaxRetries`, 3 by default) and can then be moved to `DeadLetterQueue`. A crash in the middle of a receipt leaves the receipt waiting for the next attempt.
-- **Your own types end to end.** `IMQProducer.PublishAsync` publishes the object and `MQConsumerBase<TMessage>` receives it as `TMessage`. Channels, byte arrays, and JSON plumbing stay inside the library.
-- **Send in one line.** `MQUtils.PublishAsync(queue, value)` publishes to any queue with nothing to register, perfect for console apps and the first job in a new service.
-- **The same setup as Kafka.** `AddMQProducer()` and `AddMQConsumer<TConsumer, TMessage>(queue)` mirror the Kafka registrations, so switching brokers does not change how your code is organized.
-- **Queues and exchanges on your terms.** Name the queue per call or publish through an exchange, with retry on failed sends.
-- **Built for throughput.** Consumers run as hosted services with asynchronous dispatch, so workers process messages with async code end to end.
-
-Menu 6 opens MessageBrokers at http://localhost:3353/. Send the same note through Kafka and through RabbitMQ. Each column fills only when that broker's consumer has received the note, so the screen shows real delivery. The three send paths are in the [MessageBrokers walkthrough](./MessageBrokers/Chd.Dispatch.Api/README.md).
-
-**Working example:** [MessageBrokers: Chd.MQ in this demo](./MessageBrokers/Chd.Dispatch.Api/README.md#chdmq-in-this-demo)
-
-</details>
-
-<details>
-<summary><h2><a id="chdwebsocket"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Web.Socket</h2></summary>
-
-[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) makes every screen live with one registration. Order boards, support desks, and price tickers show a change the instant it happens, and the server speaks to every connected client whenever it has news. websocket-sharp ships inside the package, and the socket server runs on its own port beside the API.
-
-**Why teams choose it**
-
-- **Instant updates, a fraction of the traffic.** One open connection per client replaces the polling timer. The server stops answering thousands of "anything new?" requests, and users see changes in real time.
-- **A real-time server in one line.** `AddWebSocketServices<T>()` reads `WebSocketConfig` (address, port, endpoint) and starts with the application. Handshake, sessions, and framing are handled for you.
-- **Every screen shows the same truth.** Each message is broadcast to all connected clients, the sender included, so what a user sees on their own screen is exactly what everyone else received.
-- **Push from anywhere in the backend.** Inject `WebSocketClient` and call `BroadcastMessage` from a controller, a background job, or a message consumer. A price change or a new order reaches every screen at once.
-- **Know who is online.** Each client connects with a `token`, and `OnOpen`, `OnMessage`, and `OnClose` give you the full lifecycle to build presence, auditing, or rooms.
-- **A contract any client can speak.** Messages are plain `{ ClientId, Data }` JSON, ready for browsers, mobile apps, and desktop clients alike.
-
-Menu 7 opens the room at http://localhost:3355/, socket `ws://localhost:6502/room`. Connect Ada and Can, send from one desk, and watch the line arrive on both. Then announce from the API. Docker is not required. The screen is explained in the [room walkthrough](./Socket/Chd.Room.Api/README.md).
-
-**Working example:** [WebSocket room: Chd.Web.Socket in this demo](./Socket/Chd.Room.Api/README.md#chdwebsocket-in-this-demo)
-
-</details>
-
-<details>
-<summary><h2><a id="chdelasticsearch"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.ElasticSearch</h2></summary>
+<summary><h3><a id="chdelasticsearch"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.ElasticSearch</h3></summary>
 
 [Chd.ElasticSearch](https://www.nuget.org/packages/Chd.ElasticSearch) puts a full-text search engine inside your application. Lucene.Net, the engine behind Elasticsearch-style search, ships in the package together with its analyzers and query parser. The index lives in a folder on disk, so search works without a cluster, a JVM, a container, or a monthly bill.
 
@@ -751,8 +750,72 @@ Menu 8 opens the book search at http://localhost:3357/. Index fifteen collection
 
 </details>
 
+</details>
+
 <details>
-<summary><h2><a id="chdmqtt"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.MQTT</h2></summary>
+<summary><h2><a id="group-messaging-realtime"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Messaging &amp; Real-Time (Kafka, MQ, WebSocket, MQTT)</h2></summary>
+
+<details>
+<summary><h3><a id="chdkafka"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Kafka</h3></summary>
+
+[Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) makes your endpoints answer in milliseconds. E-mail, stock updates, indexing, and every other follow-up step move onto a Kafka topic with two registrations, and the user gets a response as soon as the event is published. Confluent.Kafka ships inside the package, and both sides read the `Kafka` section.
+
+**Why teams choose it**
+
+- **Response time drops to the cost of one publish.** `IKafkaProducer.PublishAsync(topic, value)` serializes any object to JSON and hands it to Kafka. The slowest step in the chain stops setting the speed of your checkout page.
+- **A consumer is a single method.** `AddKafkaConsumer<TConsumer, TMessage>(topic)` runs the consumer as a hosted service, started and stopped with the application. You derive from `KafkaConsumerBase<TMessage>`, write `HandleAsync`, and receive the message already deserialized.
+- **Retries and a dead-letter topic.** If `HandleAsync` throws, the message is retried (`MaxRetries`, 3 by default). If it still fails, it is published to `DeadLetterTopic`, so one bad message never blocks the ones behind it. Each message is handled in its own DI scope, so `DbContext` or `ILogger` can be injected in the constructor.
+- **Every event is waiting when the consumer arrives.** Kafka retains the messages, and a new consumer starts from the earliest one. Deploy the worker after the API, restart it during a release, and it picks up everything that was published.
+- **Zero serialization code.** Objects go out as JSON and arrive as JSON. Producer and consumer share a contract with no custom serializers to maintain.
+
+Menu 6 opens MessageBrokers at http://localhost:3353/. Send a note through the Kafka column and watch it appear the moment the hosted consumer receives it. The producer and consumer setup is in the [MessageBrokers walkthrough](./MessageBrokers/Chd.Dispatch.Api/README.md).
+
+**Working example:** [MessageBrokers: Chd.Kafka in this demo](./MessageBrokers/Chd.Dispatch.Api/README.md#chdkafka-in-this-demo)
+
+</details>
+
+<details>
+<summary><h3><a id="chdmq"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.MQ</h3></summary>
+
+[Chd.MQ](https://www.nuget.org/packages/Chd.MQ) gives RabbitMQ a typed, safe, and short API. Receipts, warehouse slips, and deferred file processing go to a queue in one line and run on a worker while the application responds. RabbitMQ.Client ships inside the package, and the connection comes from the `MQ` section.
+
+**Why teams choose it**
+
+- **No job is lost to a failure.** A message is acknowledged only after `HandleAsync` completes. If processing throws, it is retried (`MaxRetries`, 3 by default) and can then be moved to `DeadLetterQueue`. A crash in the middle of a receipt leaves the receipt waiting for the next attempt.
+- **Your own types end to end.** `IMQProducer.PublishAsync` publishes the object and `MQConsumerBase<TMessage>` receives it as `TMessage`. Channels, byte arrays, and JSON plumbing stay inside the library.
+- **Send in one line.** `MQUtils.PublishAsync(queue, value)` publishes to any queue with nothing to register, perfect for console apps and the first job in a new service.
+- **The same setup as Kafka.** `AddMQProducer()` and `AddMQConsumer<TConsumer, TMessage>(queue)` mirror the Kafka registrations, so switching brokers does not change how your code is organized.
+- **Queues and exchanges on your terms.** Name the queue per call or publish through an exchange, with retry on failed sends.
+- **Built for throughput.** Consumers run as hosted services with asynchronous dispatch, so workers process messages with async code end to end.
+
+Menu 6 opens MessageBrokers at http://localhost:3353/. Send the same note through Kafka and through RabbitMQ. Each column fills only when that broker's consumer has received the note, so the screen shows real delivery. The three send paths are in the [MessageBrokers walkthrough](./MessageBrokers/Chd.Dispatch.Api/README.md).
+
+**Working example:** [MessageBrokers: Chd.MQ in this demo](./MessageBrokers/Chd.Dispatch.Api/README.md#chdmq-in-this-demo)
+
+</details>
+
+<details>
+<summary><h3><a id="chdwebsocket"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Web.Socket</h3></summary>
+
+[Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) makes every screen live with one registration. Order boards, support desks, and price tickers show a change the instant it happens, and the server speaks to every connected client whenever it has news. websocket-sharp ships inside the package, and the socket server runs on its own port beside the API.
+
+**Why teams choose it**
+
+- **Instant updates, a fraction of the traffic.** One open connection per client replaces the polling timer. The server stops answering thousands of "anything new?" requests, and users see changes in real time.
+- **A real-time server in one line.** `AddWebSocketServices<T>()` reads `WebSocketConfig` (address, port, endpoint) and starts with the application. Handshake, sessions, and framing are handled for you.
+- **Every screen shows the same truth.** Each message is broadcast to all connected clients, the sender included, so what a user sees on their own screen is exactly what everyone else received.
+- **Push from anywhere in the backend.** Inject `WebSocketClient` and call `BroadcastMessage` from a controller, a background job, or a message consumer. A price change or a new order reaches every screen at once.
+- **Know who is online.** Each client connects with a `token`, and `OnOpen`, `OnMessage`, and `OnClose` give you the full lifecycle to build presence, auditing, or rooms.
+- **A contract any client can speak.** Messages are plain `{ ClientId, Data }` JSON, ready for browsers, mobile apps, and desktop clients alike.
+
+Menu 7 opens the room at http://localhost:3355/, socket `ws://localhost:6502/room`. Connect Ada and Can, send from one desk, and watch the line arrive on both. Then announce from the API. Docker is not required. The screen is explained in the [room walkthrough](./Socket/Chd.Room.Api/README.md).
+
+**Working example:** [WebSocket room: Chd.Web.Socket in this demo](./Socket/Chd.Room.Api/README.md#chdwebsocket-in-this-demo)
+
+</details>
+
+<details>
+<summary><h3><a id="chdmqtt"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.MQTT</h3></summary>
 
 [Chd.MQTT](https://www.nuget.org/packages/Chd.MQTT) puts a small MQTT broker inside your application. MQTTnet ships in the package. A sensor publishes a reading, and a handler in the same process receives it. There is no Mosquitto to install, no container to keep alive, and no second service to deploy.
 
@@ -771,29 +834,6 @@ Menu 9 opens the climate sensor at http://localhost:3359/. A room sensor publish
 **Working example:** [Climate sensor: what the screen runs](./Mqtt/Chd.Climate.Api/README.md#what-the-screen-runs)
 
 </details>
-
-<details>
-<summary><h2><a id="chdsecurity"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Chd.Security</h2></summary>
-
-[Chd.Security](https://www.nuget.org/packages/Chd.Security) turns on JWT with one registration. The identity API looks the user up in `service_authorization_db` and calls `BuildToken`. The role is a claim on the token. The office screen sends that token back and reads the roles on it.
-
-The `Jwt` section holds the key, the issuer, and the audience. `UseJwtTokenAuthorization` reads it. The identity API and the office API share the same section, so the office API accepts the token the identity API signed.
-
-```csharp
-builder.Services.UseJwtTokenAuthorization(builder.Configuration);
-```
-
-`AddMigration` applies the identity migrations on the first start and writes `admin`, `selman`, `selim`, `taha`, and `munibe`, the roles Orders, Payroll, Supplies, Notices, and Reader, and the application `Office`.
-
-Menu 10 opens the tables at http://localhost:3365/. Sign in on the office screen at http://localhost:3363/ as `taha` / `taha`, application `Office`, and add a supply row. Sign in as `selman` / `selman` and the other pages stay closed. Add a role on the Chd Identity Server, then sign in again. Every call is in the [Chd Identity Server walkthrough](./Security/Chd.Identity.Api/README.md).
-
-**Working examples:**
-
-- [Chd Identity Server (symmetric): Chd.Security in this demo](./Security/Chd.Identity.Api/README.md#chdsecurity-in-this-demo)
-- [Chd Identity Server (asymmetric RSA): Chd.Security in this demo](./Security/Chd.Identity.Asymmetric.Api/README.md#chdsecurity-in-this-demo)
-- [Office API: what the API runs](./Security/Chd.Office.Api/README.md#what-the-api-runs)
-- [Office API (asymmetric RSA): Chd.Security in this demo](./Security/Chd.Office.Asymmetric.Api/README.md#chdsecurity-in-this-demo)
-- [POS: Chd.Security in this demo](./AutoUI/Chd.Pos.Api/README.md#chdsecurity-in-this-demo), reached through Chd.AutoUI
 
 </details>
 
