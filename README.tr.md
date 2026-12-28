@@ -35,7 +35,7 @@ Bu eğitim, demo uygulamalardan ve benchmark testlerinden oluşur. İkisini de `
 
 **Demo uygulamalar, menü 1–11.** Her demo bir ekran ve bir API'den oluşur. İşi ekranda kendiniz yaparsınız, sonra o işi yapan koda bakarsınız.
 
-**Benchmark testleri, menü B1–B7.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3347 (`admin` / `admin`). İlk sayılar gelene kadar ekranın üst satırında neyin ölçüldüğü yazar. Grafiklerin nasıl okunacağı, ekranın en altında anlatılır. İzleme yığını kurulurken, ister `Chd.LoadTests` içindeki benchmark çalışırken ister `Executables/start-monitoring.bat` (`.sh`) ile, pano dili sorulur: English (varsayılan, Enter) ya da Turkce.
+**Benchmark testleri, menü B1–B8.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3347 (`admin` / `admin`). İlk sayılar gelene kadar ekranın üst satırında neyin ölçüldüğü yazar. Grafiklerin nasıl okunacağı, ekranın en altında anlatılır. İzleme yığını kurulurken, ister `Chd.LoadTests` içindeki benchmark çalışırken ister `Executables/start-monitoring.bat` (`.sh`) ile, pano dili sorulur: English (varsayılan, Enter) ya da Turkce.
 
 <details>
 <summary><h2><a id="benchmark-olcumleri"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Her benchmark ne ölçer?</h2></summary>
@@ -49,6 +49,7 @@ Bu eğitim, demo uygulamalardan ve benchmark testlerinden oluşur. İkisini de `
 | **B5** Kilit, idempotency, saga ve karışık | Bu dört test sırayla çalışır; toplam yaklaşık 10 dakika sürer. Mapping ve logging bu çalıştırmaya dahil değildir. | Bir zaman çizelgesidir: bir test bitince çizgisi düzleşir, sıradaki testin çizgisi yükselmeye başlar. | Kilit bölümü B1 gibi okunur. Ödeme ve saga bölümleri, kendi testleri başlayınca dolar. |
 | **B6** Mapping | İki kütüphane de aynı 1.000 sipariş satırını kopyalar. Fiyat, vergi, iskonto ve Active/Passive hesabı aynı formülle yapılır. Önce 20 saniye 1 kopya, sonra 20 saniye 2 kopya, sonra 20 saniye 4 kopya çalışır. | **CHD:** kopyalama kodu proje derlenirken üretilir. **AutoMapper:** kopyalama çalışma anında yapılır. Çizgisi daha yüksek olan kütüphane saniyede daha çok satır kopyalar. | Yavaşlama **2** ise AutoMapper, yavaş satırda yaklaşık iki kat uzun sürmüş demektir. Batch sayısı, yavaş giden 1.000 satırlık kopyanın süresidir (saniye); küçük sayı daha hızlıdır. |
 | **B7** Logging | Aynı iki metot 60 saniye boyunca loglanır: biri iki sayıyı toplar, diğeri hata fırlatır. İki kütüphane de aynı alanları ayrı dosyalara yazar. Önce 20 saniye 1 kopya, sonra 20 saniye 2 kopya, sonra 20 saniye 4 kopya çalışır. | **Castle** için interceptor enjeksiyonunun tamamı kurulur. **CHD** ise metodun üstündeki `[Logged]` ve kurulumdaki `UseLogger` ile çalışır; enjeksiyon yoktur. Castle biraz daha yavaştır. | Castle/CHD oranı **1,5** ise Castle, yavaş çağrıda yaklaşık yüzde 50 daha uzun sürmüş demektir. **entry**, metot başlarken yazılan logdur; **exception**, metot hata verince yazılan logdur. |
+| **B8** Mediator | İki kütüphane de 60 saniye boyunca her turda 1.000 `Send` ve 1.000 `Publish` çağrısı yapar; pipeline behavior yoktur. Önce 20 saniye 1 kopya, sonra 20 saniye 2 kopya, sonra 20 saniye 4 kopya çalışır. | **CHD** handler yönlendirmesini ve DI kaydını proje derlenirken üretir. **MediatR** handler'ları çalışma anında reflection ile çözer. | MediatR/CHD oranı **2** ise MediatR, yavaş çağrıda yaklaşık iki kat uzun sürmüş demektir. Bellek grafiği çağrı başına ayrılan byte miktarını gösterir. |
 
 </details>
 
@@ -78,7 +79,7 @@ Bu eğitim, demo uygulamalardan ve benchmark testlerinden oluşur. İkisini de `
 
 ## Önce çalışan demoyu görün
 
-Demolar menü 1–11, benchmark'lar B1–B7 arasındadır; benchmark'ların neyi ölçtüğünü yukarıdaki tabloda bulabilirsiniz. İkisini de `Chd.Tutorials.Launcher` açar:
+Demolar menü 1–11, benchmark'lar B1–B8 arasındadır; benchmark'ların neyi ölçtüğünü yukarıdaki tabloda bulabilirsiniz. İkisini de `Chd.Tutorials.Launcher` açar:
 
 1. **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes**, **MessageBrokers** ve **Chd Identity Server** için önce Docker Desktop'ı açın. **Workflow Before**, **WebSocket room**, **Book search** ve **Climate sensor** Docker gerektirmez.
 2. Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçin.
@@ -261,7 +262,7 @@ Benchmark'lar:
 
 1. **B1**'i çalıştırın: aynı 50 ms'lik iş hem ayrı kilitlerle hem de tek ortak kilitle ölçülür.
 2. **B2** ve **B3** ile tekrarlı ödemeyi ve üç adımlı siparişi ayrı ayrı izleyin.
-3. **B6** ve **B7** ile CHD'yi AutoMapper ve Castle ile karşılaştırın.
+3. **B6**, **B7** ve **B8** ile CHD'yi AutoMapper, Castle ve MediatR ile karşılaştırın.
 
 ## Projeleri çalıştırma
 
@@ -269,7 +270,7 @@ Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçip 
 
 | Başlangıç projesi | Ne yapar? |
 |---|---|
-| `Chd.Tutorials.Launcher` | **Launching Demos** (1–11) veya **Benchmarks** (B1–B7). Grafana: http://localhost:3347 (`admin` / `admin`). |
+| `Chd.Tutorials.Launcher` | **Launching Demos** (1–11) veya **Benchmarks** (B1–B8). Grafana: http://localhost:3347 (`admin` / `admin`). |
 
 PostgreSQL kullanan demolar için Docker Desktop açık olmalıdır. Launcher, PostgreSQL'i 3333 portunda başlatır ve eksik veritabanlarını oluşturur. POS demosu ayrıca Redis'i 3334 portunda kullanır; Graylog olayları 3335 portuna gönderilir.
 

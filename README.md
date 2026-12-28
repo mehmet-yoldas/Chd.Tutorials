@@ -37,7 +37,7 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 
 **Demo applications, menu 1–11.** A screen and an API. You do the business task, then read the code that did it.
 
-**Benchmarks, menu B1–B7.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3347 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard. When the monitoring stack is set up, either by a benchmark run in `Chd.LoadTests` or by `Executables/start-monitoring.bat` (`.sh`), you are asked for the dashboard language: English (default, press Enter) or Turkce.
+**Benchmarks, menu B1–B8.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3347 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard. When the monitoring stack is set up, either by a benchmark run in `Chd.LoadTests` or by `Executables/start-monitoring.bat` (`.sh`), you are asked for the dashboard language: English (default, press Enter) or Turkce.
 
 <details>
 <summary><h2><a id="benchmark-measures"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> What each benchmark measures</h2></summary>
@@ -51,6 +51,7 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 | **B5** Lock, idempotency, saga, and mixed | Those four run one after another. About 10 minutes. Mapping and logging are not included. | A timeline. One test finishes, its line flattens, and the next test's line rises. | The lock section uses the B1 reading. Payment and saga sections fill when those tests start. |
 | **B6** Mapping | The same 1,000 order rows are copied by both libraries. Price, tax, discount, and Active/Passive use the same formula. The run is 20 seconds at 1 copy, 20 at 2, and 20 at 4. | **CHD:** the copy is generated when the project builds. **AutoMapper:** the copy is done at runtime. The higher line copies more rows per second. | A slowdown of **2** means AutoMapper took about twice as long on a slow row. A batch number is the slow 1,000-row copy, in seconds. The smaller number is faster. |
 | **B7** Logging | The same two methods run for 60 seconds: one adds two numbers, one throws. Both libraries write the same fields to separate files. The run is 20 seconds at 1 copy, 20 at 2, and 20 at 4. | **Castle** builds the full interceptor injection. **CHD** is the `[Logged]` attribute on the method and `UseLogger` in setup. No injection. Castle is a little slower. | A Castle/CHD ratio of **1.5** means Castle took about 50% longer on a slow call. **entry** is the log at method start. **exception** is the log when the method throws. |
+| **B8** Mediator | Both libraries run 1,000 `Send` calls and 1,000 `Publish` calls per batch for 60 seconds, with no pipeline behaviors. The run is 20 seconds at 1 copy, 20 at 2, and 20 at 4. | **CHD** generates the handler dispatch and DI registration at build time. **MediatR** resolves handlers at runtime with reflection. | A MediatR/CHD ratio of **2** means MediatR took about twice as long on a slow call. The allocation chart shows bytes allocated per call. |
 
 </details>
 
@@ -79,7 +80,7 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 
 ## Start with a working demo
 
-Demos are menu 1–11. Benchmarks are B1–B7, in the table above. The easiest way to open either one is `Chd.Tutorials.Launcher`:
+Demos are menu 1–11. Benchmarks are B1–B8, in the table above. The easiest way to open either one is `Chd.Tutorials.Launcher`:
 
 1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes**, **MessageBrokers**, and **Chd Identity Server**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room**, **Book search**, and **Climate sensor** do not require Docker.
 2. In Visual Studio, set `Chd.Tutorials.Launcher` as the startup project.
@@ -262,7 +263,7 @@ Benchmarks:
 
 1. Run **B1**. The same 50 ms of work is timed with a private lock and with one shared lock.
 2. Run **B2** and **B3** to see a repeated payment and a three-step order on their own.
-3. Run **B6** and **B7** to see CHD against AutoMapper and against Castle.
+3. Run **B6**, **B7**, and **B8** to see CHD against AutoMapper, Castle, and MediatR.
 
 ## Run the projects
 
@@ -270,7 +271,7 @@ Set `Chd.Tutorials.Launcher` as the startup project in Visual Studio, right-clic
 
 | Startup project | Purpose |
 |---|---|
-| `Chd.Tutorials.Launcher` | **Launching Demos** (1–11) or **Benchmarks** (B1–B7). Grafana: http://localhost:3347 (`admin` / `admin`). |
+| `Chd.Tutorials.Launcher` | **Launching Demos** (1–11) or **Benchmarks** (B1–B8). Grafana: http://localhost:3347 (`admin` / `admin`). |
 
 Docker Desktop must be running for the PostgreSQL-based demos. The launcher creates PostgreSQL on port 3333 and creates missing databases during startup. The POS demo also starts Redis on port 3334 and sends Graylog events to port 3335.
 
