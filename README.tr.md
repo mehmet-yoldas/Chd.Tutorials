@@ -279,6 +279,8 @@ Coordination ve yük testleri de 3334 portundaki aynı Redis'i kullanır.
 <details>
 <summary><h2><a id="kutuphaneler-hangi-iste-ne-saglar"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Kütüphaneler: hangi işte ne sağlar?</h2></summary>
 
+<blockquote>
+
 | Kütüphane | Ne kazandırır? | Depodaki örnek |
 |---|---|---|
 | [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) | Dağıtık kilit ve idempotency ile eşzamanlı/tekrarlı işleri yönetir; Saga adımlarını izler | [Sipariş, stok ve ödeme](Coordination/README.md) |
@@ -809,6 +811,7 @@ Menü 10, http://localhost:3365/ adresindeki tabloları açar. http://localhost:
 
 </details>
 
+</blockquote>
 </details>
 
 ## Lisans

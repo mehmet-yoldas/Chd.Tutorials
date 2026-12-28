@@ -280,6 +280,8 @@ Coordination and the load-test project use the same Redis, on port 3334.
 <details>
 <summary><h2><a id="libraries-and-use-cases"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> Libraries and use cases</h2></summary>
 
+<blockquote>
+
 | Library | Primary benefit | Working scenario |
 |---|---|---|
 | [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) | Prevent duplicate or concurrent work in distributed systems | [Orders, stock, and payments](Coordination/README.md) |
@@ -818,6 +820,7 @@ Menu 10 opens the tables at http://localhost:3365/. Sign in on the office screen
 
 </details>
 
+</blockquote>
 </details>
 
 ## License
