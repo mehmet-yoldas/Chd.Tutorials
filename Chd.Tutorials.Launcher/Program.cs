@@ -165,17 +165,6 @@ var demos = new Demo[]
         "Chd.Identity.Asymmetric.Api",
         true,
         Libraries: "Chd.Security, Chd.Migrations"),
-    new(
-        "12",
-        "Roslyn Mediator",
-        "Chd.Mediator.Roslyn. Compile-time Send, Publish, pipeline behaviors, cancellation, and a benchmark against MediatR.",
-        null,
-        [
-            new Step("dotnet", "run -c Release", Path.Combine(root, "Mediator", "ChdRoslynMediator.Demo"), Spa: false),
-        ],
-        null,
-        NeedsPostgres: false,
-        Libraries: "Chd.Mediator.Roslyn"),
 };
 
 var benchmarks = new (string Key, string Title)[]
@@ -280,33 +269,21 @@ try
         }
     }
 
-    if (selected.Url != null)
+    Console.WriteLine($"Waiting for {selected.Url}");
+    if (!await WaitUntilReady(selected.Url, TimeSpan.FromMinutes(3)))
     {
-        Console.WriteLine($"Waiting for {selected.Url}");
-        if (!await WaitUntilReady(selected.Url, TimeSpan.FromMinutes(3)))
-        {
-            Console.WriteLine("The screen did not answer in 3 minutes. The processes are still running.");
-            Console.WriteLine("Read the output above. Press Enter to stop them.");
-            Console.ReadLine();
-            return;
-        }
-
-        OpenBrowser(selected.Url);
-        Console.WriteLine();
-        Console.WriteLine($"Screen: {selected.Url}");
-        Console.WriteLine(selected.Summary);
-        Console.WriteLine("Press Enter to stop the demo.");
+        Console.WriteLine("The screen did not answer in 3 minutes. The processes are still running.");
+        Console.WriteLine("Read the output above. Press Enter to stop them.");
         Console.ReadLine();
+        return;
     }
-    else
-    {
-        foreach (var process in processes)
-            process.WaitForExit();
 
-        Console.WriteLine();
-        Console.WriteLine("Press Enter to exit.");
-        Console.ReadLine();
-    }
+    OpenBrowser(selected.Url);
+    Console.WriteLine();
+    Console.WriteLine($"Screen: {selected.Url}");
+    Console.WriteLine(selected.Summary);
+    Console.WriteLine("Press Enter to stop the demo.");
+    Console.ReadLine();
 }
 finally
 {
@@ -746,7 +723,7 @@ static string FindRepoRoot()
     throw new InvalidOperationException("Run Chd.Tutorials.Launcher from the Examples repository.");
 }
 
-sealed record Demo(string Key, string Title, string Summary, string? Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null, bool NeedsPostgres = true, bool NeedsMinio = false, bool NeedsMongo = false, string? Libraries = null, bool NeedsMessageBrokers = false);
+sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null, bool NeedsPostgres = true, bool NeedsMinio = false, bool NeedsMongo = false, string? Libraries = null, bool NeedsMessageBrokers = false);
 sealed record Step(string File, string Arguments, string Directory, bool Spa, string? WaitForFile = null, IReadOnlyDictionary<string, string>? Environment = null);
 
 enum DockerState

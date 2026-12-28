@@ -241,11 +241,56 @@ public static class MonitoringHelper
             return "en";
         }
 
-        Console.Write("Dashboard language / Pano dili [1] English (default) [2] Turkce: ");
-        var answer = Console.ReadLine()?.Trim() ?? "";
-        return answer is "2" || answer.Equals("tr", StringComparison.OrdinalIgnoreCase) || answer.Equals("t", StringComparison.OrdinalIgnoreCase)
-            ? "tr"
-            : "en";
+        const int timeoutSeconds = 5;
+        var previousColor = Console.ForegroundColor;
+        try
+        {
+            Console.ForegroundColor = ConsoleColor.Green;
+            var sw = Stopwatch.StartNew();
+            var lastShown = -1;
+
+            while (sw.Elapsed.TotalSeconds < timeoutSeconds)
+            {
+                var remaining = Math.Max(1, timeoutSeconds - (int)sw.Elapsed.TotalSeconds);
+                if (remaining != lastShown)
+                {
+                    lastShown = remaining;
+                    Console.Write($"\rDashboard language / Pano dili [1] English (default) [2] Turkce ({remaining}s): ");
+                }
+
+                if (Console.KeyAvailable)
+                {
+                    var key = Console.ReadKey(intercept: true);
+                    if (key.Key == ConsoleKey.Enter)
+                    {
+                        Console.WriteLine("English");
+                        return "en";
+                    }
+
+                    var ch = char.ToLowerInvariant(key.KeyChar);
+                    if (ch is '2' or 't')
+                    {
+                        Console.WriteLine("Turkce");
+                        return "tr";
+                    }
+
+                    if (ch is '1' or 'e')
+                    {
+                        Console.WriteLine("English");
+                        return "en";
+                    }
+                }
+
+                Thread.Sleep(50);
+            }
+
+            Console.WriteLine("\rDashboard language / Pano dili [1] English (default) [2] Turkce (0s): English   ");
+            return "en";
+        }
+        finally
+        {
+            Console.ForegroundColor = previousColor;
+        }
     }
 
     /// <summary>
