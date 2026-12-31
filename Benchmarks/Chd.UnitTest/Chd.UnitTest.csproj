@@ -11,6 +11,8 @@
 
   <ItemGroup>
     <PackageReference Include="Chd.Coordination" Version="2.1.7" />
+    <PackageReference Include="Chd.Mapping.Roslyn" Version="10.0.10" />
+    <PackageReference Include="Chd.Mediator.Roslyn" Version="10.0.3" />
     <PackageReference Include="coverlet.collector" Version="6.0.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.3" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
