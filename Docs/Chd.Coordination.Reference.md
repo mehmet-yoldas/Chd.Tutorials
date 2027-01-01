@@ -18,7 +18,6 @@ Detailed reference for [Chd.Coordination](https://www.nuget.org/packages/Chd.Coo
 - [Design Principles](#design-principles)
 - [Security and Reliability](#security-and-reliability)
 - [NuGet Package Metadata](#nuget-package-metadata)
-- [Changelog](#changelog)
 - [Contributing](#contributing)
 - [Links](#links)
 
@@ -33,6 +32,8 @@ Exactly-once execution (which requires 2PC) and global distributed transactions 
 ## Metrics and Observability
 
 ### Optional packages
+
+Install these packages in an ASP.NET Core application if you want to expose the coordination metrics to Prometheus. They are not needed to use locks, idempotency or sagas.
 
 ```bash
 # For ASP.NET Core with Prometheus exporter
@@ -95,6 +96,8 @@ Saga metrics:
 
 ### Grafana Dashboard Query Examples
 
+These PromQL queries show how often locks are acquired, how long acquisition takes, the share of failed lock attempts, and how often idempotent requests are duplicates. Use a separate Grafana panel for each query.
+
 ```promql
 # Lock acquisition rate (per second)
 rate(chd_coordination_lock_acquired_total[5m])
@@ -111,8 +114,8 @@ rate(chd_coordination_lock_acquisition_duration_seconds_count[5m])
 rate(chd_coordination_idempotency_hit_total[5m]) / 
 (rate(chd_coordination_idempotency_hit_total[5m]) + rate(chd_coordination_idempotency_miss_total[5m]))
 
-# Top contended resources
-topk(10, sum by (resource) (chd_coordination_lock_contention_attempts))
+# Top contended resources (total acquisition attempts in the last 5 minutes)
+topk(10, sum by (resource) (increase(chd_coordination_lock_contention_attempts_sum[5m])))
 ```
 
 ## Retry Policies
@@ -135,6 +138,8 @@ var result = await policy.ExecuteAsync(async ct =>
 
 ### Custom Exponential Backoff
 
+This policy retries a failed payment operation up to 20 times. The first delay is 200 ms, and each following delay doubles up to a base value of 5 seconds; jitter changes each delay by up to 25%. Cancellation is not retried, and if all attempts fail the policy throws an `InvalidOperationException` with the last error inside it.
+
 ```csharp
 var policy = new ExponentialBackoffRetryPolicy(
     maxRetryCount: 20,
@@ -150,6 +155,8 @@ await policy.ExecuteAsync(async ct =>
 ```
 
 ### Fluent Builder API
+
+`RetryPolicyBuilder.CreateDefault()` starts with the default settings: 50 retries, delays from 100 ms to 10 seconds, jitter enabled, and a multiplier of 2. Set only the values you want to change and call `Build()`. Here the operation returns a value, which `ExecuteAsync` returns to the caller after the first successful attempt.
 
 ```csharp
 var policy = RetryPolicyBuilder.CreateDefault()
@@ -194,6 +201,8 @@ catch (InvalidOperationException ex) when (ex.Message.Contains("Circuit breaker"
 
 ### Preset Policies
 
+Use `Fast` when the caller cannot wait long, `Default` for general use, and `Conservative` when the resource is busy and longer waits are acceptable. All three enable jitter and double the base delay on each retry.
+
 ```csharp
 // Fast: 10 retries, 50ms-1s (low latency scenarios)
 var fast = ExponentialBackoffRetryPolicy.Fast;
@@ -206,6 +215,8 @@ var conservative = ExponentialBackoffRetryPolicy.Conservative;
 ```
 
 ### Monitoring Retry Behavior
+
+`GetDelay` calculates the wait before a given retry without running or retrying an operation. The attempt number starts at 0. Call it with jitter disabled to see predictable values, or leave jitter on to see the range of actual delays.
 
 ```csharp
 var policy = ExponentialBackoffRetryPolicy.Default;
@@ -226,18 +237,24 @@ for (int attempt = 0; attempt < 5; attempt++)
 
 ## Quick Start
 
-```csharp
-using Chd.Coordination;
-using Chd.Coordination.Abstractions;
-using Chd.Coordination.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection;
+Register the coordination services in `Program.cs`:
 
-services.AddCoordination(opt =>
+```csharp
+using Chd.Coordination.DependencyInjection;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddCoordination(opt =>
 {
     opt.RedisConnectionString = "localhost:6379";
 });
+```
 
-// 2. Inject and use
+Then inject `ICoordinator` into the class that needs it. `OrderService` processes each order under a lock named after the order ID, so two instances cannot run `DoWorkAsync` for the same order at the same time.
+
+```csharp
+using Chd.Coordination.Abstractions;
+
 public class OrderService
 {
     private readonly ICoordinator _coordinator;
@@ -265,6 +282,8 @@ public class OrderService
 
 ### Basic Setup with Redis
 
+`AddCoordination` registers a shared Redis connection and the lock, idempotency and saga services as singletons. The connection is opened when one of these services is first resolved.
+
 ```csharp
 using Chd.Coordination;
 using Chd.Coordination.DependencyInjection;
@@ -278,6 +297,8 @@ services.AddCoordination(opt =>
 ```
 
 ### ASP.NET Core Minimal API
+
+The endpoint reads the Redis connection string from `ConnectionStrings:Redis` in the application configuration. ASP.NET Core injects `ICoordinator` into the request handler, which locks the order while processing it and releases the lock before returning the response.
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
@@ -311,6 +332,8 @@ app.MapPost("/orders/{orderId}/process", async (
 
 ### Basic Usage
 
+The action runs while holding the lock for `order:123`. The 30-second value is both how long the lock is held and how long the call waits to acquire it; if the lock cannot be acquired in that time, the call throws a `TimeoutException`. The lock is released when the action finishes or throws, and it is not renewed while the action runs.
+
 ```csharp
 await _coordinator.Lock.RunAsync(
     key: "order:123",
@@ -324,12 +347,24 @@ await _coordinator.Lock.RunAsync(
 
 ### Prevent Duplicate Order Processing
 
+This service serializes payment and stock updates for the same order and checks the order status after acquiring the lock. The status check matters because the lock is released when processing ends, so a later call can acquire it again. If the order is no longer pending or another step fails, the method logs the error and returns `false`.
+
 ```csharp
 public class OrderProcessor
 {
     private readonly ICoordinator _coordinator;
     private readonly IOrderRepository _orderRepo;
     private readonly ILogger<OrderProcessor> _logger;
+
+    public OrderProcessor(
+        ICoordinator coordinator,
+        IOrderRepository orderRepo,
+        ILogger<OrderProcessor> logger)
+    {
+        _coordinator = coordinator;
+        _orderRepo = orderRepo;
+        _logger = logger;
+    }
 
     public async Task<bool> ProcessOrderAsync(
         string orderId,
@@ -378,6 +413,8 @@ public class OrderProcessor
 
 ### Lock with Timeout and Cancellation
 
+The cancellation token stops the call if it is still waiting for the lock, and it is passed through to the action so the action can stop its own work. Here cancellation happens after 10 minutes, while the Redis lock itself expires after 30 seconds unless released earlier. The lock is released when the action exits.
+
 ```csharp
 using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(10));
 
@@ -400,11 +437,19 @@ catch (OperationCanceledException)
 
 ### Scheduled Job with Lock
 
+Use one fixed lock key when several instances of a service run the same background job. The lock only prevents concurrent runs: it is released when the job finishes, so another instance that was waiting for it can then run the job again. To run the job only once per day, wrap `GenerateDailyReportAsync` in `Idempotency.RunAsync` with a key such as `$"daily-report:{DateTime.UtcNow:yyyy-MM-dd}"` and a TTL of two days. This service starts a run immediately at startup and waits 24 hours after each run.
+
 ```csharp
 public class ScheduledJobService : BackgroundService
 {
     private readonly ICoordinator _coordinator;
     private readonly ILogger<ScheduledJobService> _logger;
+
+    public ScheduledJobService(ICoordinator coordinator, ILogger<ScheduledJobService> logger)
+    {
+        _coordinator = coordinator;
+        _logger = logger;
+    }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -412,7 +457,7 @@ public class ScheduledJobService : BackgroundService
         {
             try
             {
-                // Ensure only one instance runs this job
+                // Prevent concurrent runs of this job
                 await _coordinator.Lock.RunAsync(
                     "scheduled:daily-report",
                     TimeSpan.FromMinutes(30),
@@ -438,6 +483,8 @@ public class ScheduledJobService : BackgroundService
 
 ### Basic Idempotency
 
+The payment runs once for this key. While the first call is running, other calls with the same key wait; after it completes, later calls return without running the action. The completed record is kept for 10 minutes, and if the action throws, the record is removed and the exception is rethrown.
+
 ```csharp
 await _coordinator.Idempotency.RunAsync(
     key: "payment:order:123",
@@ -450,12 +497,24 @@ await _coordinator.Idempotency.RunAsync(
 
 ### Idempotent Payment Processing
 
+Charges a customer at most once for a given order and customer within 24 hours after the first completed charge. Only the first call fills in `result`, because the library stores whether the action completed, not its return value. A repeated call returns an empty `PaymentResult`, so load the original payment from your own storage if the caller needs it.
+
 ```csharp
 public class PaymentService
 {
     private readonly ICoordinator _coordinator;
     private readonly IPaymentGateway _paymentGateway;
     private readonly ILogger<PaymentService> _logger;
+
+    public PaymentService(
+        ICoordinator coordinator,
+        IPaymentGateway paymentGateway,
+        ILogger<PaymentService> logger)
+    {
+        _coordinator = coordinator;
+        _paymentGateway = paymentGateway;
+        _logger = logger;
+    }
 
     public async Task<PaymentResult> ProcessPaymentAsync(
         string orderId,
@@ -464,6 +523,7 @@ public class PaymentService
     {
         var idempotencyKey = $"payment:{orderId}:{customerId}";
         var result = new PaymentResult();
+        var charged = false;
         
         await _coordinator.Idempotency.RunAsync(
             key: idempotencyKey,
@@ -481,18 +541,27 @@ public class PaymentService
                 result.TransactionId = response.TransactionId;
                 result.Success = response.IsSuccess;
                 result.Message = response.Message;
+                charged = true;
                 
                 _logger.LogInformation(
                     "Payment processed: {TransactionId}",
                     response.TransactionId);
             });
         
+        if (!charged)
+        {
+            // Duplicate call: fetch the original payment from your database here.
+            result.Message = "Payment already processed. The original result is not stored by the library.";
+        }
+
         return result;
     }
 }
 ```
 
 ### Webhook Handler with Idempotency
+
+Payment providers often deliver the same webhook more than once. This handler uses the `X-Webhook-Id` header to process each delivery ID once during 7 days and acknowledges duplicates with 200. If processing throws, the idempotency record is removed and the handler returns 500 so the provider can deliver the webhook again.
 
 ```csharp
 [ApiController]
@@ -501,6 +570,12 @@ public class WebhookController : ControllerBase
 {
     private readonly ICoordinator _coordinator;
     private readonly ILogger<WebhookController> _logger;
+
+    public WebhookController(ICoordinator coordinator, ILogger<WebhookController> logger)
+    {
+        _coordinator = coordinator;
+        _logger = logger;
+    }
 
     [HttpPost("payment")]
     public async Task<IActionResult> HandlePaymentWebhook(
@@ -533,11 +608,19 @@ public class WebhookController : ControllerBase
 
 ### Message Queue Handler
 
+Ignores messages that are delivered again with the same message ID within one hour of processing. Set this period to cover the time during which your broker may redeliver a message. If message processing throws, the exception reaches the consumer and the same message can be processed again.
+
 ```csharp
 public class MessageConsumer
 {
     private readonly ICoordinator _coordinator;
     private readonly ILogger<MessageConsumer> _logger;
+
+    public MessageConsumer(ICoordinator coordinator, ILogger<MessageConsumer> logger)
+    {
+        _coordinator = coordinator;
+        _logger = logger;
+    }
 
     public async Task HandleMessageAsync(Message message)
     {
@@ -562,6 +645,8 @@ public class MessageConsumer
 
 ### API Idempotency Pattern
 
+The client sends an `Idempotency-Key` header so that it can retry an order creation request without creating another order. The header is required, and the key is kept for 24 hours after completion. On a repeated request the order is not created again, and this endpoint returns 409 Conflict because previous results are not stored.
+
 ```csharp
 [HttpPost("orders")]
 public async Task<IActionResult> CreateOrder(
@@ -574,6 +659,7 @@ public async Task<IActionResult> CreateOrder(
     }
 
     var orderId = string.Empty;
+    var created = false;
     
     await _coordinator.Idempotency.RunAsync(
         key: $"order:create:{idempotencyKey}",
@@ -581,7 +667,14 @@ public async Task<IActionResult> CreateOrder(
         async () =>
         {
             orderId = await CreateOrderInternalAsync(dto);
+            created = true;
         });
+
+    if (!created)
+    {
+        // Duplicate request: the original order ID is not stored by the library.
+        return Conflict(new { Message = "This Idempotency-Key has already been used." });
+    }
 
     return CreatedAtAction(
         nameof(GetOrder),
@@ -593,6 +686,8 @@ public async Task<IActionResult> CreateOrder(
 ## Saga Examples
 
 ### Basic Saga Pattern
+
+Runs the three steps in order and records each completed step in Redis for one day. If a step fails, the remaining steps do not run and completed steps are not undone, because this example defines no compensations. Running the saga again with the same ID skips the steps already recorded as completed.
 
 ```csharp
 await _coordinator.Saga.RunAsync("order:123", async saga =>
@@ -624,6 +719,8 @@ If a compensation throws, the remaining compensations still run. The saga then t
 
 ### E-Commerce Order Saga
 
+Reserves inventory, charges the customer, creates a shipment and sends a notification. None of the steps has its own compensation; on any failure, the catch block releases the inventory and refunds the payment itself. That cleanup also runs if the failure happened before those steps, so it must tolerate orders with no reservation or payment.
+
 ```csharp
 public class OrderSagaCoordinator
 {
@@ -633,6 +730,22 @@ public class OrderSagaCoordinator
     private readonly IShippingService _shipping;
     private readonly INotificationService _notification;
     private readonly ILogger<OrderSagaCoordinator> _logger;
+
+    public OrderSagaCoordinator(
+        ICoordinator coordinator,
+        IInventoryService inventory,
+        IPaymentService payment,
+        IShippingService shipping,
+        INotificationService notification,
+        ILogger<OrderSagaCoordinator> logger)
+    {
+        _coordinator = coordinator;
+        _inventory = inventory;
+        _payment = payment;
+        _shipping = shipping;
+        _notification = notification;
+        _logger = logger;
+    }
 
     public async Task<OrderResult> CreateOrderAsync(CreateOrderRequest request)
     {
@@ -700,10 +813,17 @@ public class OrderSagaCoordinator
 
 ### Long-Running Data Import Saga
 
+Splits an import into validation, transformation, batches and finalization, and gives each batch its own step name. If the process stops partway through, call the method again with the same `importId` and the same batches in the same order; completed steps are skipped while their records exist. Each completed step is stored for one day from the time that step finished.
+
 ```csharp
 public class DataImportSaga
 {
     private readonly ICoordinator _coordinator;
+
+    public DataImportSaga(ICoordinator coordinator)
+    {
+        _coordinator = coordinator;
+    }
 
     public async Task ProcessLargeDataImportAsync(
         string importId,
@@ -748,10 +868,17 @@ public class DataImportSaga
 
 ### Multi-Service Orchestration Saga
 
+Books a flight, a hotel and a car, then takes payment and sends a confirmation, stopping at the first step that throws. Each call uses a new booking ID, and no compensations are defined. To undo earlier bookings when a later step fails, pass a compensation action as the third argument to each step.
+
 ```csharp
 public class TravelBookingSaga
 {
     private readonly ICoordinator _coordinator;
+
+    public TravelBookingSaga(ICoordinator coordinator)
+    {
+        _coordinator = coordinator;
+    }
 
     public async Task BookTravelAsync(TravelBookingRequest request)
     {
@@ -792,6 +919,8 @@ public class TravelBookingSaga
 
 ### Basic Context Creation
 
+`CoordinationContext.Create()` generates a new correlation ID. The other two contexts reuse that ID and add a lock key or a saga ID, which lets you log related operations together. The context only carries these values; creating one does not acquire a lock or start a saga.
+
 ```csharp
 var context = CoordinationContext.Create();
 Console.WriteLine($"Correlation ID: {context.CorrelationId}");
@@ -809,6 +938,8 @@ var sagaContext = new CoordinationContext(
 
 ### Request Tracking with Context
 
+Uses the current HTTP request's trace identifier as the correlation ID and returns it to the client. The order is saved under a lock per customer, and the same correlation ID is written to the logs for success and for failure. Pass the context between your own methods, because the library does not propagate it automatically.
+
 ```csharp
 [ApiController]
 [Route("api/orders")]
@@ -816,6 +947,12 @@ public class OrderController : ControllerBase
 {
     private readonly ICoordinator _coordinator;
     private readonly ILogger<OrderController> _logger;
+
+    public OrderController(ICoordinator coordinator, ILogger<OrderController> logger)
+    {
+        _coordinator = coordinator;
+        _logger = logger;
+    }
 
     [HttpPost]
     public async Task<IActionResult> CreateOrder([FromBody] CreateOrderDto dto)
@@ -878,6 +1015,8 @@ public class OrderController : ControllerBase
 
 ### RedisKeyValueStore
 
+This registration makes `AddCoordination` store coordination data in the Redis server at `localhost:6379`. It registers `RedisKeyValueStore` as the singleton implementation of `IKeyValueStore`.
+
 ```csharp
 services.AddCoordination(opt =>
 {
@@ -891,10 +1030,17 @@ Redis is the only backend supported by `AddCoordination`, and `RedisConnectionSt
 
 ### Combining Multiple Coordination Primitives
 
+The lock prevents concurrent processing of the same order while the payment and the following saga run. The payment is recorded for 24 hours, so calling the method again within that period skips it. The saga skips its own completed steps for one day after each step completed.
+
 ```csharp
 public class ComplexOrderProcessor
 {
     private readonly ICoordinator _coordinator;
+
+    public ComplexOrderProcessor(ICoordinator coordinator)
+    {
+        _coordinator = coordinator;
+    }
 
     public async Task ProcessComplexOrderAsync(string orderId, string customerId)
     {
@@ -934,11 +1080,19 @@ public class ComplexOrderProcessor
 
 ### Error Handling and Retry Logic
 
+Retries the whole locked operation up to three attempts, catching both lock timeouts and errors thrown by the action. The waits between attempts are 2 and 4 seconds. If the last attempt fails, the exception is rethrown; every action exit releases its lock before the retry.
+
 ```csharp
 public class ResilientProcessor
 {
     private readonly ICoordinator _coordinator;
     private readonly ILogger<ResilientProcessor> _logger;
+
+    public ResilientProcessor(ICoordinator coordinator, ILogger<ResilientProcessor> logger)
+    {
+        _coordinator = coordinator;
+        _logger = logger;
+    }
 
     public async Task<bool> ProcessWithRetryAsync(
         string resourceId,
@@ -988,10 +1142,17 @@ public class ResilientProcessor
 
 ### Parallel Processing with Coordination
 
+Starts processing all items concurrently, with a separate lock for each item. Different items can run at the same time, while identical items wait for each other. There is no concurrency limit in this example, and each lock lasts one minute unless released earlier.
+
 ```csharp
 public class BatchProcessor
 {
     private readonly ICoordinator _coordinator;
+
+    public BatchProcessor(ICoordinator coordinator)
+    {
+        _coordinator = coordinator;
+    }
 
     public async Task ProcessBatchInParallelAsync(List<string> items)
     {
@@ -1023,80 +1184,7 @@ A lock is released only by its owner. Idempotency makes retries safe, and saga s
 
 ## NuGet Package Metadata
 
-Chd.Coordination, version 2.1.9, by Mehmet Yoldaş. MIT license. Targets .NET Standard 2.0. Provides distributed lock, idempotency, and saga coordination.
-
-## Changelog
-
-### v2.2.0
-
-- README shortened; full documentation moved to this reference.
-
-### v2.1.9
-
-- Saga steps can take a compensation action: `saga.Step(name, action, compensate)`. See [Saga with Compensation](#saga-with-compensation).
-
-### v2.1.8
-
-- `AddCoordination` now registers `IDatabase` and `IFencingTokenProvider` (`RedisFencingTokenProvider`, backed by Redis `INCR`), so it works on its own. Both use `TryAdd`, so your own registrations are kept.
-- `RedisIdempotency.RunAsync` claims the key atomically (`SET NX`) before running the action. Concurrent calls with the same key wait until the running call finishes, and the action runs once. If the action throws, the claim is removed and the exception is rethrown, so a later call can try again. The method now observes its `CancellationToken`.
-- `CoordinationContext` implements value equality (`Equals`, `GetHashCode`) and `ToString`.
-- Lock, idempotency and saga operations now record the metrics listed under [Available Metrics](#available-metrics).
-
-### v2.1.6
-
-- Restored `IDistributedLock.RunAsync` for callers using the pre-2.1 lock API.
-- Restored the public `CoordinationContext` constructor and `LockKey` property.
-- Preserved both parameterless and saga-aware `CoordinationContext.Create` methods.
-- Kept `AcquireAsync` and the fencing-token lock API introduced in 2.1.x.
-
-### v2.0.6
-
-Added XML documentation for 80+ public interfaces, classes and methods, including parameter descriptions, return values and usage examples. This made the API easier to discover in Visual Studio and VS Code through IntelliSense tooltips, and improved navigation.
-
-Documented interfaces include `ICoordinationMetrics`, `ICoordinator`, `IIdempotency`, `IKeyValueStore`, `IDistributedLock`, `IFencingLockCoordinator` and `ISagaCoordinator`. Documented classes include `LockHandle`, `CoordinationContext`, `FencingLockCoordinator`, `RetryPolicy` and all stores: `RedisKeyValueStore`, `InMemoryKeyValueStore`, `EtcdKeyValueStore`, `ZooKeeperKeyValueStore` and `CompositeKeyValueStore`.
-
-This was a documentation-only release with no breaking changes and full backward compatibility with 2.0.5. To migrate, update the package; no code changes are needed:
-
-```bash
-dotnet add package Chd.Coordination --version 2.0.6
-```
-
-### v2.0.5
-
-Redis-based distributed coordination with fencing tokens, idempotency, saga orchestration and multiple store implementations.
-
-### v2.0.4
-
-#### Completed Features
-
-All key-value stores implement the full `IKeyValueStore` interface:
-
-- `TryAcquireAsync()`: acquire a distributed lock with a TTL
-- `ReleaseAsync()`: release a lock after validating the owner
-- `ExistsAsync()`: check whether a key exists and hasn't expired
-- `SetAsync()`: set a key-value pair with a TTL
-- `TrySetAsync()`: conditional set (`SET NX`)
-- `GetAsync()`: get a value
-- `CompareAndDeleteAsync()`: atomically compare and delete
-
-`InMemoryKeyValueStore` uses a thread-safe `ConcurrentDictionary` with automatic TTL expiration and can be used for unit tests and lightweight scenarios.
-
-`RedisKeyValueStore` implements all interface methods. It uses Lua scripts for atomic operations and `SET NX PX` to acquire locks, and supports `CancellationToken` throughout.
-
-`CompositeKeyValueStore` wraps another store and forwards calls to it, including cancellation tokens, for multi-backend scenarios.
-
-#### In Progress
-
-As recorded for v2.0.4:
-
-- Fencing tokens / linearizable lock: infrastructure ready, production hardening in progress.
-- Retry policies: basic implementation available; advanced backoff strategies planned.
-- OpenTelemetry / metrics: interface defined, full telemetry integration planned.
-- ZooKeeper / etcd backends: stubs created, full implementations planned for future releases.
-
-#### Key Improvements
-
-Along with the unified store interface and in-memory testing, all async operations gained `CancellationToken` support, nullable reference types were enabled, and the core components were completed and tested.
+Chd.Coordination, by Mehmet Yoldaş. MIT license. Targets .NET Standard 2.0. Provides distributed lock, idempotency, and saga coordination.
 
 ## Contributing
 
