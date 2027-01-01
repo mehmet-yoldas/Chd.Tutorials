@@ -9,6 +9,6 @@
 	<ItemGroup>
 		<PackageReference Include="AutoMapper" Version="15.1.4" />
 		<PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
-		<PackageReference Include="Chd.Mapping.Roslyn" Version="10.1.2" />
+		<PackageReference Include="Chd.Mapping.Roslyn" Version="10.1.3" />
 	</ItemGroup>
 </Project>

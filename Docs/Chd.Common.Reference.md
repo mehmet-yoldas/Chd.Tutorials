@@ -199,6 +199,8 @@ string decoded = base64.ToBase64Decode();        // "Hello World"
 string hash = "admin@example.com".ToMd5();  // "E64C7D89F26BD1972EFA854D13D7DD61"
 ```
 
+Use MD5 for checksums and keys, not for passwords. For passwords, use `ToPasswordHash()` and `VerifyPasswordHash()`.
+
 Default encryption details (for AES-GCM, see [Cryptography Utilities](#cryptography-utilities)):
 - AES-256 with `Aes.Create()` and PBKDF2 key derivation
 - Hardcoded 13-byte salt, which cannot be changed
@@ -478,7 +480,6 @@ Save the user first so the database generates its ID. The role and the applicati
 
 ```csharp
 using Chd.Common.Entities;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var admin = new User
@@ -488,7 +489,7 @@ var admin = new User
     Description = "",
     AuthenticationTypeId = 1
 };
-admin.Password = new PasswordHasher<User>().HashPassword(admin, password);
+admin.Password = password.ToPasswordHash();
 await dbContext.Users.AddAsync(admin);
 await dbContext.SaveChangesAsync();
 
@@ -664,7 +665,6 @@ The login page checks the submitted password against the ASP.NET Core Identity h
 ```csharp
 using Chd.Common.Entities;
 using Libary.Common.Utils;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -690,8 +690,7 @@ public class LoginModel : PageModel
         if (user == null)
             return Page();
 
-        var result = new PasswordHasher<User>().VerifyHashedPassword(user, user.Password, Password);
-        if (result == PasswordVerificationResult.Failed)
+        if (!Password.VerifyPasswordHash(user.Password))
             return Page();
 
         string ip = NetworkUtils.GetClientIPAddress(HttpContext);
