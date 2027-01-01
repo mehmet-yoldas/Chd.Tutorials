@@ -38,7 +38,7 @@ Less code to write, less code to review, and fewer places for a bug to hide: tha
 
 This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher` opens both. Set it as the startup project and press F5.
 
-**Demo applications, menu 1–11.** A screen and an API. You do the business task, then read the code that did it.
+**Demo applications, menu 1–12.** A screen and an API. You do the business task, then read the code that did it.
 
 **Benchmarks, menu B1–B8.** The same libraries under load. Each run opens its Grafana dashboard at http://localhost:3347 (`admin` / `admin`). Until the first numbers arrive, the top line names the measurement. How to read the charts is at the bottom of that dashboard. When the monitoring stack is set up, either by a benchmark run in `Chd.LoadTests` or by `Executables/start-monitoring.bat` (`.sh`), you are asked for the dashboard language: English (default, press Enter) or Turkce.
 
@@ -93,9 +93,9 @@ This training is demo applications and benchmark tests. `Chd.Tutorials.Launcher`
 
 ## Start with a working demo
 
-Demos are menu 1–11. Benchmarks are B1–B8, in the table above. The easiest way to open either one is `Chd.Tutorials.Launcher`:
+Demos are menu 1–12. Benchmarks are B1–B8, in the table above. The easiest way to open either one is `Chd.Tutorials.Launcher`:
 
-1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes**, **MessageBrokers**, and **Chd Identity Server**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room**, **Book search**, and **Climate sensor** do not require Docker.
+1. Start Docker Desktop for **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes**, **MessageBrokers**, **Chd Identity Server**, and **Distributed Coordination**. **Workflow Before** uses SQLite and does not require Docker. **WebSocket room**, **Book search**, and **Climate sensor** do not require Docker.
 2. In Visual Studio, set `Chd.Tutorials.Launcher` as the startup project.
 3. Press F5 and choose a demo from the menu.
 4. Try the user-facing flow first, then inspect the API and source code behind the decision.
@@ -304,6 +304,25 @@ The same screens, with a different way of trusting the token. The identity API s
 
 </details>
 
+<details>
+<summary><h3><a id="demo-12-distributed-coordination"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 12. Distributed Coordination</h3></summary>
+
+<blockquote>
+
+One screen exercises all three Redis primitives in [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination): concurrent buyers competing for the last item in stock under a distributed lock, duplicate payment requests sharing an idempotency key, and a three-step order saga whose completed steps compensate in reverse order when a later step fails.
+
+**How to run:** menu **12**. Screen http://localhost:3371/, API http://localhost:3370/, Redis localhost:3334. Docker Desktop must be running; the launcher starts Redis if it is not up. [Distributed Coordination walkthrough](Coordination/Chd.Checkout.Api/README.md).
+
+**What you gain:**
+
+- Concurrent requests on the same stock key serialize on Redis so stock never goes negative.
+- Duplicate or retried payment calls with the same key execute once and return the same receipt.
+- Registering compensations with `saga.Step(name, action, compensate)` rolls back completed steps in reverse order when a later step throws.
+
+</blockquote>
+
+</details>
+
 </blockquote>
 
 </details>
@@ -330,7 +349,7 @@ In Visual Studio, right-click `Chd.Tutorials.Launcher`, choose **Set as Startup 
 
 | Startup project | Purpose |
 |---|---|
-| `Chd.Tutorials.Launcher` | **Launching Demos** (1–11) or **Benchmarks** (B1–B8). Grafana: http://localhost:3347 (`admin` / `admin`). |
+| `Chd.Tutorials.Launcher` | **Launching Demos** (1–12) or **Benchmarks** (B1–B8). Grafana: http://localhost:3347 (`admin` / `admin`). |
 
 Docker Desktop must be running for the PostgreSQL-based demos. The launcher creates PostgreSQL on port 3333 and creates missing databases during startup. The POS demo also starts Redis on port 3334 and sends Graylog events to port 3335.
 
@@ -406,15 +425,18 @@ await coordinator.Saga.RunAsync("order:789", async saga =>
 Open the console and pick a lesson from the menu. The choices are lock, idempotency, saga, and one scenario that uses all three.
 
 ```bash
-cd Coordination
+cd Coordination/Chd.Coordination.Tutorials
 dotnet run
 ```
+
+To try all three primitives from a browser instead, start `Chd.Tutorials.Launcher` and choose **12. Distributed Coordination** (http://localhost:3371).
 
 The same calls are covered by `dotnet test` in `Chd.UnitTest`. Run the [English coordination examples](./Coordination/README.md) to try the library.
 
 **Working examples:**
 
-- [Coordination console examples: lock, idempotency, saga and combined scenarios](./Coordination/README.md#chdcoordination-in-this-demo)
+- [Distributed Coordination web demo: lock, idempotency, and saga compensation](./Coordination/Chd.Checkout.Api/README.md)
+- [Coordination console tutorials: lock, idempotency, saga and combined scenarios](./Coordination/README.md#chdcoordination-in-this-demo)
 - [Benchmarks B1 to B5](#benchmark-measures) run the same calls under load
 - [Chd.UnitTest](./Benchmarks/Chd.UnitTest/README.md) tests them
 

@@ -22,7 +22,7 @@ If you install Redis yourself instead, for example with Homebrew (`brew install 
 ### Running
 
 ```bash
-cd Coordination
+cd Coordination/Chd.Coordination.Tutorials
 dotnet run
 ```
 
@@ -148,7 +148,7 @@ await _coordinator.Saga.RunAsync("user-onboarding-123", async saga =>
 
 The bank transfer in `RealWorldScenarios.Scenario1_BankTransfer` nests them: an idempotency key for the whole transfer, a saga inside it, and a lock on the account inside each `withdraw` and `deposit` step, with a `CoordinationContext` carrying the correlation id.
 
-**See it working.** Start Redis on port 3334 (the shared `chd-redis` container, see above), run `cd Coordination` and `dotnet run`, and choose 1 to 4. In menu 2 the console prints the total charged next to the amount that should have been charged: one payment, although the button was clicked three times.
+**See it working.** Start Redis on port 3334 (the shared `chd-redis` container, see above), run `cd Coordination/Chd.Coordination.Tutorials` and `dotnet run`, and choose 1 to 4. In menu 2 the console prints the total charged next to the amount that should have been charged: one payment, although the button was clicked three times.
 
 ### Saga Compensation
 
@@ -168,6 +168,8 @@ await _coordinator.Saga.RunAsync($"order-compensate-{orderId}", async saga =>
 ```
 
 When `ship-order` fails, `RefundPaymentAsync` runs first and `ReleaseStockAsync` after it. The saga id contains a new GUID on every run, because completed steps stay in Redis for one day and a fixed id would skip them on the next run.
+
+To try distributed lock, idempotency, and saga compensation from a browser, start `Chd.Tutorials.Launcher` and choose **12. Distributed Coordination** ([web demo walkthrough](./Chd.Checkout.Api/README.md)).
 
 ## Feature Comparison
 

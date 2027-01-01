@@ -165,6 +165,21 @@ var demos = new Demo[]
         "Chd.Identity.Asymmetric.Api",
         true,
         Libraries: "Chd.Security, Chd.Migrations"),
+    new(
+        "12",
+        "Distributed Coordination",
+        "Chd.Coordination. Distributed lock, idempotency, and saga with compensation backed by Redis.",
+        "http://localhost:3371",
+        [
+            new Step("dotnet", "run --no-launch-profile --urls http://localhost:3370", Path.Combine(root, "Coordination", "Chd.Checkout.Api"), Spa: false),
+            new Step("npm", "run dev", Path.Combine(root, "Coordination", "chd.checkout.web"), Spa: false),
+        ],
+        Path.Combine(root, "Coordination", "chd.checkout.web"),
+        "http://localhost:3370/api/checkout",
+        "Chd.Checkout.Api",
+        NeedsPostgres: false,
+        Libraries: "Chd.Coordination",
+        NeedsRedis: true),
 };
 
 var benchmarks = new (string Key, string Title)[]
@@ -224,6 +239,9 @@ if (selected.NeedsMongo && !await EnsureMongo(root))
     return;
 
 if (selected.NeedsMessageBrokers && !await EnsureMessageBrokers(root))
+    return;
+
+if (selected.NeedsRedis && !await EnsureRedis(root))
     return;
 
 if (selected.PreviousProcess != null)
@@ -374,6 +392,46 @@ static async Task<bool> EnsurePostgres(string root)
     if (!await WaitForPort(3333, TimeSpan.FromMinutes(2)))
     {
         Console.WriteLine("PostgreSQL did not accept connections on port 3333.");
+        return false;
+    }
+
+    return true;
+}
+
+static async Task<bool> EnsureRedis(string root)
+{
+    using (var client = new System.Net.Sockets.TcpClient())
+    {
+        try
+        {
+            await client.ConnectAsync("127.0.0.1", 3334);
+            return true;
+        }
+        catch (System.Net.Sockets.SocketException)
+        {
+        }
+    }
+
+    if (!await EnsureDocker())
+        return false;
+
+    var composeFile = Path.Combine(root, "docker-compose.monitoring.yml");
+    Console.WriteLine("Starting Redis...");
+    var (code, output) = await RunProcess(
+        "docker",
+        $"compose -f \"{composeFile}\" up -d redis",
+        root,
+        TimeSpan.FromMinutes(5));
+    if (code != 0)
+    {
+        Console.WriteLine("Docker could not start Redis.");
+        Console.WriteLine(output);
+        return false;
+    }
+
+    if (!await WaitForPort(3334, TimeSpan.FromMinutes(2)))
+    {
+        Console.WriteLine("Redis did not accept connections on port 3334.");
         return false;
     }
 
@@ -723,7 +781,7 @@ static string FindRepoRoot()
     throw new InvalidOperationException("Run Chd.Tutorials.Launcher from the Examples repository.");
 }
 
-sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null, bool NeedsPostgres = true, bool NeedsMinio = false, bool NeedsMongo = false, string? Libraries = null, bool NeedsMessageBrokers = false);
+sealed record Demo(string Key, string Title, string Summary, string Url, Step[] Steps, string? UiDirectory, string? ApiUrl = null, string? PreviousProcess = null, bool NeedsPostgres = true, bool NeedsMinio = false, bool NeedsMongo = false, string? Libraries = null, bool NeedsMessageBrokers = false, bool NeedsRedis = false);
 sealed record Step(string File, string Arguments, string Directory, bool Spa, string? WaitForFile = null, IReadOnlyDictionary<string, string>? Environment = null);
 
 enum DockerState

@@ -1,7 +1,7 @@
 using Chd.Coordination.Abstractions;
 using Microsoft.Extensions.Logging;
 
-namespace Chd.Coordination.Examples;
+namespace Chd.Coordination.Tutorials;
 
 /// <summary>
 /// Distributed Lock özelliğinin kullanım örnekleri

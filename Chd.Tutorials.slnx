@@ -6,7 +6,12 @@
     <Project Path="Chd.LoadTests/Chd.LoadTests.csproj" />
   </Folder>
   <Folder Name="/Chd.CoordinationDemo/">
-    <Project Path="Coordination/Chd.Coordination.Examples.csproj" />
+    <Project Path="Coordination/Chd.Checkout.Api/Chd.Checkout.Api.csproj" />
+    <Project Path="Coordination/chd.checkout.web/chd.checkout.web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+    <Project Path="Coordination/Chd.Coordination.Tutorials/Chd.Coordination.Tutorials.csproj" />
   </Folder>
   <Folder Name="/ChdAutoUIDemo/">
     <Project Path="AutoUI/Chd.Pos.Api/Chd.Pos.Api.csproj" />

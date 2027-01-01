@@ -78,7 +78,7 @@ Kargo adımı başarısız olunca önce `RefundPaymentAsync`, sonra `ReleaseStoc
 Redis ayakta olsun.
 
 ```bash
-cd Coordination
+cd Coordination/Chd.Coordination.Tutorials
 dotnet run
 ```
 
@@ -88,5 +88,7 @@ Menü:
 2. Idempotency. Bildirim, önbellek ve ödeme.
 3. Saga. Onboarding, hatalı rezervasyon, sipariş, telafi ile sipariş.
 4. Gerçek dünya senaryoları. Bu üçünü bir arada kullanan akışlar.
+
+Üç yapıyı (dağıtık kilit, idempotency ve telafili saga) tarayıcıdan denemek için `Chd.Tutorials.Launcher` içinde **12. Distributed Coordination** seçeneğini açın (ekran http://localhost:3371, API http://localhost:3370, Redis 3334; bkz. [web demo anlatımı](../Coordination/Chd.Checkout.Api/README.tr.md)).
 
 Aynı çağrıların testleri `Chd.UnitTest` içindedir. `dotnet test` Redis ister.

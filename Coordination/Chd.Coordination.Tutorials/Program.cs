@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Chd.Coordination.Examples;
+namespace Chd.Coordination.Tutorials;
 
 /// <summary>
 /// Chd.Coordination kütüphanesinin tüm özelliklerini gösteren örnek uygulama

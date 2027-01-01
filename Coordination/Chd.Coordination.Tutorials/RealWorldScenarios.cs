@@ -2,7 +2,7 @@ using Chd.Coordination.Abstractions;
 using Chd.Coordination.Core;
 using Microsoft.Extensions.Logging;
 
-namespace Chd.Coordination.Examples;
+namespace Chd.Coordination.Tutorials;
 
 /// <summary>
 /// Gerçek dünya senaryolarını gösteren karmaşık örnekler

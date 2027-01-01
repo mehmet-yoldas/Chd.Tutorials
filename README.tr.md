@@ -36,7 +36,7 @@ Daha az kod yazarsınız, daha az kod incelersiniz, hatanın saklanacağı yer d
 
 Bu eğitim, demo uygulamalardan ve benchmark testlerinden oluşur. İkisini de `Chd.Tutorials.Launcher` açar. Projeyi başlangıç projesi yapıp F5'e basın.
 
-**Demo uygulamalar, menü 1–11.** Her demo bir ekran ve bir API'den oluşur. İşi ekranda kendiniz yaparsınız, sonra o işi yapan koda bakarsınız.
+**Demo uygulamalar, menü 1–12.** Her demo bir ekran ve bir API'den oluşur. İşi ekranda kendiniz yaparsınız, sonra o işi yapan koda bakarsınız.
 
 **Benchmark testleri, menü B1–B8.** Aynı kütüphaneler yük altında ölçülür. Her test kendi Grafana ekranını açar: http://localhost:3347 (`admin` / `admin`). İlk sayılar gelene kadar ekranın üst satırında neyin ölçüldüğü yazar. Grafiklerin nasıl okunacağı, ekranın en altında anlatılır. İzleme yığını kurulurken, ister `Chd.LoadTests` içindeki benchmark çalışırken ister `Executables/start-monitoring.bat` (`.sh`) ile, pano dili sorulur: English (varsayılan, Enter) ya da Turkce.
 
@@ -92,9 +92,9 @@ Bu eğitim, demo uygulamalardan ve benchmark testlerinden oluşur. İkisini de `
 
 ## Önce çalışan demoyu görün
 
-Demolar menü 1–11, benchmark'lar B1–B8 arasındadır; benchmark'ların neyi ölçtüğünü yukarıdaki tabloda bulabilirsiniz. İkisini de `Chd.Tutorials.Launcher` açar:
+Demolar menü 1–12, benchmark'lar B1–B8 arasındadır; benchmark'ların neyi ölçtüğünü yukarıdaki tabloda bulabilirsiniz. İkisini de `Chd.Tutorials.Launcher` açar:
 
-1. **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes**, **MessageBrokers** ve **Chd Identity Server** için önce Docker Desktop'ı açın. **Workflow Before**, **WebSocket room**, **Book search** ve **Climate sensor** Docker gerektirmez.
+1. **Workflow After**, **Chd Auto UI**, **Object storage**, **NoSQL notes**, **MessageBrokers**, **Chd Identity Server** ve **Distributed Coordination** için önce Docker Desktop'ı açın. **Workflow Before**, **WebSocket room**, **Book search** ve **Climate sensor** Docker gerektirmez.
 2. Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçin.
 3. F5'e basıp menüden bir demo açın.
 4. Önce ekranda işi kendiniz deneyin; sonra kararı veren API'ye ve kaynak koduna bakın.
@@ -303,6 +303,25 @@ Aynı ekranlar, farklı bir güven modeliyle çalışır. Kimlik API'si token'ı
 
 </details>
 
+<details>
+<summary><h3><a id="demo-12-distributed-coordination"><img src="Docs/images/expand-plus.svg" width="18" height="18" alt="+"></a> 12. Distributed Coordination</h3></summary>
+
+<blockquote>
+
+Tek bir ekran [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) içindeki üç Redis yapısını birlikte gösterir: stoktaki son ürün için dağıtık kilit altında yarışan alıcılar, aynı idempotency anahtarıyla gönderilen tekrarlı ödeme istekleri ve sonraki bir adım hata verdiğinde tamamlanan adımları ters sırada geri alan üç adımlı sipariş sagası.
+
+**Nasıl çalıştırılır:** menü **12**. Ekran http://localhost:3371/ , API http://localhost:3370/ , Redis localhost:3334. Docker Desktop açık olmalıdır; Redis çalışmıyorsa launcher başlatır. [Distributed Coordination anlatımı](Coordination/Chd.Checkout.Api/README.tr.md).
+
+**Ne kazanırsınız:**
+
+- Aynı stok anahtarına gelen eşzamanlı istekler Redis üzerinde sıraya girer ve stok eksiye düşmez.
+- Aynı anahtarla gelen tekrarlı ödeme istekleri yalnızca bir kez işlenir ve aynı makbuzu döndürür.
+- `saga.Step(name, action, compensate)` ile kaydedilen telafiler, sonraki bir adım hata verdiğinde tamamlanan adımları ters sırada geri alır.
+
+</blockquote>
+
+</details>
+
 </blockquote>
 
 </details>
@@ -329,7 +348,7 @@ Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçip 
 
 | Başlangıç projesi | Ne yapar? |
 |---|---|
-| `Chd.Tutorials.Launcher` | **Launching Demos** (1–11) veya **Benchmarks** (B1–B8). Grafana: http://localhost:3347 (`admin` / `admin`). |
+| `Chd.Tutorials.Launcher` | **Launching Demos** (1–12) veya **Benchmarks** (B1–B8). Grafana: http://localhost:3347 (`admin` / `admin`). |
 
 PostgreSQL kullanan demolar için Docker Desktop açık olmalıdır. Launcher, PostgreSQL'i 3333 portunda başlatır ve eksik veritabanlarını oluşturur. POS demosu ayrıca Redis'i 3334 portunda kullanır; Graylog olayları 3335 portuna gönderilir.
 
@@ -405,14 +424,17 @@ await coordinator.Saga.RunAsync("order:789", async saga =>
 Konsol menüsünden kilit, idempotency ya da saga örneğini veya üçünü birleştiren senaryoyu seçin.
 
 ```bash
-cd Coordination
+cd Coordination/Chd.Coordination.Tutorials
 dotnet run
 ```
+
+Üç yapıyı tarayıcı üzerinden denemek için `Chd.Tutorials.Launcher` içinde **12. Distributed Coordination** seçeneğini açın (http://localhost:3371).
 
 Bu çağrıların testleri `Chd.UnitTest` projesindedir. Kurulum ve örnekler için [Chd.Coordination rehberine](./Docs/Chd.Coordination.md) bakın.
 
 **Çalışan örnekler:**
 
+- [Distributed Coordination web demosu: kilit, idempotency ve telafili saga](./Coordination/Chd.Checkout.Api/README.tr.md)
 - [Coordination konsol örnekleri: kilit, idempotency, saga ve birleşik senaryolar](./Coordination/README.md#chdcoordination-in-this-demo) (yalnızca İngilizce)
 - [B1–B5 benchmark'ları](#benchmark-olcumleri) aynı çağrıları yük altında çalıştırır
 - [Chd.UnitTest](./Benchmarks/Chd.UnitTest/README.md) bunları test eder
