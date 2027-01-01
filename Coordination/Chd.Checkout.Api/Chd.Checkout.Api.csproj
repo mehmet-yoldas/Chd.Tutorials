@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Chd.Coordination" Version="2.1.9" />
+    <PackageReference Include="Chd.Coordination" Version="2.2.1" />
   </ItemGroup>
 
 </Project>

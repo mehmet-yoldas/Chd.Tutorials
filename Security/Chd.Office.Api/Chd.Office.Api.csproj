@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Chd.Security" Version="10.1.6" />
+    <PackageReference Include="Chd.Security" Version="10.1.7" />
   </ItemGroup>
 
 </Project>
