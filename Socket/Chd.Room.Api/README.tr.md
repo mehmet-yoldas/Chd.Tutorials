@@ -6,7 +6,7 @@ Bu demo, [Chd.Web.Socket](https://www.nuget.org/packages/Chd.Web.Socket) ile bir
 
 ## Aç
 
-`Chd.Demo.Launcher`'ı çalıştırın ve **7**'yi seçin. Docker gerekmez.
+`Chd.Tutorials.Launcher`'ı çalıştırın ve **7**'yi seçin. Docker gerekmez.
 
 | Ne | Adres |
 |---|---|

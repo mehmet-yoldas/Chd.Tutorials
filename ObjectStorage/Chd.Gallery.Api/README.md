@@ -6,7 +6,7 @@ This demo shows [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) as objec
 
 ## Open it
 
-Start Docker Desktop, run `Chd.Demo.Launcher`, and choose **4**.
+Start Docker Desktop, run `Chd.Tutorials.Launcher`, and choose **4**.
 
 | What | Address |
 |---|---|
@@ -43,7 +43,7 @@ On a MinIO picture the size buttons call `ImageUtils.Get`:
 | 16:9 | `aspectRatio: "16/9"` |
 | Square | `width: 240`, `height: 240`, `ignoreAspectRatio: true` |
 
-`ImageUtils.Get` keeps the first transformed read of an object for 20 seconds, so a second size within that time can still show the first result.
+`ImageUtils.Get` caches each transformed read of an object for 20 seconds. The cache key includes the size and the transformation, so each size is cached on its own. Replacing or deleting the object clears the cached entries of that file.
 
 **Replace** calls `FileUtils.Update`. The previous object is kept under `updated/`. **Keep a copy** calls `FileUtils.Delete` and leaves the object under `deleted/`. **Delete permanently** calls `FileUtils.Remove` and leaves nothing. Previous copies only offer the permanent delete, so removing a copy does not create another `deleted/` folder. Removing a local file deletes that file; the library has no delete method for the file-server folder.
 

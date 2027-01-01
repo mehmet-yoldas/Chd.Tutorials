@@ -1,3 +1,5 @@
+![Chd.Tutorials](Docs/images/banners/tutorials.gif)
+
 <p align="center">
   <img src="Docs/images/logo.gif" alt="Project logo" width="200" />
 </p>
@@ -20,8 +22,8 @@ Less code to write, less code to review, and fewer places for a bug to hide: tha
 ## Contents
 
 - [Demo Applications & Performance Tests](#demos-benchmarks)
-  - [What each benchmark measures](#demos-benchmarks)
-  - [What does this repository demonstrate?](#demos-benchmarks)
+  - [What each benchmark measures](#benchmark-measures)
+  - [What does this repository demonstrate?](#repository-demonstrates)
 - [Start with a working demo](#start-with-a-working-demo)
 - [Demo Information](#demo-information)
 - [Recommended learning path](#recommended-learning-path)
@@ -322,7 +324,9 @@ Benchmarks:
 
 ## Run the projects
 
-Set `Chd.Tutorials.Launcher` as the startup project in Visual Studio, right-click it, choose **Set as Startup Project**, and press F5.
+The demos and the launcher target .NET 10, so install the .NET 10 SDK first.
+
+In Visual Studio, right-click `Chd.Tutorials.Launcher`, choose **Set as Startup Project**, and press F5.
 
 | Startup project | Purpose |
 |---|---|
@@ -345,7 +349,7 @@ Coordination and the load-test project use the same Redis, on port 3334.
 | [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) | Record method inputs, results, and duration with one attribute | [POS product operations](AutoUI/Chd.Pos.Api/README.md) |
 | [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) | Cache method results in Redis and invalidate them through named keys | [Product lists](AutoUI/Chd.Pos.Api/README.md) |
 | [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Version database schemas and seed data in C# | [POS PostgreSQL setup](AutoUI/Chd.Pos.Api/README.md) |
-| [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Replace hard-coded approval branches with a stored, editable definition | [Leave, support, and purchase processes](Docs/Chd.Workflow.Purchasing.md) |
+| [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Replace hard-coded approval branches with a stored, editable definition | [Purchase approval process](Docs/Chd.Workflow.Purchasing.md) |
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | Generate consistent forms and grids from one metadata model | [POS and CRUD administration screens](AutoUI/Chd.Pos.Api/README.md) |
 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | S3-compatible storage with built-in image processing on the upload stream; one-line setup, no extra packages | [Object storage](ObjectStorage/Chd.Gallery.Api/README.md) |
 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | A shared, correctly scoped MongoDB connection from configuration, with `IMongoDatabase` injected where you need it | [NoSQL notes](NoSql/Chd.Notes.Api/README.md) |
@@ -897,7 +901,7 @@ Setup is the `MQTT` section of `appsettings.json` — host, port, username, pass
 **Why teams choose it**
 
 - **The broker ships with the application.** `AddMQTTServer<ClimateHandler, MQTTServerServiceBase>("sensors/room")` starts the broker on the configured port and subscribes to that topic. Deploy the application and the broker is deployed with it.
-- **A reading arrives in one method.** Subclass `MQTTClientServiceBase`. The handler is constructed with the topic, and `ApplicationMessageReceivedAsync` is called with the payload of every message on it.
+- **A reading arrives in one method.** Subclass `MQTTClientServiceBase`. The handler is created through dependency injection with the topic, so its constructor can also take other registered services, and `ApplicationMessageReceivedAsync` is called with the payload of every message on it.
 - **Credentials stay in configuration.** Host, port, username, and password are read from `appsettings.json`. The sensor connects with the same values the broker checks.
 - **Any device can publish.** A sensor, a second service, or an MQTT desktop client that speaks the topic can feed the same handler.
 - **The interval belongs to the device.** The simulator publishes on its own timer. Changing it does not restart the broker or the subscriber.
@@ -940,6 +944,7 @@ Menu 10 opens the tables at http://localhost:3365/. Sign in on the office screen
 </details>
 
 </blockquote>
+
 </details>
 
 ## License

@@ -6,7 +6,7 @@ Bu demo, [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) ve [Chd.MQ](https
 
 ## Aç
 
-Docker Desktop'ı başlatın, `Chd.Demo.Launcher`'ı çalıştırın ve **6**'yı seçin.
+Docker Desktop'ı başlatın, `Chd.Tutorials.Launcher`'ı çalıştırın ve **6**'yı seçin.
 
 | Ne | Adres |
 |---|---|

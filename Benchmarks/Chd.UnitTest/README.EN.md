@@ -2,7 +2,7 @@
 
 This directory contains **comprehensive automated tests** for the [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) library using .NET 8 and xUnit. The goal is to verify that all features (distributed lock, idempotency, saga, context) work correctly, reliably, and performantly.
 
-## 📋 Test Classes
+## Test Classes
 
 ### 1. DistributedLockTests (7 tests)
 
@@ -125,14 +125,14 @@ Integration_JobProcessing_With_All_Features()
 
 Original basic tests (kept for backward compatibility).
 
-## 📊 Test Statistics
+## Test Statistics
 
 - **Total Test Count:** 42+ tests
 - **Covered Features:** 4 main features
 - **Test Types:** Unit tests + Integration tests
 - **Framework:** xUnit with .NET 8
 
-## 🚀 Running Tests
+## Running Tests
 
 ### Requirements
 
@@ -143,8 +143,10 @@ Original basic tests (kept for backward compatibility).
 
 **With Docker:**
 ```bash
-The shared container chd-redis listens on port 3334.
+docker compose -f docker-compose.monitoring.yml up -d redis
 ```
+
+Run it from the repository root. A Redis installed locally listens on port 6379 by default; start it on 3334 instead, for example `redis-server --port 3334`.
 
 **Local installation:**
 ```bash
@@ -173,10 +175,10 @@ dotnet test --logger "console;verbosity=detailed"
 dotnet test --filter "FullyQualifiedName~DistributedLockTests"
 
 # With code coverage
-dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=opencover
+dotnet test --collect:"XPlat Code Coverage"
 ```
 
-## 🎯 Test Methodology
+## Test Methodology
 
 ### Test Structure (AAA Pattern)
 
@@ -207,7 +209,7 @@ public async Task TestName_Should_ExpectedBehavior_When_Condition()
 - Proper setup/teardown with `IAsyncLifetime`
 - Tests can run in parallel
 
-## 🔍 Test Coverage
+## Test Coverage
 
 ### Distributed Lock
 - ✅ Normal flow
@@ -236,7 +238,7 @@ public async Task TestName_Should_ExpectedBehavior_When_Condition()
 - ✅ Error handling
 - ✅ Failure scenarios
 
-## 🐛 Test Debugging
+## Test Debugging
 
 ### Visual Studio
 ```
@@ -262,7 +264,7 @@ Test Explorer → Right Click → Debug
 dotnet test --filter "Lock_Should_Acquire" --logger "console;verbosity=detailed"
 ```
 
-## 📝 Adding New Tests
+## Adding New Tests
 
 ```csharp
 [Fact]
@@ -279,7 +281,7 @@ public async Task NewFeature_Should_DoSomething()
 }
 ```
 
-## 🤝 Contributing
+## Contributing
 
 To add new tests or improvements:
 
@@ -288,7 +290,7 @@ To add new tests or improvements:
 3. Verify with `dotnet test`
 4. Submit a pull request
 
-## 📖 Related Resources
+## Related Resources
 
 - [Usage Examples](../../Coordination/)
 - [NuGet Package](https://www.nuget.org/packages/Chd.Coordination)

@@ -2,7 +2,7 @@
 
 This project contains comprehensive examples demonstrating all features of the [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) library.
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Requirements
 
@@ -11,20 +11,13 @@ This project contains comprehensive examples demonstrating all features of the [
 
 ### Redis Setup
 
-**Windows (Docker):**
+From the repository root, start the shared Redis container `chd-redis`. It listens on port 3334:
+
 ```bash
-The shared container chd-redis listens on port 3334.
+docker compose -f docker-compose.monitoring.yml up -d redis
 ```
 
-**macOS/Linux:**
-```bash
-# With Homebrew
-brew install redis
-redis-server
-
-# With Docker
-The shared container chd-redis listens on port 3334.
-```
+If you install Redis yourself instead, for example with Homebrew (`brew install redis`), it listens on port 6379 by default. Start it on 3334 instead, for example `redis-server --port 3334`, or point `RedisConnectionString` at the port it uses.
 
 ### Running
 
@@ -33,7 +26,7 @@ cd Coordination
 dotnet run
 ```
 
-## 📚 Examples
+## Examples
 
 ### 1. Distributed Lock Examples
 
@@ -75,6 +68,7 @@ Saga pattern manages long-running distributed transactions consisting of multipl
 - ✅ Basic saga usage
 - ✅ Saga with error handling
 - ✅ Order processing saga
+- ✅ Saga with compensation (rollback)
 
 **Use Cases:**
 - E-commerce order processing
@@ -117,7 +111,7 @@ services.AddTransient<RealWorldScenarios>();
 |---|---|---|
 | 1 | `DistributedLockExample.cs` | `_coordinator.Lock.RunAsync`: basic lock, lock with a return value, competing locks, lock timeout |
 | 2 | `IdempotencyExample.cs` | `_coordinator.Idempotency.RunAsync`: basic, with a return value, and a payment clicked three times |
-| 3 | `SagaExample.cs` | `_coordinator.Saga.RunAsync` with named `saga.Step` calls: onboarding, a failing booking, order processing |
+| 3 | `SagaExample.cs` | `_coordinator.Saga.RunAsync` with named `saga.Step` calls: onboarding, a failing booking, order processing, and an order whose shipping fails and is compensated |
 | 4 | `RealWorldScenarios.cs` | All three together, plus `CoordinationContext.Create()` for a correlation id |
 
 The lock, from `DistributedLockExample.Example1_BasicLock`:
@@ -156,7 +150,26 @@ The bank transfer in `RealWorldScenarios.Scenario1_BankTransfer` nests them: an 
 
 **See it working.** Start Redis on port 3334 (the shared `chd-redis` container, see above), run `cd Coordination` and `dotnet run`, and choose 1 to 4. In menu 2 the console prints the total charged next to the amount that should have been charged: one payment, although the button was clicked three times.
 
-## 🎯 Feature Comparison
+### Saga Compensation
+
+`Step` has an overload that takes a compensation, the action that undoes the step. If a later step throws, the compensations of the steps that completed run in reverse order, and the original exception is thrown to the caller. The completion record of each compensated step is removed from Redis, so running the same saga again executes those steps again.
+
+`SagaExample.Example4_SagaWithCompensation` reserves stock and charges the payment, then shipping fails:
+
+```csharp
+var orderId = $"ORD-{Guid.NewGuid():N}";
+
+await _coordinator.Saga.RunAsync($"order-compensate-{orderId}", async saga =>
+{
+    await saga.Step("reserve-stock", ReserveStockAsync, ReleaseStockAsync);
+    await saga.Step("charge-payment", ChargePaymentAsync, RefundPaymentAsync);
+    await saga.Step("ship-order", ShipOrderAsync); // throws
+});
+```
+
+When `ship-order` fails, `RefundPaymentAsync` runs first and `ReleaseStockAsync` after it. The saga id contains a new GUID on every run, because completed steps stay in Redis for one day and a fixed id would skip them on the next run.
+
+## Feature Comparison
 
 | Feature | Purpose | When to Use |
 |---------|---------|-------------|
@@ -165,19 +178,19 @@ The bank transfer in `RealWorldScenarios.Scenario1_BankTransfer` nests them: an 
 | **Saga** | Long transaction management | Multiple steps, rollback needed |
 | **CoordinationContext** | Traceability | Request tracking, correlation |
 
-## 🏗️ Architecture Notes
+## Architecture Notes
 
 ### Distributed Lock vs Idempotency
 
 ```csharp
 // ❌ Wrong - Lock usage unnecessary
-await coordinator.Lock.RunAsync("send-email:123", async ct => 
+await coordinator.Lock.RunAsync("send-email:123", TimeSpan.FromSeconds(30), async ct => 
 {
     await SendEmail(); // Should be idempotent already
 });
 
 // ✅ Right - Idempotency is sufficient
-await coordinator.Idempotency.RunAsync("send-email:123", async () => 
+await coordinator.Idempotency.RunAsync("send-email:123", TimeSpan.FromMinutes(5), async () => 
 {
     await SendEmail();
 });
@@ -201,29 +214,26 @@ await coordinator.Saga.RunAsync("order-123", async saga =>
 });
 ```
 
-## 🔧 Configuration
+## Configuration
 
 ```csharp
 services.AddCoordination(opt =>
 {
     // Redis connection string
     opt.RedisConnectionString = "localhost:3334";
-    
-    // Optional: Prefix
-    opt.KeyPrefix = "myapp:";
 });
 ```
 
-## 📖 Related Resources
+## Related Resources
 
 - [NuGet Package](https://www.nuget.org/packages/Chd.Coordination)
 - [Source Code](https://github.com/mehmet-yoldas/Chd.Tutorials)
 - [Unit Tests](../Benchmarks/Chd.UnitTest/)
 
-## 🤝 Contributing
+## Contributing
 
 Feel free to send pull requests for new example scenarios or improvements!
 
-## 📝 License
+## 📄 License
 
 These examples are provided under the MIT License.

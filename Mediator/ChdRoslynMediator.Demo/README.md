@@ -20,8 +20,8 @@ dotnet run -c Release
 
 ## Package reference
 
-Chd.Mediator.Roslyn 10.0.1 is not on nuget.org yet, so the project references the local projects in `library-core`. After the package is published, remove the two `ProjectReference` lines in the csproj and use:
+The project uses the [Chd.Mediator.Roslyn](https://www.nuget.org/packages/Chd.Mediator.Roslyn) NuGet package:
 
 ```xml
-<PackageReference Include="Chd.Mediator.Roslyn" Version="10.0.1" />
+<PackageReference Include="Chd.Mediator.Roslyn" Version="10.0.9" />
 ```

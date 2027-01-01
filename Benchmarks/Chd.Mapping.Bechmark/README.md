@@ -6,7 +6,7 @@ This project benchmarks **CHD Mapping** (source-generated at compile time) and *
 
 ---
 
-## 🎯 What We're Comparing
+## What We're Comparing
 
 ### CHD Mapping (Source Generator Approach)
 
@@ -74,13 +74,13 @@ var entity = _mapper.Map<OrderEntity>(dto);
 
 ---
 
-## ⚖️ What the benchmark measures
+## What the benchmark measures
 
 Both implementations copy the same-named properties from `OrderDto` to `OrderEntity`. Values such as `NetTotal` and `StatusText` are set up before the timed call; calculated-property rules are not part of this benchmark. AutoMapper's profile is also created before timing. BenchmarkDotNet measures warmed mapping calls, not startup, application requests, database access, or network activity.
 
 ---
 
-## 📊 Benchmark Results
+## Benchmark Results
 
 ### Single Object Mapping
 
@@ -110,7 +110,7 @@ The collection benchmark maps 20 objects in one call. In this run CHD Mapping to
 
 ---
 
-## 🛡️ What the generated mapping looks like
+## What the generated mapping looks like
 
 This example illustrates the generated code; the benchmark above measures same-named property copies, not these calculations.
 
@@ -133,7 +133,7 @@ AutoMapper applies its configured mapping plan at runtime. Its profile is prepar
 
 ---
 
-## 🚀 Running the Benchmarks
+## Running the Benchmarks
 
 ### Prerequisites
 
@@ -165,7 +165,7 @@ AMD Ryzen AI 9 HX 370 w/ Radeon 890M 2.00GHz, 1 CPU, 24 logical and 12 physical 
 
 ---
 
-## 🎯 When to Use Each Approach
+## When to Use Each Approach
 
 ### Use CHD Mapping (or similar source generators) When:
 
@@ -184,7 +184,7 @@ Measure your own application workload before making performance decisions.
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 Chd.Mapping.Bechmark/
@@ -196,7 +196,7 @@ Chd.Mapping.Bechmark/
 
 ---
 
-## 🔬 Benchmark Configuration
+## Benchmark Configuration
 
 ```csharp
 [MemoryDiagnoser]
@@ -257,7 +257,7 @@ public class CollectionBenchmark
 
 ---
 
-## 💡 Key Takeaways
+## Key Takeaways
 
 1. **Less code at the call site:** `OrderEntity entity = dto` replaces `_mapper.Map<OrderEntity>(dto)`.
 2. **Find supported mapping mistakes during the build:** they do not wait for a runtime path.
@@ -266,7 +266,7 @@ public class CollectionBenchmark
 
 ---
 
-## 📚 Learn More
+## Learn More
 
 - **CHD Mapping NuGet**: https://www.nuget.org/packages/Chd.Mapping.Roslyn
 - **AutoMapper**: https://docs.automapper.org/
@@ -275,15 +275,15 @@ public class CollectionBenchmark
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Found an issue with the benchmarks? Have suggestions for additional scenarios? PRs welcome!
 
 ---
 
-## 📝 License
+## 📄 License
 
-MIT License - see [LICENSE](../LICENSE) for details
+MIT License - see [LICENSE](../../LICENSE) for details
 
 ---
 

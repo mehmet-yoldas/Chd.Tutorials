@@ -24,6 +24,7 @@ public class SagaExample
         await Example1_BasicSaga();
         await Example2_SagaWithErrorHandling();
         await Example3_OrderProcessingSaga();
+        await Example4_SagaWithCompensation();
     }
 
     /// <summary>
@@ -176,6 +177,73 @@ public class SagaExample
 
         Console.WriteLine("\n🎉 Sipariş başarıyla işlendi!");
         Console.WriteLine($"Sipariş Durumu: {orderStatus}\n");
+    }
+
+    /// <summary>
+    /// Example 4: Saga with compensation
+    /// </summary>
+    private async Task Example4_SagaWithCompensation()
+    {
+        Console.WriteLine("Örnek 4: Telafi ile Saga");
+        Console.WriteLine("Senaryo: Stok ayrılır, ödeme alınır, kargo başarısız olur; tamamlanan adımlar ters sırada geri alınır\n");
+
+        var order = new CompensatedOrder();
+        // Completed steps stay in Redis for a day, so each run gets its own saga id.
+        var sagaId = $"order-compensate-ORD-{Guid.NewGuid():N}";
+
+        try
+        {
+            await _coordinator.Saga.RunAsync(sagaId, async saga =>
+            {
+                await saga.Step("reserve-stock",
+                    async () =>
+                    {
+                        await Task.Delay(300);
+                        order.StockReserved = true;
+                        _logger.LogInformation("Stok ayrıldı");
+                    },
+                    async () =>
+                    {
+                        await Task.Delay(200);
+                        order.StockReserved = false;
+                        _logger.LogInformation("Telafi: stok geri bırakıldı");
+                    });
+
+                await saga.Step("charge-payment",
+                    async () =>
+                    {
+                        await Task.Delay(300);
+                        order.PaymentCharged = true;
+                        _logger.LogInformation("Ödeme alındı");
+                    },
+                    async () =>
+                    {
+                        await Task.Delay(200);
+                        order.PaymentCharged = false;
+                        _logger.LogInformation("Telafi: ödeme iade edildi");
+                    });
+
+                await saga.Step("ship-order", async () =>
+                {
+                    await Task.Delay(300);
+                    throw new InvalidOperationException("Kargo servisi yanıt vermedi");
+                });
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError("Saga başarısız: {Message}", ex.Message);
+        }
+
+        Console.WriteLine("\nSon durum:");
+        Console.WriteLine($"  Stok ayrılmış mı? {order.StockReserved}");
+        Console.WriteLine($"  Ödeme alınmış mı? {order.PaymentCharged}\n");
+    }
+
+    private class CompensatedOrder
+    {
+        public bool StockReserved { get; set; }
+        public bool PaymentCharged { get; set; }
     }
 
     private class OrderStatus

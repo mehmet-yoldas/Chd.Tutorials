@@ -2,19 +2,19 @@
 
 This directory contains **comprehensive automated tests** for the [Chd.Coordination](https://www.nuget.org/packages/Chd.Coordination) library using .NET 8 and xUnit. The goal is to verify that all features (distributed lock, idempotency, saga, context) work correctly, reliably, and performantly.
 
-## ðŸ“‹ Test Classes
+## Test Classes
 
 ### 1. DistributedLockTests (7 tests)
 
 Tests all aspects of the distributed lock feature:
 
-- âœ… Basic lock acquisition and release
-- âœ… Action execution with lock
-- âœ… Concurrent locking scenarios
-- âœ… Timeout management
-- âœ… Lock release on exception
-- âœ… Cancellation support
-- âœ… Parallel execution with different keys
+- ✅ Basic lock acquisition and release
+- ✅ Action execution with lock
+- ✅ Concurrent locking scenarios
+- ✅ Timeout management
+- ✅ Lock release on exception
+- ✅ Cancellation support
+- ✅ Parallel execution with different keys
 
 **Test Scenarios:**
 ```csharp
@@ -31,14 +31,14 @@ Lock_Should_Support_Different_Keys()
 
 Validates idempotency guarantees:
 
-- âœ… Execute only once when called multiple times
-- âœ… Cache execution results
-- âœ… Re-execute after TTL expiration
-- âœ… Single execution under concurrent calls
-- âœ… Retry on exception
-- âœ… Independent execution for different keys
-- âœ… Complex state handling
-- âœ… Double-payment prevention (real scenario)
+- ✅ Execute only once when called multiple times
+- ✅ Cache execution results
+- ✅ Re-execute after TTL expiration
+- ✅ Single execution under concurrent calls
+- ✅ Retry on exception
+- ✅ Independent execution for different keys
+- ✅ Complex state handling
+- ✅ Double-payment prevention (real scenario)
 
 **Test Scenarios:**
 ```csharp
@@ -56,13 +56,13 @@ Idempotency_Should_Prevent_Double_Payment()
 
 Tests saga pattern implementation:
 
-- âœ… Sequential execution of all steps
-- âœ… Error handling
-- âœ… Resume after crash/failure
-- âœ… Steps without compensation
-- âœ… Complex workflows
-- âœ… Failure handling in complex workflows
-- âœ… Parallel execution of different sagas
+- ✅ Sequential execution of all steps
+- ✅ Error handling
+- ✅ Resume after crash/failure
+- ✅ Steps without compensation
+- ✅ Complex workflows
+- ✅ Failure handling in complex workflows
+- ✅ Parallel execution of different sagas
 
 **Test Scenarios:**
 ```csharp
@@ -79,15 +79,15 @@ Saga_Should_Support_Parallel_Different_Sagas()
 
 Context management and traceability tests:
 
-- âœ… CorrelationId creation
-- âœ… Custom CorrelationId usage
-- âœ… Context with LockKey
-- âœ… Context with SagaId
-- âœ… Context with all properties
-- âœ… Unique ID generation
-- âœ… Immutability
-- âœ… ToString, Equality, GetHashCode
-- âœ… Request flow tracking
+- ✅ CorrelationId creation
+- ✅ Custom CorrelationId usage
+- ✅ Context with LockKey
+- ✅ Context with SagaId
+- ✅ Context with all properties
+- ✅ Unique ID generation
+- ✅ Immutability
+- ✅ ToString, Equality, GetHashCode
+- ✅ Request flow tracking
 
 **Test Scenarios:**
 ```csharp
@@ -104,12 +104,12 @@ Context_Should_Generate_Unique_CorrelationIds()
 
 Tests combining multiple features:
 
-- âœ… Lock + Idempotency combination
-- âœ… Saga + Lock combination
-- âœ… Idempotent Saga
-- âœ… Bank transfer scenario (all features)
-- âœ… Bank transfer failure scenario
-- âœ… Job processing (3 features combined)
+- ✅ Lock + Idempotency combination
+- ✅ Saga + Lock combination
+- ✅ Idempotent Saga
+- ✅ Bank transfer scenario (all features)
+- ✅ Bank transfer failure scenario
+- ✅ Job processing (3 features combined)
 
 **Test Scenarios:**
 ```csharp
@@ -125,14 +125,14 @@ Integration_JobProcessing_With_All_Features()
 
 Original basic tests (kept for backward compatibility).
 
-## ðŸ“Š Test Statistics
+## Test Statistics
 
 - **Total Test Count:** 42+ tests
 - **Covered Features:** 4 main features
 - **Test Types:** Unit tests + Integration tests
 - **Framework:** xUnit with .NET 8
 
-## ðŸš€ Running Tests
+## Running Tests
 
 ### Requirements
 
@@ -143,8 +143,10 @@ Original basic tests (kept for backward compatibility).
 
 **With Docker:**
 ```bash
-The shared container chd-redis listens on port 3334.
+docker compose -f docker-compose.monitoring.yml up -d redis
 ```
+
+Run it from the repository root. A Redis installed locally listens on port 6379 by default; start it on 3334 instead, for example `redis-server --port 3334`.
 
 **Local installation:**
 ```bash
@@ -173,10 +175,10 @@ dotnet test --logger "console;verbosity=detailed"
 dotnet test --filter "FullyQualifiedName~DistributedLockTests"
 
 # With code coverage
-dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=opencover
+dotnet test --collect:"XPlat Code Coverage"
 ```
 
-## ðŸŽ¯ Test Methodology
+## Test Methodology
 
 ### Test Structure (AAA Pattern)
 
@@ -207,40 +209,40 @@ public async Task TestName_Should_ExpectedBehavior_When_Condition()
 - Proper setup/teardown with `IAsyncLifetime`
 - Tests can run in parallel
 
-## ðŸ” Test Coverage
+## Test Coverage
 
 ### Distributed Lock
-- âœ… Normal flow
-- âœ… Error conditions
-- âœ… Concurrency
-- âœ… Timeout
-- âœ… Cancellation
+- ✅ Normal flow
+- ✅ Error conditions
+- ✅ Concurrency
+- ✅ Timeout
+- ✅ Cancellation
 
 ### Idempotency
-- âœ… Basic idempotency
-- âœ… Caching
-- âœ… TTL management
-- âœ… Concurrent access
-- âœ… Exception handling
+- ✅ Basic idempotency
+- ✅ Caching
+- ✅ TTL management
+- ✅ Concurrent access
+- ✅ Exception handling
 
 ### Saga
-- âœ… Step execution
-- âœ… Error handling
-- âœ… Resume/recovery
-- âœ… Complex workflows
-- âœ… Failure scenarios
+- ✅ Step execution
+- ✅ Error handling
+- ✅ Resume/recovery
+- ✅ Complex workflows
+- ✅ Failure scenarios
 
 ### Integration
-- âœ… Feature combinations
-- âœ… Real-world scenarios
-- âœ… Error handling
-- âœ… Failure scenarios
+- ✅ Feature combinations
+- ✅ Real-world scenarios
+- ✅ Error handling
+- ✅ Failure scenarios
 
-## ðŸ› Test Debugging
+## Test Debugging
 
 ### Visual Studio
 ```
-Test Explorer â†’ Right Click â†’ Debug
+Test Explorer → Right Click → Debug
 ```
 
 ### VS Code
@@ -262,7 +264,7 @@ Test Explorer â†’ Right Click â†’ Debug
 dotnet test --filter "Lock_Should_Acquire" --logger "console;verbosity=detailed"
 ```
 
-## ðŸ“ Adding New Tests
+## Adding New Tests
 
 ```csharp
 [Fact]
@@ -279,7 +281,7 @@ public async Task NewFeature_Should_DoSomething()
 }
 ```
 
-## ðŸ¤ Contributing
+## Contributing
 
 To add new tests or improvements:
 
@@ -288,12 +290,12 @@ To add new tests or improvements:
 3. Verify with `dotnet test`
 4. Submit a pull request
 
-## ðŸ“– Related Resources
+## Related Resources
 
 - [Usage Examples](../../Coordination/)
 - [NuGet Package](https://www.nuget.org/packages/Chd.Coordination)
 - [Source Code](https://github.com/mehmet-yoldas/Chd.Tutorials)
 
-## ðŸ“„ License
+## 📄 License
 
 MIT License

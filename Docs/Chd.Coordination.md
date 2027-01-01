@@ -56,6 +56,23 @@ await coordinator.Saga.RunAsync("user-onboarding-123", async saga =>
 });
 ```
 
+### Telafi (compensation)
+
+`Step` metodunun, adımı geri alan bir telafi alan aşırı yüklemesi vardır. Sonraki bir adım hata verirse tamamlanan adımların telafileri ters sırada çalışır ve asıl hata çağırana iletilir. Telafi edilen adımın tamamlandı kaydı Redis'ten silinir; aynı saga yeniden çalıştırıldığında bu adımlar tekrar yürütülür.
+
+`SagaExample.Example4_SagaWithCompensation` stoğu ayırır, ödemeyi alır, kargo adımında hata verir:
+
+```csharp
+await coordinator.Saga.RunAsync($"order-compensate-{orderId}", async saga =>
+{
+    await saga.Step("reserve-stock", ReserveStockAsync, ReleaseStockAsync);
+    await saga.Step("charge-payment", ChargePaymentAsync, RefundPaymentAsync);
+    await saga.Step("ship-order", ShipOrderAsync); // hata verir
+});
+```
+
+Kargo adımı başarısız olunca önce `RefundPaymentAsync`, sonra `ReleaseStockAsync` çalışır. Örnek her çalıştırmada yeni bir `orderId` üretir; tamamlanan adımlar Redis'te bir gün kaldığı için sabit bir kimlik sonraki çalıştırmada adımları atlatırdı.
+
 ## Çalıştır
 
 Redis ayakta olsun.
@@ -69,7 +86,7 @@ Menü:
 
 1. Distributed Lock. Dört örnek: temel kilit, sonuçlu kilit, aynı anahtarı bekleyen üç iş, zaman aşımı.
 2. Idempotency. Bildirim, önbellek ve ödeme.
-3. Saga. Onboarding, hatalı rezervasyon, sipariş.
+3. Saga. Onboarding, hatalı rezervasyon, sipariş, telafi ile sipariş.
 4. Gerçek dünya senaryoları. Bu üçünü bir arada kullanan akışlar.
 
 Aynı çağrıların testleri `Chd.UnitTest` içindedir. `dotnet test` Redis ister.

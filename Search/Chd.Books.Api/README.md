@@ -8,7 +8,7 @@ The book cards sit in a scrolling column on the left, under a **Turkish** and an
 
 ## Open it
 
-Run `Chd.Demo.Launcher` and choose **8**. Docker is not required.
+Run `Chd.Tutorials.Launcher` and choose **8**. Docker is not required.
 
 | What | Address |
 |---|---|

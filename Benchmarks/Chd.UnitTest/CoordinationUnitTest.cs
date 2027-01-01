@@ -50,9 +50,10 @@ namespace Chd.UnitTest
             var coordinator = provider.GetRequiredService<ICoordinator>();
 
             int executionCount = 0;
+            var key = "unit-test-idempotency-" + Guid.NewGuid();
 
             await coordinator.Idempotency.RunAsync(
-                key: "unit-test-idempotency",
+                key: key,
                 ttl: TimeSpan.FromSeconds(5),
                 async () =>
                 {
@@ -62,7 +63,7 @@ namespace Chd.UnitTest
 
             // Tekrar çağrıldığında çalışmamalı
             await coordinator.Idempotency.RunAsync(
-                key: "unit-test-idempotency",
+                key: key,
                 ttl: TimeSpan.FromSeconds(5),
                 async () =>
                 {
@@ -87,7 +88,9 @@ namespace Chd.UnitTest
 
             int step1 = 0, step2 = 0, step3 = 0;
 
-            await coordinator.Saga.RunAsync("unit-test-saga", async saga =>
+            var sagaId = "unit-test-saga-" + Guid.NewGuid();
+
+            await coordinator.Saga.RunAsync(sagaId, async saga =>
             {
                 await saga.Step("step1", async () => { step1++; await Task.Delay(10); });
                 await saga.Step("step2", async () => { step2++; await Task.Delay(10); });

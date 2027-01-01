@@ -6,7 +6,7 @@ This demo shows [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Clie
 
 ## Open it
 
-Start Docker Desktop, run `Chd.Demo.Launcher`, and choose **5**.
+Start Docker Desktop, run `Chd.Tutorials.Launcher`, and choose **5**.
 
 | What | Address |
 |---|---|

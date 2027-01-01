@@ -1,3 +1,5 @@
+![Chd.Tutorials](Docs/images/banners/tutorials.gif)
+
 <p align="center">
   <img src="Docs/images/logo.gif" alt="Project logo" width="200" />
 </p>
@@ -18,8 +20,8 @@ Daha az kod yazarsınız, daha az kod incelersiniz, hatanın saklanacağı yer d
 ## İçindekiler
 
 - [Demo Uygulamalar ve Performans Testleri](#demolar-benchmarklar)
-  - [Her benchmark ne ölçer?](#demolar-benchmarklar)
-  - [Bu depoda hangi sorunlara çözüm bulabilirsiniz?](#demolar-benchmarklar)
+  - [Her benchmark ne ölçer?](#benchmark-olcumleri)
+  - [Bu depoda hangi sorunlara çözüm bulabilirsiniz?](#cozumler)
 - [Önce çalışan demoyu görün](#önce-çalışan-demoyu-görün)
 - [Demo Bilgileri](#demo-bilgileri)
 - [Örneklerde nasıl ilerlemeli?](#örneklerde-nasıl-ilerlemeli)
@@ -321,6 +323,8 @@ Benchmark'lar:
 
 ## Projeleri çalıştırma
 
+Demolar ve launcher .NET 10 hedefler; önce .NET 10 SDK'yı kurun.
+
 Visual Studio'da `Chd.Tutorials.Launcher` projesini başlangıç projesi seçip F5'e basın.
 
 | Başlangıç projesi | Ne yapar? |
@@ -344,7 +348,7 @@ Coordination ve yük testleri de 3334 portundaki aynı Redis'i kullanır.
 | [Chd.Logging](https://www.nuget.org/packages/Chd.Logging) | `[Logged]` ile ortak metot loglarını yazar; logları dosyaya ve Graylog'a yönlendirir | [POS ürün işlemleri](AutoUI/Chd.Pos.Api/README.tr.md) |
 | [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) | Redis önbelleğini ve geçersiz kılmayı attribute'larla tanımlar; elle get/set kodu yazma ihtiyacını azaltır | [30 saniyelik ürün listesi önbelleği](AutoUI/Chd.Pos.Api/README.tr.md) |
 | [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) | Şema ve veri değişikliklerini sürümlü, tekrarlanabilir C# adımlarıyla yönetir | [POS PostgreSQL kurulumu](AutoUI/Chd.Pos.Api/README.tr.md) |
-| [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Koda gömülü adım seçimini düzenlenebilir workflow tanımına taşır | [İzin, destek ve satın alma](Docs/Chd.Workflow.Purchasing.tr.md) |
+| [Chd.Workflow](https://www.nuget.org/packages/Chd.Workflow) | Koda gömülü adım seçimini düzenlenebilir workflow tanımına taşır | [Satın alma onayı](Docs/Chd.Workflow.Purchasing.tr.md) |
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | C# modelindeki alan tanımlarından form ve tablo üretir; ekran tanımını hem API'de hem React'ta ayrı ayrı tutmanız gerekmez | [POS yönetim ekranları](AutoUI/Chd.Pos.Api/README.tr.md) |
 | [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) | S3 uyumlu depolama ve yükleme stream'i üzerinde görsel işleme; kurulum tek satırdır, ek paket gerekmez | [Object storage](ObjectStorage/Chd.Gallery.Api/README.tr.md) |
 | [Chd.Mongo.Client](https://www.nuget.org/packages/Chd.Mongo.Client) | Yapılandırmadan okunan ve doğru yaşam döngüsüyle paylaşılan MongoDB bağlantısı; `IMongoDatabase` ihtiyaç duyduğunuz yere enjekte edilir | [NoSQL notes](NoSql/Chd.Notes.Api/README.tr.md) |
@@ -888,7 +892,7 @@ Kurulum, `appsettings.json` içindeki `MQTT` bölümünden ibarettir: adres, por
 **Neden Chd.MQTT**
 
 - **Broker uygulamayla birlikte gelir.** `AddMQTTServer<ClimateHandler, MQTTServerServiceBase>("sensors/room")` broker'ı yapılandırmadaki portta başlatır ve o topic'e abone olur. Uygulamayı deploy ettiğinizde broker da onunla birlikte gider.
-- **Gelen her okuma tek bir metotta karşınıza çıkar.** `MQTTClientServiceBase` sınıfından türetirsiniz. Handler, topic ile birlikte oluşturulur; o topic'teki her mesajın içeriği `ApplicationMessageReceivedAsync` metoduna gelir.
+- **Gelen her okuma tek bir metotta karşınıza çıkar.** `MQTTClientServiceBase` sınıfından türetirsiniz. Handler, topic ile birlikte dependency injection üzerinden oluşturulur; constructor'ı kayıtlı başka servisleri de alabilir. O topic'teki her mesajın içeriği `ApplicationMessageReceivedAsync` metoduna gelir.
 - **Kimlik bilgileri yapılandırmada durur.** Adres, port, kullanıcı adı ve parola `appsettings.json` dosyasından okunur. Sensör, broker'ın doğruladığı aynı değerlerle bağlanır.
 - **İsteyen her cihaz yayın yapabilir.** Topic'i bilen bir sensör, ikinci bir servis ya da bir MQTT masaüstü istemcisi aynı handler'ı besleyebilir.
 - **Gönderim sıklığını cihaz belirler.** Simülatör kendi zamanlayıcısıyla yayın yapar. Sıklığı değiştirmek broker'ı ya da subscriber'ı yeniden başlatmaz.
@@ -931,6 +935,7 @@ Menü 10, http://localhost:3365/ adresindeki tabloları açar. http://localhost:
 </details>
 
 </blockquote>
+
 </details>
 
 ## Lisans

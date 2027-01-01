@@ -8,7 +8,7 @@ Kitap kartları solda, **Turkish** ve **English** sekmelerinin altında, kendi i
 
 ## Açılış
 
-`Chd.Demo.Launcher` çalıştırın ve **8** seçin. Docker gerekmez.
+`Chd.Tutorials.Launcher` çalıştırın ve **8** seçin. Docker gerekmez.
 
 | Ne | Adres |
 |---|---|

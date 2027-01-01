@@ -6,7 +6,7 @@ This demo shows [Chd.Kafka](https://www.nuget.org/packages/Chd.Kafka) and [Chd.M
 
 ## Open it
 
-Start Docker Desktop, run `Chd.Demo.Launcher`, and choose **6**.
+Start Docker Desktop, run `Chd.Tutorials.Launcher`, and choose **6**.
 
 | What | Address |
 |---|---|

@@ -1,19 +1,18 @@
 ﻿# Chd.Pos.Api – Point of Sale Demo
 
-A real-world demo showing [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI), [Chd.AutoUI.EF](https://www.nuget.org/packages/Chd.AutoUI.EF), and [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react) working together in a complete application.
+A real-world demo showing [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) and [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react) working together in a complete application.
 
 ---
 
-## 📝 Table of Contents
+## Table of Contents
 
 - [About](#about)
 - [What Is Included](#what-is-included)
 - [Project Structure](#project-structure)
 - [Requirements](#requirements)
-- [Quick Start](#quick-start)
-  - [1. Start PostgreSQL](#1-start-postgresql)
-  - [2. Run the API](#2-run-the-api)
-  - [3. Start the Frontend](#3-start-the-frontend)
+- [Quick Start](#-quick-start)
+  - [1. Run the demo](#1-run-the-demo)
+  - [2. Start the Frontend](#2-start-the-frontend)
 - [Authentication Setup](#authentication-setup)
   - [IUserTokenProvider Implementation](#iusertokenprovider-implementation)
   - [Demo Credentials](#demo-credentials)
@@ -38,14 +37,13 @@ Chd.Pos is a Point of Sale demo built with the CHD AutoUI framework. The domain 
 
 ---
 
-## 📦 What Is Included
+## What Is Included
 
 - Product, category, customer, and supplier management
 - Sales and sale items (invoice lines)
 - Stock movement tracking
 - JWT-based authentication via `IUserTokenProvider`
 - Metadata and identity endpoints auto-registered by `Chd.AutoUI`
-- Generic repository pattern via `Chd.AutoUI.EF`
 - Role-based permissions demonstrated on all entities
 - PostgreSQL with EF Core migrations
 - Swagger for API exploration
@@ -53,36 +51,43 @@ Chd.Pos is a Point of Sale demo built with the CHD AutoUI framework. The domain 
 
 ---
 
-## 🏗️ Project Structure
+## Project Structure
 
 ```
-Chd.Pos/
+AutoUI/
 ├── Chd.Pos.Core/
 │   ├── Entities/
-│   │   └── PosEntities.cs        # Product, Category, Customer, Sale, SaleItem...
+│   │   ├── BaseEntity.cs
+│   │   └── PosEntities.cs        # Product, Category, Customer, Supplier, Sale, SaleItem...
 │   └── DTOs/
-│       └── PosDTOs.cs            # ProductDto, CategoryDto... with AutoUI attributes
-└── Chd.Pos.Api/
-    ├── Controllers/
-    │   ├── ProductsController.cs
-    │   ├── CategoriesController.cs
-    │   ├── CustomersController.cs
-    │   ├── SalesController.cs
-    │   └── ...
-    ├── Data/
-    │   └── PosDbContext.cs
-    ├── Migrations/
-    ├── Repositories/
-    │   └── AuthenticationTokenProvider.cs  # IUserTokenProvider
-    ├── Program.cs
-    └── appsettings.json
+│       ├── ProductDto.cs         # AutoUI attributes
+│       ├── CategoryDto.cs
+│       ├── CustomerDto.cs
+│       └── SupplierDto.cs
+├── Chd.Pos.Api/
+│   ├── Controllers/
+│   │   ├── ProductsController.cs
+│   │   ├── CategoriesController.cs
+│   │   ├── CustomersController.cs
+│   │   └── SuppliersController.cs
+│   ├── Data/
+│   │   ├── PosDbContext.cs
+│   │   └── PosDatabaseBootstrap.cs
+│   ├── Migrations/
+│   │   └── Chd/                  # SchemaChanges1.cs, DataChanges1.cs
+│   ├── Repositories/
+│   │   └── AuthenticationTokenProvider.cs  # IUserTokenProvider
+│   ├── Program.cs
+│   └── appsettings.json
+├── chd.pos.web/                  # React screen opened by menu 1 (port 4000)
+└── Chd.Pos.Web.Local.Npm/        # Alternative React frontend (port 3000)
 ```
 
 ---
 
-## ⚙️ Requirements
+## Requirements
 
-- .NET 8 SDK
+- .NET 10 SDK
 - Node.js 18+ (for the React frontend)
 - Docker Desktop (for PostgreSQL)
 
@@ -92,7 +97,7 @@ Chd.Pos/
 
 ### 1. Run the demo
 
-Start `Chd.Demo.Launcher` and choose Chd Auto UI. Docker Desktop has to be running. The demo uses the same PostgreSQL server as the Workflow demo and creates the `chd_pos` database itself.
+Start `Chd.Tutorials.Launcher` and choose Chd Auto UI. Docker Desktop has to be running. The demo uses the same PostgreSQL server as the Workflow demo and creates the `chd_pos` database itself.
 
 To run the API on its own:
 
@@ -114,9 +119,11 @@ npm start
 
 Frontend: `http://localhost:3000`
 
+`Chd.Pos.Web.Local.Npm` is an alternative frontend for testing the npm package. Menu 1 of the launcher opens `AutoUI/chd.pos.web` instead, at http://localhost:4000.
+
 ---
 
-## 🔐 Authentication Setup
+## Authentication Setup
 
 ### IUserTokenProvider Implementation
 
@@ -169,12 +176,12 @@ var app = builder.UseAutoUI<AuthenticationTokenProvider>(typeof(ProductDto).Asse
 
 ---
 
-## 🔐 Permission Management Example
+## Permission Management Example
 
 Permissions are defined in the DTO via attributes. The role strings you use here must match the roles returned by your `IUserTokenProvider`.
 
 ```csharp
-// Chd.Pos.Core/DTOs/PosDTOs.cs
+// Chd.Pos.Core/DTOs/ProductDto.cs
 
 [AutoCRUD(Title = "Products", Icon = "shopping-bag", Route = "/products")]
 [CreatePermission("Admin", "Manager")]   // Admins and Managers can create
@@ -206,7 +213,7 @@ The React component (`DynamicGrid`) reads the `permissions` field from the metad
 
 ---
 
-## 🌐 API Endpoints
+## API Endpoints
 
 `UseAutoUI<AuthenticationTokenProvider>` registers `GET /api/metadata`, `GET /api/metadata/{entityName}`, `GET /api/me`, and `POST /api/account/login`.
 
@@ -251,12 +258,12 @@ public class ProductsController : ControllerBase
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=chd_pos;Username=postgres;Password=postgres"
+    "DefaultConnection": "Host=localhost;Port=3333;Database=chd_pos;Username=postgres;Password=postgres"
   },
   "Logging": {
     "LogLevel": {
@@ -275,26 +282,25 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=...;..."
 
 ---
 
-## 🛠️ Technologies
+## Technologies
 
 | Layer | Technology |
 |---|---|
-| Runtime | .NET 8 |
+| Runtime | .NET 10 |
 | Web framework | ASP.NET Core Web API |
-| ORM | Entity Framework Core 8 |
+| ORM | Entity Framework Core 10 |
 | Database | PostgreSQL (Npgsql) |
 | Authentication | JWT (via Chd.Security) |
 | UI metadata | Chd.AutoUI |
-| Data access | Chd.AutoUI.EF |
 | Logging | Serilog |
-| Frontend | React 18, TypeScript, chd-auto-ui-react |
+| Frontend | React 18, TypeScript, qp-auto-ui-react |
 | API docs | Swagger / OpenAPI |
 
 ---
 
 ## Libraries Used in This Demo
 
-The POS projects reference these Chd packages: [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) 10.0.8 and [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) in `Chd.Pos.Core`, and [Chd.Logging](https://www.nuget.org/packages/Chd.Logging), [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) in `Chd.Pos.Api`. [Chd.Security](https://www.nuget.org/packages/Chd.Security) is not referenced directly; its types arrive through Chd.AutoUI. Each library has its own subsection below. The `Program.cs` shown here is the real file from `Chd.Pos.Api`.
+The POS projects reference these Chd packages: [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) 10.1.0 and [Chd.Mapping.Roslyn](https://www.nuget.org/packages/Chd.Mapping.Roslyn) in `Chd.Pos.Core`, and [Chd.Logging](https://www.nuget.org/packages/Chd.Logging), [Chd.Caching](https://www.nuget.org/packages/Chd.Caching) and [Chd.Migrations](https://www.nuget.org/packages/Chd.Migrations) in `Chd.Pos.Api`. [Chd.Security](https://www.nuget.org/packages/Chd.Security) is not referenced directly; its types arrive through Chd.AutoUI. Each library has its own subsection below. The `Program.cs` shown here is the real file from `Chd.Pos.Api`.
 
 ### Chd.AutoUI in this demo
 
@@ -304,7 +310,7 @@ The POS projects reference these Chd packages: [Chd.AutoUI](https://www.nuget.or
 var app = builder.UseAutoUI<AuthenticationTokenProvider>(typeof(ProductDto).Assembly);
 ```
 
-**What it does here.** The four DTOs in `Chd.Pos.Core/DTOs/PosDTOs.cs` (`ProductDto`, `CategoryDto`, `CustomerDto`, `SupplierDto`) carry `[AutoCRUD]`. `ProductDto` also sets who may create, update and delete, and each property says how it appears in the grid and the form:
+**What it does here.** The four DTOs in `Chd.Pos.Core/DTOs` (`ProductDto`, `CategoryDto`, `CustomerDto`, `SupplierDto`) carry `[AutoCRUD]`. `ProductDto` also sets who may create, update and delete, and each property says how it appears in the grid and the form:
 
 ```csharp
 [AutoCRUD(Title = "Products", Icon = "shopping-bag", Route = "/products", Description = "Manage your product inventory")]
@@ -321,7 +327,7 @@ public partial class ProductDto
 }
 ```
 
-The metadata endpoints and the React screen come from these attributes; see [Auto-registered by Chd.AutoUI](#auto-registered-by-chdautoui) and [Permission Management Example](#-permission-management-example) above.
+The metadata endpoints and the React screen come from these attributes; see [API Endpoints](#api-endpoints) and [Permission Management Example](#permission-management-example) above.
 
 **See it working.** Run menu **1** and open http://localhost:4000. The Products, Categories, Customers and Suppliers pages are drawn from the attributes. Open http://localhost:5218/api/metadata to see the same description as JSON.
 
@@ -448,13 +454,12 @@ public class SchemaChanges1 : Migration
 
 ---
 
-## 🔗 Related Projects
+## Related Projects
 
 | Project | Description |
 |---|---|
 | [Chd.AutoUI](https://www.nuget.org/packages/Chd.AutoUI) | NuGet package providing metadata generation and authentication |
-| [Chd.AutoUI.EF](https://www.nuget.org/packages/Chd.AutoUI.EF) | Generic EF Core repository used in the controllers |
-| [chd-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react) | React package that renders the UI from the metadata |
+| [qp-auto-ui-react](https://www.npmjs.com/package/qp-auto-ui-react) | React package that renders the UI from the metadata |
 | [CHD Tutorials](https://github.com/mehmet-yoldas/Chd.Tutorials) | All CHD tutorials, benchmarks, and test projects |
 
 ---

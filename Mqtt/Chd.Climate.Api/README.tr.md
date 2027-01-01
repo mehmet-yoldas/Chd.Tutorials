@@ -8,7 +8,7 @@ Sensör 5 saniyede bir gönderir. **Send every** yanındaki sayıyı değiştiri
 
 ## Açılış
 
-`Chd.Demo.Launcher` çalıştırın ve **9** seçin. Docker gerekmez.
+`Chd.Tutorials.Launcher` çalıştırın ve **9** seçin. Docker gerekmez.
 
 | Ne | Adres |
 |---|---|

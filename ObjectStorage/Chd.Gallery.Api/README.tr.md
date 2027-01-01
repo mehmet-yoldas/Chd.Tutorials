@@ -6,7 +6,7 @@ Bu demo, [Chd.Min.IO](https://www.nuget.org/packages/Chd.Min.IO) kütüphanesini
 
 ## Açılış
 
-Docker Desktop açıkken `Chd.Demo.Launcher` çalıştırın ve **4** seçin.
+Docker Desktop açıkken `Chd.Tutorials.Launcher` çalıştırın ve **4** seçin.
 
 | Ne | Adres |
 |---|---|
@@ -43,7 +43,7 @@ MinIO'daki resmin boyut düğmeleri `ImageUtils.Get` çağırır:
 | 16:9 | `aspectRatio: "16/9"` |
 | Square | `width: 240`, `height: 240`, `ignoreAspectRatio: true` |
 
-`ImageUtils.Get` bir nesnenin ilk dönüştürülmüş okumasını 20 saniye tutar. Bu süre içinde ikinci bir boyut, ilkinin görüntüsünü verebilir.
+`ImageUtils.Get` bir nesnenin her dönüştürülmüş okumasını 20 saniye önbellekte tutar. Önbellek anahtarı boyutu ve dönüşümü de içerdiği için her boyut ayrı önbelleğe alınır. Nesne değiştirildiğinde veya silindiğinde o dosyanın önbellekteki kayıtları temizlenir.
 
 **Replace**, `FileUtils.Update` çağırır. Eski nesne `updated/` altında kalır. **Keep a copy**, `FileUtils.Delete` çağırır ve nesneyi `deleted/` altında bırakır. **Delete permanently**, `FileUtils.Remove` çağırır; kopya kalmaz. Previous copies bölümünde yalnız kalıcı silme vardır; bir kopyayı silmek yeni bir `deleted/` klasörü açmaz. Yerel dosyayı kaldırmak o dosyayı siler; kütüphanenin dosya sunucusu klasörü için silme metodu yoktur.
 

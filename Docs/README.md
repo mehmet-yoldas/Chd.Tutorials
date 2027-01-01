@@ -13,7 +13,9 @@ Workflow ve satın alma örnekleri özellikle "neden workflow" sorusuna cevap ve
 Redis isteyen dersler için:
 
 ```bash
-The shared Redis container `chd-redis` listens on port 3334.
+docker compose -f docker-compose.monitoring.yml up -d redis
 ```
+
+Bu komut depo kökünden çalıştırılır. `chd-redis` 3334 portunu dinler.
 
 Yük testi ve Grafana, kütüphane dersi değildir. Ölçüm `Chd.LoadTests` içinden menüyle çalışır. İzleme `Executables/start-monitoring.bat` ile açılır.

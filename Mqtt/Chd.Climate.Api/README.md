@@ -8,7 +8,7 @@ The sensor sends every 5 seconds. Change the number next to **Send every** and p
 
 ## Open it
 
-Run `Chd.Demo.Launcher` and choose **9**. Docker is not required.
+Run `Chd.Tutorials.Launcher` and choose **9**. Docker is not required.
 
 | What | Address |
 |---|---|

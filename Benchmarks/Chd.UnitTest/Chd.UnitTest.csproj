@@ -10,11 +10,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Chd.Coordination" Version="2.1.7" />
-    <PackageReference Include="Chd.Common" Version="10.0.9" />
-    <PackageReference Include="Chd.Mapping.Roslyn" Version="10.1.0" />
-    <PackageReference Include="Chd.Mediator.Roslyn" Version="10.0.4" />
-    <PackageReference Include="Chd.Security" Version="10.1.5" />
+    <PackageReference Include="Chd.Coordination" Version="2.1.9" />
+    <PackageReference Include="Chd.Min.IO" Version="10.1.0" />
+    <PackageReference Include="Chd.MQTT" Version="10.1.0" />
+    <PackageReference Include="Chd.Common" Version="10.1.0" />
+    <PackageReference Include="Chd.Mapping.Roslyn" Version="10.1.2" />
+    <PackageReference Include="Chd.Mediator.Roslyn" Version="10.0.9" />
+    <PackageReference Include="Chd.Security" Version="10.1.6" />
     <PackageReference Include="Chd.Workflow" Version="10.1.6" />
     <PackageReference Include="coverlet.collector" Version="6.0.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.3" />
