@@ -1027,6 +1027,10 @@ Chd.Coordination, version 2.1.9, by Mehmet Yoldaş. MIT license. Targets .NET St
 
 ## Changelog
 
+### v2.2.0
+
+- README shortened; full documentation moved to this reference.
+
 ### v2.1.9
 
 - Saga steps can take a compensation action: `saga.Step(name, action, compensate)`. See [Saga with Compensation](#saga-with-compensation).
