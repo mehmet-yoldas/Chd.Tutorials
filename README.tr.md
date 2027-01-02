@@ -1,9 +1,5 @@
 ![Chd.Tutorials](Docs/images/banners/tutorials.gif)
 
-<p align="center">
-  <img src="Docs/images/logo.gif" alt="Project logo" width="200" />
-</p>
-
 # CHD Tutorials
 
 **Her .NET projesi, ilk özellik yazılmadan önce aynı temeli baştan kurar. CHD bu temeli birbirine gevşek bağlı (loosely coupled) paketlere böler; böylece ekibiniz doğrudan iş problemine odaklanır. Tek bir framework'e bağlı kalmak zorunda değilsiniz: ihtiyacınız olan paketi tek başına mevcut projenize ekleyip kullanabilirsiniz.**
