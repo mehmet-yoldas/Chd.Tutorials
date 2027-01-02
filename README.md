@@ -1,7 +1,4 @@
 ![Chd.Tutorials](Docs/images/banners/tutorials.gif)
-
-# CHD Tutorials
-
 [Read this page in Turkish](README.tr.md)
 
 **Every .NET project rebuilds the same foundation before the first feature ships. CHD breaks that foundation into loosely coupled packages so your team can focus directly on the business problem. It is not an all-in-one framework — it gives you the building blocks, and you can use any single package on its own in an existing project.**
