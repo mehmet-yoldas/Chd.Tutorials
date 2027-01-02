@@ -1,7 +1,4 @@
 ![Chd.Tutorials](Docs/images/banners/tutorials.gif)
-
-# CHD Tutorials
-
 **Her .NET projesi, ilk özellik yazılmadan önce aynı temeli baştan kurar. CHD bu temeli birbirine gevşek bağlı (loosely coupled) paketlere böler; böylece ekibiniz doğrudan iş problemine odaklanır. Tek bir framework'e bağlı kalmak zorunda değilsiniz: ihtiyacınız olan paketi tek başına mevcut projenize ekleyip kullanabilirsiniz.**
 
 - **Hız.** Altyapıya gidecek zaman ürüne kalır. Ekip ilk çalışan özelliğe günler içinde ulaşır, sonraki her özellik de aynı hazır zeminle başlar. *Örneğin mesaj broker'ı `Program.cs` içinde tek satırdır.*
